@@ -1,6 +1,0 @@
-[
-  { "invoice_id": "INV-0001", "number": "0001", "customer_name": "Example Customer A", "customer_email": "a@example.com", "issue_date": "2026-10-01", "due_date": "2026-10-31", "amount_cents": 120000, "currency": "EUR", "status": "overdue" },
-  { "invoice_id": "INV-0002", "number": "0002", "customer_name": "Example Customer B", "customer_email": "b@example.com", "issue_date": "2026-10-15", "due_date": "2026-11-14", "amount_cents": 87500, "currency": "EUR", "status": "overdue" },
-  { "invoice_id": "INV-0003", "number": "0003", "customer_name": "Example Customer C", "customer_email": null, "issue_date": "2026-11-10", "due_date": "2026-12-10", "amount_cents": 45000, "currency": "EUR", "status": "open" },
-  { "invoice_id": "INV-0004", "number": "0004", "customer_name": "Example Customer A", "customer_email": "a@example.com", "issue_date": "2026-09-01", "due_date": "2026-09-30", "amount_cents": 99000, "currency": "EUR", "status": "paid" }
-]

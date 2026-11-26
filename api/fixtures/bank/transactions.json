@@ -1,8 +1,0 @@
-[
-  { "transaction_id": "tx-0001", "account_id": "100000000001", "amount_cents": 182050, "currency": "EUR", "description": "Card sales settlement", "posting_date": "2026-11-02", "value_date": "2026-11-02", "type": "CREDIT_TRANSFER" },
-  { "transaction_id": "tx-0002", "account_id": "100000000001", "amount_cents": -95000, "currency": "EUR", "description": "Supplier payment", "posting_date": "2026-11-05", "value_date": "2026-11-05", "type": "DEBIT_TRANSFER" },
-  { "transaction_id": "tx-0003", "account_id": "100000000001", "amount_cents": -150000, "currency": "EUR", "description": "Rent", "posting_date": "2026-11-10", "value_date": "2026-11-10", "type": "STANDING_ORDER" },
-  { "transaction_id": "tx-0004", "account_id": "100000000001", "amount_cents": 240000, "currency": "EUR", "description": "Customer invoice paid", "posting_date": "2026-11-16", "value_date": "2026-11-16", "type": "CREDIT_TRANSFER" },
-  { "transaction_id": "tx-0005", "account_id": "100000000001", "amount_cents": -18990, "currency": "EUR", "description": "Electricity", "posting_date": "2026-11-20", "value_date": "2026-11-20", "type": "DIRECT_DEBIT" },
-  { "transaction_id": "tx-0006", "account_id": "100000000002", "amount_cents": 50000, "currency": "EUR", "description": "Transfer from current account", "posting_date": "2026-11-01", "value_date": "2026-11-01", "type": "INTERNAL_TRANSFER" }
-]

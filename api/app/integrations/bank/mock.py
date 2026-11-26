@@ -1,4 +1,4 @@
-"""In-memory bank backed by api/fixtures/bank/*.json. Used when MOCK_MODE=true.
+"""In-memory bank backed by the demo scenario (app/demo/scenario.py). Used when MOCK_MODE=true.
 
 Consent and payment approval "succeed" immediately: the authorize URL points straight back
 to the redirect URI with a fake code, so the app's callback flow can be exercised offline.
@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 from uuid import uuid4
 
+from app.demo.scenario import build_scenario
 from app.integrations.bank.base import (
     Account,
     Balance,
@@ -22,16 +23,16 @@ from app.integrations.bank.base import (
     PaymentStatus,
     Transaction,
 )
-from app.integrations.fixtures import load_fixture
 
 MOCK_AUTH_CODE = "mock-auth-code"
 
 
 class MockBankClient(BankClient):
-    def __init__(self) -> None:
-        self._accounts = [Account(**a) for a in load_fixture("bank/accounts.json")]
-        self._balances = load_fixture("bank/balances.json")
-        self._transactions = [Transaction(**t) for t in load_fixture("bank/transactions.json")]
+    def __init__(self, today: date | None = None) -> None:
+        scenario = build_scenario(today or date.today())
+        self._accounts = list(scenario.accounts)
+        self._balances = dict(scenario.balances)
+        self._transactions = list(scenario.transactions)
         self._consents: dict[str, Consent] = {}
         self._payments: dict[str, PaymentResult] = {}
 
@@ -78,7 +79,7 @@ class MockBankClient(BankClient):
         return list(self._accounts)
 
     async def get_balance(self, subscription_id: str, account_id: str) -> Balance:
-        return Balance(account_id=account_id, **self._balances[account_id])
+        return self._balances[account_id]
 
     async def list_transactions(
         self,

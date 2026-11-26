@@ -16,7 +16,7 @@ from app.integrations.jinius.mock import MockJiniusClient
 
 def build_bank_client(settings: Settings) -> BankClient:
     if settings.mock_mode:
-        return MockBankClient()
+        return MockBankClient(today=settings.today())
     return BocSandboxClient(
         base_url=settings.boc_api_base_url,
         client_id=settings.boc_client_id,
@@ -29,7 +29,7 @@ def build_bank_client(settings: Settings) -> BankClient:
 
 def build_jinius_client(settings: Settings) -> JiniusClient:
     if settings.mock_mode:
-        return MockJiniusClient()
+        return MockJiniusClient(today=settings.today())
     return JiniusApiClient(base_url=settings.jinius_api_base_url, api_key=settings.jinius_api_key)
 
 

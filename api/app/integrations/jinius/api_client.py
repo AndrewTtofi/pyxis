@@ -14,7 +14,7 @@ contract and credentials at the event. Until then:
 
 from datetime import date
 
-from app.integrations.jinius.base import Invoice, InvoiceStatus, JiniusClient, Sale
+from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus, JiniusClient, Sale
 
 _TODO = "JiniusApiClient is a stub; set MOCK_MODE=true or implement this call."
 
@@ -34,4 +34,8 @@ class JiniusApiClient(JiniusClient):
 
     async def list_sales(self, start: date, end: date) -> list[Sale]:
         """Marketplace sales between two dates (inclusive)."""
+        raise NotImplementedError(_TODO)
+
+    async def list_bills(self) -> list[Bill]:
+        """Unpaid supplier invoices."""
         raise NotImplementedError(_TODO)
