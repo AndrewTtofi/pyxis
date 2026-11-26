@@ -26,6 +26,19 @@ def health() -> dict:
     }
 
 
+@app.get("/integrations")
+def integrations() -> dict:
+    """Which integrations are live and which fall back to demo data (for the onboarding UI)."""
+    return {
+        "mock_mode": settings.mock_mode,
+        "bank": "demo" if settings.mock_mode else "boc_sandbox",
+        "jinius": "demo"
+        if settings.mock_mode
+        else ("api_key" if settings.jinius_api_key else "missing"),
+        "smart_city_signal": settings.smart_city_signal,
+    }
+
+
 app.include_router(bank.router)
 app.include_router(audit.router)
 app.include_router(forecast.router)

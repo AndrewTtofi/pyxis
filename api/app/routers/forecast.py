@@ -49,8 +49,19 @@ class Summary(BaseModel):
     vat: dict | None
 
 
+class SignalOut(BaseModel):
+    id: str
+    name: str
+    name_el: str
+    start: date
+    end: date
+    footfall_index: int
+    uplift: float
+
+
 class ForecastOut(BaseModel):
     summary: Summary
+    signals: list[SignalOut]
     points: list[Point]
     events: list[EventOut]
 
@@ -108,4 +119,5 @@ async def get_forecast(
         ),
         points=points,
         events=events,
+        signals=[SignalOut(**vars(sig)) for sig in inputs.signals],
     )

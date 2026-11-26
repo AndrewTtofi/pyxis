@@ -1,0 +1,53 @@
+{
+  "source": "SAMPLE DATA (mocked for the hackathon). Shaped like a weekly pedestrian-count index for Nicosia's old town (Ledra St / Onasagorou St / Eleftheria Sq). Replace with the Smart Nicosia open-data feed.",
+  "area": "Nicosia old town",
+  "baseline_note": "index 100 = average week of the previous 12 months",
+  "elasticity": {
+    "bakery": 0.6,
+    "cafe": 0.8,
+    "retail": 0.9,
+    "default": 0.5
+  },
+  "events": [
+    {
+      "id": "xmas-market-2026",
+      "name": "Christmas market in Eleftheria Square",
+      "name_el": "Χριστουγεννιάτικη αγορά στην Πλατεία Ελευθερίας",
+      "start": "2026-12-04",
+      "end": "2026-12-24",
+      "footfall_index": 130
+    },
+    {
+      "id": "nye-2026",
+      "name": "New Year's Eve celebrations",
+      "name_el": "Εορτασμοί Πρωτοχρονιάς",
+      "start": "2026-12-29",
+      "end": "2026-12-31",
+      "footfall_index": 125
+    },
+    {
+      "id": "january-sales-2027",
+      "name": "January sales",
+      "name_el": "Εκπτώσεις Ιανουαρίου",
+      "start": "2027-01-07",
+      "end": "2027-01-17",
+      "footfall_index": 112
+    },
+    {
+      "id": "valentines-2027",
+      "name": "Valentine's week",
+      "name_el": "Εβδομάδα Αγίου Βαλεντίνου",
+      "start": "2027-02-08",
+      "end": "2027-02-14",
+      "footfall_index": 115
+    },
+    {
+      "id": "roadworks-onasagorou-2027",
+      "name": "Roadworks on Onasagorou St",
+      "name_el": "Οδικά έργα στην οδό Ονασαγόρου",
+      "start": "2027-01-18",
+      "end": "2027-01-31",
+      "footfall_index": 88
+    }
+  ]
+}

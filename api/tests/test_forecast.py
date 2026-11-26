@@ -7,6 +7,7 @@ import pytest
 from app.data import load_data
 from app.demo.scenario import CURRENT, build_scenario, vat_due_date
 from app.forecast.engine import Adjustments, build_forecast, categorise, detect_recurring
+from app.signals.smart_nicosia import daily_uplift, signals_for
 
 TODAY = date(2026, 11, 27)
 
@@ -16,7 +17,12 @@ def scenario():
     return build_scenario(TODAY)
 
 
+UPLIFT = daily_uplift(signals_for("bakery", "Nicosia", TODAY, TODAY + timedelta(days=90)))
+
+
 def run(s, adj=None):
+    adj = adj or Adjustments()
+    adj.revenue_uplift = {**UPLIFT, **adj.revenue_uplift}
     return build_forecast(
         today=TODAY,
         opening_balance_cents=s.balances[CURRENT].current_cents,
@@ -98,3 +104,23 @@ def test_forecast_endpoint(client):
     assert s["gap_cents"] == s["baseline_gap_cents"] > 0
     assert len(body["points"]) == 90
     assert all(e["category"] not in ("card_sales", "cash_deposit") for e in body["events"])
+
+
+def test_smart_nicosia_signal():
+    sigs = signals_for("bakery", "Nicosia", TODAY, TODAY + timedelta(days=90))
+    xmas = next(x for x in sigs if x.id == "xmas-market-2026")
+    assert xmas.uplift == 0.18  # the CONCEPT.md example: +18% expected sales
+    assert signals_for("bakery", "Limassol", TODAY, TODAY + timedelta(days=90)) == []
+    assert signals_for("accounting", "Nicosia", TODAY, TODAY + timedelta(days=90)) == []
+
+
+def test_signal_raises_december_revenue(scenario):
+    plain = build_forecast(
+        today=TODAY,
+        opening_balance_cents=scenario.balances[CURRENT].current_cents,
+        history=[t for t in scenario.transactions if t.account_id == CURRENT],
+        invoices=scenario.invoices,
+        bills=scenario.bills,
+        vat_calendar=load_data("vat_calendar.json")["periods"],
+    )
+    assert run(scenario).lowest_balance_cents > plain.lowest_balance_cents

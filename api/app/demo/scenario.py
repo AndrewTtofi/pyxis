@@ -23,7 +23,7 @@ from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus, Sale
 
 CURRENT = "357012345601"
 SAVINGS = "357012345602"
-TARGET_BALANCE_TODAY = 1_884_000  # €18,840 in the current account today
+TARGET_BALANCE_TODAY = 1_534_000  # €15,340 in the current account today
 SAVINGS_BALANCE = 300_000
 
 # Monthly demand factor for a Nicosia bakery (summer exodus, Christmas peak, January lull).

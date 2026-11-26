@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { ForecastChart } from "@/components/forecast-chart";
 import { LoadError } from "@/components/load-error";
+import { SignalStrip } from "@/components/signal-strip";
 import { Skeleton } from "@/components/section";
 import type { Forecast } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -108,7 +109,8 @@ export function ForecastHero({
         </div>
         {table && <ForecastTable forecast={forecast} />}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
+      <SignalStrip signals={forecast.signals ?? []} />
+      <p className="mt-4 text-xs text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
     </section>
   );
 }

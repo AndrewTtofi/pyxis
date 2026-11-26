@@ -17,6 +17,7 @@ from app.forecast.engine import Adjustments, Forecast, build_forecast
 from app.integrations.bank.base import Account, BankClient, Transaction
 from app.integrations.jinius.base import Bill, Invoice, JiniusClient
 from app.models import PlanAdjustment
+from app.signals.smart_nicosia import Signal, daily_uplift, signals_for
 
 HISTORY_DAYS = 183
 
@@ -31,18 +32,29 @@ class Inputs:
     bills: list[Bill]
     vat_calendar: list[dict]
     revenue_uplift: dict[date, float] = field(default_factory=dict)
+    signals: list[Signal] = field(default_factory=list)
 
 
 async def gather(subscription_id: str, bank: BankClient, jinius: JiniusClient) -> Inputs:
-    today = get_settings().today()
+    settings = get_settings()
+    today = settings.today()
     accounts = await bank.list_accounts(subscription_id)
     account = next((a for a in accounts if a.type.upper() == "CURRENT"), accounts[0])
     balance = await bank.get_balance(subscription_id, account.account_id)
     history = await bank.list_transactions(
         subscription_id, account.account_id, today - timedelta(days=HISTORY_DAYS), today
     )
+    signals = (
+        signals_for(
+            settings.business_sector, settings.business_city, today, today + timedelta(days=90)
+        )
+        if settings.smart_city_signal
+        else []
+    )
     return Inputs(
         today=today,
+        signals=signals,
+        revenue_uplift=daily_uplift(signals),
         account=account,
         opening_balance_cents=balance.current_cents,
         history=history,

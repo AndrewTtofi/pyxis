@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     # In MOCK_MODE the demo scenario is pinned to this as-of date so every rehearsal tells the
     # same story. Real (sandbox) mode always uses the real date.
     demo_today: date | None = date(2026, 11, 27)
+    # Smart Nicosia footfall signal adjusts the revenue forecast (retail & hospitality in Nicosia)
+    smart_city_signal: bool = True
+    business_sector: str = "bakery"
+    business_city: str = "Nicosia"
     database_url: str = "postgresql+psycopg://app:app@localhost:5432/app"
     cors_origins: str = "http://localhost:3000"
 

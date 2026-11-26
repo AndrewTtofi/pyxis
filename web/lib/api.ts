@@ -95,7 +95,9 @@ export type ForecastSummary = {
   at_risk_cents: number;
   vat: { period: string; due: string; amount_cents: number; effective_rate: number } | null;
 };
-export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[] };
+export type Signal = { id: string; name: string; name_el: string; start: string; end: string; footfall_index: number; uplift: number };
+export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[]; signals: Signal[] };
+export type Integrations = { mock_mode: boolean; bank: string; jinius: "demo" | "api_key" | "missing"; smart_city_signal: boolean };
 
 export type Proposal = {
   id: number;
