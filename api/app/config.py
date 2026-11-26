@@ -19,7 +19,11 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
 
     # Bank of Cyprus sandbox
-    boc_api_base_url: str = ""  # set from the developer portal docs
+    boc_api_base_url: str = "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/psd2"
+    # Sandbox-only JWS signing simulation for payments (no production equivalent)
+    boc_sign_url: str = (
+        "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/jwssignverifyapi/sign"
+    )
     boc_client_id: str = ""
     boc_client_secret: str = ""
     boc_redirect_uri: str = "http://localhost:3000/callback/boc"

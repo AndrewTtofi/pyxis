@@ -1,0 +1,4 @@
+{
+  "100000000001": { "available_cents": 1250000, "current_cents": 1275000, "currency": "EUR" },
+  "100000000002": { "available_cents": 500000, "current_cents": 500000, "currency": "EUR" }
+}
