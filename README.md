@@ -20,7 +20,7 @@ docker compose up --build
 
 ## Native dev (faster reloads)
 
-Prereqs: Docker, Node 24+, pnpm, [uv](https://docs.astral.sh/uv/) (`brew install uv`).
+Prereqs: Docker, Node 26+, pnpm, [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 
 ```bash
 docker compose up -d db                       # Postgres on :5432
