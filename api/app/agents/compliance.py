@@ -6,7 +6,7 @@ from datetime import date
 from typing import Any
 
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
-from app.agents.text import day, eur
+from app.agents.text import day, eur, pct
 
 
 class ComplianceAgent(Agent):
@@ -29,13 +29,13 @@ class ComplianceAgent(Agent):
                 title_el=f"Δέσμευση {eur(amount, 'el')} για ΦΠΑ έως {day(due, 'el')}",
                 rationale=(
                     f"Your {vat['period']} VAT return and payment are due in {days_left} days. "
-                    f"The estimate uses your effective rate over the last quarters ({rate:.1f}%) on "
+                    f"The estimate uses your effective rate over the last quarters ({pct(rate)}) on "
                     f"{eur(vat['revenue_cents'])} of sales this quarter. Tameio will remind you a week before."
                 ),
                 rationale_el=(
                     f"Η δήλωση και η πληρωμή ΦΠΑ για το {vat['period']} λήγουν σε {days_left} μέρες. "
                     f"Η εκτίμηση βασίζεται στον πραγματικό σας συντελεστή των τελευταίων τριμήνων "
-                    f"({rate:.1f}%) επί πωλήσεων {eur(vat['revenue_cents'], 'el')} αυτό το τρίμηνο. "
+                    f"({pct(rate, 'el')}) επί πωλήσεων {eur(vat['revenue_cents'], 'el')} αυτό το τρίμηνο. "
                     f"Το Tameio θα σας το θυμίσει μία εβδομάδα πριν."
                 ),
                 payload={**vat, "days_left": days_left},

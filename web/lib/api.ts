@@ -96,3 +96,20 @@ export type ForecastSummary = {
   vat: { period: string; due: string; amount_cents: number; effective_rate: number } | null;
 };
 export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[] };
+
+export type Proposal = {
+  id: number;
+  agent: "collections" | "payments" | "compliance" | "financing";
+  kind: string;
+  status: "proposed" | "approved" | "executed" | "rejected" | "failed";
+  title: string;
+  title_el: string;
+  rationale: string;
+  rationale_el: string;
+  impact_cents: number;
+  payload: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  result: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  created_at: string;
+  decided_at: string | null;
+  executed_at: string | null;
+};

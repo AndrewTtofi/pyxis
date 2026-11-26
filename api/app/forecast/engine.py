@@ -24,6 +24,7 @@ import warnings
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from functools import lru_cache
 
 from app.integrations.bank.base import Transaction
 from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus
@@ -139,6 +140,18 @@ def forecast_card_sales(history: list[Transaction], start: date, days: int) -> l
         if categorise(tx) == "card_sales":
             # Settlements arrive the day after the sale; model the sale day.
             by_day[tx.posting_date - timedelta(days=1)] += tx.amount_cents
+    # The revenue model doesn't depend on the plan, so agents simulating many plans reuse it.
+    return list(_card_sales_cached(tuple(sorted(by_day.items())), start, days))
+
+
+@lru_cache(maxsize=32)
+def _card_sales_cached(
+    series_items: tuple[tuple[date, int], ...], start: date, days: int
+) -> tuple[int, ...]:
+    return tuple(_fit_card_sales(dict(series_items), start, days))
+
+
+def _fit_card_sales(by_day: dict[date, int], start: date, days: int) -> list[int]:
     if not by_day:
         return [0] * days
     first, last = min(by_day), max(by_day)
@@ -460,8 +473,7 @@ def build_forecast(
     events += thirteenth_salary(recurring, start, end)
     rec_events, at_risk = receivable_events(invoices, start, end, adj)
     events += rec_events
-    for e in rec_events:
-        revenue_by_day[e.date] = revenue_by_day.get(e.date, 0) + e.amount_cents
+    # Receipts for already-issued invoices are not new sales, so they stay out of the VAT base.
     events += bill_events(bills, start, end, adj)
     vat_events, vat_info = estimate_vat(history, revenue_by_day, vat_calendar, start, end)
     events += vat_events

@@ -44,15 +44,12 @@ class FinancingAgent(Agent):
                 rationale=(
                     f"Even with your plan you'd be {eur(f.gap_cents)} short on {day(f.lowest_date)}. "
                     f"A {eur(amount)} working-capital loan paid out on {day(payout)} keeps your account "
-                    f"positive. Indicative terms: {TERM_MONTHS} months at {APR * 100:.1f}% APR, about "
-                    f"{eur(monthly)} a month."
+                    f"positive."
                 ),
                 rationale_el=(
                     f"Ακόμη και με το πλάνο σας θα λείπουν {eur(f.gap_cents, 'el')} στις "
                     f"{day(f.lowest_date, 'el')}. Ένα δάνειο κεφαλαίου κίνησης {eur(amount, 'el')} "
-                    f"με εκταμίευση στις {day(payout, 'el')} κρατά τον λογαριασμό σας θετικό. "
-                    f"Ενδεικτικοί όροι: {TERM_MONTHS} μήνες με {APR * 100:.1f}% ετήσιο επιτόκιο, "
-                    f"περίπου {eur(monthly, 'el')} τον μήνα."
+                    f"με εκταμίευση στις {day(payout, 'el')} κρατά τον λογαριασμό σας θετικό."
                 ),
                 payload={
                     "amount_cents": amount,

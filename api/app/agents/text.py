@@ -36,10 +36,16 @@ MONTHS_EL = [
 def eur(cents: int, lang: str = "en") -> str:
     value = abs(cents) / 100
     whole = f"{value:,.0f}" if value >= 100 or value == int(value) else f"{value:,.2f}"
+    sign = "-" if cents < 0 else ""
     if lang == "el":
         whole = whole.replace(",", "X").replace(".", ",").replace("X", ".")
-    sign = "-" if cents < 0 else ""
+        return f"{sign}{whole} €"
     return f"{sign}€{whole}"
+
+
+def pct(value: float, lang: str = "en") -> str:
+    text = f"{value:.1f}%"
+    return text.replace(".", ",") if lang == "el" else text
 
 
 def day(d: date, lang: str = "en") -> str:

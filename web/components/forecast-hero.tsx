@@ -51,7 +51,9 @@ export function ForecastHero({
         )}
       </h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-        {short
+        {short && planHelped
+          ? t("forecast.shortAfterPlan", { before: money(s.baseline_gap_cents) })
+          : short
           ? t("forecast.shortSub", { date: longDate(s.first_negative_date ?? s.lowest_date) })
           : planHelped
             ? t("forecast.closedSub", { amount: money(s.baseline_gap_cents) })

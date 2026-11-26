@@ -9,11 +9,11 @@ import { useApi } from "@/lib/use-api";
 
 /** Styled as a till receipt: the trust layer made visible. */
 export function AuditPanel({ refreshKey = 0 }: { refreshKey?: number }) {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
   const { data, error, loading, refresh } = useApi<AuditEntry[]>(`/audit?limit=30&k=${refreshKey}`);
 
   const actorLabel = (actor: string) =>
-    actor === "user" ? t("audit.actor.user") : actor === "system" ? t("audit.actor.system") : actor.replace("agent:", "");
+    actor === "user" ? t("audit.actor.user") : actor === "system" ? t("audit.actor.system") : t(`plan.agent.${actor.replace("agent:", "")}` as "plan.agent.collections");
 
   return (
     <Section title={t("audit.title")} subtitle={t("audit.subtitle")}>
@@ -27,7 +27,9 @@ export function AuditPanel({ refreshKey = 0 }: { refreshKey?: number }) {
               <span className="w-24 shrink-0 text-xs text-muted-foreground">{formatDateTime(e.created_at, locale)}</span>
               <span className="min-w-0 flex-1 text-ink">
                 <span className="font-medium">{actorLabel(e.actor)}</span>{" "}
-                <span className="break-words">{e.summary}</span>
+                <span className="break-words">
+                  {lang === "el" && typeof e.details?.summary_el === "string" ? e.details.summary_el : e.summary}
+                </span>
               </span>
             </li>
           ))}
