@@ -1,0 +1,46 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# The single .env lives at the repo root; api/.env is also accepted.
+_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(_ROOT / ".env", _ROOT / "api" / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    mock_mode: bool = True
+    database_url: str = "postgresql+psycopg://app:app@localhost:5432/app"
+    cors_origins: str = "http://localhost:3000"
+
+    # Bank of Cyprus sandbox
+    boc_api_base_url: str = ""  # set from the developer portal docs
+    boc_client_id: str = ""
+    boc_client_secret: str = ""
+    boc_redirect_uri: str = "http://localhost:3000/callback/boc"
+
+    # Jinius
+    jinius_api_base_url: str = ""
+    jinius_api_key: str = ""
+
+    # LLM
+    llm_provider: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
+    watsonx_api_key: str = ""
+    watsonx_project_id: str = ""
+    watsonx_url: str = ""
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
