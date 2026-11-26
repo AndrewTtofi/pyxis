@@ -9,7 +9,7 @@ name: app-prod
 
 services:
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     ports:
       - "80:80"
@@ -17,8 +17,13 @@ services:
       - "443:443/udp"
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      DEMO_AUTH: ${DEMO_AUTH:-off}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/auth-off.caddy:/etc/caddy/auth-off.caddy:ro
+      - ./caddy/auth-on.caddy:/etc/caddy/auth-on.caddy:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
@@ -26,7 +31,7 @@ services:
       - web
 
   db:
-    image: postgres:19-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: app

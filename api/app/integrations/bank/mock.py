@@ -41,14 +41,14 @@ class MockBankClient(BankClient):
         return f"{redirect_uri}?{urlencode({'code': MOCK_AUTH_CODE, **params})}"
 
     # --- Consent ------------------------------------------------------------
-    async def create_consent(self, redirect_uri: str) -> ConsentRequest:
+    async def create_consent(self, redirect_uri: str, state: str = "") -> ConsentRequest:
         sub_id = f"mock-sub-{uuid4().hex[:8]}"
         self._consents[sub_id] = Consent(
             subscription_id=sub_id, status=ConsentStatus.PENDING, account_ids=[]
         )
         return ConsentRequest(
             subscription_id=sub_id,
-            authorize_url=self._callback(redirect_uri, subscription_id=sub_id),
+            authorize_url=self._callback(redirect_uri, subscription_id=sub_id, state=state),
         )
 
     async def complete_consent(self, subscription_id: str, auth_code: str) -> Consent:

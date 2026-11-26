@@ -75,5 +75,5 @@ Sector only changes the seasonality prior and the footfall elasticity. Everythin
 from the business's own transactions.
 
 **GDPR / PSD2?**
-Read-only AIS consent with expiry (180 days) and one-click revoke; no bank tokens stored; data
-minimisation (only the operating account is forecast). See `docs/security.md`.
+PSD2 consent with expiry (180 days), a capped payment scope (payments only after the owner approves)
+and one-click revoke; no bank tokens stored; data minimisation (only the operating account is forecast). See `docs/security.md`.

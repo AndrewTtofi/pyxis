@@ -3,10 +3,11 @@ approve -> execute -> audit. Single-tenant, synchronous: simple and demo-safe.""
 
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app import audit
@@ -18,6 +19,7 @@ from app.agents.payments import PaymentsAgent
 from app.config import get_settings
 from app.forecast import service
 from app.integrations.bank.base import BankClient
+from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.jinius.base import JiniusClient
 from app.models import PlanAdjustment, Proposal, utcnow
 
@@ -26,6 +28,16 @@ AGENTS: dict[str, Agent] = {
 }
 ACTION_AGENTS = ("collections", "payments", "compliance")
 OPEN = ("proposed", "approved", "executed")
+
+
+log = logging.getLogger(__name__)
+
+
+def public_error(e: Exception) -> str:
+    """What the owner (and the audit log) sees; bank URLs and response bodies stay in server logs."""
+    if isinstance(e, BankApiError):
+        return f"Bank of Cyprus rejected the request (HTTP {e.status})"
+    return "Something went wrong while carrying this out"
 
 
 class ProposalError(Exception):
@@ -116,7 +128,9 @@ async def run_agents(
     for name in ACTION_AGENTS:
         for draft in AGENTS[name].propose(ctx):
             prev = existing.get(draft.dedupe_key)
-            if prev and prev.status in OPEN + ("rejected",):
+            # Failed proposals are not re-proposed automatically: a payment that failed may still
+            # have reached the bank, so it needs a manual status check first.
+            if prev and prev.status in OPEN + ("rejected", "failed"):
                 continue
             existing[draft.dedupe_key] = _store(db, draft, simulate_impact(ctx, draft.adjustments))
 
@@ -155,10 +169,17 @@ async def approve(
     p = db.get(Proposal, proposal_id)
     if p is None:
         raise ProposalError(404, "Proposal not found")
-    if p.status != "proposed":
+    # Atomic transition: two concurrent approvals can't both execute.
+    claimed = db.execute(
+        update(Proposal)
+        .where(Proposal.id == proposal_id, Proposal.status == "proposed")
+        .values(status="approved", decided_at=utcnow())
+    ).rowcount
+    if claimed != 1:
+        db.rollback()
+        db.refresh(p)
         raise ProposalError(409, f"Proposal is already {p.status}")
-
-    p.status, p.decided_at = "approved", utcnow()
+    db.refresh(p)
     audit.record(
         db,
         actor="user",
@@ -174,7 +195,9 @@ async def approve(
     try:
         result = await AGENTS[p.agent].execute(ctx, p.kind, p.payload)
     except Exception as e:  # noqa: BLE001 - any failure is recorded and shown to the owner
-        p.status, p.result = "failed", {"error": str(e)[:500]}
+        log.exception("Executing proposal %s failed", p.id)
+        message = public_error(e)
+        p.status, p.result = "failed", {"error": message}
         audit.record(
             db,
             actor=f"agent:{p.agent}",
@@ -183,7 +206,7 @@ async def approve(
             entity_id=str(p.id),
             summary=f"Failed: {p.title}",
             summary_el=f"Απέτυχε: {p.title_el}",
-            details={"error": str(e)[:500]},
+            details={"error": message},
         )
         db.commit()
         return p
@@ -220,9 +243,16 @@ def reject(db: Session, proposal_id: int) -> Proposal:
     p = db.get(Proposal, proposal_id)
     if p is None:
         raise ProposalError(404, "Proposal not found")
-    if p.status != "proposed":
+    claimed = db.execute(
+        update(Proposal)
+        .where(Proposal.id == proposal_id, Proposal.status == "proposed")
+        .values(status="rejected", decided_at=utcnow())
+    ).rowcount
+    if claimed != 1:
+        db.rollback()
+        db.refresh(p)
         raise ProposalError(409, f"Proposal is already {p.status}")
-    p.status, p.decided_at = "rejected", utcnow()
+    db.refresh(p)
     audit.record(
         db,
         actor="user",

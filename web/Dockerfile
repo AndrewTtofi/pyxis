@@ -1,7 +1,7 @@
 # Used by docker-compose locally and by deploy/compose.prod.yml in production.
-FROM node:26-alpine AS base
+FROM node:26.13.1-alpine AS base
 # Node 25+ no longer bundles corepack; it reads the pnpm version from package.json
-RUN npm install -g corepack@latest && corepack enable
+RUN npm install -g corepack@0.36.0 && corepack enable
 WORKDIR /app
 
 FROM base AS deps
@@ -15,7 +15,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
 
-FROM node:26-alpine AS run
+FROM node:26.13.1-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build /app/.next/standalone ./

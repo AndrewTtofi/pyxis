@@ -5,7 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import delete
+from sqlalchemy import delete, text
 from sqlalchemy.orm import Session
 
 from app import audit
@@ -99,6 +99,7 @@ def reset_demo(db: DbDep) -> dict[str, str]:
     """Wipe connections, proposals, plan and audit so the demo can start again (MOCK_MODE only)."""
     if not get_settings().mock_mode:
         raise HTTPException(status_code=403, detail="Reset is only available with demo data")
+    db.execute(text("SET LOCAL tameio.allow_audit_delete = 'on'"))
     for model in (PlanAdjustment, Proposal, BankConnection, AuditLog):
         db.execute(delete(model))
     audit.record(

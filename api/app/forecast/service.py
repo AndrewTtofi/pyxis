@@ -83,6 +83,8 @@ def apply_adjustment(
         adj.extra.append(
             (on_date, amount, label or "Bank of Cyprus working-capital loan", "financing")
         )
+    elif kind == "bill_paid" and ref_id:
+        adj.paid_bills.add(ref_id)
     elif kind == "revenue_uplift" and on_date:
         adj.revenue_uplift[on_date] = 1 + amount / 10_000  # amount in basis points
     return adj
@@ -95,6 +97,7 @@ def copy_adjustments(adj: Adjustments) -> Adjustments:
         collections=dict(adj.collections),
         extra=list(adj.extra),
         revenue_uplift=dict(adj.revenue_uplift),
+        paid_bills=set(adj.paid_bills),
     )
 
 

@@ -37,8 +37,10 @@ class PaymentsAgent(Agent):
         best: tuple[int, int, object] | None = None  # (improvement, shift, bill)
         for bill in ctx.inputs.bills:
             current = ctx.adjustments.bill_dates.get(bill.bill_id, bill.due_date)
-            if bill.bill_id in ctx.adjustments.bill_dates or not (
-                window_start <= current <= f.lowest_date + timedelta(days=3)
+            if (
+                bill.bill_id in ctx.adjustments.bill_dates
+                or bill.bill_id in ctx.adjustments.paid_bills
+                or not (window_start <= current <= f.lowest_date + timedelta(days=3))
             ):
                 continue
             room = min((bill.latest_date - current).days, MAX_SHIFT_DAYS)
@@ -90,6 +92,7 @@ class PaymentsAgent(Agent):
             b
             for b in ctx.inputs.bills
             if today <= ctx.adjustments.bill_dates.get(b.bill_id, b.due_date) <= horizon
+            and b.bill_id not in ctx.adjustments.paid_bills
         ]
         if not due:
             return None
@@ -117,6 +120,10 @@ class PaymentsAgent(Agent):
                 f"{eur(low, 'el')}, οπότε καμία πληρωμή δεν αποτυγχάνει και κανένας "
                 f"προμηθευτής δεν πληρώνεται καθυστερημένα."
             ),
+            # Each bill is marked paid once the batch is submitted, so it can never be paid twice.
+            adjustments=[
+                AdjustmentSpec("bill_paid", b.bill_id, b.due_date, 0, b.supplier_name) for b in due
+            ],
             payload={
                 "debtor_account_id": ctx.inputs.account.account_id,
                 "total_cents": total,

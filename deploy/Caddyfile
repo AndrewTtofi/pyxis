@@ -1,7 +1,22 @@
 # Caddy gets and renews a Let's Encrypt certificate for {$DOMAIN} automatically.
 # DOMAIN can be a real domain (A record -> the VM's static IP) or <ip-with-dashes>.sslip.io.
+#
+# Access control for a public demo URL: set DEMO_AUTH=on plus BASIC_AUTH_USER and
+# BASIC_AUTH_HASH (from `docker run --rm caddy:2.11.9-alpine caddy hash-password`) in .env.
 {$DOMAIN} {
 	encode zstd gzip
+
+	import /etc/caddy/auth-{$DEMO_AUTH:off}.caddy
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
 
 	handle_path /api/* {
 		reverse_proxy api:8000

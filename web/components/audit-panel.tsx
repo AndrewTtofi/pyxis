@@ -21,12 +21,12 @@ export function AuditPanel({ refreshKey = 0 }: { refreshKey?: number }) {
       {loading && !data && <Skeleton className="h-40" />}
       {data && data.length === 0 && <p className="text-sm text-muted-foreground">{t("audit.empty")}</p>}
       {data && data.length > 0 && (
-        <ol className="receipt max-h-96 overflow-y-auto rounded-sm bg-card px-4 py-3 text-sm shadow-[0_1px_0_var(--border)]">
+        <ol tabIndex={0} aria-label={t("audit.title")} className="receipt max-h-96 overflow-y-auto rounded-sm bg-card px-4 py-3 text-sm shadow-[0_1px_0_var(--border)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           {data.map((e) => (
             <li key={e.id} className="flex gap-3 border-b border-dashed border-border py-2 last:border-b-0">
               <span className="w-24 shrink-0 text-xs text-muted-foreground">{formatDateTime(e.created_at, locale)}</span>
               <span className="min-w-0 flex-1 text-ink">
-                <span className="font-medium">{actorLabel(e.actor)}</span>{" "}
+                <span className="block text-xs font-medium text-muted-foreground">{actorLabel(e.actor)}</span>
                 <span className="break-words">
                   {lang === "el" && typeof e.details?.summary_el === "string" ? e.details.summary_el : e.summary}
                 </span>

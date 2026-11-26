@@ -101,8 +101,8 @@ const slides: Slide[] = [
         <H>An agent that moves money has to earn trust</H>
         <ul className="mt-10 max-w-4xl space-y-5 text-lg sm:text-2xl">
           <li><b>Proposals, not actions.</b> Every agent action waits for the owner&rsquo;s tap.</li>
-          <li><b>Append-only audit log.</b> Who did what, when, in English and Greek.</li>
-          <li><b>Read-only, revocable consent.</b> PSD2 subscription; disconnect in one click.</li>
+          <li><b>Append-only audit log.</b> Enforced by the database. Who did what, when, in English and Greek.</li>
+          <li><b>Revocable, capped consent.</b> PSD2 subscription; payments only after a tap; disconnect in one click.</li>
           <li><b>No bank tokens stored.</b> Secrets only in the server environment; HTTPS everywhere.</li>
           <li><b>Explainable numbers.</b> Every forecast event has a source the owner can inspect.</li>
         </ul>

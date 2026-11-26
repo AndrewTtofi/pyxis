@@ -22,7 +22,7 @@ export function SignalStrip({ signals }: { signals: Signal[] }) {
           <li
             key={s.id}
             className={cn(
-              "rounded-full px-3 py-1 text-sm",
+              "rounded-md px-3 py-1 text-sm",
               s.uplift >= 0 ? "bg-accent text-verdigris-deep" : "bg-carob-soft text-[#7a520c]",
             )}
           >

@@ -1,0 +1,4 @@
+# Password-protect the whole site (web and API) during the demo period.
+basic_auth {
+	{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+}

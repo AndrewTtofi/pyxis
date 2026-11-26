@@ -1,10 +1,11 @@
 """Bank connection (consent) and account data endpoints."""
 
-from datetime import date, timedelta
+import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -28,8 +29,9 @@ class ConnectResponse(BaseModel):
 
 
 class CallbackRequest(BaseModel):
-    code: str
-    subscription_id: str | None = None
+    code: str = Field(min_length=1, max_length=2048)
+    subscription_id: str | None = Field(default=None, max_length=128)
+    state: str | None = Field(default=None, max_length=128)
 
 
 class ConnectionOut(BaseModel):
@@ -62,11 +64,16 @@ def _bank_error(e: BankApiError) -> HTTPException:
 
 @router.post("/connect", response_model=ConnectResponse)
 async def connect(db: DbDep, bank: BankDep) -> ConnectResponse:
+    state = secrets.token_urlsafe(24)
     try:
-        req = await bank.create_consent(get_settings().boc_redirect_uri)
+        req = await bank.create_consent(get_settings().boc_redirect_uri, state)
     except BankApiError as e:
         raise _bank_error(e) from e
-    db.add(BankConnection(subscription_id=req.subscription_id, status=ConsentStatus.PENDING))
+    db.add(
+        BankConnection(
+            subscription_id=req.subscription_id, status=ConsentStatus.PENDING, oauth_state=state
+        )
+    )
     audit.record(
         db,
         actor="user",
@@ -82,22 +89,14 @@ async def connect(db: DbDep, bank: BankDep) -> ConnectResponse:
 
 @router.post("/callback", response_model=ConnectionOut)
 async def callback(body: CallbackRequest, db: DbDep, bank: BankDep) -> ConnectionOut:
-    conn = None
-    if body.subscription_id:
-        conn = db.scalars(
-            select(BankConnection)
-            .where(BankConnection.subscription_id == body.subscription_id)
-            .order_by(BankConnection.id.desc())
-        ).first()
-    conn = conn or latest_connection(db)
-    if conn is None:
-        raise HTTPException(status_code=404, detail="No pending bank connection")
+    conn = _pending_for_callback(db, body)
     try:
         consent = await bank.complete_consent(conn.subscription_id, body.code)
     except BankApiError as e:
         raise _bank_error(e) from e
     conn.status = consent.status
     conn.account_ids = consent.account_ids
+    conn.oauth_state = None
     audit.record(
         db,
         actor="user",
@@ -110,6 +109,43 @@ async def callback(body: CallbackRequest, db: DbDep, bank: BankDep) -> Connectio
     )
     db.commit()
     return _connection_out(conn)
+
+
+PENDING_TTL = timedelta(minutes=15)
+
+
+def _pending_for_callback(db: Session, body: CallbackRequest) -> BankConnection:
+    """Match the bank's redirect to the consent we started (OAuth `state`, CSRF protection).
+
+    If the bank doesn't echo `state` back, only a single recent pending consent is accepted.
+    """
+    pending = db.scalars(
+        select(BankConnection)
+        .where(BankConnection.status == ConsentStatus.PENDING)
+        .order_by(BankConnection.id.desc())
+    ).all()
+    fresh = [c for c in pending if datetime.now(UTC) - _aware(c.created_at) < PENDING_TTL]
+    if body.state:
+        match = next(
+            (
+                c
+                for c in fresh
+                if c.oauth_state and secrets.compare_digest(c.oauth_state, body.state)
+            ),
+            None,
+        )
+        if match is None:
+            raise HTTPException(status_code=400, detail="Unknown or expired consent request")
+        return match
+    if body.subscription_id:
+        fresh = [c for c in fresh if c.subscription_id == body.subscription_id]
+    if len(fresh) != 1:
+        raise HTTPException(status_code=400, detail="Unknown or expired consent request")
+    return fresh[0]
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 @router.get("/status", response_model=ConnectionOut)
@@ -162,7 +198,9 @@ async def transactions(
     limit: Annotated[int | None, Query(ge=1, le=5000)] = None,
 ) -> list[Transaction]:
     conn = active_connection(db)
-    end = date.today()
+    if account_id and account_id not in (conn.account_ids or []):
+        raise HTTPException(status_code=404, detail="Unknown account")
+    end = get_settings().today()
     start = end - timedelta(days=days)
     try:
         ids = (

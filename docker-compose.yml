@@ -3,13 +3,13 @@
 #   docker compose up -d db          -> just Postgres, run api/web natively
 services:
   db:
-    image: postgres:19-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
@@ -27,7 +27,7 @@ services:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
       CORS_ORIGINS: http://localhost:3000
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -39,7 +39,7 @@ services:
         # Baked in at build time; the browser calls the API on the host port.
         NEXT_PUBLIC_API_URL: http://localhost:8000
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - api
 

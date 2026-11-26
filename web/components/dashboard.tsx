@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { AccountsPanel } from "@/components/accounts-panel";
+import { AppFooter } from "@/components/app-footer";
 import { AppHeader } from "@/components/app-header";
 import { AuditPanel } from "@/components/audit-panel";
 import { ConnectPanel } from "@/components/connect-panel";
@@ -82,6 +83,23 @@ export function Dashboard() {
     [afterChange],
   );
 
+  const disconnect = useCallback(async () => {
+    try {
+      await api.delete("/bank/connection");
+    } catch (e) {
+      setPlanError(e as Error);
+    }
+    setProposals(undefined);
+    await status.refresh();
+  }, [status]);
+
+  const resetDemo = useCallback(async () => {
+    await api.post("/demo/reset");
+    setProposals(undefined);
+    await status.refresh();
+    window.scrollTo({ top: 0 });
+  }, [status]);
+
   const offer = proposals?.find((p) => p.agent === "financing" && (p.status === "proposed" || p.status === "executed"));
 
   return (
@@ -116,13 +134,14 @@ export function Dashboard() {
                 <TransactionsPanel />
               </div>
               <div className="flex min-w-0 flex-col gap-12">
-                <AccountsPanel />
+                <AccountsPanel onDisconnect={disconnect} />
                 <AuditPanel refreshKey={auditKey} />
               </div>
             </div>
           </>
         )}
       </main>
+      <AppFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
     </>
   );
 }

@@ -24,7 +24,11 @@ export function BocCallback() {
       return;
     }
     api
-      .post("/bank/callback", { code, subscription_id: params.get("subscription_id") })
+      .post("/bank/callback", {
+        code,
+        subscription_id: params.get("subscription_id"),
+        state: params.get("state") || null,
+      })
       .then(() => router.replace("/"))
       .catch((e: Error) => setError(t("callback.failed", { reason: e.message })));
   }, [params, router, t]);

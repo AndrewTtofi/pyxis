@@ -87,6 +87,7 @@ class Adjustments:
         default_factory=list
     )  # (date, cents, label, cat)
     revenue_uplift: dict[date, float] = field(default_factory=dict)  # day -> multiplier
+    paid_bills: set[str] = field(default_factory=set)  # submitted to the bank; never pay twice
 
 
 @dataclass

@@ -41,6 +41,7 @@ Base.metadata.create_all(engine)
 @pytest.fixture(autouse=True)
 def _clean_state():
     with engine.begin() as conn:
+        conn.execute(text("SET LOCAL tameio.allow_audit_delete = 'on'"))
         for table in reversed(Base.metadata.sorted_tables):
             conn.execute(table.delete())
     factory.get_bank_client.cache_clear()

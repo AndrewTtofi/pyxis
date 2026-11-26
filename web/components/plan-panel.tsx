@@ -59,7 +59,7 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
           {pending.length > 0 ? (
             <button
               type="button"
-              className="text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+              className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
               onClick={() => setShowHistory((v) => !v)}
               aria-expanded={showHistory}
             >
@@ -118,7 +118,7 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
         <div className="mt-3">
           <button
             type="button"
-            className="text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
             onClick={() => setPreview((v) => !v)}
             aria-expanded={preview}
           >

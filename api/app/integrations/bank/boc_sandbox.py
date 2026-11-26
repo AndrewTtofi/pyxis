@@ -170,7 +170,7 @@ class BocSandboxClient(BankClient):
         return f"{self.base_url}/oauth2/authorize?{urlencode(query)}"
 
     # --- Consent ------------------------------------------------------------------
-    async def create_consent(self, redirect_uri: str) -> ConsentRequest:
+    async def create_consent(self, redirect_uri: str, state: str = "") -> ConsentRequest:
         body = {
             "accounts": {
                 "transactionHistory": True,
@@ -178,7 +178,8 @@ class BocSandboxClient(BankClient):
                 "details": True,
                 "checkFundsAvailability": True,
             },
-            "payments": {"limit": 99999999, "currency": "EUR", "amount": 999999999},
+            # Payments the owner approves in Tameio (supplier runs); capped, not open-ended.
+            "payments": {"limit": 100, "currency": "EUR", "amount": 50000},
         }
         data = await self._request(
             "POST",
@@ -190,7 +191,9 @@ class BocSandboxClient(BankClient):
         sub_id = str(p.get_ci(p.first(data), "subscriptionId"))
         return ConsentRequest(
             subscription_id=sub_id,
-            authorize_url=self._authorize_url(redirect_uri, subscriptionid=sub_id),
+            authorize_url=self._authorize_url(
+                redirect_uri, subscriptionid=sub_id, **({"state": state} if state else {})
+            ),
         )
 
     async def _get_subscription_raw(self, subscription_id: str) -> dict[str, Any]:

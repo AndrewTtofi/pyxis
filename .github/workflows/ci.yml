@@ -41,7 +41,7 @@ jobs:
         working-directory: api
     services:
       postgres:
-        image: postgres:19-alpine
+        image: postgres:19.0-alpine
         env:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: app
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:19-alpine
+        image: postgres:19.0-alpine
         env:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: app

@@ -6,7 +6,19 @@ Single-tenant for the hackathon: one business per deployment.
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    DDL,
+    JSON,
+    BigInteger,
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    event,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -25,6 +37,8 @@ class BankConnection(Base):
     provider: Mapped[str] = mapped_column(String(32), default="boc")
     subscription_id: Mapped[str] = mapped_column(String(128), index=True)
     status: Mapped[str] = mapped_column(String(32))  # ConsentStatus values
+    # OAuth `state` for the consent redirect (CSRF protection); cleared once used.
+    oauth_state: Mapped[str | None] = mapped_column(String(64), nullable=True)
     account_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
@@ -89,3 +103,25 @@ class PlanAdjustment(Base):
     proposal_id: Mapped[int | None] = mapped_column(ForeignKey("proposals.id"), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# The audit log is append-only at the database level. Only the demo reset may delete, by setting
+# the session flag `tameio.allow_audit_delete = 'on'` inside its transaction.
+AUDIT_APPEND_ONLY_SQL = """
+CREATE OR REPLACE FUNCTION audit_log_append_only() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' AND current_setting('tameio.allow_audit_delete', true) = 'on' THEN
+    RETURN OLD;
+  END IF;
+  RAISE EXCEPTION 'audit_log is append-only';
+END;
+$$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS audit_log_append_only ON audit_log;
+CREATE TRIGGER audit_log_append_only BEFORE UPDATE OR DELETE ON audit_log
+  FOR EACH ROW EXECUTE FUNCTION audit_log_append_only();
+"""
+event.listen(
+    AuditLog.__table__,
+    "after_create",
+    DDL(AUDIT_APPEND_ONLY_SQL).execute_if(dialect="postgresql"),
+)

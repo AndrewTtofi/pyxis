@@ -11,7 +11,7 @@ export const en = {
     "Connect your Bank of Cyprus account and Jinius. Tameio reads your transactions and invoices, spots a cash shortfall weeks early, and proposes how to close it. Nothing moves without your approval.",
   "connect.bank": "Connect Bank of Cyprus",
   "connect.connecting": "Opening Bank of Cyprus…",
-  "connect.consentNote": "Read-only access to balances and transactions. You can revoke it at any time.",
+  "connect.consentNote": "Tameio reads balances and transactions, and can only send a payment after you approve it. You can revoke access at any time.",
   "connect.failed": "Bank of Cyprus didn't respond. Try again, or switch on demo data.",
 
   "callback.working": "Finishing your Bank of Cyprus connection…",
@@ -97,7 +97,12 @@ export const en = {
   "connect.jiniusKey": "Connected with your Jinius API key",
   "connect.jiniusMissing": "Add your Jinius API key to import invoices",
   "connect.bankRow": "Bank of Cyprus",
-  "connect.bankRowBody": "Balances and transactions, read-only, through Open Banking (PSD2)",
+  "connect.bankRowBody": "Balances, transactions and payments you approve, through Open Banking (PSD2)",
+  "footer.reset": "Reset demo",
+  "footer.resetConfirm": "Start the demo again from the beginning? This clears the plan and the activity log.",
+  "footer.pitch": "Pitch deck",
+  "footer.licence": "Open source under CC BY-SA 4.0",
+  "settings.disconnected": "Bank of Cyprus disconnected.",
   "error.load": "Couldn't load this section: {reason}",
   "error.retry": "Try again",
 };

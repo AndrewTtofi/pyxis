@@ -101,7 +101,7 @@ export function ForecastHero({
           <button
             type="button"
             onClick={() => setTable((v) => !v)}
-            className="font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
             aria-expanded={table}
           >
             {table ? t("forecast.hideTable") : t("forecast.showTable")}
@@ -135,13 +135,23 @@ function ForecastTable({ forecast }: { forecast: Forecast }) {
   const { t, locale } = useI18n();
   const balanceOn = new Map(forecast.points.map((p) => [p.date, p.balance_cents]));
   return (
-    <div className="mt-3 max-h-80 overflow-auto border-t border-border px-2">
-      <table className="w-full text-left text-sm">
+    <div
+      tabIndex={0}
+      aria-label={t("forecast.chartLabel")}
+      className="mt-3 max-h-80 overflow-auto border-t border-border px-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-2"
+    >
+      <table className="w-full table-fixed text-left text-xs sm:text-sm">
+        <colgroup>
+          <col className="w-14 sm:w-20" />
+          <col />
+          <col className="w-[4.75rem] sm:w-24" />
+          <col className="w-[4.75rem] sm:w-24" />
+        </colgroup>
         <thead className="sticky top-0 bg-card text-muted-foreground">
           <tr>
-            <th className="py-2 pr-3 font-medium">{t("forecast.colDate")}</th>
-            <th className="py-2 pr-3 font-medium">{t("forecast.colWhat")}</th>
-            <th className="py-2 pr-3 text-right font-medium">€</th>
+            <th className="py-2 pr-2 font-medium sm:pr-3">{t("forecast.colDate")}</th>
+            <th className="py-2 pr-2 font-medium sm:pr-3">{t("forecast.colWhat")}</th>
+            <th className="py-2 pr-2 text-right font-medium sm:pr-3">€</th>
             <th className="py-2 text-right font-medium">{t("forecast.colBalance")}</th>
           </tr>
         </thead>
@@ -150,9 +160,9 @@ function ForecastTable({ forecast }: { forecast: Forecast }) {
             const bal = balanceOn.get(e.date) ?? 0;
             return (
               <tr key={i} className="border-t border-border">
-                <td className="py-1.5 pr-3 whitespace-nowrap">{formatDate(e.date, locale)}</td>
-                <td className="py-1.5 pr-3">{e.label}</td>
-                <td className="py-1.5 pr-3 text-right whitespace-nowrap">{formatMoney(e.amount_cents, locale, { sign: true })}</td>
+                <td className="py-1.5 pr-2 whitespace-nowrap sm:pr-3">{formatDate(e.date, locale)}</td>
+                <td className="py-1.5 pr-2 break-words sm:pr-3">{e.label}</td>
+                <td className="py-1.5 pr-2 text-right whitespace-nowrap sm:pr-3">{formatMoney(e.amount_cents, locale, { sign: true })}</td>
                 <td className={cn("py-1.5 text-right whitespace-nowrap", bal < 0 && "text-shortfall")}>
                   {formatMoney(bal, locale)}
                 </td>

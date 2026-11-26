@@ -22,7 +22,7 @@ Built for **BoC Fintech Hackathon 7.0** (Nicosia, 27–29 Nov 2026).
 | 3 | **Autopilot agents** | *Collections* (bilingual reminders + JCC pay link), *Payments* (reschedule within terms + B2B bulk payment run), *Compliance* (VAT reserve) |
 | 4 | **Just-in-time financing** | When a gap remains: "Bank of Cyprus can cover €1,500 before 17 February. Apply in one tap" |
 | 5 | **Smart Nicosia signal** | City footfall (e.g. Christmas market week) adjusts expected sales |
-| | **Trust layer** | Proposals need approval; append-only audit log; read-only, revocable consent; no bank tokens stored |
+| | **Trust layer** | Proposals need approval; append-only audit log (enforced in Postgres); revocable, capped consent; no bank tokens stored |
 
 Everything is available in **English and Greek**.
 

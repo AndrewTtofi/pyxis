@@ -7,12 +7,25 @@ import { formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-export function AccountsPanel() {
+export function AccountsPanel({ onDisconnect }: { onDisconnect?: () => void }) {
   const { t, locale } = useI18n();
   const { data, error, loading, refresh } = useApi<AccountWithBalance[]>("/bank/accounts");
 
   return (
-    <Section title={t("accounts.title")}>
+    <Section
+      title={t("accounts.title")}
+      action={
+        onDisconnect ? (
+          <button
+            type="button"
+            onClick={() => window.confirm(t("settings.revokeConfirm")) && onDisconnect()}
+            className="inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground underline-offset-2 hover:text-ink hover:underline"
+          >
+            {t("settings.revoke")}
+          </button>
+        ) : undefined
+      }
+    >
       {error && <LoadError error={error} onRetry={refresh} />}
       {loading && !data && <Skeleton className="h-24" />}
       {data && data.length === 0 && <p className="text-sm text-muted-foreground">{t("accounts.empty")}</p>}

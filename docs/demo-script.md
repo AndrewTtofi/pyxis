@@ -17,13 +17,13 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 | Time | Click | Say |
 | --- | --- | --- |
 | 0:00 | (landing page) | "This is Maria. She runs a bakery on Onasagorou Street. Like most Cypriot small businesses, she finds out about a cash problem when a payment bounces." |
-| 0:15 | **Connect Bank of Cyprus** | "She connects her Bank of Cyprus account through Open Banking: read-only, revocable consent. Jinius brings in her invoices and supplier bills." |
+| 0:15 | **Connect Bank of Cyprus** | "She connects her Bank of Cyprus account through Open Banking: revocable consent, and no payment without her tap. Jinius brings in her invoices and supplier bills." |
 | 0:30 | (dashboard fills in) | "In seconds Tameio reads six months of transactions and builds a 90-day forecast." |
 | 0:40 | Point at the headline and the red dip | "It's November, and Tameio already sees February: **€8,900 short on 12 February.** The Q4 VAT payment on the 10th, a quarterly flour order on the 12th, and two customers who haven't paid." |
 | 1:00 | Hover the dip | "Every euro is explained: VAT estimated from her own effective rate, the 13th salary in December, Smart Nicosia footfall data showing the Christmas market boost." |
 | 1:15 | Scroll to **Tameio's plan** | "Her agents propose moves, each with its effect on the gap: chase the hotel and the café, with a polite reminder in their language and a JCC pay link; pay the flour mill five days later, still within terms; pay this week's suppliers as one Bank of Cyprus batch; set aside VAT." |
 | 1:40 | Open **Preview message** on the café | "In Greek for the café, in English for the hotel." |
-| 1:50 | **Approve all** | "Nothing moves without Maria. One tap. The supplier batch is signed and submitted live to the Bank of Cyprus sandbox." |
+| 1:50 | **Approve all** | "Nothing moves without Maria. One tap." (Sandbox mode only: "The supplier batch was just signed and submitted to the Bank of Cyprus sandbox as a B2B mass payment." With demo data, say "In sandbox mode this batch goes to Bank of Cyprus as a B2B mass payment.") |
 | 2:05 | Point at the chart (dashed line) | "The dip shrinks from €8,900 to under €1,000, but it doesn't disappear." |
 | 2:15 | **Apply in one tap** on the Bank of Cyprus card | "So Bank of Cyprus offers to cover the rest, sized to the gap and paid out just before it. For the bank this is a qualified lending lead, at exactly the right moment." |
 | 2:30 | (headline turns green) | "Cash stays above zero." Point at **Activity**: "Every action, by Maria or an agent, is in the audit log." |
