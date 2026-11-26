@@ -10,7 +10,9 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 2. Reload the page; you should see "See your cash 90 days ahead".
 3. Browser zoom 110–125% for the projector. Language: English (switch to Ελληνικά in step 5 if the
    room is Greek-speaking).
-4. Have the backup video open in another tab (recorded Sunday morning).
+4. Have the backup video open in another tab: `docs/demo/tameio-demo.webm` (a paced recording of
+   the real flow, made with Playwright; plays in Chrome). Re-record Sunday morning if the UI changes:
+   see the note at the end.
 
 ## Script (≈ 3 minutes)
 
@@ -43,3 +45,9 @@ Set `MOCK_MODE=false`, `BOC_CLIENT_ID`, `BOC_CLIENT_SECRET` and `BOC_REDIRECT_UR
 the app registration). **Connect Bank of Cyprus** then redirects to the BoC sandbox login (test user
 from the portal's "How to test our APIs", section 3). Approving the batch calls the signer and
 `POST /v1/massPayments` for real. Record what works in `docs/api-notes.md`.
+
+## Re-recording the backup video
+
+With the API and web running locally, the Playwright recording used for `docs/demo/tameio-demo.webm`
+can be regenerated in about a minute. Ask Claude Code to "re-record the demo video", or record the
+screen yourself while following the script above.
