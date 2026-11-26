@@ -74,6 +74,7 @@ async def connect(db: DbDep, bank: BankDep) -> ConnectResponse:
         entity_type="bank_connection",
         entity_id=req.subscription_id,
         summary="Requested access to Bank of Cyprus accounts",
+        summary_el="Αίτημα πρόσβασης στους λογαριασμούς της Τράπεζας Κύπρου",
     )
     db.commit()
     return ConnectResponse(authorize_url=req.authorize_url, subscription_id=req.subscription_id)
@@ -104,6 +105,7 @@ async def callback(body: CallbackRequest, db: DbDep, bank: BankDep) -> Connectio
         entity_type="bank_connection",
         entity_id=conn.subscription_id,
         summary=f"Granted access to {len(consent.account_ids)} account(s)",
+        summary_el=f"Παραχώρηση πρόσβασης σε {len(consent.account_ids)} λογαριασμ(ούς)",
         details={"account_ids": consent.account_ids, "status": consent.status},
     )
     db.commit()
@@ -130,6 +132,7 @@ async def revoke(db: DbDep, bank: BankDep) -> ConnectionOut:
         entity_type="bank_connection",
         entity_id=conn.subscription_id,
         summary="Revoked access to bank accounts",
+        summary_el="Ανάκληση πρόσβασης στους τραπεζικούς λογαριασμούς",
     )
     db.commit()
     return _connection_out(conn)

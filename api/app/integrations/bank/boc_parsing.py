@@ -8,7 +8,14 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from app.integrations.bank.base import Account, Balance, Consent, ConsentStatus, Transaction
+from app.integrations.bank.base import (
+    Account,
+    Balance,
+    Consent,
+    ConsentStatus,
+    PaymentStatus,
+    Transaction,
+)
 
 _CONSENT_STATUS = {
     "ACTV": ConsentStatus.ACTIVE,
@@ -145,3 +152,20 @@ def first(payload: Any) -> dict[str, Any]:
     if isinstance(payload, list):
         return payload[0] if payload else {}
     return payload or {}
+
+
+_PAYMENT_STATUS = {
+    "CPLT": PaymentStatus.COMPLETED,
+    "COMPLETED": PaymentStatus.COMPLETED,
+    "ACSC": PaymentStatus.COMPLETED,
+    "RJCT": PaymentStatus.REJECTED,
+    "REJECTED": PaymentStatus.REJECTED,
+    "PENDING": PaymentStatus.PENDING,
+    "PDNG": PaymentStatus.PENDING,
+    "AUTHORIZATION NEEDED": PaymentStatus.AUTHORIZATION_NEEDED,
+    "AUTHORIZATION_NEEDED": PaymentStatus.AUTHORIZATION_NEEDED,
+}
+
+
+def payment_status(code: str, default: str = "pending") -> PaymentStatus:
+    return _PAYMENT_STATUS.get(code.strip().upper(), PaymentStatus(default))

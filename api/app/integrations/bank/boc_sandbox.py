@@ -63,8 +63,6 @@ from app.integrations.bank.base import (
 
 log = logging.getLogger(__name__)
 
-_TODO_PAYMENTS = "BoC payments are not implemented yet (task 5); use MOCK_MODE=true."
-
 
 class BankApiError(RuntimeError):
     def __init__(self, method: str, url: str, status: int, body: str) -> None:
@@ -283,17 +281,143 @@ class BocSandboxClient(BankClient):
         txs.sort(key=lambda t: t.posting_date, reverse=True)
         return txs[:max_count] if max_count else txs
 
-    # --- Payments (task 5) ------------------------------------------------------
+    # --- Payments ------------------------------------------------------------------
+    BOC_BIC = "BCYPCY2N"
+
+    async def _sign(self, body: dict[str, Any]) -> dict[str, Any]:
+        """Sandbox-only signing simulation: returns the JWS {payload, signatures}."""
+        return await self._request(
+            "POST",
+            self.sign_url,
+            headers={"tppId": "singpaymentdata", "env": "Sandbox"},
+            json=body,
+        )
+
+    def _party(self, account_id: str, bank_id: str | None) -> dict[str, str]:
+        return {"bankId": bank_id or "", "accountId": account_id}
+
     async def initiate_payment(
         self, payment: PaymentRequest, redirect_uri: str
     ) -> PaymentInitiation:
-        raise NotImplementedError(_TODO_PAYMENTS)
+        signed = await self._sign(
+            {
+                "debtor": self._party(payment.debtor_account_id or "", ""),
+                "creditor": self._party(payment.creditor_account_id, payment.creditor_bank_id),
+                "transactionAmount": {
+                    "amount": p.from_cents(payment.amount_cents),
+                    "currency": payment.currency,
+                },
+                "paymentDetails": payment.reference[:140],
+            }
+        )
+        now = str(int(time.time()))
+        data = await self._request(
+            "POST",
+            f"{self.base_url}/v1/payments/initiate",
+            token=await self._get_app_token(),
+            headers={
+                "lang": "en",
+                "loginTimeStamp": now,
+                "customerDevice": str(uuid.uuid4()),
+                "customerIp": "127.0.0.1",
+                "customerSessionId": str(uuid.uuid4()),
+            },
+            json=signed,
+        )
+        body = p.first(data)
+        pay = p.get_ci(body, "payment", default={}) or {}
+        payment_id = str(p.get_ci(pay, "paymentId", default=p.get_ci(body, "paymentId")))
+        charges = sum(
+            p.to_cents(p.get_ci(c, "value")) for c in p.get_ci(pay, "charges", default=[]) or []
+        )
+        return PaymentInitiation(
+            payment_id=payment_id,
+            authorize_url=self._authorize_url(redirect_uri, paymentid=payment_id),
+            charges_cents=charges,
+        )
 
     async def execute_payment(self, payment_id: str, auth_code: str) -> PaymentResult:
-        raise NotImplementedError(_TODO_PAYMENTS)
+        user_token = await self._get_user_token(auth_code)
+        data = p.first(
+            await self._request(
+                "POST",
+                f"{self.base_url}/v1/payments/{payment_id}/execute",
+                token=user_token,
+                json={},
+            )
+        )
+        code = str(p.get_ci(data, "code", "status", default="")).upper()
+        return PaymentResult(
+            payment_id=payment_id,
+            status=p.payment_status(code),
+            bank_reference=p.get_ci(data, "refNumber"),
+        )
 
     async def get_payment_status(self, payment_id: str) -> PaymentResult:
-        raise NotImplementedError(_TODO_PAYMENTS)
+        data = p.first(
+            await self._request(
+                "GET",
+                f"{self.base_url}/v1/payments/{payment_id}/status",
+                token=await self._get_app_token(),
+            )
+        )
+        code = str(p.get_ci(data, "status", "code", default="")).upper()
+        return PaymentResult(
+            payment_id=payment_id,
+            status=p.payment_status(code),
+            bank_reference=p.get_ci(data, "refNumber"),
+        )
 
-    async def submit_bulk_payment(self, payments: list[PaymentRequest]) -> BulkPaymentResult:
-        raise NotImplementedError(_TODO_PAYMENTS)
+    async def submit_bulk_payment(
+        self, payments: list[PaymentRequest], subscription_id: str | None = None
+    ) -> BulkPaymentResult:
+        """B2B mass payment: sign the batch in the sandbox, then POST /v1/massPayments."""
+        if not payments:
+            raise ValueError("A bulk payment needs at least one payment")
+        filename = f"TAMEIO{int(time.time())}"
+        rows = []
+        for i, pay in enumerate(payments, start=1):
+            when = p.format_date(pay.execution_date or date.today())
+            debtor = self._party(pay.debtor_account_id or "", self.BOC_BIC)
+            rows.append(
+                {
+                    "debtor": debtor,
+                    "massPaymentCreditor": self._party(
+                        pay.creditor_account_id, pay.creditor_bank_id
+                    ),
+                    "chargesPaidBy": "DEBTOR",
+                    "chargesAccount": debtor,
+                    "amount": {"amount": p.from_cents(pay.amount_cents), "currency": pay.currency},
+                    "description": {
+                        "line1": pay.creditor_name[:35],
+                        "line2": pay.reference[:35],
+                        "line3": "",
+                        "line4": "",
+                    },
+                    "endToEndId": (pay.end_to_end_id or f"{filename}-{i}")[:35],
+                    "executionDate": when,
+                    "valueDate": when,
+                }
+            )
+        signed = await self._sign(
+            {"filename": filename, "numberOfTransactions": len(rows), "massPayments": rows}
+        )
+        data = await self._request(
+            "POST",
+            f"{self.base_url}/v1/massPayments",
+            token=await self._get_app_token(),
+            subscription_id=subscription_id,
+            origin_user=True,
+            headers={"lang": "en"},
+            json=signed,
+        )
+        body = p.first(data) if data else {}
+        raw = str(p.get_ci(body, "status", "code", default="SUBMITTED"))
+        return BulkPaymentResult(
+            batch_id=filename,
+            status=p.payment_status(raw.upper(), default="pending"),
+            payment_count=len(rows),
+            total_cents=sum(x.amount_cents for x in payments),
+            bank_reference=p.get_ci(body, "refNumber", "referenceNumber", "massPaymentId"),
+            raw_status=raw,
+        )

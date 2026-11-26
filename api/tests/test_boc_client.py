@@ -42,6 +42,30 @@ class FakeBoc:
             ("GET", "/v1/accounts/351012345671/balance"): (200, "balance.json"),
             ("GET", "/v1/accounts/351012345671/statement"): (200, "statement.json"),
         }
+        if request.url.path.endswith("/sign"):
+            body = json.loads(request.content)
+            return httpx.Response(
+                200,
+                json={
+                    "payload": "eyJ0ZXN0IjoxfQ",
+                    "signatures": [{"protected": "eyJhbGciOiJSUzI1NiJ9", "signature": "sig"}],
+                    "_echo": body,
+                },
+            )
+        if (method, path) == ("POST", "/v1/massPayments"):
+            return httpx.Response(201, json={"status": "PENDING", "refNumber": "MP123"})
+        if (method, path) == ("POST", "/v1/payments/initiate"):
+            return httpx.Response(
+                200,
+                json={
+                    "authCodeNeeded": True,
+                    "payment": {"paymentId": "PAY1", "charges": [{"name": "fee", "value": 1.5}]},
+                },
+            )
+        if (method, path) == ("POST", "/v1/payments/PAY1/execute"):
+            return httpx.Response(
+                200, json={"code": "CPLT", "description": ["ok"], "refNumber": "R9"}
+            )
         if (method, path) == ("DELETE", "/v1/subscriptions/SUB1"):
             return httpx.Response(204)
         if (method, path) not in routes:
@@ -169,3 +193,65 @@ def test_parse_date_formats():
     assert p.parse_date("02/11/2026") == date(2026, 11, 2)
     assert p.parse_date("2026-11-02T10:00:00") == date(2026, 11, 2)
     assert p.parse_date("") is None
+
+
+def test_mass_payment_signs_then_posts_with_subscription():
+    from app.integrations.bank.base import PaymentRequest, PaymentStatus
+
+    fake = FakeBoc()
+    payments = [
+        PaymentRequest(
+            debtor_account_id="351012345671",
+            creditor_name="Flour Mill",
+            creditor_account_id="CY17002001280000001200527600",
+            creditor_bank_id="BCYPCY2N",
+            amount_cents=192000,
+            reference="BILL-0101",
+            execution_date=date(2026, 12, 1),
+        ),
+        PaymentRequest(
+            debtor_account_id="351012345671",
+            creditor_name="Dairy",
+            creditor_account_id="CY21005001110000000412345601",
+            creditor_bank_id="HEBACY2N",
+            amount_cents=48550,
+            reference="BILL-0102",
+            execution_date=date(2026, 12, 3),
+        ),
+    ]
+    result = run(make_client(fake).submit_bulk_payment(payments, subscription_id="SUB1"))
+    assert result.payment_count == 2 and result.total_cents == 240550
+    assert result.status == PaymentStatus.PENDING and result.bank_reference == "MP123"
+
+    signed = json.loads(next(c for c in fake.calls if c.url.path.endswith("/sign")).content)
+    assert signed["numberOfTransactions"] == 2
+    first = signed["massPayments"][0]
+    assert first["amount"] == {"amount": 1920.0, "currency": "EUR"}
+    assert first["executionDate"] == "01/12/2026"
+    assert first["massPaymentCreditor"]["bankId"] == "BCYPCY2N"
+
+    posted = fake.find("POST", "/v1/massPayments")
+    assert posted.headers["subscriptionid"] == "SUB1"
+    assert posted.headers["authorization"] == "Bearer app-token"
+    assert set(json.loads(posted.content)) >= {"payload", "signatures"}
+
+
+def test_single_payment_initiate_and_execute():
+    from app.integrations.bank.base import PaymentRequest, PaymentStatus
+
+    fake = FakeBoc()
+    client = make_client(fake)
+    pay = PaymentRequest(
+        debtor_account_id="351012345671",
+        creditor_name="X",
+        creditor_account_id="48193222324233",
+        creditor_bank_id="CITIUS33",
+        amount_cents=3000,
+        reference="test",
+    )
+    init = run(client.initiate_payment(pay, "http://localhost:3000/callback/boc"))
+    assert init.payment_id == "PAY1" and init.charges_cents == 150
+    assert "paymentid=PAY1" in init.authorize_url
+    result = run(client.execute_payment("PAY1", "code"))
+    assert result.status == PaymentStatus.COMPLETED and result.bank_reference == "R9"
+    assert fake.find("POST", "/execute").headers["authorization"] == "Bearer user-token"

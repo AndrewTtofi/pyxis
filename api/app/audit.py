@@ -11,6 +11,7 @@ def record(
     actor: str,
     action: str,
     summary: str = "",
+    summary_el: str = "",
     entity_type: str | None = None,
     entity_id: str | None = None,
     details: dict[str, Any] | None = None,
@@ -22,7 +23,7 @@ def record(
         summary=summary,
         entity_type=entity_type,
         entity_id=entity_id,
-        details=_redact(details or {}),
+        details=_redact({**(details or {}), **({"summary_el": summary_el} if summary_el else {})}),
     )
     db.add(entry)
     return entry

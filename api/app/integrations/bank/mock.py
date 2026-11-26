@@ -124,9 +124,15 @@ class MockBankClient(BankClient):
             payment_id=payment_id, status=PaymentStatus.PENDING
         )
 
-    async def submit_bulk_payment(self, payments: list[PaymentRequest]) -> BulkPaymentResult:
+    async def submit_bulk_payment(
+        self, payments: list[PaymentRequest], subscription_id: str | None = None
+    ) -> BulkPaymentResult:
+        batch_id = f"TAMEIO{uuid4().hex[:8].upper()}"
         return BulkPaymentResult(
-            batch_id=f"mock-batch-{uuid4().hex[:8]}",
-            status=PaymentStatus.AUTHORIZATION_NEEDED,
+            batch_id=batch_id,
+            status=PaymentStatus.PENDING,
             payment_count=len(payments),
+            total_cents=sum(p.amount_cents for p in payments),
+            bank_reference=f"MOCK-{batch_id}",
+            raw_status="SUBMITTED",
         )

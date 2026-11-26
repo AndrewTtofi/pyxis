@@ -77,6 +77,8 @@ class PaymentRequest(BaseModel):
     amount_cents: int
     currency: str = "EUR"
     reference: str
+    execution_date: date | None = None  # bulk payments: requested execution date
+    end_to_end_id: str | None = None
 
 
 class PaymentInitiation(BaseModel):
@@ -97,6 +99,9 @@ class BulkPaymentResult(BaseModel):
     batch_id: str
     status: PaymentStatus
     payment_count: int
+    total_cents: int = 0
+    bank_reference: str | None = None
+    raw_status: str | None = None
 
 
 class BankClient(ABC):
@@ -151,4 +156,6 @@ class BankClient(ABC):
     async def get_payment_status(self, payment_id: str) -> PaymentResult: ...
 
     @abstractmethod
-    async def submit_bulk_payment(self, payments: list[PaymentRequest]) -> BulkPaymentResult: ...
+    async def submit_bulk_payment(
+        self, payments: list[PaymentRequest], subscription_id: str | None = None
+    ) -> BulkPaymentResult: ...
