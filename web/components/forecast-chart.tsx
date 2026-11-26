@@ -1,0 +1,183 @@
+"use client";
+
+import { useId, useMemo } from "react";
+import {
+  Area,
+  ComposedChart,
+  Line,
+  ReferenceDot,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import type { ForecastEvent, ForecastPoint } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+
+const INK = "#0f2a44";
+const SHORTFALL = "#d23f3f";
+const BASELINE = "#7d93a8";
+
+type Row = { date: string; balance: number; baseline: number; events: ForecastEvent[] };
+
+export function ForecastChart({
+  points,
+  events,
+  lowestDate,
+  showBaseline,
+}: {
+  points: ForecastPoint[];
+  events: ForecastEvent[];
+  lowestDate: string;
+  showBaseline: boolean;
+}) {
+  const { t, locale } = useI18n();
+  const gid = useId().replace(/:/g, "");
+
+  const rows: Row[] = useMemo(() => {
+    const byDay = new Map<string, ForecastEvent[]>();
+    for (const e of events) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]);
+    return points.map((p) => ({
+      date: p.date,
+      balance: p.balance_cents / 100,
+      baseline: p.baseline_cents / 100,
+      events: (byDay.get(p.date) ?? []).sort((a, b) => Math.abs(b.amount_cents) - Math.abs(a.amount_cents)),
+    }));
+  }, [points, events]);
+
+  const values = rows.flatMap((r) => (showBaseline ? [r.balance, r.baseline] : [r.balance]));
+  const { domain, ticks } = niceScale(Math.min(...values, 0), Math.max(...values, 0));
+  // SVG gradients use the shape's own bounding box (data range incl. the 0 baseline), not the axis domain.
+  const balances = rows.map((r) => r.balance);
+  const bMax = Math.max(...balances, 0);
+  const bMin = Math.min(...balances, 0);
+  const zeroFill = bMax === bMin ? 1 : bMax / (bMax - bMin);
+  const lMax = Math.max(...balances);
+  const lMin = Math.min(...balances);
+  const zeroLine = lMax === lMin ? (lMax >= 0 ? 1 : 0) : Math.min(1, Math.max(0, lMax / (lMax - lMin)));
+  const lowest = rows.find((r) => r.date === lowestDate);
+  const monthTicks = rows.filter((r) => r.date.endsWith("-01")).map((r) => r.date);
+
+  return (
+    <div className="h-[340px] w-full sm:h-[400px]" role="img" aria-label={t("forecast.chartLabel")}>
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={rows} margin={{ top: 28, right: 12, bottom: 0, left: 0 }}>
+          <defs>
+            <linearGradient id={`fill-${gid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset={0} stopColor={INK} stopOpacity={0.14} />
+              <stop offset={zeroFill} stopColor={INK} stopOpacity={0.04} />
+              <stop offset={zeroFill} stopColor={SHORTFALL} stopOpacity={0.3} />
+              <stop offset={1} stopColor={SHORTFALL} stopOpacity={0.45} />
+            </linearGradient>
+            <linearGradient id={`stroke-${gid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset={zeroLine} stopColor={INK} />
+              <stop offset={zeroLine} stopColor={SHORTFALL} />
+            </linearGradient>
+          </defs>
+          <XAxis
+            dataKey="date"
+            ticks={monthTicks}
+            tickFormatter={(d: string) => new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(`${d}T12:00:00`))}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "#4f6478", fontSize: 13 }}
+            minTickGap={24}
+          />
+          <YAxis
+            domain={domain}
+            ticks={ticks}
+            width={64}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "#4f6478", fontSize: 12 }}
+            tickFormatter={(v: number) => formatMoney(v * 100, locale)}
+          />
+          <ReferenceLine y={0} stroke={INK} strokeOpacity={0.35} />
+          {showBaseline && (
+            <Line
+              dataKey="baseline"
+              type="monotone"
+              stroke={BASELINE}
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={false}
+              isAnimationActive={false}
+              name={t("forecast.withoutPlan")}
+            />
+          )}
+          <Area
+            dataKey="balance"
+            type="monotone"
+            stroke={`url(#stroke-${gid})`}
+            strokeWidth={2.5}
+            fill={`url(#fill-${gid})`}
+            baseValue={0}
+            isAnimationActive={false}
+            name={t("forecast.balance")}
+            activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2, fill: INK }}
+          />
+          {lowest && lowest.balance < 0 && (
+            <ReferenceDot
+              x={lowest.date}
+              y={lowest.balance}
+              r={6}
+              fill={SHORTFALL}
+              stroke="#fff"
+              strokeWidth={2}
+              label={{
+                value: t("forecast.lowestLabel", { amount: formatMoney(lowest.balance * 100, locale), date: formatDate(lowest.date, locale) }),
+                position: "left",
+                fill: INK,
+                fontSize: 13,
+                fontWeight: 600,
+                offset: 12,
+              }}
+            />
+          )}
+          <Tooltip
+            cursor={{ stroke: INK, strokeOpacity: 0.3, strokeWidth: 1 }}
+            content={({ active, payload }) => {
+              const row = active ? (payload?.[0]?.payload as Row | undefined) : undefined;
+              if (!row) return null;
+              return (
+                <div className="max-w-72 rounded-md border border-border bg-card px-3 py-2 text-sm shadow-md">
+                  <p className="font-medium text-ink">{formatDate(row.date, locale, "long")}</p>
+                  <p className={row.balance < 0 ? "font-semibold text-shortfall" : "font-semibold text-ink"}>
+                    {formatMoney(row.balance * 100, locale)}
+                  </p>
+                  {showBaseline && row.baseline !== row.balance && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("forecast.withoutPlan")}: {formatMoney(row.baseline * 100, locale)}
+                    </p>
+                  )}
+                  {row.events.slice(0, 4).map((e, i) => (
+                    <p key={i} className="mt-1 flex justify-between gap-3 text-xs text-ink">
+                      <span className="truncate">{e.label}</span>
+                      <span className="shrink-0 font-medium">{formatMoney(e.amount_cents, locale, { sign: true })}</span>
+                    </p>
+                  ))}
+                </div>
+              );
+            }}
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Round axis bounds to a "nice" step (1/2/2.5/5 x 10^n) with about five ticks, always including 0. */
+function niceScale(min: number, max: number): { domain: [number, number]; ticks: number[] } {
+  const span = Math.max(max - min, 1);
+  const raw = span / 5;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.ceil(max / step) * step;
+  const ticks: number[] = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
+  return { domain: [lo, hi], ticks };
+}

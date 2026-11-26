@@ -73,3 +73,26 @@ export type AuditEntry = {
   summary: string;
   details: Record<string, unknown>;
 };
+
+export type ForecastPoint = {
+  date: string;
+  balance_cents: number;
+  baseline_cents: number;
+  inflow_cents: number;
+  outflow_cents: number;
+};
+export type ForecastEvent = { date: string; amount_cents: number; label: string; category: string; source: string };
+export type ForecastSummary = {
+  today: string;
+  opening_balance_cents: number;
+  lowest_balance_cents: number;
+  lowest_date: string;
+  first_negative_date: string | null;
+  gap_cents: number;
+  baseline_lowest_cents: number;
+  baseline_lowest_date: string;
+  baseline_gap_cents: number;
+  at_risk_cents: number;
+  vat: { period: string; due: string; amount_cents: number; effective_rate: number } | null;
+};
+export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[] };
