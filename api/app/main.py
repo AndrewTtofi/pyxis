@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import db
 from app.config import get_settings
-from app.routers import audit, bank
+from app.routers import audit, bank, forecast
 
 settings = get_settings()
 
@@ -28,3 +28,4 @@ def health() -> dict:
 
 app.include_router(bank.router)
 app.include_router(audit.router)
+app.include_router(forecast.router)

@@ -1,0 +1,98 @@
+"""Gathers forecast inputs from the integrations and the DB, and runs the engine.
+
+Agents reuse `gather` + `run` to simulate what a proposal would do to the cash gap.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.data import load_data
+from app.forecast.engine import Adjustments, Forecast, build_forecast
+from app.integrations.bank.base import Account, BankClient, Transaction
+from app.integrations.jinius.base import Bill, Invoice, JiniusClient
+from app.models import PlanAdjustment
+
+HISTORY_DAYS = 183
+
+
+@dataclass
+class Inputs:
+    today: date
+    account: Account
+    opening_balance_cents: int
+    history: list[Transaction]
+    invoices: list[Invoice]
+    bills: list[Bill]
+    vat_calendar: list[dict]
+    revenue_uplift: dict[date, float] = field(default_factory=dict)
+
+
+async def gather(subscription_id: str, bank: BankClient, jinius: JiniusClient) -> Inputs:
+    today = get_settings().today()
+    accounts = await bank.list_accounts(subscription_id)
+    account = next((a for a in accounts if a.type.upper() == "CURRENT"), accounts[0])
+    balance = await bank.get_balance(subscription_id, account.account_id)
+    history = await bank.list_transactions(
+        subscription_id, account.account_id, today - timedelta(days=HISTORY_DAYS), today
+    )
+    return Inputs(
+        today=today,
+        account=account,
+        opening_balance_cents=balance.current_cents,
+        history=history,
+        invoices=await jinius.list_invoices(),
+        bills=await jinius.list_bills(),
+        vat_calendar=load_data("vat_calendar.json")["periods"],
+    )
+
+
+def adjustments_from_db(db: Session, inputs: Inputs) -> Adjustments:
+    adj = Adjustments(revenue_uplift=dict(inputs.revenue_uplift))
+    rows = db.scalars(select(PlanAdjustment).where(PlanAdjustment.active.is_(True))).all()
+    for row in rows:
+        apply_adjustment(adj, row.kind, row.ref_id, row.on_date, row.amount_cents, row.label)
+    return adj
+
+
+def apply_adjustment(
+    adj: Adjustments, kind: str, ref_id: str | None, on_date: date | None, amount: int, label: str
+) -> Adjustments:
+    if kind == "bill_date" and ref_id and on_date:
+        adj.bill_dates[ref_id] = on_date
+    elif kind == "collection" and ref_id and on_date:
+        adj.collections[ref_id] = on_date
+    elif kind == "financing" and on_date:
+        adj.extra.append(
+            (on_date, amount, label or "Bank of Cyprus working-capital loan", "financing")
+        )
+    elif kind == "revenue_uplift" and on_date:
+        adj.revenue_uplift[on_date] = 1 + amount / 10_000  # amount in basis points
+    return adj
+
+
+def copy_adjustments(adj: Adjustments) -> Adjustments:
+    return replace(
+        adj,
+        bill_dates=dict(adj.bill_dates),
+        collections=dict(adj.collections),
+        extra=list(adj.extra),
+        revenue_uplift=dict(adj.revenue_uplift),
+    )
+
+
+def run(inputs: Inputs, adj: Adjustments | None = None) -> Forecast:
+    return build_forecast(
+        today=inputs.today,
+        opening_balance_cents=inputs.opening_balance_cents,
+        history=inputs.history,
+        invoices=inputs.invoices,
+        bills=inputs.bills,
+        vat_calendar=inputs.vat_calendar,
+        adjustments=adj,
+    )

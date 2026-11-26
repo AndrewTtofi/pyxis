@@ -1,3 +1,4 @@
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +16,9 @@ class Settings(BaseSettings):
     )
 
     mock_mode: bool = True
+    # In MOCK_MODE the demo scenario is pinned to this as-of date so every rehearsal tells the
+    # same story. Real (sandbox) mode always uses the real date.
+    demo_today: date | None = date(2026, 11, 27)
     database_url: str = "postgresql+psycopg://app:app@localhost:5432/app"
     cors_origins: str = "http://localhost:3000"
 
@@ -41,6 +45,11 @@ class Settings(BaseSettings):
     watsonx_api_key: str = ""
     watsonx_project_id: str = ""
     watsonx_url: str = ""
+
+    def today(self) -> date:
+        if self.mock_mode and self.demo_today:
+            return self.demo_today
+        return date.today()
 
     @property
     def cors_origin_list(self) -> list[str]:
