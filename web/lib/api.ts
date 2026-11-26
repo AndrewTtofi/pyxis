@@ -1,14 +1,75 @@
 // Base URL of the FastAPI backend. NEXT_PUBLIC_ vars are inlined at build time.
+// Production uses "/api" (same origin, routed by Caddy).
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
-export type Health = {
-  status: string;
-  database: "up" | "down";
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public detail: string,
+  ) {
+    super(detail);
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    cache: "no-store",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = `${method} ${path} failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new ApiError(res.status, detail);
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>("GET", path),
+  post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
+  delete: <T>(path: string) => request<T>("DELETE", path),
+};
+
+// ---- Types mirrored from the API -------------------------------------------------
+export type Health = { status: string; database: "up" | "down"; mock_mode: boolean };
+
+export type Connection = {
+  connected: boolean;
+  status: string | null;
+  subscription_id: string | null;
+  account_count: number;
   mock_mode: boolean;
 };
 
-export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
-  if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
-  return (await res.json()) as T;
-}
+export type Account = { account_id: string; iban: string | null; name: string; type: string; currency: string };
+export type Balance = { account_id: string; available_cents: number; current_cents: number; currency: string };
+export type AccountWithBalance = { account: Account; balance: Balance };
+
+export type Transaction = {
+  transaction_id: string;
+  account_id: string;
+  amount_cents: number;
+  currency: string;
+  description: string;
+  posting_date: string;
+  value_date: string | null;
+  type: string | null;
+};
+
+export type AuditEntry = {
+  id: number;
+  created_at: string;
+  actor: string;
+  action: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  summary: string;
+  details: Record<string, unknown>;
+};

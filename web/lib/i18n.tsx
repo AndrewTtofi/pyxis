@@ -1,0 +1,60 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import { el } from "@/lib/messages/el";
+import { en, type Messages } from "@/lib/messages/en";
+
+export type Lang = "en" | "el";
+const dictionaries: Record<Lang, Messages> = { en, el };
+const STORAGE_KEY = "tameio.lang";
+
+type Ctx = {
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+  t: (key: keyof Messages, vars?: Record<string, string | number>) => string;
+  locale: string;
+};
+
+const I18nContext = createContext<Ctx | null>(null);
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved preference once
+    if (saved === "el" || saved === "en") setLangState(saved);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const setLang = useCallback((next: Lang) => {
+    window.localStorage.setItem(STORAGE_KEY, next);
+    setLangState(next);
+  }, []);
+
+  const value = useMemo<Ctx>(() => {
+    const dict = dictionaries[lang];
+    return {
+      lang,
+      setLang,
+      locale: lang === "el" ? "el-CY" : "en-CY",
+      t: (key, vars) => {
+        let text: string = dict[key] ?? en[key] ?? String(key);
+        for (const [k, v] of Object.entries(vars ?? {})) text = text.replaceAll(`{${k}}`, String(v));
+        return text;
+      },
+    };
+  }, [lang, setLang]);
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n(): Ctx {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
+  return ctx;
+}

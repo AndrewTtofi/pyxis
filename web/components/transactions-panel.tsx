@@ -1,0 +1,40 @@
+"use client";
+
+import { LoadError } from "@/components/load-error";
+import { Section, Skeleton } from "@/components/section";
+import type { Transaction } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { useApi } from "@/lib/use-api";
+import { cn } from "@/lib/utils";
+
+export function TransactionsPanel({ limit = 8 }: { limit?: number }) {
+  const { t, locale } = useI18n();
+  const { data, error, loading, refresh } = useApi<Transaction[]>(`/bank/transactions?days=90&limit=${limit}`);
+
+  return (
+    <Section title={t("tx.title")}>
+      {error && <LoadError error={error} onRetry={refresh} />}
+      {loading && !data && <Skeleton className="h-48" />}
+      {data && data.length === 0 && <p className="text-sm text-muted-foreground">{t("tx.empty")}</p>}
+      {data && data.length > 0 && (
+        <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+          {data.map((tx) => (
+            <li key={`${tx.account_id}-${tx.transaction_id}`} className="flex items-center gap-4 px-4 py-2.5">
+              <span className="w-14 shrink-0 text-xs text-muted-foreground">{formatDate(tx.posting_date, locale)}</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-ink">{tx.description}</span>
+              <span
+                className={cn(
+                  "shrink-0 text-sm font-medium",
+                  tx.amount_cents < 0 ? "text-ink" : "text-verdigris-deep",
+                )}
+              >
+                {formatMoney(tx.amount_cents, locale, { sign: true, precise: true })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
