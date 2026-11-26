@@ -40,6 +40,18 @@ ssh -i ~/.ssh/lightsail.pem ubuntu@<static-ip> 'chmod 600 ~/app/.env'
 rm /tmp/app.env
 ```
 
+### Password-protect the demo (recommended during the event)
+
+Anyone with the URL could otherwise approve proposals or reset the demo mid-pitch.
+
+```bash
+docker run --rm caddy:2.11.9-alpine caddy hash-password --plaintext '<password>'
+```
+
+In the server `.env`: `DEMO_AUTH=on`, `BASIC_AUTH_USER=judges`, and
+`BASIC_AUTH_HASH='<hash>'`. **Keep the single quotes**: the hash contains `$` signs that
+docker compose would otherwise expand, which silently breaks the login.
+
 ## 5. Deploy (and every redeploy)
 
 ```bash
@@ -49,7 +61,16 @@ DEPLOY_HOST=ubuntu@<static-ip> DEPLOY_KEY=~/.ssh/lightsail.pem deploy/deploy.sh
 It rsyncs the working tree (excluding `.git`, `.env*`, build artefacts), then runs
 `docker compose up -d --build`. Migrations run automatically when the api container starts.
 
-Check: `https://DOMAIN/` shows API status `ok` and Database `up`.
+Check: `https://DOMAIN/` asks for the password and then shows the connect screen;
+`https://DOMAIN/api/health` returns `{"status":"ok","database":"up",...}`.
+
+Smoke-test the whole demo against the deployment from your laptop:
+
+```bash
+cd web
+E2E_BASE_URL=https://DOMAIN E2E_API_URL=https://DOMAIN/api \
+E2E_USER=judges E2E_PASSWORD='<password>' pnpm test:e2e
+```
 
 ## Operations
 
@@ -72,7 +93,8 @@ baked in at build time, so they need a rebuild.
 | SSH key (`.pem`) | your laptop, `chmod 600` | from Lightsail → Account → SSH keys |
 | `POSTGRES_PASSWORD` | server `~/app/.env` | `openssl rand -hex 24` |
 | `BOC_CLIENT_ID` / `BOC_CLIENT_SECRET` | server `~/app/.env` | BoC developer portal app |
-| `BOC_REDIRECT_URI` | server `~/app/.env` + BoC app config | `https://DOMAIN/callback/boc`, must match exactly |
+| `BOC_REDIRECT_URI` | defaults to `https://DOMAIN/callback/boc`; register it in the BoC app | must match exactly |
+| `BASIC_AUTH_HASH` | server `~/app/.env` (single-quoted) | bcrypt hash of the demo password |
 | `JINIUS_API_KEY` | server `~/app/.env` | Jinius account settings |
 | `LLM_API_KEY` (+ watsonx vars) | server `~/app/.env` | |
 
