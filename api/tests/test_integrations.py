@@ -29,10 +29,10 @@ def test_mock_mode_false_uses_real_clients():
     assert isinstance(build_jinius_client(s), JiniusApiClient)
 
 
-def test_real_clients_are_stubs_for_now():
+def test_not_yet_implemented_real_calls_say_so():
     s = Settings(mock_mode=False)
     with pytest.raises(NotImplementedError):
-        run(build_bank_client(s).list_accounts("sub"))
+        run(build_bank_client(s).get_payment_status("pay"))
     with pytest.raises(NotImplementedError):
         run(build_jinius_client(s).list_invoices())
 

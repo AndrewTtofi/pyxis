@@ -1,0 +1,5 @@
+{ "account": { "accountId": "351012345671", "currency": "EUR" },
+  "transaction": [
+    { "id": "T1", "dcInd": "CREDIT", "transactionAmount": { "amount": 1820.5, "currency": "EUR" }, "description": "CARD SALES", "postingDate": "02/11/2026", "valueDate": "02/11/2026", "transactionType": "TRANSFER" },
+    { "id": "T2", "dcInd": "DEBIT", "transactionAmount": { "amount": 950, "currency": "EUR" }, "description": "SUPPLIER", "postingDate": "05/11/2026", "valueDate": "05/11/2026", "transactionType": "TRANSFER" },
+    { "id": "T3", "dcInd": "DEBIT", "transactionAmount": { "amount": "0.1", "currency": "EUR" }, "description": "FEE", "postingDate": "2026-11-06" } ] }

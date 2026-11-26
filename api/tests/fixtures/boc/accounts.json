@@ -1,0 +1,6 @@
+[ { "bankId": "12345671", "accountId": "351012345671", "accountAlias": "Current", "accountType": "CURRENT", "accountName": "BUSINESS CURRENT ACCOUNT",
+    "IBAN": "CY11002003510000000012345671", "currency": "EUR", "infoTimeStamp": "1700000000000",
+    "balances": [ { "amount": 12500.50, "balanceType": "AVAILABLE" }, { "amount": 12750.5, "balanceType": "CURRENT" } ] },
+  { "bankId": "12345671", "accountId": "351092345672", "accountType": "SAVINGS", "accountName": "SAVINGS",
+    "IBAN": "CY11002003510000000092345672", "currency": "EUR",
+    "balances": [ { "amount": "5000", "balanceType": "AVAILABLE" }, { "amount": "5000", "balanceType": "CURRENT" } ] } ]

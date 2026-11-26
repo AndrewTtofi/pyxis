@@ -1,0 +1,5 @@
+[ { "SubscriptionId": "Subid000001-1700000000000", "status": "PENDING", "description": "SUBSCRIPTION",
+    "selectedAccounts": [ { "accountId": "351012345671" }, { "accountId": "351092345672" } ],
+    "accounts": { "transactionHistory": true, "balance": true, "details": true, "checkFundsAvailability": true },
+    "payments": { "limit": 99999999, "currency": "EUR", "amount": 999999999 },
+    "expirationDate": "26/05/2027" } ]

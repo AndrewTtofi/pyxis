@@ -1,0 +1,2 @@
+[ { "accountId": "351012345671", "currency": "EUR",
+    "balances": [ { "amount": 12500.50, "balanceType": "AVAILABLE" }, { "amount": 12750.5, "balanceType": "CURRENT" } ] } ]

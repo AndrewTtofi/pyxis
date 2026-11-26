@@ -23,6 +23,7 @@ def build_bank_client(settings: Settings) -> BankClient:
         client_secret=settings.boc_client_secret,
         redirect_uri=settings.boc_redirect_uri,
         sign_url=settings.boc_sign_url,
+        origin_user_id=settings.boc_origin_user_id,
     )
 
 

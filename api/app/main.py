@@ -3,10 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import db
 from app.config import get_settings
+from app.routers import audit, bank
 
 settings = get_settings()
 
-app = FastAPI(title="api", version="0.1.0")
+app = FastAPI(title="Tameio API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -23,3 +24,7 @@ def health() -> dict:
         "database": "up" if db.db_is_up() else "down",
         "mock_mode": settings.mock_mode,
     }
+
+
+app.include_router(bank.router)
+app.include_router(audit.router)

@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     boc_client_id: str = ""
     boc_client_secret: str = ""
     boc_redirect_uri: str = "http://localhost:3000/callback/boc"
+    # Sent as the originUserId header (value from BoC's sandbox Postman environment)
+    boc_origin_user_id: str = "999999"
 
     # Jinius
     jinius_api_base_url: str = ""

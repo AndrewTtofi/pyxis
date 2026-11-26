@@ -1,101 +1,53 @@
-"""Bank of Cyprus sandbox client (STUB: no calls implemented yet).
+"""Bank of Cyprus sandbox client.
 
-Source: developer.bankofcyprus.com, read 2026-11-26
-("How to access and call our APIs", "How to test our APIs", PSD2 and B2B plan pages).
-The portal only gives sample requests, not schemas. Anything marked UNVERIFIED must be
-checked against a real sandbox call, and the working request/response recorded in
-docs/api-notes.md. See docs/boc-api-reference.md for the full summary.
+Sources: developer.bankofcyprus.com ("How to access and call our APIs", "How to test our APIs")
+and BoC's official Postman collection ("Sandbox samples" zip), read 2026-11-26/27.
+docs/boc-api-reference.md has the full summary. Record each call that works in
+docs/api-notes.md.
 
-Base URLs
----------
-- PSD2 sandbox:  https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/psd2   (BOC_API_BASE_URL)
-- Sandbox signer: https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/jwssignverifyapi/sign
-- Paths: the samples use `/v1/...` and the API catalogue lists `/v2/...`. UNVERIFIED which
-  one the sandbox accepts.
+Implemented: OAuth (both tokens), subscription create/complete/get/revoke, accounts,
+balances, statements. Payments (single PSD2 payment and B2B mass payments) are task 5.
 
-OAuth2 (two tokens)
--------------------
-1. App token: POST {base}/oauth2/token (form-encoded)
-       grant_type=client_credentials, client_id, client_secret, scope=TPPOAuth2Security
-   -> {access_token, token_type, expires_in: 3600, ...}. Used to create subscriptions/payments.
-2. User consent: redirect the browser to
-       GET {base}/oauth2/authorize?response_type=code&redirect_uri=...&scope=UserOAuth2Security
-           &client_id=...&subscriptionid=<id>        (or &paymentid=<id> for a payment)
-   The user logs in and approves; the bank redirects to redirect_uri?code=...
-3. User token: POST {base}/oauth2/token
-       grant_type=authorization_code, client_id, client_secret, code, scope=UserOAuth2Security
-   Used for GET/PATCH subscription and payment execute.
-redirect_uri must exactly match the one registered on the BoC app (BOC_REDIRECT_URI).
-
-Common headers
---------------
-Authorization: Bearer <token>, Content-Type: application/json, journeyId: <uuid4 per call>,
-timeStamp: <epoch/ISO, UNVERIFIED format>, and on account calls: subscriptionId: <id>.
-The samples spell these with inconsistent casing. Headers are case-insensitive in HTTP, but
-the gateway's behaviour is UNVERIFIED.
-
-PSD2 account information flow
------------------------------
-create_consent:
-    app token -> POST {base}/v1/subscriptions
-        {"accounts": {"transactionHistory": true, "balance": true, "details": true,
-                      "checkFundsAvailability": true},
-         "payments": {"limit": ..., "currency": "EUR", "amount": ...}}
-    -> {"subscriptionId": ..., "status": "PENDING", ...}
-    -> authorize_url with subscriptionid=<subscriptionId>
-complete_consent:
-    code -> user token -> GET {base}/v1/subscriptions/{id} (shows the selectedAccounts the user
-    picked) -> PATCH {base}/v1/subscriptions/{id} with the GET body, status "INPROGRESS" and
-    selectedAccounts [{"accountId": ...}] -> response status "ACTV". Valid 180 days.
-revoke_consent:      DELETE {base}/v2/subscriptions/{id}
-list_accounts:       GET {base}/v1/accounts   (header subscriptionId)
-                     -> [{accountId, IBAN, accountName, accountType, currency,
-                         balances: [{amount, balanceType: AVAILABLE|CURRENT}], ...}]
-get_balance:         GET {base}/v1/accounts/{accountId}/balance
-list_transactions:   GET {base}/v1/accounts/{accountId}/statement
-                         ?startDate=dd/mm/yyyy&endDate=dd/mm/yyyy&maxCount=N
-                     -> {"account": {...}, "transaction": [{id, dcInd: DEBIT|CREDIT,
-                         transactionAmount: {amount, currency}, description, postingDate,
-                         valueDate, transactionType}]}
-Dates are dd/mm/yyyy and amounts are decimals, so convert them to `date` and integer cents here.
-
-PSD2 payment flow (single payment, completes live in the sandbox)
------------------------------------------------------------------
-initiate_payment:
-    1. Sign: POST {signer} with header tppId: singpaymentdata, body
-         {"debtor": {"bankId", "accountId"}, "creditor": {"bankId", "accountId"},
-          "transactionAmount": {"amount", "currency"}, "paymentDetails": ...}
-       -> {"payload": ..., "signatures": [{"protected": ..., "signature": ...}]} (RS256 JWS).
-       This sandbox-only "signing simulation" stands in for signing with our own eIDAS QSeal.
-       Production has no such endpoint.
-    2. app token -> POST {base}/v1/payments/initiate with that JWS as the body, plus headers
-       customerDevice, customerIP, customerSessionId, loginTimeStamp.
-       -> {"authCodeNeeded": true, "payment": {"paymentId": ..., "charges": [...]}}
-    3. authorize_url with paymentid=<paymentId>
-execute_payment:
-    code -> user token -> POST {base}/v1/payments/{paymentId}/execute
-    -> {"code": "CPLT", "refNumber": ...}
-get_payment_status:
-    GET {base}/v2/payments/{paymentId}/status -> COMPLETED | REJECTED | PENDING |
-    AUTHORIZATION NEEDED (execute returns "CPLT"; mapping UNVERIFIED)
-
-B2B bulk payments ("1bank B2B APIs")
+Tokens (from the Postman collection)
 ------------------------------------
-submit_bulk_payment:
-    POST /v1/massPayments (status: GET /v1/massPayments). For payroll-style batches from one
-    account, use POST /v1/payments/groupPayments instead.
-    - The request body is NOT documented on the public pages. Read it from the Swagger page
-      (product b2b-apis-alias/api/491) once logged in.
-    - The B2B sandbox base URL is UNVERIFIED.
-    - Signing: the portal says B2B batches are approved by a signatory in 1bank web banking
-      ("Pending for Authorization" page), not through an API call. No B2B signing simulation
-      is documented. B2B access needs a banker application form plus a signing certificate.
-      For a live, fully completed sandbox payment, use the PSD2 flow above (one payment per
-      supplier) unless the organisers provide B2B sandbox access.
+- App token (client_credentials, scope TPPOAuth2Security): used for EVERY call except the two below.
+- User token (authorization_code, scope UserOAuth2Security): used only for
+  PATCH /v1/subscriptions/{id} (activate consent) and POST /v1/payments/{id}/execute.
+
+Headers: Authorization, Content-Type: application/json, journeyId (uuid per call),
+timeStamp (Unix epoch seconds). Account and mass-payment calls also send
+subscriptionId. Subscription create and mass payments also send originUserId.
+
+Consent flow
+------------
+create_consent:   app token -> POST /v1/subscriptions -> subscriptionId (status PENDING)
+                  -> authorize URL (?response_type=code&redirect_uri&scope=UserOAuth2Security
+                     &client_id&subscriptionid=<id>)
+complete_consent: code -> user token; app token -> GET /v1/subscriptions/{id} (selectedAccounts)
+                  -> user token -> PATCH /v1/subscriptions/{id} with that body and
+                     status INPROGRESS -> status ACTV. A subscription is valid for 180 days.
+
+Payments (task 5)
+-----------------
+- Single payment: POST {signer} (header tppId: singpaymentdata) -> JWS -> POST /v1/payments/initiate
+  -> authorize URL with paymentid -> user token -> POST /v1/payments/{id}/execute -> CPLT.
+- Mass payments (B2B): POST {signer} with {"filename", "numberOfTransactions", "massPayments": [
+  {debtor{bankId,accountId}, massPaymentCreditor{bankId,accountId}, chargesPaidBy,
+   chargesAccount{bankId,accountId}, amount{amount,currency}, description{line1..4},
+   endToEndId, executionDate, valueDate}]} -> JWS -> app token + subscriptionId ->
+  POST /v1/massPayments (201). Status: GET /v1/massPayments?filename=...
 """
 
+import logging
+import time
+import uuid
 from datetime import date
+from typing import Any
+from urllib.parse import urlencode
 
+import httpx
+
+from app.integrations.bank import boc_parsing as p
 from app.integrations.bank.base import (
     Account,
     Balance,
@@ -109,7 +61,16 @@ from app.integrations.bank.base import (
     Transaction,
 )
 
-_TODO = "BocSandboxClient is a stub; set MOCK_MODE=true or implement this call."
+log = logging.getLogger(__name__)
+
+_TODO_PAYMENTS = "BoC payments are not implemented yet (task 5); use MOCK_MODE=true."
+
+
+class BankApiError(RuntimeError):
+    def __init__(self, method: str, url: str, status: int, body: str) -> None:
+        super().__init__(f"{method} {url} -> HTTP {status}: {body[:500]}")
+        self.status = status
+        self.body = body
 
 
 class BocSandboxClient(BankClient):
@@ -120,36 +81,181 @@ class BocSandboxClient(BankClient):
         client_secret: str,
         redirect_uri: str,
         sign_url: str,
+        origin_user_id: str = "",
+        transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.client_id = client_id
         self.client_secret = client_secret
         self.redirect_uri = redirect_uri
         self.sign_url = sign_url
+        self.origin_user_id = origin_user_id
+        self._transport = transport
+        self._app_token: str | None = None
+        self._app_token_expires_at = 0.0
 
+    # --- HTTP plumbing ---------------------------------------------------------
+    def _http(self) -> httpx.AsyncClient:
+        return httpx.AsyncClient(transport=self._transport, timeout=30.0)
+
+    async def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        token: str | None = None,
+        subscription_id: str | None = None,
+        origin_user: bool = False,
+        **kwargs: Any,
+    ) -> Any:
+        headers: dict[str, str] = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "journeyId": str(uuid.uuid4()),
+            "timeStamp": str(int(time.time())),
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if subscription_id:
+            headers["subscriptionId"] = subscription_id
+        if origin_user and self.origin_user_id:
+            headers["originUserId"] = self.origin_user_id
+        headers.update(kwargs.pop("headers", {}))
+
+        async with self._http() as client:
+            response = await client.request(method, url, headers=headers, **kwargs)
+        log.info("BoC %s %s -> %s", method, url, response.status_code)
+        if response.status_code >= 400:
+            raise BankApiError(method, url, response.status_code, response.text)
+        if not response.content:
+            return None
+        return response.json()
+
+    async def _token(self, form: dict[str, str]) -> dict[str, Any]:
+        url = f"{self.base_url}/oauth2/token"
+        data = {"client_id": self.client_id, "client_secret": self.client_secret, **form}
+        async with self._http() as client:
+            response = await client.post(url, data=data, headers={"Accept": "application/json"})
+        log.info("BoC POST %s (%s) -> %s", url, form.get("grant_type"), response.status_code)
+        if response.status_code >= 400:
+            raise BankApiError("POST", url, response.status_code, response.text)
+        return response.json()
+
+    async def _get_app_token(self) -> str:
+        if self._app_token and time.time() < self._app_token_expires_at:
+            return self._app_token
+        body = await self._token({"grant_type": "client_credentials", "scope": "TPPOAuth2Security"})
+        self._app_token = body["access_token"]
+        # Refresh a minute early; the docs disagree on lifetime, so cap it at 10 minutes.
+        lifetime = min(int(body.get("expires_in", 600)), 600)
+        self._app_token_expires_at = time.time() + max(lifetime - 60, 30)
+        return self._app_token
+
+    async def _get_user_token(self, auth_code: str) -> str:
+        body = await self._token(
+            {
+                "grant_type": "authorization_code",
+                "scope": "UserOAuth2Security",
+                "code": auth_code,
+            }
+        )
+        return body["access_token"]
+
+    def _authorize_url(self, redirect_uri: str, **params: str) -> str:
+        query = {
+            "response_type": "code",
+            "redirect_uri": redirect_uri,
+            "scope": "UserOAuth2Security",
+            "client_id": self.client_id,
+            **params,
+        }
+        return f"{self.base_url}/oauth2/authorize?{urlencode(query)}"
+
+    # --- Consent ------------------------------------------------------------------
     async def create_consent(self, redirect_uri: str) -> ConsentRequest:
-        """App token -> POST /subscriptions -> authorize URL with subscriptionid."""
-        raise NotImplementedError(_TODO)
+        body = {
+            "accounts": {
+                "transactionHistory": True,
+                "balance": True,
+                "details": True,
+                "checkFundsAvailability": True,
+            },
+            "payments": {"limit": 99999999, "currency": "EUR", "amount": 999999999},
+        }
+        data = await self._request(
+            "POST",
+            f"{self.base_url}/v1/subscriptions",
+            token=await self._get_app_token(),
+            origin_user=True,
+            json=body,
+        )
+        sub_id = str(p.get_ci(p.first(data), "subscriptionId"))
+        return ConsentRequest(
+            subscription_id=sub_id,
+            authorize_url=self._authorize_url(redirect_uri, subscriptionid=sub_id),
+        )
+
+    async def _get_subscription_raw(self, subscription_id: str) -> dict[str, Any]:
+        data = await self._request(
+            "GET",
+            f"{self.base_url}/v1/subscriptions/{subscription_id}",
+            token=await self._get_app_token(),
+        )
+        return p.first(data)
 
     async def complete_consent(self, subscription_id: str, auth_code: str) -> Consent:
-        """code -> user token -> GET subscription -> PATCH with selectedAccounts -> ACTV."""
-        raise NotImplementedError(_TODO)
+        user_token = await self._get_user_token(auth_code)
+        current = await self._get_subscription_raw(subscription_id)
+        patch = {
+            "subscriptionId": subscription_id,
+            "status": "INPROGRESS",
+            "description": p.get_ci(current, "description", default="SUBSCRIPTION"),
+            "selectedAccounts": p.get_ci(current, "selectedAccounts", default=[]) or [],
+            "accounts": p.get_ci(current, "accounts", default={}),
+            "payments": p.get_ci(current, "payments", default={}),
+        }
+        expiration = p.get_ci(current, "expirationDate")
+        if expiration:
+            patch["expirationDate"] = expiration
+        data = await self._request(
+            "PATCH",
+            f"{self.base_url}/v1/subscriptions/{subscription_id}",
+            token=user_token,
+            json=patch,
+        )
+        merged = {**current, **p.first(data)}
+        merged.setdefault("selectedAccounts", patch["selectedAccounts"])
+        return p.parse_consent(merged, fallback_id=subscription_id)
 
     async def get_consent(self, subscription_id: str) -> Consent:
-        """GET /subscriptions/{subscriptionId}."""
-        raise NotImplementedError(_TODO)
+        raw = await self._get_subscription_raw(subscription_id)
+        return p.parse_consent(raw, fallback_id=subscription_id)
 
     async def revoke_consent(self, subscription_id: str) -> None:
-        """DELETE /subscriptions/{subscriptionId}."""
-        raise NotImplementedError(_TODO)
+        await self._request(
+            "DELETE",
+            f"{self.base_url}/v1/subscriptions/{subscription_id}",
+            token=await self._get_app_token(),
+        )
 
+    # --- Account information ----------------------------------------------------
     async def list_accounts(self, subscription_id: str) -> list[Account]:
-        """GET /accounts with header subscriptionId."""
-        raise NotImplementedError(_TODO)
+        data = await self._request(
+            "GET",
+            f"{self.base_url}/v1/accounts",
+            token=await self._get_app_token(),
+            subscription_id=subscription_id,
+        )
+        return [p.parse_account(a) for a in p.unwrap_list(data, "accounts", "account")]
 
     async def get_balance(self, subscription_id: str, account_id: str) -> Balance:
-        """GET /accounts/{accountId}/balance; pick AVAILABLE and CURRENT from balances[]."""
-        raise NotImplementedError(_TODO)
+        data = await self._request(
+            "GET",
+            f"{self.base_url}/v1/accounts/{account_id}/balance",
+            token=await self._get_app_token(),
+            subscription_id=subscription_id,
+        )
+        return p.parse_balance(p.first(data), account_id)
 
     async def list_transactions(
         self,
@@ -159,23 +265,35 @@ class BocSandboxClient(BankClient):
         end: date,
         max_count: int | None = None,
     ) -> list[Transaction]:
-        """GET /accounts/{accountId}/statement?startDate&endDate&maxCount (dd/mm/yyyy)."""
-        raise NotImplementedError(_TODO)
+        params = {
+            "startDate": p.format_date(start),
+            "endDate": p.format_date(end),
+            # The sample uses maxCount=0, which appears to mean "no limit".
+            "maxCount": str(max_count or 0),
+        }
+        data = await self._request(
+            "GET",
+            f"{self.base_url}/v1/accounts/{account_id}/statement",
+            token=await self._get_app_token(),
+            subscription_id=subscription_id,
+            params=params,
+        )
+        rows = p.unwrap_list(p.first(data), "transaction", "transactions")
+        txs = [p.parse_transaction(t, account_id) for t in rows]
+        txs.sort(key=lambda t: t.posting_date, reverse=True)
+        return txs[:max_count] if max_count else txs
 
+    # --- Payments (task 5) ------------------------------------------------------
     async def initiate_payment(
         self, payment: PaymentRequest, redirect_uri: str
     ) -> PaymentInitiation:
-        """Sandbox sign -> POST /payments/initiate -> authorize URL with paymentid."""
-        raise NotImplementedError(_TODO)
+        raise NotImplementedError(_TODO_PAYMENTS)
 
     async def execute_payment(self, payment_id: str, auth_code: str) -> PaymentResult:
-        """code -> user token -> POST /payments/{paymentId}/execute."""
-        raise NotImplementedError(_TODO)
+        raise NotImplementedError(_TODO_PAYMENTS)
 
     async def get_payment_status(self, payment_id: str) -> PaymentResult:
-        """GET /payments/{paymentId}/status."""
-        raise NotImplementedError(_TODO)
+        raise NotImplementedError(_TODO_PAYMENTS)
 
     async def submit_bulk_payment(self, payments: list[PaymentRequest]) -> BulkPaymentResult:
-        """B2B POST /v1/massPayments (body schema not yet known; see module docstring)."""
-        raise NotImplementedError(_TODO)
+        raise NotImplementedError(_TODO_PAYMENTS)
