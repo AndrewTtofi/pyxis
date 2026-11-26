@@ -1,4 +1,4 @@
-# Local docker-compose image. Production web is deployed on Vercel instead.
+# Used by docker-compose locally and by deploy/compose.prod.yml in production.
 FROM node:26-alpine AS base
 # Node 25+ no longer bundles corepack; it reads the pnpm version from package.json
 RUN npm install -g corepack@latest && corepack enable

@@ -6,6 +6,7 @@ Built for BoC Fintech Hackathon 7.0 (Nicosia, 27–29 Nov 2026).
 | --- | --- |
 | `web/` | Next.js (App Router, TypeScript), Tailwind, shadcn/ui, Recharts |
 | `api/` | Python 3.12, FastAPI, SQLAlchemy + Postgres, Alembic |
+| `deploy/` | Production compose (Caddy + web + api + Postgres) for a single VM |
 | `docs/` | API notes and deploy instructions |
 
 ## Quick start (everything in Docker)
@@ -51,6 +52,14 @@ uv run alembic upgrade head
 ```
 
 The API container runs `alembic upgrade head` on start.
+
+## Deploy
+
+Single VM (AWS Lightsail) with Docker and automatic HTTPS: see [`docs/deploy.md`](docs/deploy.md).
+
+```bash
+DEPLOY_HOST=ubuntu@<static-ip> DEPLOY_KEY=~/.ssh/lightsail.pem deploy/deploy.sh
+```
 
 ## Configuration
 

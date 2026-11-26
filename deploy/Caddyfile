@@ -1,0 +1,13 @@
+# Caddy gets and renews a Let's Encrypt certificate for {$DOMAIN} automatically.
+# DOMAIN can be a real domain (A record -> the VM's static IP) or <ip-with-dashes>.sslip.io.
+{$DOMAIN} {
+	encode zstd gzip
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
