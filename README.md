@@ -1,73 +1,112 @@
 # Tameio
 
-Built for BoC Fintech Hackathon 7.0 (Nicosia, 27–29 Nov 2026).
+**Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it
+with Bank of Cyprus before it happens.**
 
-| Folder | What |
-| --- | --- |
-| `web/` | Next.js (App Router, TypeScript), Tailwind, shadcn/ui, Recharts |
-| `api/` | Python 3.12, FastAPI, SQLAlchemy + Postgres, Alembic |
-| `deploy/` | Production compose (Caddy + web + api + Postgres) for a single VM |
-| `docs/` | API notes and deploy instructions |
+Tameio (ταμείο, "the till") connects a business's Bank of Cyprus accounts (Open Banking, PSD2) and Jinius,
+forecasts 90 days of cash, and runs a small team of agents that propose how to close a shortfall:
+chase overdue invoices, time supplier payments, set aside VAT, and, when a gap can't be avoided, offer a
+Bank of Cyprus loan at the right moment. Nothing moves without the owner's approval, and every action is
+audited.
 
-## Quick start (everything in Docker)
+Built for **BoC Fintech Hackathon 7.0** (Nicosia, 27–29 Nov 2026).
+
+![Dashboard: the February cash gap in red](docs/screenshots/dashboard-en.png)
+
+## What it does
+
+| | Feature | How |
+| --- | --- | --- |
+| 1 | **Connect in 60 seconds** | BoC PSD2 consent (OAuth → subscription → accounts, balances, statements) + Jinius invoices and bills |
+| 2 | **Cash-flow crystal ball** | 90-day forecast: Holt-Winters revenue model, recurring costs, receivables by customer behaviour, bills, VAT calendar, 13th salary. The gap is marked in red |
+| 3 | **Autopilot agents** | *Collections* (bilingual reminders + JCC pay link), *Payments* (reschedule within terms + B2B bulk payment run), *Compliance* (VAT reserve) |
+| 4 | **Just-in-time financing** | When a gap remains: "Bank of Cyprus can cover €1,500 before 17 February. Apply in one tap" |
+| 5 | **Smart Nicosia signal** | City footfall (e.g. Christmas market week) adjusts expected sales |
+| | **Trust layer** | Proposals need approval; append-only audit log; read-only, revocable consent; no bank tokens stored |
+
+Everything is available in **English and Greek**.
+
+## Try it
 
 ```bash
-cp .env.example .env          # MOCK_MODE=true works with no keys
+cp .env.example .env            # MOCK_MODE=true: demo data, no keys needed
 docker compose up --build
 ```
 
-- Web: http://localhost:3000 (shows API and database status)
-- API: http://localhost:8000/health · docs at http://localhost:8000/docs
+Open http://localhost:3000 and click **Connect Bank of Cyprus**. The demo is pinned to 27 Nov 2026
+(`DEMO_TODAY`), so it always tells the same story. Reset any time with
+`curl -X POST localhost:8000/demo/reset`.
 
-## Native dev (faster reloads)
+- The pitch deck is at http://localhost:3000/pitch (arrow keys to navigate).
+- The API docs are at http://localhost:8000/docs.
 
-Prereqs: Docker, Node 26+, pnpm, [uv](https://docs.astral.sh/uv/) (`brew install uv`).
+## Documentation
+
+| Doc | What's in it |
+| --- | --- |
+| [docs/demo-script.md](docs/demo-script.md) | The 3-minute demo, click by click, with a fallback plan |
+| [docs/pitch.md](docs/pitch.md) | Pitch narrative, speaker notes, judging criteria coverage, Q&A prep |
+| [docs/architecture.md](docs/architecture.md) | Components, data model, forecast method, agent loop |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | From hackathon to product: phases, milestones, business model |
+| [docs/security.md](docs/security.md) | Security audit, threat model and controls |
+| [docs/ux-audit.md](docs/ux-audit.md) | UI/UX audit: findings and fixes |
+| [docs/boc-api-reference.md](docs/boc-api-reference.md) | What we learned about the BoC PSD2/B2B APIs |
+| [docs/api-notes.md](docs/api-notes.md) | Real sandbox requests/responses that worked |
+| [docs/deploy.md](docs/deploy.md) | Single-VM deploy (Lightsail) with HTTPS |
+
+## Develop
+
+Prereqs: Docker, Node 26+, pnpm, [uv](https://docs.astral.sh/uv/).
 
 ```bash
 docker compose up -d db                       # Postgres on :5432
 
 cd api
-uv sync                                       # installs Python 3.12 + deps
-uv run alembic upgrade head
+uv sync && uv run alembic upgrade head
 uv run uvicorn app.main:app --reload          # http://localhost:8000
 
 cd ../web
-pnpm install
-pnpm dev                                      # http://localhost:3000
+pnpm install && pnpm dev                      # http://localhost:3000
 ```
 
-## Checks
+### Checks (the same as CI)
 
 ```bash
 cd api && uv run ruff check . && uv run ruff format --check . && uv run pytest
 cd web && pnpm lint && pnpm typecheck && pnpm build
+cd web && pnpm test:e2e                       # the 3-minute demo in a browser (API + web running)
 ```
 
-## Database migrations
+| Suite | Covers |
+| --- | --- |
+| `api/tests/test_boc_client.py` | BoC client against the documented request/response shapes: tokens, headers, consent, statements, single and mass payments |
+| `api/tests/test_forecast.py` | Forecast engine and the demo story (Feb gap; actions shrink it; financing closes it) |
+| `api/tests/test_agents.py` | Proposal → approve → execute → audit, dedupe, reject, reset |
+| `web/e2e/demo.spec.ts` | The full demo in Chromium, desktop and mobile, English and Greek |
 
-```bash
-cd api
-uv run alembic revision --autogenerate -m "describe change"   # after editing models
-uv run alembic upgrade head
+### Configuration
+
+All settings come from environment variables; see [`.env.example`](.env.example). Key ones:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `MOCK_MODE` | `true` | Demo data for every integration (no network calls to BoC/Jinius) |
+| `DEMO_TODAY` | `2026-11-27` | As-of date for the demo scenario (mock mode only) |
+| `BOC_CLIENT_ID` / `BOC_CLIENT_SECRET` / `BOC_REDIRECT_URI` | | BoC sandbox app (needed with `MOCK_MODE=false`) |
+| `JINIUS_API_KEY` | | Jinius API key |
+| `SMART_CITY_SIGNAL` | `true` | Apply the Nicosia footfall signal to the forecast |
+
+## Repository layout
+
 ```
-
-The API container runs `alembic upgrade head` on start.
-
-## Deploy
-
-Single VM (AWS Lightsail) with Docker and automatic HTTPS: see [`docs/deploy.md`](docs/deploy.md).
-
-```bash
-DEPLOY_HOST=ubuntu@<static-ip> DEPLOY_KEY=~/.ssh/lightsail.pem deploy/deploy.sh
+api/        FastAPI back end: integrations, demo scenario, forecast, agents, audit
+web/        Next.js front end (EN/EL), pitch deck at /pitch, Playwright e2e
+deploy/     Production compose (Caddy + web + api + Postgres), server setup and deploy scripts
+docs/       Everything above
 ```
-
-## Configuration
-
-All settings come from environment variables; see [`.env.example`](.env.example).
-`MOCK_MODE=true` switches every external integration to local fixtures.
-Never commit `.env`.
 
 ## Licence
 
-This project is licensed under [CC BY-SA 4.0](LICENSE), as the hackathon rules require.
-Third-party dependencies keep their own licences (e.g. shadcn/ui components and Next.js are MIT).
+[CC BY-SA 4.0](LICENSE), as the hackathon rules require. Third-party dependencies keep their own
+licences (e.g. Next.js, shadcn/ui and Recharts are MIT; statsmodels is BSD-3).
+Demo data is fictional: names, IBANs and invoices are invented.
