@@ -13,7 +13,7 @@ import { NowGrow } from "@/components/growth/now-grow";
 import { WinWinStrip } from "@/components/growth/win-win-strip";
 import { PlanPanel } from "@/components/plan-panel";
 import { SignalStrip } from "@/components/signal-strip";
-import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { MoreDetails } from "@/components/ui/decision";
 import { api, type Forecast, type Proposal } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { GROWTH_TRAJECTORY_PATH, type GrowthTrajectory } from "@/lib/growth-api";
@@ -156,11 +156,9 @@ export function ForecastOverview({
             <div className="space-y-4 sm:space-y-10">
               {payments}
               {!!forecast.data?.signals?.length && (
-                <MobileDisclosure summary={t("signal.title")}>
-                  <div className="mt-3 sm:mt-0">
-                    <SignalStrip signals={forecast.data.signals} />
-                  </div>
-                </MobileDisclosure>
+                <MoreDetails summary={t("signal.title")}>
+                  <SignalStrip signals={forecast.data.signals} />
+                </MoreDetails>
               )}
             </div>
           ),

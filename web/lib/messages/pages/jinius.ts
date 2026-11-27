@@ -19,7 +19,7 @@ export const en = {
   "jinius.public.promise": "Paid by {date} under the {days}-day promise",
   "jinius.public.paidIn": "Paid in {days} days",
   "jinius.public.issued": "Issued {date}, due {due}",
-  "jinius.public.nudge": "Collections agent: {title}",
+  "jinius.public.nudge": "Pyxis suggests: {title}",
   "jinius.tenders.title": "Tenders",
   "jinius.tenders.requested": "Requested",
   "jinius.tenders.waiting": "Waiting for replies",
@@ -37,7 +37,7 @@ export const en = {
   "jinius.market.noShop": "No shop yet",
 
   "jinius.invite.title": "Suppliers not on Jinius",
-  "jinius.invite.subtitle": "The Procurement agent drafted an invitation for each. Nothing is sent until you tap.",
+  "jinius.invite.subtitle": "Pyxis wrote an invitation for each. Nothing is sent until you tap.",
   "jinius.invite.send": "Send invitation",
   "jinius.invite.preview": "Read the invitation",
   "jinius.invite.dismiss": "Not now",
@@ -86,6 +86,12 @@ export const en = {
   "jinius.shop.per": "per {unit}",
   "jinius.shop.add": "Add to basket",
   "jinius.shop.empty": "No shop yet. Create the draft from the growth plan or here.",
+  "jinius.tabs": "Jinius",
+  "jinius.tab.opportunities": "New customers",
+  "jinius.tab.invoices": "Invoices",
+  "jinius.tab.suppliers": "Suppliers",
+  "jinius.tab.suppliersMore": "Quotes, suppliers and marketplace in numbers",
+  "jinius.tab.shop": "Your shop",
 } as const;
 
 export const el: Record<keyof typeof en, string> = {
@@ -107,7 +113,7 @@ export const el: Record<keyof typeof en, string> = {
   "jinius.public.promise": "Πληρωμή ως τις {date} με τη δέσμευση των {days} ημερών",
   "jinius.public.paidIn": "Πληρώθηκε σε {days} ημέρες",
   "jinius.public.issued": "Εκδόθηκε {date}, λήγει {due}",
-  "jinius.public.nudge": "Βοηθός εισπράξεων: {title}",
+  "jinius.public.nudge": "Η Pyxis προτείνει: {title}",
   "jinius.tenders.title": "Διαγωνισμοί",
   "jinius.tenders.requested": "Ζητήθηκαν",
   "jinius.tenders.waiting": "Αναμονή απαντήσεων",
@@ -125,7 +131,7 @@ export const el: Record<keyof typeof en, string> = {
   "jinius.market.noShop": "Δεν υπάρχει ακόμα κατάστημα",
 
   "jinius.invite.title": "Προμηθευτές εκτός Jinius",
-  "jinius.invite.subtitle": "Ο βοηθός προμηθειών ετοίμασε πρόσκληση για τον καθένα. Τίποτα δεν στέλνεται χωρίς το πάτημά σας.",
+  "jinius.invite.subtitle": "Η Pyxis ετοίμασε πρόσκληση για τον καθένα. Τίποτα δεν στέλνεται χωρίς το πάτημά σας.",
   "jinius.invite.send": "Αποστολή πρόσκλησης",
   "jinius.invite.preview": "Δείτε την πρόσκληση",
   "jinius.invite.dismiss": "Όχι τώρα",
@@ -174,4 +180,10 @@ export const el: Record<keyof typeof en, string> = {
   "jinius.shop.per": "ανά {unit}",
   "jinius.shop.add": "Στο καλάθι",
   "jinius.shop.empty": "Δεν υπάρχει ακόμα κατάστημα. Δημιουργήστε το προσχέδιο από το πλάνο ανάπτυξης ή από εδώ.",
+  "jinius.tabs": "Jinius",
+  "jinius.tab.opportunities": "Νέοι πελάτες",
+  "jinius.tab.invoices": "Τιμολόγια",
+  "jinius.tab.suppliers": "Προμηθευτές",
+  "jinius.tab.suppliersMore": "Προσφορές, προμηθευτές και αγορά σε αριθμούς",
+  "jinius.tab.shop": "Το κατάστημά σας",
 };

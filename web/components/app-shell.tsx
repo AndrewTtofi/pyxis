@@ -3,6 +3,8 @@
 import {
   BadgePercent,
   Bot,
+  ChevronDown,
+  Ellipsis,
   Calculator,
   ChartColumn,
   ChartLine,
@@ -69,10 +71,15 @@ export function useAccountType(): AccountType {
   return useShell().accountType;
 }
 
-type NavItem = { href: string; label: keyof Messages; icon: LucideIcon };
-type NavGroup = { label: keyof Messages; items: NavItem[] };
+type NavItem = { href: string; label: keyof Messages; icon: LucideIcon; also?: string[] };
+type NavGroup = { label: keyof Messages; items: NavItem[]; more?: boolean };
 export type Workspace = "business" | "personal";
 
+/**
+ * Navigation for owners with little computer experience: the few places they need every day at the top,
+ * everything else under one "More" group (opened automatically when you are on one of its pages).
+ * `also` lists other routes that count as being on that item (e.g. /loans under Loans & growth).
+ */
 const BUSINESS: NavGroup[] = [
   {
     label: "nav.groupDaily",
@@ -80,21 +87,24 @@ const BUSINESS: NavGroup[] = [
       { href: "/", label: "nav.overview", icon: House },
       { href: "/cashflow", label: "nav.cashflow", icon: ChartLine },
       { href: "/invoices", label: "nav.ledger", icon: FileText },
-      { href: "/agents", label: "nav.agents", icon: Bot },
-      { href: "/jinius", label: "nav.jinius", icon: Waypoints },
+      { href: "/offers", label: "nav.offers", icon: Tags },
+      { href: "/financing", label: "nav.loansGrowth", icon: Landmark, also: ["/funding", "/plans", "/loans"] },
       { href: "/inventory", label: "nav.inventory", icon: Package },
-      { href: "/staff", label: "nav.staff", icon: UsersRound },
     ],
   },
   {
-    label: "nav.groupPlanning",
+    label: "nav.groupMore",
+    more: true,
     items: [
-      { href: "/afford", label: "nav.afford", icon: Calculator },
-      { href: "/reports", label: "nav.reports", icon: ChartColumn },
-      { href: "/financing", label: "nav.financing", icon: Landmark },
+      { href: "/agents", label: "nav.agents", icon: Bot },
+      { href: "/jinius", label: "nav.jinius", icon: Waypoints },
       { href: "/city", label: "nav.city", icon: MapPin },
-      { href: "/offers", label: "nav.offers", icon: Tags },
+      { href: "/reports", label: "nav.reports", icon: ChartColumn },
       { href: "/brief", label: "nav.brief", icon: Mail },
+      { href: "/afford", label: "nav.afford", icon: Calculator },
+      { href: "/staff", label: "nav.staff", icon: UsersRound },
+      { href: "/import", label: "nav.import", icon: Upload },
+      { href: "/settings", label: "nav.settings", icon: Settings },
     ],
   },
 ];
@@ -107,22 +117,29 @@ const PERSONAL: NavGroup[] = [
       { href: "/personal/spending", label: "nav.p.spending", icon: Receipt },
       { href: "/personal/save", label: "nav.p.save", icon: PiggyBank },
       { href: "/personal/goals", label: "nav.p.goals", icon: Target },
-      { href: "/personal/invest", label: "nav.p.invest", icon: TrendingUp },
       { href: "/personal/offers", label: "nav.p.offers", icon: BadgePercent },
+    ],
+  },
+  {
+    label: "nav.groupMore",
+    more: true,
+    items: [
+      { href: "/personal/invest", label: "nav.p.invest", icon: TrendingUp },
+      { href: "/personal/loans", label: "nav.p.loans", icon: Landmark },
+      { href: "/import", label: "nav.import", icon: Upload },
+      { href: "/settings", label: "nav.settings", icon: Settings },
     ],
   },
 ];
 
-const SETTINGS: NavItem = { href: "/settings", label: "nav.settings", icon: Settings };
-const IMPORT: NavItem = { href: "/import", label: "nav.import", icon: Upload };
 const HOME: Record<Workspace, string> = { business: "/", personal: "/personal" };
 
 /** Kept for pages and tests that list every business route. */
-export const NAV = [...BUSINESS.flatMap((g) => g.items), SETTINGS].map(({ href, label }) => ({ href, label }));
+export const NAV = BUSINESS.flatMap((g) => g.items).map(({ href, label }) => ({ href, label }));
 
-function isActive(href: string, pathname: string) {
+function isActive(href: string, pathname: string, also: string[] = []) {
   if (href === "/" || href === "/personal") return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return [href, ...also].some((h) => pathname === h || pathname.startsWith(`${h}/`));
 }
 
 export function workspaceOf(pathname: string): Workspace {
@@ -164,13 +181,13 @@ function OtherSide({ side }: { side: Workspace }) {
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         <Link
           href="/settings#account-type"
-          className="inline-flex min-h-10 items-center rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+          className="inline-flex min-h-11 items-center rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
         >
           {t("side.settings")}
         </Link>
         <Link
           href={business ? HOME.personal : HOME.business}
-          className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
         >
           {t(business ? "side.toPersonal" : "side.toBusiness")}
         </Link>
@@ -182,7 +199,7 @@ function OtherSide({ side }: { side: Workspace }) {
 function NavLink({ item, onNavigate, dark }: { item: NavItem; onNavigate?: () => void; dark: boolean }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const active = isActive(item.href, pathname);
+  const active = isActive(item.href, pathname, item.also);
   const Icon = item.icon;
   return (
     <li>
@@ -191,7 +208,7 @@ function NavLink({ item, onNavigate, dark }: { item: NavItem; onNavigate?: () =>
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+          "group relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors",
           "focus-visible:outline-2 focus-visible:outline-offset-2",
           dark
             ? active
@@ -203,7 +220,7 @@ function NavLink({ item, onNavigate, dark }: { item: NavItem; onNavigate?: () =>
         )}
       >
         {dark && active && <span aria-hidden className="absolute inset-y-2 left-0 w-0.75 rounded-full bg-sea" />}
-        <Icon aria-hidden className="size-4.5 shrink-0" strokeWidth={1.8} />
+        <Icon aria-hidden className="size-5 shrink-0" strokeWidth={1.8} />
         <span className="truncate">{t(item.label)}</span>
       </Link>
     </li>
@@ -232,7 +249,7 @@ function WorkspaceSwitch({ workspace, dark, onNavigate }: { workspace: Workspace
             onClick={onNavigate}
             aria-current={on ? "true" : undefined}
             className={cn(
-              "flex min-h-9 items-center justify-center rounded-lg px-2 text-sm font-semibold transition-colors",
+              "flex min-h-11 items-center justify-center rounded-lg px-2 text-sm font-semibold transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2",
               dark
                 ? on
@@ -253,27 +270,70 @@ function WorkspaceSwitch({ workspace, dark, onNavigate }: { workspace: Workspace
 
 function NavTree({ workspace, dark, onNavigate }: { workspace: Workspace; dark: boolean; onNavigate?: () => void }) {
   const { t } = useI18n();
+  const pathname = usePathname();
   const groups = workspace === "personal" ? PERSONAL : BUSINESS;
+  const main = groups.filter((g) => !g.more);
+  const more = groups.find((g) => g.more);
+  const inMore = !!more?.items.some((i) => isActive(i.href, pathname, i.also));
+  const [moreOpen, setMoreOpen] = useState(inMore);
+  const open = moreOpen || inMore;
+  const askPyxis = () => {
+    onNavigate?.();
+    window.dispatchEvent(new Event(ASK_EVENT));
+  };
   return (
     <nav aria-label={t("nav.label")} className={cn("-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1", dark ? "scrollbar-dark" : "scrollbar-light")}>
-      <div className="flex flex-col gap-5">
-        {groups.map((g) => (
-          <div key={g.label}>
-            <p className={cn("mb-1.5 px-3 text-xs font-medium", dark ? "text-white/65" : "text-muted-foreground")}>
-              {t(g.label)}
-            </p>
-            <ul className="flex flex-col gap-0.5">
-              {g.items.map((item) => (
-                <NavLink key={item.href} item={item} dark={dark} onNavigate={onNavigate} />
-              ))}
-            </ul>
-          </div>
+      <div className="flex flex-col gap-4">
+        {main.map((g) => (
+          <ul key={g.label} aria-label={t(g.label)} className="flex flex-col gap-0.5">
+            {g.items.map((item) => (
+              <NavLink key={item.href} item={item} dark={dark} onNavigate={onNavigate} />
+            ))}
+            <li>
+              <button
+                type="button"
+                onClick={askPyxis}
+                className={cn(
+                  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2",
+                  dark ? "text-sea hover:bg-white/6 focus-visible:outline-white" : "text-verdigris-deep hover:bg-muted focus-visible:outline-verdigris",
+                )}
+              >
+                <Sparkles aria-hidden className="size-5 shrink-0" strokeWidth={1.8} />
+                <span className="truncate">{t("assistant.open")}</span>
+              </button>
+            </li>
+          </ul>
         ))}
+        {more && (
+          <div>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={`nav-more-${workspace}`}
+              onClick={() => setMoreOpen(!open)}
+              className={cn(
+                "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-base font-semibold transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-2",
+                dark ? "text-white/80 hover:bg-white/6 hover:text-white focus-visible:outline-white" : "text-ink hover:bg-muted focus-visible:outline-verdigris",
+              )}
+            >
+              <span className="flex items-center gap-3">
+                <Ellipsis aria-hidden className="size-5 shrink-0" strokeWidth={1.8} />
+                {t(more.label)}
+              </span>
+              <ChevronDown aria-hidden className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
+            </button>
+            {open && (
+              <ul id={`nav-more-${workspace}`} className="mt-0.5 flex flex-col gap-0.5">
+                {more.items.map((item) => (
+                  <NavLink key={item.href} item={item} dark={dark} onNavigate={onNavigate} />
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
-      <ul className="mt-auto flex flex-col gap-0.5 pt-6">
-        <NavLink item={IMPORT} dark={dark} onNavigate={onNavigate} />
-        <NavLink item={SETTINGS} dark={dark} onNavigate={onNavigate} />
-      </ul>
     </nav>
   );
 }
@@ -315,7 +375,7 @@ function Identity({ workspace, compact, own }: { workspace: Workspace; compact?:
 
 function SidebarFooter({ mockMode, onReset }: { mockMode?: boolean; onReset: () => void }) {
   const { t } = useI18n();
-  const link = "inline-flex min-h-8 items-center rounded hover:text-white focus-visible:outline-2 focus-visible:outline-white";
+  const link = "inline-flex min-h-11 items-center rounded hover:text-white focus-visible:outline-2 focus-visible:outline-white";
   return (
     <div className="mt-6 border-t border-white/10 pt-4 text-xs text-white/65">
       <div className="flex flex-wrap gap-x-4">
@@ -345,7 +405,7 @@ function TabBar({ workspace }: { workspace: Workspace }) {
     >
       <ul className="grid grid-cols-4">
         {items.map((item) => {
-          const active = isActive(item.href, pathname);
+          const active = isActive(item.href, pathname, item.also);
           const Icon = item.icon;
           return (
             <li key={item.href}>
@@ -353,13 +413,13 @@ function TabBar({ workspace }: { workspace: Workspace }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-15 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-medium",
+                  "flex min-h-15 flex-col items-center justify-center gap-1 px-1 text-xs font-medium",
                   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verdigris",
                   active ? "text-verdigris-deep" : "text-muted-foreground",
                 )}
               >
                 <Icon aria-hidden className="size-5" strokeWidth={active ? 2.2 : 1.8} />
-                <span className="max-w-full truncate">{t(item.label)}</span>
+                <span className="line-clamp-2 max-w-full text-center leading-tight break-words">{t(item.label)}</span>
               </Link>
             </li>
           );
@@ -452,7 +512,7 @@ export function AppShell({
         <p className="mt-3 text-muted-foreground">{t("needsConnection.body")}</p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-10 items-center rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink"
+          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink"
         >
           {t("needsConnection.cta")}
         </Link>
@@ -470,7 +530,7 @@ export function AppShell({
       lang={lang === "en" ? "el" : "en"}
       title={t("lang.switchLabel")}
       onClick={() => setLang(lang === "en" ? "el" : "en")}
-      className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+      className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
     >
       {t("lang.switch")}
     </button>
@@ -512,7 +572,7 @@ export function AppShell({
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               {conn?.mock_mode !== undefined && (
                 <span
                   title={conn.mock_mode && !imported ? t("mode.sandboxHint") : undefined}
@@ -535,7 +595,7 @@ export function AppShell({
                   type="button"
                   onClick={() => setAskOpen(true)}
                   aria-expanded={askOpen}
-                  className="hidden min-h-9 items-center gap-2 rounded-xl bg-ink px-3.5 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris lg:inline-flex"
+                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-ink px-3.5 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris lg:inline-flex"
                 >
                   <Sparkles aria-hidden className="size-4 text-sea" />
                   {t("assistant.open")}
@@ -544,14 +604,14 @@ export function AppShell({
               {connected && <AlertsBell />}
               {langButton}
               {connected && (
-                <span className="lg:hidden">
+                <span className="hidden sm:inline lg:hidden">
                   <Identity workspace={workspace} compact own={ownName} />
                 </span>
               )}
               {connected && (
                 <button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm font-medium text-ink lg:hidden"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm font-medium text-ink lg:hidden"
                   aria-expanded={menuOpen}
                   aria-controls="mobile-nav"
                   onClick={() => setMenuOpen((o) => !o)}

@@ -41,7 +41,7 @@ export function FundingNudge({
       <Link
         href={data.href}
         data-testid="funding-nudge"
-        className={cn("flex min-h-10 min-w-0 items-start gap-2 text-sm font-medium break-words text-verdigris-deep underline-offset-4 hover:underline", className)}
+        className={cn("flex min-h-11 min-w-0 items-start gap-2 text-sm font-medium break-words text-verdigris-deep underline-offset-4 hover:underline", className)}
       >
         <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
         <span className="min-w-0 [overflow-wrap:anywhere]">{lang === "el" ? data.text_el : data.text}</span>

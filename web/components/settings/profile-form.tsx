@@ -83,7 +83,7 @@ function validate(d: Draft, t: (k: keyof Messages, v?: Record<string, string | n
 }
 
 const inputClass =
-  "block h-10 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base text-ink sm:text-sm " +
+  "block h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base text-ink sm:text-sm " +
   "focus-visible:border-verdigris focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris " +
   "disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-carob";
 
@@ -182,19 +182,25 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export function ProfileForm() {
+export type ProfilePart = "business" | "prefs";
+
+/** The profile, split in two short forms: the business details, and the safety cushion, language and alerts. */
+export function ProfileForm({ part }: { part: ProfilePart }) {
   const { t } = useI18n();
   const { data, error, refresh } = useApi<Profile>("/profile");
   return (
-    <Section title={t("prefs.profile.title")} subtitle={t("prefs.profile.subtitle")}>
+    <Section
+      title={t(part === "business" ? "prefs.profile.title" : "prefs.profile.prefsTitle")}
+      subtitle={t(part === "business" ? "prefs.profile.subtitle" : "prefs.profile.prefsSubtitle")}
+    >
       {error && !data && <LoadError error={error} onRetry={refresh} />}
-      {!data && !error && <Skeleton className="h-[40rem]" />}
-      {data && <ProfileFormInner key={data.updated_at ?? "default"} profile={data} />}
+      {!data && !error && <Skeleton className="h-[28rem]" />}
+      {data && <ProfileFormInner key={data.updated_at ?? "default"} profile={data} part={part} />}
     </Section>
   );
 }
 
-function ProfileFormInner({ profile: initial }: { profile: Profile }) {
+function ProfileFormInner({ profile: initial, part }: { profile: Profile; part: ProfilePart }) {
   const { t, locale, lang, setLang } = useI18n();
   const uid = useId();
   const id = (f: string) => `${uid}-${f}`;
@@ -297,6 +303,7 @@ function ProfileFormInner({ profile: initial }: { profile: Profile }) {
             <p className="rounded-md bg-accent px-3 py-2 text-sm text-ink">{t("prefs.notSavedYet")}</p>
           )}
 
+          {part === "business" && (
           <Group title={t("prefs.profile.business")}>
             <div className="grid gap-4 sm:grid-cols-2">
               {text("name", "prefs.field.name", { autoComplete: "organization", maxLength: 200, className: "sm:col-span-2" })}
@@ -326,7 +333,10 @@ function ProfileFormInner({ profile: initial }: { profile: Profile }) {
               })}
             </div>
           </Group>
+          )}
 
+          {part === "prefs" && (
+          <>
           <Group title={t("prefs.profile.preferences")}>
             <div className="grid gap-5 sm:grid-cols-2">
               <fieldset className="min-w-0" aria-describedby={`${id("language")}-hint`}>
@@ -336,7 +346,7 @@ function ProfileFormInner({ profile: initial }: { profile: Profile }) {
                     <label
                       key={l}
                       className={cn(
-                        "flex min-h-8 cursor-pointer items-center justify-center rounded px-2 text-sm font-medium",
+                        "flex min-h-11 cursor-pointer items-center justify-center rounded px-2 text-sm font-medium",
                         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-verdigris",
                         draft.language === l ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink",
                       )}
@@ -434,6 +444,8 @@ function ProfileFormInner({ profile: initial }: { profile: Profile }) {
               />
             </div>
           </Group>
+          </>
+          )}
         </div>
 
         <div

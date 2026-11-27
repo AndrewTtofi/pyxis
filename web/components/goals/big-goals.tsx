@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { GuideSteps } from "@/components/b2c/ui";
+import { GuideSteps, monthYear } from "@/components/b2c/ui";
 import { LoadError } from "@/components/load-error";
 import { btn, input, Meter, useMoney } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
@@ -17,9 +17,6 @@ import { cn } from "@/lib/utils";
 const ICON = { home: House, car: Car };
 const BIG = "min-h-12 px-5 text-base";
 
-function monthYear(iso: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${iso.slice(0, 10)}T12:00:00`));
-}
 
 /** Big goals: pick home or car, set the price, see the deposit and the monthly saving, then one
  * main button per card (save every month → check → get pre-approved). Details behind a disclosure. */
@@ -41,7 +38,7 @@ export function BigGoalsView() {
         <GoalCard key={g.id} g={g} onChange={refresh} />
       ))}
       {tpl ? (
-        <NewGoal tpl={tpl} onCancel={() => setPicked(null)} onDone={async () => (setPicked(null), await refresh())} />
+        <NewGoal tpl={tpl} startCents={data.start_cents ?? 0} today={data.today} onCancel={() => setPicked(null)} onDone={async () => (setPicked(null), await refresh())} />
       ) : (
         data.big.some((x) => !have.has(x.key)) && (
           <section aria-labelledby="goals-pick">
@@ -68,7 +65,7 @@ export function BigGoalsView() {
 }
 
 function TemplateCard({ x, onPick }: { x: Template; onPick: () => void }) {
-  const { lang, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
   const money = useMoney();
   const el = lang === "el";
   const Icon = ICON[x.key];
@@ -86,27 +83,43 @@ function TemplateCard({ x, onPick }: { x: Template; onPick: () => void }) {
         <span className="block text-lg font-semibold text-ink">{el ? x.name_el : x.name_en}</span>
         <span className="mt-0.5 block text-sm text-ink/80">{el ? x.hint_el : x.hint_en}</span>
         <span className="mt-1 block text-sm text-muted-foreground tabular-nums">
-          {money(x.example.monthly_cents)} · {monthYear(x.example.ready_by, locale)}
+          {t("goals.card", { monthly: money(x.example.monthly_cents), date: monthYear(x.example.ready_by, locale, true) })}
         </span>
       </span>
     </button>
   );
 }
 
-function NewGoal({ tpl, onCancel, onDone }: { tpl: Template; onCancel: () => void; onDone: () => Promise<void> }) {
+function NewGoal({
+  tpl,
+  startCents,
+  today,
+  onCancel,
+  onDone,
+}: {
+  tpl: Template;
+  startCents: number;
+  today?: string;
+  onCancel: () => void;
+  onDone: () => Promise<void>;
+}) {
   const { t, lang, locale } = useI18n();
   const money = useMoney();
   const el = lang === "el";
   const [price, setPrice] = useState(String(tpl.price_cents / 100));
   const [place, setPlace] = useState(tpl.place);
+  const [useStart, setUseStart] = useState(startCents > 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const cents = Math.round(Number(price.replace(/[^\d.]/g, "")) * 100) || 0;
   const deposit = Math.ceil((cents * tpl.deposit_pct) / 100 / 10_000) * 10_000;
+  const start = useStart ? Math.min(startCents, deposit) : 0;
   const monthly = tpl.example.monthly_cents;
-  const months = monthly > 0 ? Math.ceil(deposit / monthly) : 0;
-  const ready = new Date(`${new Date().toISOString().slice(0, 8)}01T12:00:00`);
+  const months = monthly > 0 ? Math.max(1, Math.ceil((deposit - start) / monthly)) : 0;
+  // Same rule as the API (app/personal/big_goals.py): the first of this month + months + 1.
+  const ready = new Date(`${(today ?? new Date().toISOString()).slice(0, 8)}01T12:00:00`);
   ready.setMonth(ready.getMonth() + months + 1);
+  const readyIso = `${ready.getFullYear()}-${String(ready.getMonth() + 1).padStart(2, "0")}-01`;
   const Icon = ICON[tpl.key];
 
   const save = async () => {
@@ -114,7 +127,7 @@ function NewGoal({ tpl, onCancel, onDone }: { tpl: Template; onCancel: () => voi
     setBusy(true);
     setError("");
     try {
-      await b2cApi.createBig(tpl.key, cents, place);
+      await b2cApi.createBig(tpl.key, cents, place, start);
       await onDone();
     } catch (e) {
       setError((e as Error).message);
@@ -141,11 +154,18 @@ function NewGoal({ tpl, onCancel, onDone }: { tpl: Template; onCancel: () => voi
           </label>
         )}
       </div>
+      {startCents > 0 && (
+        <label className="mt-4 flex min-h-11 items-start gap-3 text-base text-ink">
+          <input type="checkbox" className="mt-1 size-5 shrink-0 accent-verdigris-deep" checked={useStart} onChange={(e) => setUseStart(e.target.checked)} />
+          <span>{t("goals.start", { amount: money(Math.min(startCents, deposit || startCents)) })}</span>
+        </label>
+      )}
       {cents > 0 && (
-        <p className="mt-3 text-base font-medium text-ink tabular-nums" data-testid="goal-preview">
-          {t("goals.preview", { deposit: money(deposit), monthly: money(monthly), date: monthYear(ready.toISOString(), locale) })}
+        <p className="mt-3 text-lg font-semibold text-ink tabular-nums" data-testid="goal-preview">
+          {t("goals.preview", { deposit: money(deposit), monthly: money(monthly), date: monthYear(readyIso, locale, true) })}
         </p>
       )}
+      {tpl.key === "home" && <p className="mt-1 text-sm text-muted-foreground">{t("goals.indicative")}</p>}
       <div className="mt-5 flex flex-wrap gap-2">
         <button type="button" className={cn(btn.primary, BIG)} disabled={busy} onClick={() => void save()}>
           {busy ? <Loader2 aria-hidden className="size-5 animate-spin" /> : <Check aria-hidden className="size-5" />}
@@ -278,7 +298,7 @@ function GoalCard({ g, onChange }: { g: BigGoal; onChange: () => Promise<void> |
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-muted-foreground">{el ? r.loan.label_el : r.loan.label_en}</p>
+            <p className="text-sm text-muted-foreground">{el ? r.loan.label_el : r.loan.label_en}</p>
           </div>
           <GuideSteps steps={r.steps} title={t("goals.steps")} />
         </div>

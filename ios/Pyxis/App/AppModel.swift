@@ -15,6 +15,7 @@ enum Route: String, Hashable, Identifiable {
     case loans, personalLoans = "personal-loans"
     case staff, bigGoals = "goals"
     case funding, hire, plans  // cash or loan?, can I hire?, guided plans
+    case more, suggestions, opportunities, moves  // the overview's "More" and the screens under it
     var id: String { rawValue }
 
     /// Screens that live under the Personal tab.
@@ -87,8 +88,19 @@ final class AppModel {
         forceWebConsent = args.webConsent
         pendingQuestion = args.ask
         showAssistant = args.ask != nil
-        scrollTarget = args.scrollTo
+        // The overview shows one sentence, the top decision and four tiles; the long sections live under
+        // "More", so these scroll targets open their own screen.
+        switch args.scrollTo {
+        case "moves": businessPath = [.more, .moves]; tab = .business
+        case "opportunities": businessPath = [.more, .opportunities]; tab = .business
+        case "offer", "grow", "plan": scrollTarget = "decision"
+        default: scrollTarget = args.scrollTo
+        }
+        pendingHref = args.href
     }
+
+    /// A web route to open once the app has booted (launch argument `-PyxisHref`, for demos and screenshots).
+    var pendingHref: String?
 
     // MARK: Helpers
 
@@ -231,7 +243,7 @@ final class AppModel {
         case "/financing":
             // No separate financing screen: the overview carries the bridge offer and "Now grow".
             go(.business, [])
-            scrollTarget = anchor == "grow" ? "grow" : "offer"
+            scrollTarget = "decision"
         case "/loans", "/personal/loans":
             let items = URLComponents(string: href)?.queryItems ?? []
             func q(_ n: String) -> String? { items.first { $0.name == n }?.value }
@@ -246,7 +258,8 @@ final class AppModel {
         case let p where p.hasPrefix("/personal"): go(.personal, [])
         default:
             go(.business, [])
-            if let anchor, ["plan", "chart", "offer", "grow"].contains(anchor) { scrollTarget = anchor }
+            if let anchor, ["plan", "offer", "grow"].contains(anchor) { scrollTarget = "decision" }
+            if anchor == "chart" { scrollTarget = "chart" }
         }
         showAssistant = false
     }
@@ -306,6 +319,7 @@ struct LaunchArgs {
     var ask: String?
     var scrollTo: String?
     var webConsent = false
+    var href: String?
 
     static let current: LaunchArgs = {
         let d = UserDefaults.standard  // -Key value arguments land in the argument domain
@@ -316,6 +330,7 @@ struct LaunchArgs {
             route: d.string(forKey: "PyxisRoute").flatMap(Route.init(rawValue:)),
             ask: d.string(forKey: "PyxisAsk"),
             scrollTo: d.string(forKey: "PyxisScrollTo"),
-            webConsent: d.bool(forKey: "PyxisWebConsent"))
+            webConsent: d.bool(forKey: "PyxisWebConsent"),
+            href: d.string(forKey: "PyxisHref"))
     }()
 }

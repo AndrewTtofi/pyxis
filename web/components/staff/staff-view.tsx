@@ -9,6 +9,7 @@ import { btn, input, Panel } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
 import { ShareBar } from "@/components/share/share-bar";
 import { b2cApi, STAFF_PATH, type StaffOverview, type StaffPerson } from "@/lib/b2c-api";
+import { MoreDetails } from "@/components/ui/decision";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
 import { useApi } from "@/lib/use-api";
@@ -59,7 +60,7 @@ export function StaffView() {
                 {c.invited === 0 ? (el ? data.offer_el : data.offer_en) : t("staff.invite.more")}
               </h2>
               <p className="mt-1 text-base text-ink/80">{data.payroll_paid ? t("staff.offer.paid") : t("staff.offer.unpaid")}</p>
-              <h3 className="mt-4 text-sm font-semibold text-ink">{t("staff.package.title")}</h3>
+              <h3 className="mt-4 text-base font-semibold text-ink">{t("staff.package.title")}</h3>
               <PackageList pkg={data.package} className="mt-2" />
               <div className="mt-5 flex flex-wrap gap-2">
                 <button type="button" className={cn(btn.primary, "min-h-12 px-5 text-base")} onClick={() => setStep("consent")}>
@@ -88,21 +89,26 @@ export function StaffView() {
         )}
       </div>
 
-      <aside className="min-w-0 space-y-6">
-        <Panel title={t("staff.owner.title")}>
-          <ul className="grid gap-2" data-testid="staff-owner-benefit">
-            {(el ? data.owner_benefit.lines_el : data.owner_benefit.lines_en).map((line, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-ink">
-                <CircleCheck aria-hidden className={cn("mt-0.5 size-4 shrink-0", i === 2 && !data.owner_benefit.fees_waived ? "text-muted-foreground" : "text-verdigris-deep")} />
-                {line}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-xs text-muted-foreground">{el ? data.owner_benefit.label_el : data.owner_benefit.label_en}</p>
-        </Panel>
-        <Panel title={t("staff.steps")}>
-          <GuideSteps steps={data.steps} />
-        </Panel>
+      <aside className="min-w-0">
+        {/* What the owner gets and the steps sit behind one disclosure, so the offer stays the one main thing. */}
+        <MoreDetails summary={t("staff.owner.title")}>
+          <div className="space-y-6">
+            <Panel>
+              <ul className="grid gap-2" data-testid="staff-owner-benefit">
+                {(el ? data.owner_benefit.lines_el : data.owner_benefit.lines_en).map((line, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-ink">
+                    <CircleCheck aria-hidden className={cn("mt-0.5 size-4 shrink-0", i === 2 && !data.owner_benefit.fees_waived ? "text-muted-foreground" : "text-verdigris-deep")} />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-sm text-muted-foreground">{el ? data.owner_benefit.label_el : data.owner_benefit.label_en}</p>
+            </Panel>
+            <Panel title={t("staff.steps")}>
+              <GuideSteps steps={data.steps} />
+            </Panel>
+          </div>
+        </MoreDetails>
       </aside>
     </div>
   );

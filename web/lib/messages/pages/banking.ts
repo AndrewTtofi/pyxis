@@ -18,7 +18,7 @@ export const en = {
   "banking.einvoice.badge": "Jinius e-invoice",
 
   "banking.utilities.title": "Electricity and water",
-  "banking.utilities.body": "Paid with Bank of Cyprus on the due date (biller and bill number), so the forecast doesn't change.",
+  "banking.utilities.body": "Paid with Bank of Cyprus on the due date (biller and bill number), so nothing changes in what's coming.",
   "banking.utilities.action": "Pay with Bank of Cyprus",
   "banking.utilities.due": "Due {date} · bill {number}",
   "banking.utilities.paid": "Paid with Bank of Cyprus · {status}",
@@ -30,7 +30,7 @@ export const en = {
 
   "banking.hold.title": "A customer is late",
   "banking.hold.action": "Hold the batch",
-  "banking.hold.done": "Batch cancelled at the bank. A new batch, a week later, is waiting on the Agents page.",
+  "banking.hold.done": "Batch cancelled at the bank. A new batch, a week later, is waiting on the Pyxis helpers page.",
 
   "banking.status.PDNG": "waiting for approval in 1bank",
   "banking.status.CPLT": "completed",
@@ -61,7 +61,7 @@ export const en = {
   "banking.loans.unknown": "Not given",
 
   "banking.lenderPack": "Download lender pack (PDF)",
-  "banking.lenderPackNote": "Your plan, forecast, approved actions, customer payment history and audit trail, for your business banker.",
+  "banking.lenderPackNote": "Your plan, what's coming for your cash, what you said yes to, how customers pay and the activity log, for your business banker.",
 } as const;
 
 export const el: Record<keyof typeof en, string> = {
@@ -83,7 +83,7 @@ export const el: Record<keyof typeof en, string> = {
   "banking.einvoice.badge": "Ηλεκτρονικό τιμολόγιο Jinius",
 
   "banking.utilities.title": "Ρεύμα και νερό",
-  "banking.utilities.body": "Πληρώνονται μέσω Τράπεζας Κύπρου την ημέρα λήξης (εταιρεία και αριθμός λογαριασμού), οπότε η πρόβλεψη δεν αλλάζει.",
+  "banking.utilities.body": "Πληρώνονται μέσω Τράπεζας Κύπρου την ημέρα λήξης (εταιρεία και αριθμός λογαριασμού), οπότε δεν αλλάζει τίποτα σε όσα έρχονται.",
   "banking.utilities.action": "Πληρωμή μέσω Τράπεζας Κύπρου",
   "banking.utilities.due": "Λήγει {date} · λογαριασμός {number}",
   "banking.utilities.paid": "Πληρώθηκε μέσω Τράπεζας Κύπρου · {status}",
@@ -95,7 +95,7 @@ export const el: Record<keyof typeof en, string> = {
 
   "banking.hold.title": "Ένας πελάτης καθυστερεί",
   "banking.hold.action": "Αναστολή της δέσμης",
-  "banking.hold.done": "Η δέσμη ακυρώθηκε στην τράπεζα. Μια νέα δέσμη, μία εβδομάδα αργότερα, περιμένει στη σελίδα των πρακτόρων.",
+  "banking.hold.done": "Η δέσμη ακυρώθηκε στην τράπεζα. Μια νέα δέσμη, μία εβδομάδα αργότερα, περιμένει στη σελίδα των βοηθών.",
 
   "banking.status.PDNG": "περιμένει έγκριση στο 1bank",
   "banking.status.CPLT": "ολοκληρώθηκε",
@@ -126,5 +126,5 @@ export const el: Record<keyof typeof en, string> = {
   "banking.loans.unknown": "Δεν δίνεται",
 
   "banking.lenderPack": "Λήψη φακέλου για την τράπεζα (PDF)",
-  "banking.lenderPackNote": "Το πλάνο, η πρόβλεψη, οι εγκεκριμένες ενέργειες, το ιστορικό πληρωμών των πελατών και το ιστορικό ενεργειών, για τον σύμβουλο επιχειρήσεων.",
+  "banking.lenderPackNote": "Το πλάνο, τι έρχεται για τα μετρητά σας, όσα εγκρίνατε, πώς πληρώνουν οι πελάτες και το ιστορικό ενεργειών, για τον σύμβουλο επιχειρήσεων.",
 };

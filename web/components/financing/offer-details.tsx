@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { EffectChart } from "@/components/financing/effect-chart";
 import { Section } from "@/components/section";
+import { MoreDetails } from "@/components/ui/decision";
 import { Paginated } from "@/components/ui/paginated";
 import { type FinancingOffer, type FinancingSituation, formatRate } from "@/lib/financing-api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -31,8 +32,7 @@ export function OfferDetails({ offer, today }: { offer: FinancingOffer; today: s
         </p>
       )}
 
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+      <div className="min-w-0 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
             <Term label={t("financing.offer.amount")} value={money(offer.amount_cents)} strong />
             <Term
@@ -41,9 +41,6 @@ export function OfferDetails({ offer, today }: { offer: FinancingOffer; today: s
             />
             <Term label={t("financing.offer.monthly")} value={money(offer.monthly_cents, true)} />
             <Term label={t("financing.offer.term")} value={t("financing.months", { count: offer.term_months })} />
-            <Term label={t("financing.offer.rate")} value={t("financing.aprValue", { apr: formatRate(offer.apr, locale) })} />
-            <Term label={t("financing.offer.cost")} value={money(offer.total_interest_cents, true)} />
-            <Term label={t("financing.offer.totalRepay")} value={money(offer.total_repayable_cents, true)} className="col-span-2" />
           </dl>
           {active && (
             <div className="mt-5 rounded-lg bg-muted/60 px-4 py-3">
@@ -58,8 +55,17 @@ export function OfferDetails({ offer, today }: { offer: FinancingOffer; today: s
             </div>
           )}
           <p className="mt-4 text-sm text-muted-foreground">{t("financing.offer.sizing", { gap: money(offer.gap_cents) })}</p>
-        </div>
+      </div>
 
+      <MoreDetails summary={t("financing.offer.more")} className="mt-4">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="min-w-0 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+              <Term label={t("financing.offer.rate")} value={t("financing.aprValue", { apr: formatRate(offer.apr, locale) })} />
+              <Term label={t("financing.offer.cost")} value={money(offer.total_interest_cents, true)} />
+              <Term label={t("financing.offer.totalRepay")} value={money(offer.total_repayable_cents, true)} className="col-span-2" />
+            </dl>
+          </div>
         <div className="min-w-0 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
           <h3 className="text-base font-semibold text-ink">{t("financing.effect.title")}</h3>
           <dl className="mt-3 grid grid-cols-2 gap-4">
@@ -91,15 +97,15 @@ export function OfferDetails({ offer, today }: { offer: FinancingOffer; today: s
                   })}{" "}
             <Link
               href="/cashflow"
-              className="inline-flex min-h-8 items-center rounded-sm font-medium text-verdigris-deep underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+              className="inline-flex min-h-11 items-center rounded-sm font-medium text-verdigris-deep underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
             >
               {t("financing.effect.seeCashflow")}
             </Link>
           </p>
         </div>
-      </div>
-
-      <ScheduleTable offer={offer} today={today} />
+        </div>
+        <ScheduleTable offer={offer} today={today} />
+      </MoreDetails>
     </Section>
   );
 }
@@ -205,7 +211,7 @@ export function NoOfferYet({ s }: { s: FinancingSituation }) {
       </p>
       <Link
         href="/cashflow#plan"
-        className="mt-3 inline-flex min-h-10 items-center rounded-md bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-verdigris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+        className="mt-3 inline-flex min-h-11 items-center rounded-md bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-verdigris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
       >
         {t("financing.noOffer.cta")}
       </Link>

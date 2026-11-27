@@ -22,7 +22,7 @@ export function MobileDisclosure({
   return (
     <div className={cn("min-w-0", className)}>
       <details className="group sm:hidden">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-verdigris [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-verdigris [&::-webkit-details-marker]:hidden">
           <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-open:rotate-180" />
           {summary}
         </summary>

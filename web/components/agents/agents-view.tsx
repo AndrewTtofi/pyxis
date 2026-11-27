@@ -7,6 +7,7 @@ import { History, type AgentFilter, type StatusFilter } from "@/components/agent
 import { Messages } from "@/components/agents/messages";
 import { TeamGrid, TeamStats } from "@/components/agents/team";
 import { Button } from "@/components/ui/button";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { agentsApi, type AgentMessage, type AgentName, type AgentsSummary } from "@/lib/agents-api";
 import type { Proposal } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -74,8 +75,12 @@ export function AgentsView() {
   const showAgentHistory = useCallback((a: AgentName) => {
     setAgent(a);
     setStatus("all");
-    historyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    historyRef.current?.focus({ preventScroll: true });
+    // Opens the "Suggestions" tab (PageTabs follows the hash), then moves focus there.
+    window.location.hash = "suggestions";
+    requestAnimationFrame(() => {
+      historyRef.current?.scrollIntoView({ block: "start" });
+      historyRef.current?.focus({ preventScroll: true });
+    });
   }, []);
 
   return (
@@ -99,35 +104,56 @@ export function AgentsView() {
         )}
       </div>
 
-      <TeamStats summary={summary.data} />
-
-      <div className="mt-12 flex flex-col gap-12">
-        <TeamGrid summary={summary.data} onShowHistory={showAgentHistory} />
-
-        <div ref={historyRef} className="scroll-mt-6 outline-none" tabIndex={-1}>
-          <History
-            proposals={history.data}
-            error={history.error}
-            onRetry={history.refresh}
-            status={status}
-            agent={agent}
-            onStatus={setStatus}
-            onAgent={setAgent}
-            busy={busy}
-            onApprove={(id) => void decide(id, "approve")}
-            onReject={(id) => void decide(id, "reject")}
-          />
-        </div>
-
-        <Messages
-          messages={messages.data}
-          error={messages.error}
-          onRetry={messages.refresh}
-          busy={busy}
-          onApprove={(id) => void decide(id, "approve")}
-          onReject={(id) => void decide(id, "reject")}
-        />
-      </div>
+      <PageTabs
+        label={t("agents.tabs")}
+        tabs={[
+          {
+            id: "helpers",
+            label: t("agents.tab.helpers"),
+            content: (
+              <div className="space-y-8">
+                <TeamStats summary={summary.data} />
+                <TeamGrid summary={summary.data} onShowHistory={showAgentHistory} />
+              </div>
+            ),
+          },
+          {
+            id: "suggestions",
+            label: t("agents.tab.suggestions"),
+            count: summary.data?.totals.proposed || undefined,
+            content: (
+              <div ref={historyRef} className="scroll-mt-6 outline-none" tabIndex={-1}>
+                <History
+                  proposals={history.data}
+                  error={history.error}
+                  onRetry={history.refresh}
+                  status={status}
+                  agent={agent}
+                  onStatus={setStatus}
+                  onAgent={setAgent}
+                  busy={busy}
+                  onApprove={(id) => void decide(id, "approve")}
+                  onReject={(id) => void decide(id, "reject")}
+                />
+              </div>
+            ),
+          },
+          {
+            id: "reminders",
+            label: t("agents.tab.reminders"),
+            content: (
+              <Messages
+                messages={messages.data}
+                error={messages.error}
+                onRetry={messages.refresh}
+                busy={busy}
+                onApprove={(id) => void decide(id, "approve")}
+                onReject={(id) => void decide(id, "reject")}
+              />
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

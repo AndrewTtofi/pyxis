@@ -88,5 +88,5 @@ test("Try the demo connects and opens Maria's briefing; the manage choice defaul
   await page.goto("/");
   await expect(page.getByRole("radio", { name: /Both/ })).toBeChecked();
   await page.getByRole("button", { name: "Try the demo" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("CFO briefing", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Here's your day", { timeout: 15_000 });
 });

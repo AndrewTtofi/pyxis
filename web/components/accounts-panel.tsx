@@ -19,7 +19,7 @@ export function AccountsPanel({ onDisconnect }: { onDisconnect?: () => void }) {
           <button
             type="button"
             onClick={() => window.confirm(t("settings.revokeConfirm")) && onDisconnect()}
-            className="inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground underline-offset-2 hover:text-ink hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-2 hover:text-ink hover:underline"
           >
             {t("settings.revoke")}
           </button>

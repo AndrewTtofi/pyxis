@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, CircleCheck, Send } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 
 import { TenderTimeline } from "@/components/jinius/tender-timeline";
-import { btn, useMoney } from "@/components/personal/ui";
-import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { useMoney } from "@/components/personal/ui";
+import { ConfirmDialog, decisionBtn, MoreDetails, StatusBadge } from "@/components/ui/decision";
 import { ShowMore } from "@/components/ui/show-more";
 import { useI18n } from "@/lib/i18n";
 import { type Offer, type SavingItem, type SavingsResponse, offersApi, tr } from "@/lib/offers-api";
@@ -26,12 +26,12 @@ export function SavingsHero({ data }: { data: SavingsResponse }) {
   const after = Math.max(0, today - keep);
   const any = items.length > 0 && keep > 0;
   return (
-    <section aria-labelledby="offers-hero" className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8">
+    <section aria-labelledby="offers-hero" className="relative overflow-hidden rounded-3xl bg-ink p-5 text-white sm:p-8">
       <div className="relative min-w-0">
         {any ? (
           <>
             <h2 id="offers-hero" className="min-w-0">
-              <span className="block text-5xl font-semibold tracking-tight text-copper-light tabular-nums sm:text-6xl">
+              <span className="block text-4xl font-semibold tracking-tight text-copper-light tabular-nums sm:text-6xl">
                 {money(keep)}
               </span>
               <span className="mt-1 block text-xl font-medium text-balance text-white sm:text-2xl">{t("offers.hero.label")}</span>
@@ -39,7 +39,7 @@ export function SavingsHero({ data }: { data: SavingsResponse }) {
             <p className="mt-3 max-w-2xl text-white/80">
               {items.length === 1 ? t("offers.hero.swaps1") : t("offers.hero.swaps", { count: items.length })}
             </p>
-            <div className="mt-6 max-w-2xl">
+            <div className="mt-4 max-w-2xl">
               <p className="sr-only">{t("offers.hero.barLabel", { today: money(today), after: money(after) })}</p>
               <SplitBar today={today} after={after} dark className="h-3" />
               <div aria-hidden className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-white/80 tabular-nums">
@@ -56,7 +56,7 @@ export function SavingsHero({ data }: { data: SavingsResponse }) {
             <p className="mt-3 max-w-2xl text-white/80">{t("offers.hero.noneBody")}</p>
           </>
         )}
-        <p className="mt-5 text-xs text-white/65">{t("offers.sourceNote")}</p>
+        <p className="mt-3 text-sm text-white/75">{t("offers.sourceNote")}</p>
       </div>
     </section>
   );
@@ -135,110 +135,78 @@ function SwapCard({ item, onChanged, messages }: { item: SavingItem; onChanged: 
     }
   };
 
-  const yearCurrent = yearly(item.current, item.units_per_year);
+  const pct = t("offers.pct", { pct: item.saving_pct.toLocaleString(locale, { maximumFractionDigits: 1 }) });
 
   return (
-    <li className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-5", item.status === "dismissed" && "opacity-75")}>
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
-          <h3 className="font-semibold break-words text-ink">{tr(item.title, item.title_el, lang)}</h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {text.product(item.current)}.{" "}
-            {item.basis
-              ? tr(item.basis, item.basis_el, lang)
-              : t("offers.unitsYear", { units: item.units_per_year.toLocaleString(locale) })}
-          </p>
-        </div>
-        <div className="w-full shrink-0 sm:w-48">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3 sm:block">
-            <span className="block text-lg font-semibold text-copper-deep tabular-nums sm:text-right">
-              {t("offers.perYear", { amount: money(item.saving_year_cents) })}
-            </span>
-            <span className="text-xs text-muted-foreground sm:hidden">
-              {t("offers.pct", { pct: item.saving_pct.toLocaleString(locale, { maximumFractionDigits: 1 }) })}
-            </span>
-          </p>
-          <SplitBar today={yearCurrent} after={yearCurrent - item.saving_year_cents} className="mt-1.5" />
-          <p className="mt-1 hidden text-xs text-muted-foreground sm:block sm:text-right">
-            {t("offers.pct", { pct: item.saving_pct.toLocaleString(locale, { maximumFractionDigits: 1 }) })}
-          </p>
-        </div>
-      </div>
+    <li className={cn("min-w-0 rounded-2xl border border-border bg-card p-5", item.status === "dismissed" && "opacity-75")}>
+      <h3 className="text-lg leading-snug font-semibold break-words text-balance text-ink">{tr(item.title, item.title_el, lang)}</h3>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <span className="text-2xl font-bold text-copper-deep tabular-nums">{t("offers.perYear", { amount: money(item.saving_year_cents) })}</span>
+        <span className="text-base text-muted-foreground tabular-nums">{pct}</span>
+      </p>
+      <p className="mt-1 text-base leading-relaxed text-ink/85">
+        {t("offers.why", {
+          today: item.current.supplier,
+          next: c.supplier,
+          price: money(c.unit_price_cents, { precise: true }),
+          unit: text.unit(c),
+        })}
+      </p>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4">
-        <Side label={t("offers.today")} offer={item.current} item={item} />
-        <Side label={t("offers.switchTo")} offer={c} item={item} isNew />
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-3 sm:mt-4">
-        <div className="min-w-0 flex-1 basis-64">
-          {/* Phones: the checklist behind a disclosure; wider screens: always shown */}
-          {reasons.length > 0 ? (
-            <MobileDisclosure
-              summary={t("offers.matchWhy")}
-              desktopTitle={<p className="text-sm font-semibold text-ink">{t("offers.match")}</p>}
-            >
-              <Reasons reasons={reasons} />
-            </MobileDisclosure>
-          ) : (
-            <p className="hidden text-sm font-semibold text-ink sm:block">{t("offers.match")}</p>
-          )}
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <OfferFacts offer={c} />
-            <JiniusTag offer={c} />
-          </div>
+      {item.status === "switched" ? (
+        <div role="status" className="mt-3 min-w-0">
+          <StatusBadge level="ok" label={t("offers.status.switched")} className="max-w-full" />
+          {messages.get(item.id) && <p className="mt-1.5 text-sm break-words text-ink">{messages.get(item.id)}</p>}
         </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 sm:mt-4 sm:pt-4">
-        {item.status === "switched" ? (
-          <div role="status" className="min-w-0">
-            <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-verdigris-deep">
-              <Send aria-hidden className="size-3.5 shrink-0" />
-              <span className="min-w-0 break-words">{t("offers.status.switched")}</span>
-            </p>
-            {messages.get(item.id) && <p className="mt-1.5 text-sm break-words text-ink">{messages.get(item.id)}</p>}
-          </div>
-        ) : item.status === "dismissed" ? (
-          <span role="status" className="text-sm font-semibold text-muted-foreground">
-            {t("offers.status.dismissed")}
-          </span>
-        ) : state === "confirm" ? (
-          <div className="w-full rounded-xl bg-limestone p-3">
-            <p className="text-sm break-words text-ink">
-              {t("offers.askConfirm", {
-                supplier: c.supplier,
-                price: money(c.unit_price_cents, { precise: true }),
-                unit: text.unit(c),
-              })}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" className={btn.primary} onClick={() => void decide("switch")}>
-                <Check aria-hidden className="size-4" />
-                {t("offers.confirm")}
-              </button>
-              <button type="button" className={btn.ghost} onClick={() => setState("idle")}>
-                {t("offers.cancel")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <button type="button" className={btn.primary} disabled={state === "busy"} onClick={() => setState("confirm")}>
-              {t("offers.ask")}
-            </button>
-            <button type="button" className={btn.ghost} disabled={state === "busy"} onClick={() => void decide("dismiss")}>
-              {t("offers.dismiss")}
-            </button>
-          </>
-        )}
-        {state === "error" && (
-          <p role="alert" className="w-full text-sm text-shortfall">
-            {t("offers.failed", { reason: error })}
-          </p>
-        )}
-      </div>
+      ) : item.status === "dismissed" ? (
+        <p role="status" className="mt-3 text-base font-semibold text-muted-foreground">
+          {t("offers.status.dismissed")}
+        </p>
+      ) : (
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" className={decisionBtn.primary} disabled={state === "busy"} onClick={() => setState("confirm")}>
+            {state === "busy" ? t("ui.working") : t("offers.ask")}
+          </button>
+          <button type="button" className={decisionBtn.secondary} disabled={state === "busy"} onClick={() => void decide("dismiss")}>
+            {t("ui.notNow")}
+          </button>
+        </div>
+      )}
+      {state === "error" && (
+        <p role="alert" className="mt-2 text-sm text-shortfall">
+          {t("offers.failed", { reason: error })}
+        </p>
+      )}
       {item.status === "switched" && <TenderTimeline savingId={item.id} />}
+
+      <MoreDetails className="mt-3">
+        <p className="text-sm text-muted-foreground">
+          {text.product(item.current)}.{" "}
+          {item.basis ? tr(item.basis, item.basis_el, lang) : t("offers.unitsYear", { units: item.units_per_year.toLocaleString(locale) })}
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Side label={t("offers.today")} offer={item.current} item={item} />
+          <Side label={t("offers.switchTo")} offer={c} item={item} isNew />
+        </div>
+        {reasons.length > 0 && (
+          <div className="mt-3">
+            <p className="text-sm font-semibold text-ink">{t("offers.matchWhy")}</p>
+            <Reasons reasons={reasons} />
+          </div>
+        )}
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <OfferFacts offer={c} />
+          <JiniusTag offer={c} />
+        </div>
+      </MoreDetails>
+
+      {state === "confirm" && (
+        <ConfirmDialog
+          body={t("offers.askConfirm", { supplier: c.supplier, price: money(c.unit_price_cents, { precise: true }), unit: text.unit(c) })}
+          onConfirm={() => void decide("switch")}
+          onCancel={() => setState("idle")}
+        />
+      )}
     </li>
   );
 }
@@ -294,7 +262,7 @@ export function SwapGroups({ data, onChanged }: { data: SavingsResponse; onChang
   return (
     <div className="flex min-w-0 flex-col gap-8">
       {open.length > 0 ? (
-        <Group title={t("offers.group.open")} note={t("offers.group.openNote")} items={open} onChanged={onChanged} messages={messages} />
+        <Group title={t("offers.group.open")} items={open} onChanged={onChanged} messages={messages} />
       ) : (
         <p className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">{t("offers.emptyOpen")}</p>
       )}

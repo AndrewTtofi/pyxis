@@ -143,8 +143,9 @@ test("home goal → standing order → readiness → mortgage pre-approval", asy
 
   await expect(page).toHaveURL(/\/personal\/loans\?.*kind=mortgage/);
   await expect(page.getByRole("heading", { name: "Can you pay cash?" })).toBeVisible({ timeout: 20_000 });
-  const spread = page.getByRole("button", { name: "I'd still like to spread the cost" });
-  if (await spread.isVisible()) await spread.click();
+  // Step 2 → 3 → 4: on to the options (or "spread the cost" when cash is advised), Next, then Send.
+  await page.getByRole("button", { name: /See how to pay it back|spread the cost/ }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Send to Bank of Cyprus" }).click();
   const dialog = page.getByRole("dialog", { name: "Send this to Bank of Cyprus?" });
   await expect(dialog.getByText(/savings for this goal/)).toBeVisible();

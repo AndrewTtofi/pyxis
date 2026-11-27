@@ -97,7 +97,7 @@ test("deep links open a tab: #activity, ?tab=whatifs, #grow, and an alert's link
   // Old what-if links open the payments tab with "Test a scenario" open.
   await page.goto("/cashflow?tab=whatifs");
   await expect(tab(page, PAYMENTS)).toHaveAttribute("aria-selected", "true", { timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: "Try a what-if" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Add a scenario" })).toBeVisible({ timeout: 15_000 });
 
   await page.goto("/cashflow#grow");
   const grow = page.getByRole("tabpanel", { name: "Grow" });

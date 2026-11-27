@@ -26,8 +26,8 @@ test("invite a supplier, run a tender to the award, and open the shop draft", as
   await connect(request);
   const lowest = (await (await request.get(`${API}/forecast`)).json()).summary.lowest_balance_cents;
 
-  // J2: suppliers not on Jinius, each with a ready-made invitation
-  await page.goto("/offers");
+  // J2: suppliers not on Jinius, each with a ready-made invitation (their own tab on Offers)
+  await page.goto("/offers#jinius-suppliers");
   const invites = page.locator("#jinius-suppliers");
   await expect(invites.getByRole("heading", { level: 2, name: "Suppliers not on Jinius" })).toBeVisible({ timeout: 15_000 });
   await expect(invites.getByText("Jinius (mock until the API is shared)")).toBeVisible();
@@ -40,9 +40,10 @@ test("invite a supplier, run a tender to the award, and open the shop draft", as
   await shot(page, "j2-invite", info.project.name);
 
   // J3: a quote request opens a Jinius tender; replies arrive; Pyxis recommends; award
+  await page.getByRole("tab", { name: "Ways to save" }).click();
   const card = () => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Switch flour T55 to Akamas Mills", exact: true }) });
-  await card().getByRole("button", { name: "Request a quote via Jinius" }).click();
-  await card().getByRole("button", { name: "Send request" }).click();
+  await card().getByRole("button", { name: "Ask for prices" }).click();
+  await card().getByRole("dialog").getByRole("button", { name: "Yes, do it" }).click();
   const tender = card().getByTestId("jinius-tender");
   await expect(tender).toContainText("Jinius tender TND-0001", { timeout: 15_000 });
   await expect(tender).toContainText("Sent to 3 suppliers on Jinius Tenders");
@@ -60,8 +61,8 @@ test("invite a supplier, run a tender to the award, and open the shop draft", as
   await noOverflow(page);
   await shot(page, "j3-awarded", info.project.name);
 
-  // J4: the growth plan's Marketplace lever creates the shop draft
-  await page.goto("/financing");
+  // J4: the growth plan's Marketplace lever creates the shop draft (Financing → Grow)
+  await page.goto("/financing#grow");
   const cta = page.getByTestId("jinius-shop-cta");
   await cta.getByRole("button", { name: "Create my shop draft" }).click();
   await cta.getByRole("button", { name: "Create draft" }).click();
@@ -74,8 +75,9 @@ test("invite a supplier, run a tender to the award, and open the shop draft", as
   await expect(preview).toContainText("Office catering tray");
   await expect(preview).toContainText("Draft, waiting for review");
 
-  // J5: the "Through Jinius" panel
+  // J5: the "Through Jinius" panel (invoices and public-sector customers have their own tab)
   await expect(page.getByRole("heading", { level: 1, name: "Through Jinius" })).toBeVisible();
+  await page.getByRole("tab", { name: "Invoices" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Public-sector customers" })).toBeVisible();
   await expect(page.getByText("Strovolos Primary Canteen").first()).toBeVisible();
   await expect(page.getByText(/prioritised for payment within 20 days/)).toBeVisible();
@@ -93,10 +95,15 @@ test("the Jinius panel in Greek, reached from the navigation", async ({ page, re
   await page.addInitScript(() => localStorage.setItem("pyxis.lang", "el"));
   await page.goto("/");
   if (info.project.name === "mobile") await page.getByRole("button", { name: "Μενού" }).click();
-  await page.getByRole("navigation", { name: "Κύρια" }).getByRole("link", { name: "Μέσω Jinius", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Κύρια" });
+  const link = nav.getByRole("link", { name: "Μέσω Jinius", exact: true });
+  // Jinius sits under "More" in the navigation.
+  if (!(await link.isVisible())) await nav.getByRole("button", { name: "Περισσότερα" }).click();
+  await link.click();
   await expect(page).toHaveURL(/\/jinius$/);
   await expect(page.getByRole("heading", { level: 1, name: "Μέσω Jinius" })).toBeVisible();
   await expect(page.getByText("Jinius (προσομοίωση μέχρι να διατεθεί το API)").first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("tab", { name: "Προμηθευτές" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Προμηθευτές εκτός Jinius" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await axe(page);
@@ -115,7 +122,7 @@ test("the assistant invites a supplier after a tap", async ({ page, request }, i
   await panel.getByRole("button", { name: "Send" }).click();
   await expect(panel.getByText(/not on Jinius yet: Troodos Dairy Co-op, Kition Oven Services/)).toBeVisible({ timeout: 15_000 });
   await panel.getByRole("button", { name: "Invite Kition Oven Services to Jinius" }).click();
-  await panel.getByRole("button", { name: "Yes, approve" }).click();
+  await panel.getByRole("button", { name: "Yes, do it" }).click();
   await expect(panel.getByRole("status").filter({ hasText: "Invitation sent" })).toBeVisible();
   await shot(page, "assistant-invite", info.project.name);
   const suppliers = await (await request.get(`${API}/jinius/suppliers`)).json();

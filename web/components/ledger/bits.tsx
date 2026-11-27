@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Clock, X } from "lucide-react";
 import Link from "next/link";
 
 import type { ProposalRef } from "@/lib/ledger-api";
@@ -12,17 +13,20 @@ export const CAROB_TEXT = "text-carob-deep";
 
 export type Tone = "late" | "done" | "neutral";
 
+/** Status as icon + colour + word (✕ late, ✓ done, a clock for "not yet"), never colour alone. */
 export function StatusPill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  const Icon = tone === "late" ? X : tone === "done" ? Check : Clock;
   return (
     <span
       className={cn(
-        "inline-block max-w-full rounded-md px-2 py-0.5 text-xs leading-5 font-semibold break-words",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold break-words",
         tone === "late" && `bg-carob-soft ${CAROB_TEXT}`,
         tone === "done" && "bg-accent text-verdigris-deep",
-        tone === "neutral" && "bg-secondary text-ink/80",
+        tone === "neutral" && "bg-secondary text-ink",
       )}
     >
-      {children}
+      <Icon aria-hidden className="size-4 shrink-0" strokeWidth={2.4} />
+      <span className="min-w-0">{children}</span>
     </span>
   );
 }
@@ -42,7 +46,7 @@ export function Suggestion({ proposal }: { proposal: ProposalRef }) {
       <span>{t(`ledger.suggest.${proposal.kind}` as keyof Messages)}</span>{" "}
       <Link
         href="/cashflow#plan"
-        className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline underline-offset-2 hover:text-verdigris"
+        className="inline-flex min-h-11 items-center font-medium text-verdigris-deep underline underline-offset-2 hover:text-verdigris"
       >
         {t("ledger.review")}
       </Link>

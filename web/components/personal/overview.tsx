@@ -7,7 +7,7 @@ import { HouseholdBills } from "@/components/banking/household-bills";
 import { PersonalBriefing } from "@/components/home/personal-home";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
-import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { MoreDetails } from "@/components/ui/decision";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { pick, type PersonalOverview } from "@/lib/personal-api";
@@ -28,7 +28,7 @@ function UpcomingPanel({ data }: { data: PersonalOverview }) {
         <ul className="divide-y divide-border">
           {data.upcoming.slice(0, 5).map((u, i) => (
             <li key={`${u.date}-${i}`} className="flex items-center gap-3 py-2.5">
-              <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">{formatDate(u.date, locale)}</span>
+              <span className="w-14 shrink-0 text-sm font-medium text-muted-foreground">{formatDate(u.date, locale)}</span>
               <span className="min-w-0 flex-1 truncate text-sm text-ink">{pick(u, "label", lang)}</span>
               <span className={cn("shrink-0 text-sm font-semibold tabular-nums", u.amount_cents > 0 ? "text-verdigris-deep" : "text-ink")}>
                 {money(u.amount_cents, { sign: u.amount_cents > 0, precise: true })}
@@ -67,29 +67,28 @@ export function PersonalOverviewView() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <PersonalBriefing data={data} />
-      <HouseholdBills />
-      <MobileDisclosure
-        summary={t("home.p.details")}
-        desktopTitle={<h2 className="sr-only">{t("home.p.details")}</h2>}
-      >
-        <div className="mt-3 grid gap-6 sm:mt-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <Panel
-            title={t("p.categories.title")}
-            subtitle={t("p.categories.subtitle")}
-            action={
-              <Link href="/personal/spending" className={btn.link}>
-                {t("p.tx.all")}
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            }
-          >
-            <CategoryBars categories={data.categories.slice(0, 6)} />
-          </Panel>
-          <UpcomingPanel data={data} />
-        </div>
-      </MobileDisclosure>
-    </div>
+    <PersonalBriefing
+      data={data}
+      bills={<HouseholdBills />}
+      numbers={
+        <MoreDetails summary={t("home.p.details")}>
+          <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <Panel
+              title={t("p.categories.title")}
+              subtitle={t("p.categories.subtitle")}
+              action={
+                <Link href="/personal/spending" className={btn.link}>
+                  {t("p.tx.all")}
+                  <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              }
+            >
+              <CategoryBars categories={data.categories.slice(0, 6)} />
+            </Panel>
+            <UpcomingPanel data={data} />
+          </div>
+        </MoreDetails>
+      }
+    />
   );
 }

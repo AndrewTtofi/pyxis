@@ -1,14 +1,15 @@
 "use client";
 
-import { ArrowRight, CalendarDays, Construction, Landmark, MapPin, PartyPopper, ShoppingBag, SquareParking, Store, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { CalendarDays, Construction, Landmark, MapPin, PartyPopper, ShoppingBag, SquareParking, Store, type LucideIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/app-shell";
 import { LoadError } from "@/components/load-error";
-import { btn, Panel } from "@/components/personal/ui";
+import { Panel } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
 import { type CityEvent, type CityEventKind, type CityOverview, type CitySuggestion, cityPaths, type Municipality } from "@/lib/city-api";
 import { formatDate, formatMoney } from "@/lib/format";
+import { DecisionCard, MoreDetails } from "@/components/ui/decision";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { ShowMore } from "@/components/ui/show-more";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -58,31 +59,83 @@ export function CityView() {
           <Skeleton className="h-80" />
         </div>
       ) : (
-        <div className="space-y-10 pb-10">
-          <Headline data={data} />
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-            <FootfallChart data={data} />
-            <Suggestions items={data.suggestions} />
-          </div>
-          <EventList events={data.events} />
-          <LiveCity />
-          <WeatherRisk />
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-            <OweCity />
-            <ShopRoadworksOffer />
-          </div>
-          {muni.error && !muni.data ? (
-            <LoadError error={muni.error} onRetry={muni.refresh} />
-          ) : muni.data ? (
-            <MunicipalityView data={muni.data}>
-              <PulseDownload />
-              <RoadworksSimulator />
-              <ParkingPricingView />
-            </MunicipalityView>
-          ) : (
-            <Skeleton className="h-96" />
-          )}
-          <p className="max-w-3xl text-sm text-muted-foreground">{t("city.sampleNote")}</p>
+        <div className="pb-10">
+          <PageTabs
+            label={t("city.tabs.label")}
+            tabs={[
+              {
+                id: "street",
+                label: t("city.tabs.street"),
+                content: (
+                  <div className="space-y-8">
+                    <Headline data={data} />
+                    <Suggestions items={data.suggestions} />
+                  </div>
+                ),
+              },
+              {
+                id: "events",
+                label: t("city.tabs.events"),
+                content: (
+                  <div className="space-y-8">
+                    <EventList events={data.events} />
+                    <FootfallChart data={data} />
+                  </div>
+                ),
+              },
+              {
+                id: "today",
+                label: t("city.tabs.today"),
+                content: (
+                  <div className="space-y-8">
+                    <WeatherRisk />
+                    <LiveCity />
+                  </div>
+                ),
+              },
+              {
+                id: "owe",
+                label: t("city.tabs.owe"),
+                content: (
+                  <div className="max-w-3xl">
+                    <OweCity />
+                  </div>
+                ),
+              },
+              {
+                id: "municipality",
+                label: t("city.tabs.municipality"),
+                content:
+                  muni.error && !muni.data ? (
+                    <LoadError error={muni.error} onRetry={muni.refresh} />
+                  ) : muni.data ? (
+                    <MunicipalityView data={muni.data}>
+                      <PulseDownload />
+                      <MoreDetails summary={t("city.parking.more")} className="mt-6">
+                        <ParkingPricingView />
+                      </MoreDetails>
+                    </MunicipalityView>
+                  ) : (
+                    <Skeleton className="h-96" />
+                  ),
+              },
+              {
+                id: "roadworks",
+                label: t("city.tabs.roadworks"),
+                content: (
+                  <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+                    <div className="min-w-0 xl:order-last">
+                      <ShopRoadworksOffer />
+                    </div>
+                    <RoadworksSimulator />
+                  </div>
+                ),
+              },
+            ]}
+          />
+          <MoreDetails summary={t("city.sampleTitle")} className="mt-10 max-w-3xl">
+            <p className="text-sm text-muted-foreground">{t("city.sampleNote")}</p>
+          </MoreDetails>
         </div>
       )}
     </>
@@ -107,22 +160,6 @@ function Headline({ data }: { data: CityOverview }) {
   );
 }
 
-function PartnerBadge({ partner }: { partner: CitySuggestion["partner"] }) {
-  const { t } = useI18n();
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold",
-        partner === "boc" && "bg-ink text-white",
-        partner === "jinius" && "bg-copper-soft text-copper-deep",
-        partner === "pyxis" && "bg-accent text-verdigris-deep",
-      )}
-    >
-      {t(`city.partner.${partner}`)}
-    </span>
-  );
-}
-
 function Suggestions({ items }: { items: CitySuggestion[] }) {
   const { t } = useI18n();
   if (!items.length) return null;
@@ -133,15 +170,13 @@ function Suggestions({ items }: { items: CitySuggestion[] }) {
       </h2>
       <ul className="mt-3 space-y-3">
         {items.map((s) => (
-          <li key={s.id} className="rounded-2xl border border-border bg-card p-4">
-            <PartnerBadge partner={s.partner} />
-            <h3 className="mt-2 font-semibold text-ink">{s.title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
-            <Link href={s.href} className={cn(btn.link, "mt-2")}>
-              {s.cta}
-              <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </li>
+          <DecisionCard
+            key={s.id}
+            source={t(`city.partner.${s.partner}`)}
+            title={s.title}
+            primary={{ label: s.cta, href: s.href }}
+            details={<p className="text-base text-ink">{s.body}</p>}
+          />
         ))}
       </ul>
     </section>
@@ -156,7 +191,7 @@ function EventList({ events }: { events: CityEvent[] }) {
       <ShowMore
         as="ol"
         items={events}
-        pageSize={4}
+        pageSize={3}
         getKey={(e) => e.id}
         className="divide-y divide-border"
         label={t("city.events.title")}

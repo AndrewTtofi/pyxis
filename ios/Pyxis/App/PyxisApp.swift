@@ -30,7 +30,13 @@ struct RootView: View {
                 MainTabs()
             }
         }
-        .task { await app.bootstrap() }
+        .task {
+            await app.bootstrap()
+            if let href = app.pendingHref {
+                app.pendingHref = nil
+                app.navigate(href: href)
+            }
+        }
         .animation(.default, value: app.isConnected)
     }
 }
@@ -139,6 +145,10 @@ struct RouteView: View {
         case .hire: FundingView(hire: true)
         case .plans: PlansView()
         case .bigGoals: BigGoalsView()
+        case .more: BusinessMoreView()
+        case .suggestions: SuggestionsView()
+        case .opportunities: OpportunitiesView()
+        case .moves: MovesView()
         }
     }
 }

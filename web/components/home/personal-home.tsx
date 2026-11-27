@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { NextMoves } from "@/components/actions/next-moves";
 import { GoalNudge } from "@/components/b2c/nudges";
+import { SuggestionCard } from "@/components/personal/save";
 import { btn } from "@/components/personal/ui";
+import { MoreDetails } from "@/components/ui/decision";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { offersApi, type SavingsResponse } from "@/lib/offers-api";
-import { pick, type Invest, type PersonalOverview, type Savings, type Suggestion } from "@/lib/personal-api";
+import { pick, type Invest, type PersonalOverview, type Savings } from "@/lib/personal-api";
 import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
-import { cn } from "@/lib/utils";
 
 import {
   BriefingHeader,
@@ -26,13 +28,13 @@ import {
   useLongDay,
 } from "./briefing";
 
-const SHOWN = 3;
+const SHOWN = 2;
 
 /**
  * The top of /personal: the money coach's briefing. Greeting, one status sentence about this month,
  * savings suggestions as decisions, the month's numbers, and a one-line report from each part of the team.
  */
-export function PersonalBriefing({ data }: { data: PersonalOverview }) {
+export function PersonalBriefing({ data, bills, numbers }: { data: PersonalOverview; bills?: ReactNode; numbers?: ReactNode }) {
   const { t, lang, locale } = useI18n();
   const savings = useApi<Savings>("/personal/savings");
   const invest = useApi<Invest>("/personal/invest");
@@ -148,6 +150,26 @@ export function PersonalBriefing({ data }: { data: PersonalOverview }) {
     },
   ];
 
+  const decisions =
+    open.length === 0 ? (
+      <p className="rounded-2xl border border-border bg-card p-5 text-base leading-relaxed text-muted-foreground">
+        {t("home.p.decisions.none")}
+      </p>
+    ) : (
+      <div>
+        <ul className="flex flex-col gap-3" data-testid="p-home-decisions">
+          {open.slice(0, SHOWN).map((s) => (
+            <SuggestionCard key={s.id} s={s} busy={busy === s.id} onDecide={decide} />
+          ))}
+        </ul>
+        <p className="mt-3">
+          <Link href="/personal/save" className={btn.link}>
+            {open.length > SHOWN ? t("home.p.decisions.more", { count: open.length - SHOWN }) : t("home.p.decisions.all")}
+          </Link>
+        </p>
+      </div>
+    );
+
   return (
     <div>
       <BriefingHeader
@@ -159,97 +181,42 @@ export function PersonalBriefing({ data }: { data: PersonalOverview }) {
       />
       <GoalNudge className="mt-6" />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
-        <BriefingSection
-          id="p-home-decisions"
-          title={t("home.p.decisions.title")}
-          count={open.length}
-          action={
-            <Link href="/personal/save" className={btn.link}>
-              {t("home.p.decisions.all")}
-            </Link>
-          }
-        >
-          {open.length === 0 ? (
-            <p className="rounded-2xl border border-border bg-card p-5 text-sm leading-relaxed text-muted-foreground">
-              {t("home.p.decisions.none")}
-            </p>
-          ) : (
-            <div className="rounded-2xl border border-border bg-card">
-              <ul className="divide-y divide-border" data-testid="p-home-decisions">
-                {open.slice(0, SHOWN).map((s) => (
-                  <SuggestionRow key={s.id} s={s} busy={busy} onDecide={decide} />
-                ))}
-              </ul>
-              {open.length > SHOWN && (
-                <p className="border-t border-border px-4 py-2.5 text-sm sm:px-5">
-                  <Link href="/personal/save" className={btn.link}>
-                    {t("home.p.decisions.more", { count: open.length - SHOWN })}
-                  </Link>
-                </p>
-              )}
-            </div>
-          )}
-        </BriefingSection>
-        <BriefingSection id="p-home-numbers" title={t("home.metrics.title")}>
-          <MetricList metrics={metrics} />
-        </BriefingSection>
-      </div>
-
-      {/* Savings suggestions are in the decisions above; here: standing orders, bills, investing. */}
-      <NextMoves
-        workspace="personal"
-        filter={(a) => !a.id.startsWith("suggestion:")}
+      <PageTabs
         className="mt-8"
-        testId="p-home-next-moves"
+        label={t("p.tabs.label")}
+        tabs={[
+          { id: "suggest", label: t("p.home.tab.suggest"), count: open.length, content: decisions },
+          {
+            id: "moves",
+            label: t("p.home.tab.moves"),
+            content: (
+              <NextMoves
+                workspace="personal"
+                filter={(a) => !a.id.startsWith("suggestion:")}
+                shown={2}
+                testId="p-home-next-moves"
+              />
+            ),
+          },
+          ...(bills ? [{ id: "bills", label: t("p.home.tab.bills"), content: bills }] : []),
+          {
+            id: "numbers",
+            label: t("p.home.tab.numbers"),
+            content: (
+              <div className="flex flex-col gap-6">
+                <BriefingSection id="p-home-numbers" title={t("home.metrics.title")}>
+                  <MetricList metrics={metrics} />
+                </BriefingSection>
+                {numbers}
+              </div>
+            ),
+          },
+        ]}
       />
 
-      <div className="mt-8">
+      <MoreDetails className="mt-8" summary={t("p.home.team")}>
         <TeamList id="p-home-team" title={t("home.p.team.title")} members={team} />
-      </div>
+      </MoreDetails>
     </div>
-  );
-}
-
-function SuggestionRow({
-  s,
-  busy,
-  onDecide,
-}: {
-  s: Suggestion;
-  busy: string | null;
-  onDecide: (id: string, d: "approve" | "dismiss") => void;
-}) {
-  const { t, lang, locale } = useI18n();
-  const title = pick(s, "title", lang);
-  return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[0.9375rem] leading-snug font-semibold text-ink">{title}</h3>
-        <p className="mt-0.5 text-sm font-medium text-verdigris-deep tabular-nums">
-          {t("home.p.decisions.perYear", { amount: formatMoney(s.yearly_saving_cents, locale) })}
-        </p>
-      </div>
-      <div className="flex shrink-0 gap-2">
-        <button
-          type="button"
-          disabled={busy !== null}
-          onClick={() => onDecide(s.id, "approve")}
-          aria-label={`${pick(s, "action_label", lang)}: ${title}`}
-          className={cn(btn.primary, "px-3.5")}
-        >
-          {pick(s, "action_label", lang)}
-        </button>
-        <button
-          type="button"
-          disabled={busy !== null}
-          onClick={() => onDecide(s.id, "dismiss")}
-          aria-label={t("home.p.decisions.notNowLabel", { title })}
-          className={cn(btn.secondary, "px-3.5")}
-        >
-          {t("home.p.decisions.notNow")}
-        </button>
-      </div>
-    </li>
   );
 }

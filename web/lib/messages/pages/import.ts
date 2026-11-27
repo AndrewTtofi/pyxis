@@ -8,7 +8,7 @@ export const en = {
 
   "import.side.legend": "Whose money is this?",
   "import.side.business": "My business",
-  "import.side.businessNote": "Cash-flow forecast, agents, reports",
+  "import.side.businessNote": "What's coming for your cash, Pyxis helpers, reports",
   "import.side.personal": "My personal money",
   "import.side.personalNote": "Spending, subscriptions, saving",
 
@@ -122,7 +122,7 @@ export const el: Record<keyof typeof en, string> = {
 
   "import.side.legend": "Ποια χρήματα είναι αυτά;",
   "import.side.business": "Η επιχείρησή μου",
-  "import.side.businessNote": "Πρόβλεψη ταμείου, πράκτορες, αναφορές",
+  "import.side.businessNote": "Τι έρχεται για τα μετρητά σας, βοηθοί της Pyxis, αναφορές",
   "import.side.personal": "Τα προσωπικά μου",
   "import.side.personalNote": "Έξοδα, συνδρομές, αποταμίευση",
 

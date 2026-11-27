@@ -8,6 +8,7 @@ import { BriefEmail, longDate } from "@/components/brief/brief-email";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
 import { Button } from "@/components/ui/button";
+import { MoreDetails } from "@/components/ui/decision";
 import { type Brief, type BriefWeek, briefPath, fetchBriefText } from "@/lib/brief-api";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -89,13 +90,13 @@ function WeekPicker({
             disabled={busy && !active}
             onClick={() => onSelect(w.offset)}
             className={cn(
-              "flex min-h-12 min-w-0 flex-col items-start justify-center rounded-lg border px-3 py-1.5 text-left transition-colors",
+              "flex min-h-11 min-w-0 flex-col items-start justify-center rounded-lg border px-3 py-1.5 text-left transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-60",
               active ? "border-ink bg-ink text-white" : "border-border bg-card text-ink hover:bg-muted",
             )}
           >
-            <span className="text-sm font-medium">{w.label}</span>
-            <span className={cn("text-xs", active ? "text-white/80" : "text-muted-foreground")}>{w.range}</span>
+            <span className="text-base font-medium">{w.label}</span>
+            <span className={cn("hidden text-sm sm:block", active ? "text-white/80" : "text-muted-foreground")}>{w.range}</span>
           </button>
         );
       })}
@@ -123,7 +124,7 @@ function SideNotes({ brief, week }: { brief: Brief; week: number | null }) {
   return (
     <aside className="min-w-0 space-y-4 lg:pt-0">
       <div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <h2 className="text-sm font-semibold text-ink">{t("brief.delivery.title")}</h2>
+        <h2 className="text-base font-semibold text-ink">{t("brief.delivery.title")}</h2>
         <p className="mt-2 text-sm font-medium text-ink">
           {!d.enabled
             ? t("brief.delivery.off")
@@ -131,10 +132,8 @@ function SideNotes({ brief, week }: { brief: Brief; week: number | null }) {
               ? t("brief.sentOn", { date: when })
               : t("brief.arrivesOn", { date: when, time: d.time })}
         </p>
-        <p className="mt-1 break-words text-sm text-muted-foreground">{d.summary}</p>
-        <p className="mt-3 text-sm text-muted-foreground">{t("brief.delivery.demo")}</p>
-        <div className="mt-3 flex flex-col items-start gap-2">
-          <Button variant="outline" onClick={copyText} className="min-h-9">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Button variant="outline" onClick={copyText} className="min-h-11">
             {t("brief.copy")}
           </Button>
           <p aria-live="polite" className="text-sm text-verdigris-deep">
@@ -142,16 +141,19 @@ function SideNotes({ brief, week }: { brief: Brief; week: number | null }) {
           </p>
           <Link
             href="/settings"
-            className="inline-flex min-h-8 items-center rounded-sm text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+            className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
           >
             {t("brief.delivery.settings")}
           </Link>
         </div>
       </div>
-      <div className="rounded-xl border border-dashed border-border p-4">
-        <h2 className="text-sm font-semibold text-ink">{t("brief.how.title")}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("brief.how.body")}</p>
-      </div>
+      <MoreDetails summary={t("brief.how.title")}>
+        <div className="space-y-2 text-base leading-relaxed text-muted-foreground">
+          <p className="break-words">{d.summary}</p>
+          <p>{t("brief.delivery.demo")}</p>
+          <p>{t("brief.how.body")}</p>
+        </div>
+      </MoreDetails>
     </aside>
   );
 }

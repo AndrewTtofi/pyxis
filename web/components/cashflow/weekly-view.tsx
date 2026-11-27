@@ -122,7 +122,7 @@ export function WeeklyView({ weeks }: { weeks: CashWeek[] }) {
           <button
             type="button"
             onClick={() => setTable((v) => !v)}
-            className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
             aria-expanded={table}
           >
             {table ? t("cashflow.weeks.hideTable") : t("cashflow.weeks.showTable")}

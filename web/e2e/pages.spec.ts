@@ -29,22 +29,29 @@ test("inner pages ask to connect the bank first", async ({ page, request }) => {
 test("navigation reaches every page", async ({ page, request }, info) => {
   await connect(request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("CFO briefing", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Here's your day", { timeout: 15_000 });
+  // Top level first, then the pages under "More" (opened when the link is not shown yet).
   const pages: [string, string][] = [
     ["Cash flow", "/cashflow"],
     ["Invoices & bills", "/invoices"],
-    ["Agents", "/agents"],
+    ["Offers & suppliers", "/offers"],
+    ["Loans & growth", "/financing"],
+    ["Inventory", "/inventory"],
+    ["Pyxis helpers", "/agents"],
     ["Weekly brief", "/brief"],
     ["Can I afford it?", "/afford"],
     ["Reports", "/reports"],
-    ["Financing", "/financing"],
     ["Smart Nicosia", "/city"],
+    ["Through Jinius", "/jinius"],
     ["Settings", "/settings"],
     ["Home", "/"],
   ];
+  const nav = page.getByRole("navigation", { name: "Main" });
   for (const [name, path] of pages) {
     if (info.project.name === "mobile") await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
+    const link = nav.getByRole("link", { name, exact: true });
+    if (!(await link.isVisible())) await nav.getByRole("button", { name: "More" }).click();
+    await link.click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     if (info.project.name !== "mobile") {
       await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
@@ -76,7 +83,7 @@ for (const lang of ["en", "el"]) {
 test("the workspace switch reaches every personal page", async ({ page, request }, info) => {
   await connect(request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("CFO briefing", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Here's your day", { timeout: 15_000 });
   const open = async () => {
     if (info.project.name === "mobile") await page.getByRole("button", { name: "Menu" }).click();
   };
@@ -84,9 +91,12 @@ test("the workspace switch reaches every personal page", async ({ page, request 
   await page.getByRole("group", { name: "Switch between business and personal" }).getByRole("link", { name: "Personal" }).click();
   await expect(page).toHaveURL(/\/personal$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Maria", { timeout: 15_000 });
+  const nav = page.getByRole("navigation", { name: "Main" });
   for (const [name, path] of [["Spending", "/personal/spending"], ["Save", "/personal/save"], ["Invest", "/personal/invest"], ["Home", "/personal"]]) {
     await open();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
+    const link = nav.getByRole("link", { name, exact: true });
+    if (!(await link.isVisible())) await nav.getByRole("button", { name: "More" }).click();
+    await link.click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
   }
@@ -120,18 +130,19 @@ test("business offers show yearly savings and a quote request is marked requeste
   await page.goto("/offers");
   await expect(page.getByRole("heading", { level: 2, name: /a year you could keep/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/Demo catalogue/).first()).toBeVisible();
-  const ask = page.getByRole("button", { name: "Request a quote via Jinius" }).first();
+  const ask = page.getByRole("button", { name: "Ask for prices" }).first();
   const title = await page.getByRole("listitem").filter({ has: ask }).first().getByRole("heading").textContent();
   const card = () => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: title ?? "", exact: true }) });
-  await card().getByRole("button", { name: "Request a quote via Jinius" }).click();
-  await card().getByRole("button", { name: "Send request" }).click();
-  await expect(card().getByRole("status")).toContainText("Quote requested via Jinius");
-  await expect(page.getByRole("heading", { level: 2, name: /Requested/ })).toBeVisible();
+  await card().getByRole("button", { name: "Ask for prices" }).click();
+  // The same "Do this now?" dialog as every other decision.
+  await page.getByRole("dialog", { name: "Do this now?" }).getByRole("button", { name: "Yes, do it" }).click();
+  await expect(card().getByRole("status")).toContainText("Asked for prices via Jinius");
+  await expect(page.getByRole("heading", { level: 2, name: /Waiting for prices/ })).toBeVisible();
 });
 
 test("compare prices lists oven offers with the best value marked", async ({ page, request }) => {
   await connect(request);
-  await page.goto("/offers");
+  await page.goto("/offers#compare");
   const search = page.getByRole("search");
   await search.getByRole("searchbox", { name: "What do you want to buy?" }).fill("oven");
   await search.getByRole("button", { name: "Compare" }).click();

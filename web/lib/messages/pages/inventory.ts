@@ -4,8 +4,7 @@ export const en = {
   "nav.inventory": "Inventory",
 
   "inv.title": "Inventory",
-  "inv.subtitle": "Your equipment and stock, what they will need soon, and how to pay for it without breaking your cash.",
-
+  "inv.subtitle": "What your equipment and stock will need soon, and how to pay for it.",
   "inv.tab.equipment": "Equipment",
   "inv.tab.stock": "Stock",
   "inv.tab.needs": "Upcoming needs",
@@ -16,7 +15,7 @@ export const en = {
   "inv.runway.cost": "{amount} due across {count} needs",
   "inv.runway.cost1": "{amount} due across 1 need",
   "inv.runway.none": "Nothing needs money in the next 90 days.",
-  "inv.runway.lowest": "Lowest balance {amount} on {date}",
+  "inv.runway.lowest": "Least cash you'll have: {amount} on {date}",
   "inv.runway.today": "Today",
   "inv.runway.cash": "Cash covers it",
   "inv.runway.loan": "Needs a loan",
@@ -57,7 +56,7 @@ export const en = {
   "inv.opt.confirm": "Yes, add it",
   "inv.opt.cancel": "Cancel",
   "inv.opt.loan": "Get pre-approved with BoC",
-  "inv.opt.loanTerms": "{amount} over {months} months at {apr} APR: {monthly} a month, {interest} interest",
+  "inv.opt.loanTerms": "{amount} over {months} months: {monthly} a month, {interest} interest in total (rate {apr} a year)",
   "inv.opt.loanIndicative": "Indicative Bank of Cyprus terms",
   "inv.opt.tender": "Request quotes via Jinius Tenders",
   "inv.opt.tenderSaving": "{supplier} offers the same quality for {amount} a year less",
@@ -167,14 +166,14 @@ export const en = {
   "inv.st.lineNext": "Next delivery {date}.",
   "inv.st.lineNoNext": "No delivery booked.",
   "inv.st.save": "Update",
+  "inv.sourceTitle": "Where these prices come from",
 } as const;
 
 export const el: Record<keyof typeof en, string> = {
   "nav.inventory": "Απόθεμα & εξοπλισμός",
 
   "inv.title": "Απόθεμα & εξοπλισμός",
-  "inv.subtitle": "Ο εξοπλισμός και το απόθεμά σας, τι θα χρειαστούν σύντομα και πώς να το πληρώσετε χωρίς να πιεστούν τα ταμειακά σας.",
-
+  "inv.subtitle": "Τι θα χρειαστούν σύντομα ο εξοπλισμός και το απόθεμά σας, και πώς να το πληρώσετε.",
   "inv.tab.equipment": "Εξοπλισμός",
   "inv.tab.stock": "Απόθεμα",
   "inv.tab.needs": "Επερχόμενες ανάγκες",
@@ -185,7 +184,7 @@ export const el: Record<keyof typeof en, string> = {
   "inv.runway.cost": "{amount} για {count} ανάγκες",
   "inv.runway.cost1": "{amount} για 1 ανάγκη",
   "inv.runway.none": "Τίποτα δεν χρειάζεται χρήματα τις επόμενες 90 ημέρες.",
-  "inv.runway.lowest": "Χαμηλότερο υπόλοιπο {amount} στις {date}",
+  "inv.runway.lowest": "Τα λιγότερα μετρητά που θα έχετε: {amount} στις {date}",
   "inv.runway.today": "Σήμερα",
   "inv.runway.cash": "Φτάνουν τα μετρητά",
   "inv.runway.loan": "Χρειάζεται δάνειο",
@@ -226,7 +225,7 @@ export const el: Record<keyof typeof en, string> = {
   "inv.opt.confirm": "Ναι, προσθήκη",
   "inv.opt.cancel": "Άκυρο",
   "inv.opt.loan": "Προέγκριση από την Τράπεζα Κύπρου",
-  "inv.opt.loanTerms": "{amount} σε {months} μήνες με ΣΕΠΕ {apr}: {monthly} τον μήνα, {interest} τόκοι",
+  "inv.opt.loanTerms": "{amount} σε {months} μήνες: {monthly} τον μήνα, {interest} τόκοι συνολικά (επιτόκιο {apr} τον χρόνο)",
   "inv.opt.loanIndicative": "Ενδεικτικοί όροι Τράπεζας Κύπρου",
   "inv.opt.tender": "Προσφορές μέσω Jinius Tenders",
   "inv.opt.tenderSaving": "Η {supplier} δίνει ίδια ποιότητα με {amount} λιγότερα τον χρόνο",
@@ -336,4 +335,5 @@ export const el: Record<keyof typeof en, string> = {
   "inv.st.lineNext": "Επόμενη παράδοση {date}.",
   "inv.st.lineNoNext": "Καμία κλεισμένη παράδοση.",
   "inv.st.save": "Ενημέρωση",
+  "inv.sourceTitle": "Από πού έρχονται αυτές οι τιμές",
 };

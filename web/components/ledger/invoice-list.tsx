@@ -54,7 +54,7 @@ export function InvoiceList({ items }: { items: InvoiceItem[] }) {
   }
 
   return (
-    <Paginated items={items} pageSize={10}>
+    <Paginated items={items} pageSize={5}>
       {(page) => (
     <>
       {/* Wide screens: a table with fixed column widths */}

@@ -81,7 +81,7 @@ export function GrowChart({ plan }: { plan: GrowthPlan }) {
         </ResponsiveContainer>
       </div>
       <details className="mt-3 text-sm">
-        <summary className="inline-flex min-h-8 cursor-pointer items-center rounded font-semibold text-verdigris-deep focus-visible:outline-2 focus-visible:outline-verdigris">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded font-semibold text-verdigris-deep focus-visible:outline-2 focus-visible:outline-verdigris">
           {t("financing.grow.showTable")}
         </summary>
         <div className="mt-2 overflow-x-auto rounded focus-visible:outline-2 focus-visible:outline-verdigris" tabIndex={0} role="region" aria-label={t("financing.grow.tableCaption")}>

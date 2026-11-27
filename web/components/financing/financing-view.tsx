@@ -16,6 +16,8 @@ import { api, type Proposal } from "@/lib/api";
 import { applyOffer, FINANCING_PATH, type Financing } from "@/lib/financing-api";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { MoreDetails } from "@/components/ui/decision";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { cn } from "@/lib/utils";
 
 export function FinancingView() {
@@ -88,29 +90,49 @@ export function FinancingView() {
       )}
 
       {data && (
-        <div className={cn("flex min-w-0 flex-col gap-10 transition-opacity", fin.loading && "opacity-70")} aria-busy={fin.loading}>
-          <Situation data={data} />
-
-          {proposal && (proposal.status === "proposed" || proposal.status === "executed") && (
-            <FinancingOffer offer={proposal} busy={busy} onApply={apply} />
-          )}
-          {applyError && <LoadError error={applyError} onRetry={apply} />}
-
-          {data.offer ? (
-            <OfferDetails offer={data.offer} today={data.today} />
-          ) : (
-            data.situation.gap_cents > 0 && <NoOfferYet s={data.situation} />
-          )}
-
-          <Grow />
-
-          <Options options={data.options} gapCents={data.situation.gap_cents} defaultAmount={defaultAmount} covered={data.offer?.status === "executed"} />
-          <LenderView lender={data.lender} noGap={data.situation.gap_cents === 0} />
-          <ExistingLoans />
-
-          <p role="note" className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-            {t("financing.notice")}
-          </p>
+        <div className={cn("min-w-0 transition-opacity", fin.loading && "opacity-70")} aria-busy={fin.loading}>
+          <PageTabs
+            label={t("financing.tabs.label")}
+            tabs={[
+              {
+                id: "gap",
+                label: t("financing.tabs.gap"),
+                content: (
+                  <div className="flex min-w-0 flex-col gap-8">
+                    <Situation data={data} />
+                    {proposal && (proposal.status === "proposed" || proposal.status === "executed") && (
+                      <FinancingOffer offer={proposal} busy={busy} onApply={apply} />
+                    )}
+                    {applyError && <LoadError error={applyError} onRetry={apply} />}
+                    {data.offer ? (
+                      <OfferDetails offer={data.offer} today={data.today} />
+                    ) : (
+                      data.situation.gap_cents > 0 && <NoOfferYet s={data.situation} />
+                    )}
+                  </div>
+                ),
+              },
+              { id: "grow", label: t("financing.tabs.grow"), content: <Grow /> },
+              {
+                id: "options",
+                label: t("financing.tabs.options"),
+                content: (
+                  <div className="flex min-w-0 flex-col gap-8">
+                    <Options options={data.options} gapCents={data.situation.gap_cents} defaultAmount={defaultAmount} covered={data.offer?.status === "executed"} />
+                    <MoreDetails summary={t("financing.lender.title")}>
+                      <LenderView lender={data.lender} noGap={data.situation.gap_cents === 0} />
+                    </MoreDetails>
+                    <ExistingLoans />
+                  </div>
+                ),
+              },
+            ]}
+          />
+          <MoreDetails summary={t("financing.notice.title")} className="mt-10">
+            <p role="note" className="text-sm text-muted-foreground">
+              {t("financing.notice")}
+            </p>
+          </MoreDetails>
         </div>
       )}
     </>

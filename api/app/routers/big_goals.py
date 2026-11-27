@@ -43,6 +43,11 @@ def capacity(sc, state: dict, exclude: int | None = None) -> int:
     return max(0, cap)
 
 
+def idle(sc, state: dict) -> int:
+    """Cash sitting unused in the current account (after the next 30 days): a head start."""
+    return max(0, int(engine.metrics(sc, state)["idle"]))
+
+
 def _applications(db: Session) -> list[dict]:
     items = store.list_items(db, loans.PARTNER, loans.KIND, workspace="personal")
     return [{"id": i.id, "ref": i.ref, "status": i.status, "goal_id": i.data.get("goal_id"),
@@ -62,7 +67,8 @@ def big_list(db: Session) -> dict:
     for g in engine.goals(sc, state):
         if g.get("big"):
             out.append(g | {"readiness": B.readiness(g, pf, rent, sc.today, apps)})
-    return {"goals": out, "today": sc.today, **B.templates(capacity(sc, state), sc.today)}
+    tpls = B.templates(capacity(sc, state), sc.today, idle(sc, state))
+    return {"goals": out, "today": sc.today, **tpls}
 
 
 @router.get("/templates")
@@ -70,7 +76,7 @@ def templates(db: DbDep) -> dict:
     """Home and car (with an example plan from this household's numbers) plus simple goals."""
     _, state = _load(db)
     sc = _sc()
-    out = B.templates(capacity(sc, state), sc.today)
+    out = B.templates(capacity(sc, state), sc.today, idle(sc, state))
     db.commit()
     return out
 
@@ -87,6 +93,8 @@ class BigIn(BaseModel):
     price_cents: int = Field(ge=100_000, le=500_000_000)  # €1,000 to €5m
     place: str = Field(default="", max_length=40)
     monthly_cents: int | None = Field(default=None, ge=1_000, le=1_000_000)
+    # Head start moved now from the current account to the goal (opt-in; the UI suggests idle cash).
+    start_cents: int = Field(default=0, ge=0, le=500_000_000)
 
 
 @router.post("/big", status_code=201)
@@ -96,7 +104,10 @@ def create_big(body: BigIn, db: DbDep):
     place = " ".join(body.place.split())
     try:
         g = B.create(state, sc.today, body.template, body.price_cents, place,
-                     capacity(sc, state), body.monthly_cents)  # fmt: skip
+                     capacity(sc, state), body.monthly_cents, body.start_cents)  # fmt: skip
+        start = int(g["big"]["start_cents"])
+        if start:
+            engine.contribute(sc, state, g["id"], start)
     except PersonalError as e:
         return _err(db, e)
     big = g["big"]
@@ -107,7 +118,8 @@ def create_big(body: BigIn, db: DbDep):
         f"{eur(g['target_cents'])}, {eur(big['monthly_cents'])} a month",
         summary_el=f"Νέος μεγάλος στόχος: {g['name_el']}, τιμή {eur(big['price_cents'], 'el')}, "
         f"προκαταβολή {eur(g['target_cents'], 'el')}, {eur(big['monthly_cents'], 'el')} τον μήνα",
-        details={"big": big, "target_cents": g["target_cents"], "target_date": g["target_date"]},
+        details={"big": big, "target_cents": g["target_cents"], "target_date": g["target_date"],
+                 "start_cents": start},
     )  # fmt: skip
     _save(row, state)
     db.flush()

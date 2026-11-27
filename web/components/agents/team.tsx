@@ -2,7 +2,7 @@
 
 import { Section, Skeleton } from "@/components/section";
 import { TextButton } from "@/components/agents/shared";
-import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { MoreDetails } from "@/components/ui/decision";
 import type { AgentName, AgentSummary, AgentsSummary, ProposalStatus } from "@/lib/agents-api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -13,8 +13,7 @@ export function TeamStats({ summary }: { summary: AgentsSummary | undefined }) {
   const { t, locale } = useI18n();
   if (!summary) {
     return (
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-28" />
+      <div className="grid gap-3 sm:grid-cols-2">
         <Skeleton className="h-28" />
         <Skeleton className="h-28" />
       </div>
@@ -23,7 +22,7 @@ export function TeamStats({ summary }: { summary: AgentsSummary | undefined }) {
   const done = summary.totals.executed;
   const waiting = summary.totals.proposed;
   return (
-    <dl className="grid gap-3 sm:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-3">
       <Stat
         label={t("agents.stat.added")}
         value={done > 0 ? formatMoney(summary.added_cents, locale, { sign: true }) : formatMoney(0, locale)}
@@ -55,12 +54,6 @@ export function TeamStats({ summary }: { summary: AgentsSummary | undefined }) {
         }
         accent={waiting > 0}
       />
-      <Stat
-        label={t("agents.stat.last")}
-        value={summary.last_activity_at ? formatDateTime(summary.last_activity_at, locale) : t("agents.stat.never")}
-        valueClass="text-ink"
-        hint={t("agents.stat.lastHint")}
-      />
     </dl>
   );
 }
@@ -79,10 +72,10 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className={cn("min-w-0 rounded-lg border bg-card p-4 sm:p-5", accent ? "border-carob/60" : "border-border")}>
+    <div className={cn("min-w-0 rounded-2xl border bg-card p-4", accent ? "border-carob/60" : "border-border")}>
       <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-1 text-2xl font-semibold tracking-tight break-words", valueClass)}>{value}</dd>
-      {hint && <dd className="mt-1 text-sm text-muted-foreground">{hint}</dd>}
+      <dd className={cn("mt-1 text-2xl font-semibold tracking-tight break-words sm:text-3xl", valueClass)}>{value}</dd>
+      {hint && <dd className="mt-1 hidden text-sm text-muted-foreground sm:block">{hint}</dd>}
     </div>
   );
 }
@@ -106,7 +99,7 @@ export function TeamGrid({
           ))}
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2">
           {summary.agents.map((a) => (
             <AgentCard key={a.agent} a={a} onShowHistory={() => onShowHistory(a.agent)} />
           ))}
@@ -119,7 +112,7 @@ export function TeamGrid({
 function Scope({ agent }: { agent: AgentName }) {
   const { t } = useI18n();
   return (
-    <ul className="mt-2 space-y-2 text-sm leading-relaxed text-ink sm:mt-4">
+    <ul className="space-y-2 text-base leading-relaxed text-ink">
       <li>
         <span className="font-semibold">{t("agents.watchesLabel")}</span> {t(`agents.watches.${agent}`)}
       </li>
@@ -138,10 +131,9 @@ function AgentCard({ a, onShowHistory }: { a: AgentSummary; onShowHistory: () =>
   const name = t(`plan.agent.${a.agent}`);
   const total = COUNT_ORDER.reduce((n, s) => n + a.counts[s], 0);
   const counts = COUNT_ORDER.filter((s) => a.counts[s] > 0 || s === "executed" || s === "proposed");
-  const headingId = `agent-${a.agent}`;
 
   return (
-    <li className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-4 sm:p-5">
+    <li className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
         <span
           aria-hidden
@@ -150,43 +142,37 @@ function AgentCard({ a, onShowHistory }: { a: AgentSummary; onShowHistory: () =>
           {name.charAt(0)}
         </span>
         <div className="min-w-0">
-          <h3 id={headingId} className="text-lg leading-snug font-semibold text-ink">
+          <h3 className="text-lg leading-snug font-semibold text-ink">
             {name}
           </h3>
-          <p className="text-sm text-muted-foreground">{t(`agents.role.${a.agent}`)}</p>
+          <p className={cn("text-base font-medium", a.added_cents > 0 ? "text-verdigris-deep" : a.counts.proposed > 0 ? "text-carob-deep" : "text-muted-foreground")}>
+            {a.added_cents > 0
+              ? t("agents.card.added", { amount: formatMoney(a.added_cents, locale) })
+              : a.counts.proposed > 0
+                ? t("agents.card.waiting", { count: a.counts.proposed })
+                : t("agents.card.addedNone")}
+          </p>
         </div>
       </div>
 
-      {/* Phones: what the agent watches and may do sits behind a disclosure; wider screens: always shown */}
-      <MobileDisclosure summary={t("agents.card.scope")} className="mt-3 sm:mt-0">
+      <MoreDetails className="mt-1 pl-13">
+        <p className="mb-2 text-base font-semibold text-ink">{t(`agents.role.${a.agent}`)}</p>
         <Scope agent={a.agent} />
-      </MobileDisclosure>
-
-      <div className="mt-auto pt-4">
-        <dl className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4">
+        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4">
           {counts.map((s) => (
             <div key={s} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{t(`agents.count.${s}`)}</dt>
+              <dt className="text-sm text-muted-foreground">{t(`agents.count.${s}`)}</dt>
               <dd className="text-lg font-semibold text-ink">{a.counts[s]}</dd>
             </div>
           ))}
         </dl>
-        <p className={cn("mt-3 text-sm font-medium", a.added_cents > 0 ? "text-verdigris-deep" : "text-muted-foreground")}>
-          {a.added_cents > 0
-            ? t("agents.card.added", { amount: formatMoney(a.added_cents, locale) })
-            : t("agents.card.addedNone")}
-        </p>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           {a.last_activity_at
             ? t("agents.card.last", { time: formatDateTime(a.last_activity_at, locale) })
             : t("agents.card.idle")}
         </p>
-        {total > 0 && (
-          <TextButton className="mt-1" onClick={onShowHistory}>
-            {t("agents.card.history")}
-          </TextButton>
-        )}
-      </div>
+        {total > 0 && <TextButton onClick={onShowHistory}>{t("agents.card.history")}</TextButton>}
+      </MoreDetails>
     </li>
   );
 }

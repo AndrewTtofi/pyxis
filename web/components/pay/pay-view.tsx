@@ -88,7 +88,7 @@ export function PayView() {
             type="button"
             onClick={() => setLang(lang === "el" ? "en" : "el")}
             aria-label={t("pay.langSwitchLabel")}
-            className="min-h-9 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+            className="min-h-11 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
           >
             {t("pay.langSwitch")}
           </button>

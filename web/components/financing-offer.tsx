@@ -41,7 +41,7 @@ export function FinancingOffer({ offer, busy, onApply }: { offer: Proposal; busy
                   monthly: formatMoney(Number(p.monthly_cents), locale),
                 })}
           </p>
-          <p className="mt-1 text-xs text-white/50">{t("financing.demoNote")}</p>
+          <p className="mt-1 text-sm text-white/75">{t("financing.demoNote")}</p>
         </div>
         {!approved && (
           <Button

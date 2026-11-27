@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { PageHeader } from "@/components/app-shell";
+import { MoreDetails } from "@/components/ui/decision";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
 import { api } from "@/lib/api";
@@ -82,7 +84,7 @@ function ProfileForm({ data, onSaved }: { data: Invest; onSaved: (next: Invest) 
                 />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-ink">{t(`p.invest.risk.${r}` as keyof Messages)}</span>
-                  <span className="block text-xs text-muted-foreground">{t(`p.invest.riskBody.${r}` as keyof Messages)}</span>
+                  <span className="block text-sm text-muted-foreground">{t(`p.invest.riskBody.${r}` as keyof Messages)}</span>
                 </span>
               </label>
             ))}
@@ -237,17 +239,17 @@ function ProductCard({ p, onBought }: { p: Product; onBought: (next: Invest) => 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-ink">{pick(p, "name", lang)}</h3>
-          <p className="text-xs text-muted-foreground">{p.provider}</p>
+          <p className="text-sm text-muted-foreground">{p.provider}</p>
         </div>
         {p.fits && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-verdigris-deep">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-verdigris-deep">
             <Check aria-hidden className="size-3.5" />
             {t("p.invest.fits")}
           </span>
         )}
       </div>
       <p className="mt-2 flex-1 text-sm text-muted-foreground">{pick(p, "description", lang)}</p>
-      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-ink">
+      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-ink">
         <p className="text-base font-semibold text-verdigris-deep">{t("p.invest.return", { pct: p.expected_return_pct })}</p>
         <p className="flex items-center justify-end gap-0.5" title={t("p.invest.riskLevel", { n: p.risk })}>
           <span className="sr-only">{t("p.invest.riskLevel", { n: p.risk })}</span>
@@ -274,7 +276,7 @@ function ProductCard({ p, onBought }: { p: Product; onBought: (next: Invest) => 
             setBusy(false);
           }}
         >
-          <label className="min-w-0 flex-1 text-xs font-medium text-ink">
+          <label className="min-w-0 flex-1 text-sm font-medium text-ink">
             {t("p.invest.amount")}
             <input
               className={cn(input, "mt-1")}
@@ -326,50 +328,77 @@ export function InvestView() {
         <Skeleton className="h-96 rounded-2xl" />
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <div className="flex min-w-0 flex-col gap-6">
-              <section className="rounded-2xl bg-ink p-5 text-white sm:p-6">
-                <h2 className="text-sm font-medium text-white/70">{t("p.invest.investable")}</h2>
-                <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{money(data.investable_cents)}</p>
-                <p className="mt-2 text-sm text-white/65">{t("p.invest.investableBody")}</p>
-              </section>
-              <ProfileForm key={`${data.profile.risk}-${data.profile.horizon_years}-${data.profile.monthly_cents}`} data={data} onSaved={setData} />
-            </div>
-            <div className="flex min-w-0 flex-col gap-6">
-              <Projection data={data} />
-              <div className="grid gap-6 lg:grid-cols-2">
-                <Mix data={data} />
-                <Panel title={t("p.invest.holdings")}>
-                  {data.holdings.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{t("p.invest.holdingsEmpty")}</p>
-                  ) : (
-                    <ul className="divide-y divide-border">
-                      {data.holdings.map((h) => (
-                        <li key={`${h.product_id}-${h.since}`} className="flex items-baseline justify-between gap-3 py-2">
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium text-ink">{names.get(h.product_id) ?? h.product_id}</span>
-                            <span className="block text-xs text-muted-foreground">{t("p.invest.since", { date: formatDate(h.since, locale) })}</span>
-                          </span>
-                          <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">{money(h.amount_cents)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Panel>
-              </div>
-            </div>
-          </div>
-          <Panel title={t("p.invest.products")} subtitle={t("p.invest.productsBody")}>
-            <ShowMore
-              items={products}
-              pageSize={4}
-              getKey={(p) => p.id}
-              className="grid gap-4 md:grid-cols-2"
-              render={(p) => <ProductCard p={p} onBought={setData} />}
-            />
-          </Panel>
-          <p className="flex items-start gap-2 text-xs text-muted-foreground">
-            <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <PageTabs
+            label={t("p.tabs.label")}
+            tabs={[
+              {
+                id: "start",
+                label: t("p.invest.tab.start"),
+                content: (
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <section className="rounded-2xl bg-ink p-5 text-white sm:p-6">
+                      <h2 className="text-base font-medium text-white/80">{t("p.invest.investable")}</h2>
+                      <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{money(data.investable_cents)}</p>
+                      <p className="mt-2 text-base text-white/80">{t("p.invest.investableBody")}</p>
+                    </section>
+                    <Panel title={t("p.invest.holdings")}>
+                      {data.holdings.length === 0 ? (
+                        <p className="text-base text-muted-foreground">{t("p.invest.holdingsEmpty")}</p>
+                      ) : (
+                        <ShowMore
+                          items={data.holdings}
+                          pageSize={4}
+                          getKey={(h) => `${h.product_id}-${h.since}`}
+                          className="divide-y divide-border"
+                          render={(h) => (
+                            <li className="flex items-baseline justify-between gap-3 py-2.5">
+                              <span className="min-w-0">
+                                <span className="block truncate text-base font-medium text-ink">{names.get(h.product_id) ?? h.product_id}</span>
+                                <span className="block text-sm text-muted-foreground">{t("p.invest.since", { date: formatDate(h.since, locale) })}</span>
+                              </span>
+                              <span className="shrink-0 text-base font-semibold text-ink tabular-nums">{money(h.amount_cents)}</span>
+                            </li>
+                          )}
+                        />
+                      )}
+                    </Panel>
+                  </div>
+                ),
+              },
+              {
+                id: "plan",
+                label: t("p.invest.tab.plan"),
+                content: (
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <ProfileForm key={`${data.profile.risk}-${data.profile.horizon_years}-${data.profile.monthly_cents}`} data={data} onSaved={setData} />
+                    <div className="flex min-w-0 flex-col gap-6">
+                      <Mix data={data} />
+                      <MoreDetails summary={t("p.invest.projection", { amount: money(data.profile.monthly_cents) })}>
+                        <Projection data={data} />
+                      </MoreDetails>
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                id: "products",
+                label: t("p.invest.tab.products"),
+                content: (
+                  <Panel title={t("p.invest.products")} subtitle={t("p.invest.productsBody")}>
+                    <ShowMore
+                      items={products}
+                      pageSize={2}
+                      getKey={(p) => p.id}
+                      className="grid gap-4 md:grid-cols-2"
+                      render={(p) => <ProductCard p={p} onBought={setData} />}
+                    />
+                  </Panel>
+                ),
+              },
+            ]}
+          />
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             {pick(data, "disclaimer", lang)}
           </p>
         </div>

@@ -4,13 +4,10 @@ import SwiftUI
 struct PlanSection: View {
     @Environment(AppModel.self) private var app
     let model: BusinessOverviewModel
-    @State private var showHistory = false
     @State private var confirmIDs: [Int]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: app.t("plan.title"), subtitle: app.t("plan.subtitle"))
-
             if model.pending.count > 1 {
                 Button {
                     confirmIDs = model.pending.map(\.id)
@@ -23,25 +20,26 @@ struct PlanSection: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!model.busy.isEmpty)
+                .accessibilityHint(app.t("decision.hint"))
                 .accessibilityIdentifier("approveAll")
             }
 
             if let err = model.actionError {
-                Text(app.t("plan.result.failed", err)).font(.subheadline).foregroundStyle(Color.shortfall)
+                StatusNote(text: app.t("plan.result.failed", err), error: true)
             }
 
             if model.proposals == nil && model.loadError == nil {
                 LoadingCard(text: app.t("plan.thinking"), height: 120)
             } else if model.pending.isEmpty && model.done.isEmpty {
                 Text(app.t("plan.empty"))
-                    .font(.subheadline)
-                    .foregroundStyle(Color.mutedInk)
+                    .font(.body)
+                    .foregroundStyle(Color.ink)
                     .pyxisCard()
             }
 
-            ForEach(model.pending) { p in
+            ShowMoreList(model.pending, step: 3, name: "plan") { p in
                 ProposalCard(proposal: p, busy: model.busy.contains(p.id)) {
-                    if p.movesMoney { confirmIDs = [p.id] } else { run([p.id]) }
+                    confirmIDs = [p.id]
                 } onReject: {
                     Task {
                         await model.reject(p.id, api: app.api)
@@ -51,29 +49,15 @@ struct PlanSection: View {
             }
 
             if !model.done.isEmpty {
-                if !model.pending.isEmpty {
-                    Button(app.t("plan.history", String(model.done.count))) { withAnimation { showHistory.toggle() } }
-                        .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: Metrics.minTap)
-                }
-                if showHistory || model.pending.isEmpty {
-                    VStack(spacing: 8) {
-                        ForEach(model.done) { DoneRow(proposal: $0) }
-                    }
+                DetailsDisclosure(title: app.t("plan.history", String(model.done.count)), identifier: "planHistory") {
+                    ShowMoreList(model.done, step: 5, name: "planDone", spacing: 8) { DoneRow(proposal: $0) }
                 }
             }
         }
-        .alert(app.t("plan.confirmTitle"), isPresented: Binding(get: { confirmIDs != nil }, set: { if !$0 { confirmIDs = nil } })) {
-            Button(app.t("plan.approve")) { if let ids = confirmIDs { run(ids) } }
-                .accessibilityIdentifier("confirmApprove")
-            Button(app.t("growth.card.cancel"), role: .cancel) {}
-        } message: {
-            Text(confirmMessage)
-        }
+        .confirmDecision(item: $confirmIDs, yesID: "confirmApprove", message: confirmMessage) { ids in run(ids) }
     }
 
-    private var confirmMessage: String {
-        guard let ids = confirmIDs else { return "" }
+    private func confirmMessage(_ ids: [Int]) -> String {
         let items = model.pending.filter { ids.contains($0.id) }
         if items.count == 1, let p = items.first { return app.t("plan.confirmOne", app.t.pick(p.title, p.titleEl)) }
         let moving = items.filter(\.movesMoney).count
@@ -94,76 +78,51 @@ private struct ProposalCard: View {
     let busy: Bool
     let onApprove: () -> Void
     let onReject: () -> Void
-    @State private var preview = false
 
     var body: some View {
         let p = proposal
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(app.t("plan.agent.\(p.agent)")).font(.subheadline.weight(.medium)).foregroundStyle(Color.mutedInk)
-                if p.impactCents > 0 {
-                    Pill(text: app.t("plan.impact", app.money(p.impactCents)))
-                } else {
-                    Pill(text: app.t("plan.noImpact"), fill: .limestoneDeep, foreground: .mutedInk)
-                }
-            }
-            Text(app.t.pick(p.title, p.titleEl))
-                .font(.headline)
-                .foregroundStyle(Color.ink)
-            Text(app.t.pick(p.rationale, p.rationaleEl))
-                .font(.subheadline)
-                .foregroundStyle(Color.mutedInk)
-
-            if p.kind == "payments.batch", let payments = p.payload["payments"]?.array, !payments.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(Array(payments.enumerated()), id: \.offset) { i, x in
-                        HStack(spacing: 10) {
-                            Text(app.date(x["execution_date"]?.string ?? ""))
-                                .font(.caption).foregroundStyle(Color.mutedInk).frame(width: 52, alignment: .leading)
-                            Text(x["supplier"]?.string ?? "").font(.subheadline).foregroundStyle(Color.ink).lineLimit(2)
-                            Spacer(minLength: 4)
-                            Text(app.money(x["amount_cents"]?.int ?? 0, precise: true))
-                                .font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Color.ink)
+        DecisionCard(
+            source: .pyxis,
+            sourceLabel: app.t("plan.agent.\(p.agent)"),
+            title: app.t.pick(p.title, p.titleEl),
+            benefit: p.impactCents > 0 ? app.t("plan.impact", app.money(p.impactCents)) : app.t("plan.noImpact"),
+            primary: app.t("plan.approve"),
+            primaryID: "approve.\(p.id)",
+            primaryHint: app.t("decision.hint"),
+            busy: busy,
+            notNowID: "dismiss.\(p.id)",
+            onPrimary: onApprove,
+            onNotNow: onReject
+        ) {
+            DetailsDisclosure(identifier: "proposalDetails.\(p.id)") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(app.t.pick(p.rationale, p.rationaleEl))
+                        .font(.body)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if p.kind == "payments.batch", let payments = p.payload["payments"]?.array, !payments.isEmpty {
+                        VStack(spacing: 0) {
+                            ForEach(Array(payments.enumerated()), id: \.offset) { i, x in
+                                KeyValueRow(label: "\(app.date(x["execution_date"]?.string ?? "")) · \(x["supplier"]?.string ?? "")",
+                                            value: app.money(x["amount_cents"]?.int ?? 0, precise: true))
+                                    .padding(.horizontal, 10).padding(.vertical, 8)
+                                if i < payments.count - 1 { Divider() }
+                            }
                         }
-                        .padding(.horizontal, 10).padding(.vertical, 8)
-                        .accessibilityElement(children: .combine)
-                        if i < payments.count - 1 { Divider() }
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.hairline))
+                    }
+                    if let email = p.payload["email"], let subject = email["subject"]?.string {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(subject).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
+                            Text(email["body"]?.string ?? "").font(.subheadline).foregroundStyle(Color.ink)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.limestone, in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.hairline))
-            }
-
-            if let email = p.payload["email"], let subject = email["subject"]?.string {
-                Button(preview ? app.t("plan.hidePreview") : app.t("plan.preview")) { withAnimation { preview.toggle() } }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: Metrics.minTap)
-                if preview {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(subject).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
-                        Text(email["body"]?.string ?? "").font(.subheadline).foregroundStyle(Color.ink)
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.limestone, in: RoundedRectangle(cornerRadius: 10))
-                }
-            }
-
-            HStack(spacing: 10) {
-                Button(action: onApprove) {
-                    HStack {
-                        if busy { ProgressView().tint(.white) }
-                        Text(busy ? app.t("plan.working") : app.t("plan.approve"))
-                    }
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(busy)
-                .accessibilityIdentifier("approve.\(p.id)")
-                Button(app.t("plan.dismiss"), action: onReject)
-                    .buttonStyle(SecondaryButtonStyle())
-                    .disabled(busy)
             }
         }
-        .pyxisCard()
     }
 }
 

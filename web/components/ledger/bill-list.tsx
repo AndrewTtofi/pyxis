@@ -49,7 +49,7 @@ export function BillList({ items }: { items: BillItem[] }) {
   }
 
   return (
-    <Paginated items={items} pageSize={10}>
+    <Paginated items={items} pageSize={5}>
       {(page) => (
     <>
       <table className="hidden w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-border bg-card text-sm xl:table">

@@ -11,6 +11,7 @@ import { CustomersChart, SuppliersChart } from "@/components/reports/people-char
 import { DailyChart, WeekdayChart } from "@/components/reports/sales-charts";
 import { SpendingChart } from "@/components/reports/spending-chart";
 import { Skeleton } from "@/components/section";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { type Reports, reportsApi } from "@/lib/reports-api";
@@ -55,26 +56,49 @@ function ReportsPage() {
   const since = first?.start ?? data.history_start;
 
   return (
-    <div className="space-y-14">
-      {first && last && (
-        <p className="-mt-4 text-sm text-muted-foreground">
-          {t("reports.basis", {
-            start: formatDate(first.start, locale, "long"),
-            end: formatDate(last.end, locale, "long"),
-          })}
-        </p>
-      )}
-      <KeyFigures k={data.key} />
-      <MonthlyChart months={data.months} />
-      <div className="grid gap-14 xl:grid-cols-2 xl:gap-8">
-        <SpendingChart periods={data.spending} />
-        <WeekdayChart weekdays={data.weekdays} />
-      </div>
-      <DailyChart daily={data.daily} />
-      <div className="grid gap-14 xl:grid-cols-2 xl:gap-8">
-        <CustomersChart customers={data.customers} since={since} terms={data.key.payment_terms_days} />
-        <SuppliersChart suppliers={data.suppliers} since={since} />
-      </div>
-    </div>
+    <PageTabs
+      label={t("reports.tabs")}
+      tabs={[
+        {
+          id: "summary",
+          label: t("reports.tab.summary"),
+          content: (
+            <div className="space-y-4">
+              <KeyFigures k={data.key} />
+              {first && last && (
+                <p className="text-sm text-muted-foreground">
+                  {t("reports.basis", {
+                    start: formatDate(first.start, locale, "long"),
+                    end: formatDate(last.end, locale, "long"),
+                  })}
+                </p>
+              )}
+            </div>
+          ),
+        },
+        { id: "months", label: t("reports.tab.months"), content: <MonthlyChart months={data.months} /> },
+        { id: "spending", label: t("reports.tab.spending"), content: <SpendingChart periods={data.spending} /> },
+        {
+          id: "sales",
+          label: t("reports.tab.sales"),
+          content: (
+            <div className="space-y-14">
+              <WeekdayChart weekdays={data.weekdays} />
+              <DailyChart daily={data.daily} />
+            </div>
+          ),
+        },
+        {
+          id: "people",
+          label: t("reports.tab.people"),
+          content: (
+            <div className="grid gap-14 xl:grid-cols-2 xl:gap-8">
+              <CustomersChart customers={data.customers} since={since} terms={data.key.payment_terms_days} />
+              <SuppliersChart suppliers={data.suppliers} since={since} />
+            </div>
+          ),
+        },
+      ]}
+    />
   );
 }

@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { JiniusMockBadge } from "@/components/jinius/mock-badge";
 import { btn } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
+import { ShowMore } from "@/components/ui/show-more";
 import { useI18n } from "@/lib/i18n";
 import { OPPORTUNITIES_PATH, type OpportunitiesResponse } from "@/lib/opportunities-api";
 import { useApi } from "@/lib/use-api";
@@ -32,7 +33,10 @@ export function OpportunitiesSection({ className }: { className?: string }) {
   const { data, error, refresh } = useApi<OpportunitiesResponse>(OPPORTUNITIES_PATH);
   usePollWhileWaiting(data, refresh);
   if (error && !data) return null; // no bank connection yet: the page shows its own state
-  const live = data?.items.filter((o) => o.status !== "dismissed" && o.status !== "expired") ?? [];
+  // Soonest reply-by first, and a card keeps its place when its status changes (so it stays on screen).
+  const live = (data?.items.filter((o) => o.status !== "dismissed" && o.status !== "expired") ?? []).sort(
+    (a, b) => a.expires_on.localeCompare(b.expires_on) || a.id.localeCompare(b.id),
+  );
   return (
     <section id="opportunities" aria-labelledby="opps-title" className={cn("min-w-0 scroll-mt-24", className)}>
       <div className="mb-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -41,17 +45,21 @@ export function OpportunitiesSection({ className }: { className?: string }) {
         </h2>
         <JiniusMockBadge />
       </div>
-      <p className="mb-3 text-sm text-muted-foreground">{t("opps.subtitle")}</p>
+      <p className="mb-3 text-base text-muted-foreground">{t("opps.subtitle")}</p>
       {!data ? (
         <Skeleton className="h-48 rounded-2xl" />
       ) : live.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("opps.empty")}</p>
       ) : (
-        <ul className="grid gap-3">
-          {live.map((o) => (
-            <OpportunityCard key={o.id} o={o} onChanged={refresh} />
-          ))}
-        </ul>
+        // Two at a time, so the page stays short.
+        <ShowMore
+          items={live}
+          pageSize={2}
+          getKey={(o) => o.id}
+          className="grid gap-3"
+          label={t("opps.title")}
+          render={(o) => <OpportunityCard o={o} onChanged={refresh} />}
+        />
       )}
     </section>
   );

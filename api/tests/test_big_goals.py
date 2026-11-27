@@ -23,9 +23,13 @@ def instant(monkeypatch):
     monkeypatch.setattr(get_settings(), "partner_auto_decision_s", 0)
 
 
-def create_home(client, price=22_000_000, place="Strovolos"):
+HOME_PRICE = B.TEMPLATES["home"]["price_cents"]
+
+
+def create_home(client, price=HOME_PRICE, place="Latsia", start=0):
     r = client.post("/personal/goals/big",
-                    json={"template": "home", "price_cents": price, "place": place})  # fmt: skip
+                    json={"template": "home", "price_cents": price, "place": place,
+                          "start_cents": start})  # fmt: skip
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -51,9 +55,10 @@ def test_home_goal_plan_and_readiness(client):
     connect(client)
     g = create_home(client)
     big = g["big"]
-    assert g["name"] == "Home in Strovolos" and big["kind"] == "mortgage"
-    assert g["target_cents"] == B.deposit_for(22_000_000, 20) == 22_000_000 * 20 // 100
-    assert big["loan_cents"] == 22_000_000 - g["target_cents"]
+    assert g["name"] == "Home in Latsia" and big["kind"] == "mortgage"
+    pct = B.TEMPLATES["home"]["deposit_pct"]
+    assert g["target_cents"] == B.deposit_for(HOME_PRICE, pct) == HOME_PRICE * pct // 100
+    assert big["loan_cents"] == HOME_PRICE - g["target_cents"]
     r = g["readiness"]
     assert 0 <= r["score"] < 100 and r["ready"] is False
     assert r["months_to_ready"] == -(-g["target_cents"] // big["monthly_cents"])
@@ -63,6 +68,29 @@ def test_home_goal_plan_and_readiness(client):
     assert [s["key"] for s in r["steps"]][:2] == ["target", "standing_order"]
     assert r["steps"][1]["status"] == "next"
     assert {f["key"] for f in r["factors"]} >= {"pace", "income", "commitments"}
+
+
+def test_default_first_home_is_ready_within_about_two_years(client):
+    """The demo line "Pyxis tells you the month you'll be ready" needs a believable month: a
+    first-time buyer's flat, 10% down, with idle current-account cash as the head start."""
+    connect(client)
+    t = client.get("/personal/goals/templates").json()
+    home = t["big"][0]
+    assert home["deposit_pct"] == 10 and "first home" in t["rules_en"]
+    ex = home["example"]
+    assert ex["start_cents"] == min(t["start_cents"], ex["deposit_cents"]) > 0
+    assert 18 <= ex["months"] <= 30
+    before = client.get("/personal/overview").json()
+    cur = next(a for a in before["accounts"] if a["kind"] == "current")["balance_cents"]
+    g = create_home(client, start=ex["start_cents"])
+    assert g["saved_cents"] == ex["start_cents"]
+    r = g["readiness"]
+    assert r["months_to_ready"] == ex["months"] and r["fits"] is True
+    assert r["ready_date"] == str(ex["ready_by"])
+    after = client.get("/personal/overview").json()
+    assert next(a for a in after["accounts"] if a["kind"] == "current")["balance_cents"] == (
+        cur - ex["start_cents"]
+    )
 
 
 def test_standing_order_then_check_now(client):
@@ -189,7 +217,7 @@ def test_assistant_claude_engine_tool(client, monkeypatch):
             if len(log) == 1:
                 return _Block(stop_reason="tool_use", content=[_Block(
                     type="tool_use", id="t1", name="goal_readiness",
-                    input={"template": "home", "price_cents": 22_000_000})])  # fmt: skip
+                    input={"template": "home", "price_cents": HOME_PRICE})])  # fmt: skip
             return _Block(stop_reason="end_turn", content=[_Block(type="text", text="Soon.")])
 
     fake = types.ModuleType("anthropic")
@@ -203,6 +231,6 @@ def test_assistant_claude_engine_tool(client, monkeypatch):
     body = ask(client, "home?")
     assert body["engine"] == "claude"
     result = log[1]["messages"][-1]["content"][0]
-    deposit = B.deposit_for(22_000_000, B.TEMPLATES["home"]["deposit_pct"])
+    deposit = B.deposit_for(HOME_PRICE, B.TEMPLATES["home"]["deposit_pct"])
     assert result["type"] == "tool_result" and f'"deposit_cents": {deposit}' in result["content"]
     assert any(a.get("path") == "/personal/goals/big" for a in body["actions"])

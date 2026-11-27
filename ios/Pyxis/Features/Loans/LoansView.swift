@@ -90,7 +90,7 @@ struct LoansView: View {
         if !applications.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text(app.t("loans.list.title")).font(.headline).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
-                ForEach(applications) { a in
+                ShowMoreList(applications, step: 3, name: "loanApps", spacing: 8) { a in
                     Button {
                         request = nil
                         appId = a.id
@@ -119,8 +119,11 @@ struct GradeBadge: View {
     @Environment(AppModel.self) private var app
     let grade: String
     var size: CGFloat = 60
+    /// Grows with the text size (Dynamic Type).
+    @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
 
     var body: some View {
+        let size = min(self.size * scale, self.size * 2)
         let (fill, text): (Color, Color) = switch grade {
         case "A": (.verdigrisDeep, .white)
         case "B": (.verdigris, .white)
@@ -137,6 +140,29 @@ struct GradeBadge: View {
     }
 }
 
+/// "Step 2 of 5" + the step's title and a progress bar; VoiceOver reads it as one header.
+struct LoanStepHeader: View {
+    @Environment(AppModel.self) private var app
+    let n: Int
+    let title: String
+    var total = 5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(app.t("loans.stepOf", String(n), String(total)))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.mutedInk)
+            Text(title).font(.title3.weight(.bold)).foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            ProgressView(value: Double(n), total: Double(total)).tint(Color.verdigrisDeep)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(app.t("loans.stepOf", String(n), String(total))): \(title)")
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("loanStep\(n)")
+    }
+}
+
 // MARK: - Quote
 
 private struct QuoteFlow: View {
@@ -148,9 +174,8 @@ private struct QuoteFlow: View {
     @State private var quote: LoanQuote?
     @State private var chosen: String?
     @State private var error: String?
-    @State private var spread = false
     @State private var keptCash = false
-    @State private var showConsent = false
+    @State private var step = 1
     @State private var sending = false
 
     var body: some View {
@@ -164,9 +189,6 @@ private struct QuoteFlow: View {
             }
         }
         .task { await load() }
-        .sheet(isPresented: $showConsent) {
-            if let quote { consent(quote) }
-        }
     }
 
     private func load() async {
@@ -180,72 +202,89 @@ private struct QuoteFlow: View {
         }
     }
 
+    /// One step per screen: 1 cash first, 2 choose, 3 your grade, 4 what is shared (consent); 5 is the bank's
+    /// answer (ApplicationStatusCard).
     @ViewBuilder private func content(_ q: LoanQuote) -> some View {
         let a = q.affordability
         let option = q.options.first { $0.id == chosen } ?? q.options[0]
-        let showOptions = a.recommend != "cash" || spread
 
-        VStack(alignment: .leading, spacing: 10) {
-            step(1, app.t("loans.step.cash"))
-            Text("\(q.purpose) · \(app.money(q.amountCents))").font(.subheadline).foregroundStyle(Color.mutedInk)
-            Text(app.t.pick(a.headlineEn, a.headlineEl))
-                .font(.title2.weight(.bold)).foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("loanCashHeadline")
-            Text(app.t.pick(a.detailEn, a.detailEl)).font(.body).foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if !a.freeFixes.isEmpty {
-                Text(app.t("loans.fixes.title")).font(.headline).foregroundStyle(Color.ink).padding(.top, 4)
-                ForEach(a.freeFixes) { f in
-                    Button {
-                        app.navigate(href: f.href)
-                    } label: {
-                        HStack {
-                            Text(app.t.pick(f.titleEn, f.titleEl)).multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right").accessibilityHidden(true)
+        switch step {
+        case 1:
+            VStack(alignment: .leading, spacing: 12) {
+                LoanStepHeader(n: 1, title: app.t("loans.step.cash"))
+                Text("\(q.purpose) · \(app.money(q.amountCents))").font(.subheadline).foregroundStyle(Color.mutedInk)
+                Label {
+                    Text(app.t.pick(a.headlineEn, a.headlineEl))
+                        .font(.title2.weight(.bold)).foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("loanCashHeadline")
+                } icon: {
+                    // The verdict as a symbol next to the words (never colour alone); the words carry it for VoiceOver.
+                    Image(systemName: a.cashVerdict == "yes" ? "checkmark.circle.fill" : a.cashVerdict == "tight" ? "exclamationmark.triangle.fill" : "xmark.octagon.fill")
+                        .foregroundStyle(a.cashVerdict == "yes" ? Color.verdigrisDeep : a.cashVerdict == "tight" ? Color.warnText : Color.shortfall)
+                        .accessibilityHidden(true)
+                }
+                Text(app.t.pick(a.detailEn, a.detailEl)).font(.body).foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !a.freeFixes.isEmpty {
+                    DetailsDisclosure(title: app.t("loans.fixes.title"), identifier: "loanFixes") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(a.freeFixes) { f in
+                                Button { app.navigate(href: f.href) } label: {
+                                    HStack {
+                                        Text(app.t.pick(f.titleEn, f.titleEl)).multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Spacer(minLength: 8)
+                                        Image(systemName: "chevron.right").accessibilityHidden(true)
+                                    }
+                                    .font(.body).foregroundStyle(Color.ink)
+                                    .frame(minHeight: Metrics.minTap)
+                                }
+                                .buttonStyle(.plain)
+                                .pyxisCard(padding: 10)
+                            }
                         }
-                        .font(.body).foregroundStyle(Color.ink)
-                        .frame(minHeight: Metrics.minTap)
                     }
-                    .buttonStyle(.plain)
-                    .pyxisCard(padding: 10)
+                }
+                if a.recommend == "cash" {
+                    Button { keptCash = true } label: { Text(app.t("loans.cash.keep")).frame(maxWidth: .infinity) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(keptCash)
+                        .accessibilityIdentifier("loanKeepCash")
+                    if keptCash { StatusNote(text: app.t("loans.cash.kept")) }
+                    Button { go(2) } label: { Text(app.t("loans.cash.spread")).frame(maxWidth: .infinity) }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityIdentifier("loanSpread")
+                } else {
+                    nav(back: nil) { go(2) }
                 }
             }
-            if a.recommend == "cash" && !spread {
-                Button(app.t("loans.cash.keep")) { keptCash = true }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(keptCash)
-                Button(app.t("loans.cash.spread")) { spread = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityIdentifier("loanSpread")
-                if keptCash { StatusNote(text: app.t("loans.cash.kept")) }
-            }
-        }
-        .pyxisCard(fill: a.cashVerdict == "yes" ? .accentSoft : a.cashVerdict == "tight" ? .carobSoft : .shortfallSoft, stroke: .clear)
-
-        if showOptions {
-            VStack(alignment: .leading, spacing: 10) {
-                step(2, app.t("loans.step.options"))
+            .pyxisCard(fill: a.cashVerdict == "yes" ? .accentSoft : a.cashVerdict == "tight" ? .carobSoft : .shortfallSoft, stroke: .clear)
+        case 2:
+            VStack(alignment: .leading, spacing: 12) {
+                LoanStepHeader(n: 2, title: app.t("loans.step.options"))
+                Text(app.t("loans.step.pick")).font(.body).foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 ForEach(q.options) { o in
                     optionCard(o, selected: o.id == option.id, recommended: o.id == q.recommendedOptionId)
                 }
+                nav(back: 1) { go(3) }
             }
-
+        case 3:
             VStack(alignment: .leading, spacing: 12) {
-                step(3, app.t("loans.step.risk"))
+                LoanStepHeader(n: 3, title: app.t("loans.step.risk"))
                 RiskSummaryView(risk: option.risk, summary: app.t.pick(option.summaryEn, option.summaryEl))
                 if option.risk.submittable {
-                    Button {
-                        showConsent = true
-                    } label: {
+                    Button { go(4) } label: {
                         Label(app.t("loans.send"), systemImage: "paperplane.fill").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PrimaryButtonStyle(fill: .ink))
                     .accessibilityIdentifier("loanSend")
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(app.t("loans.e.title")).font(.headline).foregroundStyle(Color.ink)
+                        Label(app.t("loans.e.title"), systemImage: "exclamationmark.triangle.fill")
+                            .font(.headline).foregroundStyle(Color.shortfall)
                         Text(app.t("loans.e.body")).font(.body).foregroundStyle(Color.ink)
                         ForEach(Array((app.lang == .el ? option.risk.improveEl : option.risk.improveEn).enumerated()), id: \.offset) { _, x in
                             Label(x, systemImage: "circle.fill").labelStyle(BulletLabel()).font(.body).foregroundStyle(Color.ink)
@@ -253,18 +292,38 @@ private struct QuoteFlow: View {
                     }
                     .pyxisCard(fill: .shortfallSoft, stroke: .clear)
                 }
+                backButton(2)
             }
             .pyxisCard()
+        default:
+            consent(q)
         }
     }
 
-    private func step(_ n: Int, _ title: String) -> some View {
-        HStack(spacing: 10) {
-            Text("\(n)").font(.headline).foregroundStyle(Color.ink)
-                .frame(width: 30, height: 30).background(Color.limestoneDeep, in: Circle())
-                .accessibilityHidden(true)
-            Text(title).font(.title3.weight(.bold)).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
+    private func go(_ n: Int) {
+        withAnimation(.easeInOut(duration: 0.2)) { step = n }
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+    }
+
+    /// Back + Next, stacked at large text sizes.
+    private func nav(back: Int?, next: @escaping () -> Void) -> some View {
+        ButtonPair {
+            Button(action: next) {
+                Label(app.t("loans.next"), systemImage: "chevron.right").labelStyle(TrailingIconLabel()).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("loanNext")
+        } secondary: {
+            if let back { backButton(back) }
         }
+    }
+
+    private func backButton(_ to: Int) -> some View {
+        Button { go(to) } label: {
+            Label(app.t("loans.back"), systemImage: "chevron.left").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        .accessibilityIdentifier("loanBack")
     }
 
     private func optionCard(_ o: LoanOption, selected: Bool, recommended: Bool) -> some View {
@@ -318,41 +377,44 @@ private struct QuoteFlow: View {
     }
 
     private func consent(_ q: LoanQuote) -> some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(app.t("loans.consent.title")).font(.title2.weight(.bold)).foregroundStyle(Color.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(app.t("loans.consent.body")).font(.body).foregroundStyle(Color.ink)
-                    ForEach(app.lang == .el ? q.shared.el : q.shared.en, id: \.self) { x in
-                        Label(x, systemImage: "checkmark").font(.body).foregroundStyle(Color.ink)
-                    }
-                    Text(app.t.pick(q.shared.notSharedEn, q.shared.notSharedEl))
-                        .font(.body.weight(.medium)).foregroundStyle(Color.ink)
-                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.limestoneDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    Button {
-                        Task { await send(q) }
-                    } label: {
-                        HStack {
-                            if sending { ProgressView().tint(.white) }
-                            Text(sending ? app.t("loans.consent.sending") : app.t("loans.consent.yes"))
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(PrimaryButtonStyle(fill: .ink))
-                    .disabled(sending)
-                    .accessibilityIdentifier("loanConsentYes")
-                    Button(app.t("loans.consent.no")) { showConsent = false }
-                        .buttonStyle(SecondaryButtonStyle())
-                        .frame(maxWidth: .infinity)
-                    if let error { StatusNote(text: error, error: true) }
+        VStack(alignment: .leading, spacing: 14) {
+            LoanStepHeader(n: 4, title: app.t("loans.step.consent"))
+            Text(app.t("loans.consent.title")).font(.title3.weight(.bold)).foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(app.t("loans.consent.body")).font(.body).foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(app.lang == .el ? q.shared.el : q.shared.en, id: \.self) { x in
+                Label {
+                    Text(x).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "checkmark").foregroundStyle(Color.verdigrisDeep)
                 }
-                .padding(Metrics.gutter)
+                .font(.body).foregroundStyle(Color.ink)
             }
-            .background(Color.limestone)
+            Label {
+                Text(app.t.pick(q.shared.notSharedEn, q.shared.notSharedEl)).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "lock.fill")
+            }
+            .font(.body.weight(.medium)).foregroundStyle(Color.ink)
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.limestoneDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Button {
+                Task { await send(q) }
+            } label: {
+                HStack {
+                    if sending { ProgressView().tint(.white) }
+                    Text(sending ? app.t("loans.consent.sending") : app.t("loans.consent.yes"))
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle(fill: .ink))
+            .disabled(sending)
+            .accessibilityIdentifier("loanConsentYes")
+            backButton(3)
+            if let error { StatusNote(text: error, error: true) }
         }
-        .presentationDetents([.large])
+        .pyxisCard()
     }
 
     private func send(_ q: LoanQuote) async {
@@ -361,7 +423,6 @@ private struct QuoteFlow: View {
         do {
             let a: LoanApplication = try await app.api.post("/loans/applications", LoanApplyRequest(
                 workspace: workspace, quoteId: q.id, optionId: chosen ?? q.recommendedOptionId, consent: true, lang: app.lang.rawValue))
-            showConsent = false
             app.dataChanged()
             onSent(a)
         } catch {
@@ -391,7 +452,7 @@ struct RiskSummaryView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(risk.factors) { f in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Circle().fill(dot(f.status)).frame(width: 9, height: 9).accessibilityHidden(true)
+                            Image(systemName: symbol(f.status)).foregroundStyle(dot(f.status)).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(app.t.pick(f.labelEn, f.labelEl)) (\(app.t("loans.status.\(f.status)")))").font(.subheadline.weight(.semibold))
                                 Text(app.t.pick(f.reasonEn, f.reasonEl)).font(.subheadline)
@@ -411,10 +472,18 @@ struct RiskSummaryView: View {
 
     private func dot(_ s: String) -> Color {
         switch s {
-        case "good": .verdigris
-        case "ok": .sea
-        case "weak": .carob
+        case "good", "ok": .verdigrisDeep
+        case "weak": .warnText
         default: .shortfall
+        }
+    }
+
+    private func symbol(_ s: String) -> String {
+        switch s {
+        case "good": "checkmark.circle.fill"
+        case "ok": "checkmark.circle"
+        case "weak": "exclamationmark.triangle.fill"
+        default: "xmark.octagon.fill"
         }
     }
 }
@@ -463,6 +532,7 @@ private struct ApplicationStatusCard: View {
             : d?.decision == "preapproved" ? app.t("loans.app.yes")
             : d?.decision == "conditional" ? app.t("loans.app.conditional") : app.t("loans.app.no")
         return VStack(alignment: .leading, spacing: 10) {
+            LoanStepHeader(n: 5, title: app.t("loans.step.decision"))
             Text("\(app.t("loans.app.ref", a.ref)) · \(a.purpose) · \(app.money(a.amountCents))").font(.subheadline).foregroundStyle(Color.mutedInk)
             Text(head).font(.title2.weight(.bold)).foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -500,10 +570,9 @@ private struct ApplicationStatusCard: View {
                 .buttonStyle(PrimaryButtonStyle(fill: .ink))
                 .disabled(accepting)
                 .accessibilityIdentifier("loanAccept")
-                .confirmationDialog(acceptQuestion(d), isPresented: $confirmAccept, titleVisibility: .visible) {
-                    Button(app.t("loans.app.acceptYes")) { Task { await accept() } }
-                        .accessibilityIdentifier("loanAcceptYes")
-                    Button(app.t("loans.consent.no"), role: .cancel) {}
+                .accessibilityHint(app.t("decision.hint"))
+                .confirmDecision(isPresented: $confirmAccept, message: acceptQuestion(d), yesID: "loanAcceptYes") {
+                    Task { await accept() }
                 }
             }
             if a.status == "accepted" {

@@ -19,6 +19,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
+import { MoreDetails } from "@/components/ui/decision";
 
 function useDebounced<T>(value: T, ms: number) {
   const [v, setV] = useState(value);
@@ -46,7 +47,7 @@ export function RoadworksSimulator() {
 
   return (
     <div
-      className="mt-8 min-w-0 border-t border-border pt-6"
+      className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6"
       data-testid="roadworks-sim"
     >
       <h3 className="inline-flex items-center gap-2 text-lg font-semibold text-ink">
@@ -86,7 +87,7 @@ export function RoadworksSimulator() {
                   setWorksId(e.target.value);
                   setShift(0);
                 }}
-                className="mt-1 min-h-10 w-full rounded-xl border border-input bg-card px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris"
+                className="mt-1 min-h-11 w-full rounded-xl border border-input bg-card px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris"
               >
                 {data.works.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -157,6 +158,13 @@ export function RoadworksSimulator() {
             {data.insight}
           </p>
 
+            <StreetBridge
+              data={data}
+              worksId={worksId}
+              shift={debounced}
+              onSent={() => void sim.refresh()}
+            />
+          <MoreDetails summary={t("city.sim.more")}>
           <TableFrame label={t("city.sim.tableLabel")}>
             <table className="w-full min-w-[36rem] text-left text-sm">
               <caption className="sr-only">{t("city.sim.tableLabel")}</caption>
@@ -218,7 +226,7 @@ export function RoadworksSimulator() {
               ` ${t("city.sim.hidden", { count: data.groups_hidden })}`}
           </p>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
             <div className="min-w-0 rounded-xl bg-muted p-4">
               <h4 className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
                 <ParkingSquare
@@ -259,13 +267,8 @@ export function RoadworksSimulator() {
               </p>
             </div>
             <Closures data={data} />
-            <StreetBridge
-              data={data}
-              worksId={worksId}
-              shift={debounced}
-              onSent={() => void sim.refresh()}
-            />
           </div>
+          </MoreDetails>
         </div>
       )}
     </div>
@@ -316,7 +319,7 @@ function Compare({ data }: { data: Roadworks }) {
   return (
     <div className="min-w-0">
       <dl
-        className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid min-w-0 gap-3 sm:grid-cols-2"
         data-testid="sim-compare"
       >
         {rows.map((r) => {
@@ -327,7 +330,7 @@ function Compare({ data }: { data: Roadworks }) {
               key={r.key}
               className="min-w-0 rounded-xl border border-border bg-card p-3"
             >
-              <dt className="text-sm text-muted-foreground">{r.label}</dt>
+              <dt className="text-sm break-words hyphens-auto text-muted-foreground">{r.label}</dt>
               <dd className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="text-sm text-muted-foreground tabular-nums">
                   <span className="sr-only">{t("city.sim.asPlanned")}: </span>
@@ -527,9 +530,11 @@ export function ShopRoadworksOffer() {
           amount: money(offer.amount_cents),
           months: offer.term_months,
           monthly: money(offer.monthly_cents),
-          apr: formatRate(offer.apr, locale),
         })}
       </p>
+      <MoreDetails summary={t("ui.details")} className="mt-1">
+        <p className="text-sm text-muted-foreground">{t("city.shopBridge.rate", { apr: formatRate(offer.apr, locale) })}</p>
+      </MoreDetails>
       {sent.length > 0 ? (
         <p
           className="mt-2 text-sm font-semibold text-verdigris-deep"

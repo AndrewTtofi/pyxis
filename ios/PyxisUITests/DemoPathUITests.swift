@@ -1,5 +1,7 @@
 // Drives the 3-minute demo on the simulator: connect → approve all → apply bridge → apply growth →
-// Ask Pyxis "Who owes me money?". Needs the API on localhost:8000 (or $PYXIS_API_URL) after `POST /demo/reset`.
+// Ask Pyxis "Who owes me money?". Needs the API on localhost:8000 (or $PYXIS_API_URL) after `POST /demo/reset`;
+// with $PYXIS_API_URL set, the test resets that API's demo itself. `testDemoPathAtLargestText` runs the same
+// path at the largest accessibility text size and checks every key button is on screen and tappable.
 // Screenshots go to $PYXIS_SHOTS_DIR (pass TEST_RUNNER_PYXIS_SHOTS_DIR=… to xcodebuild) and into the result bundle.
 // CC BY-SA 4.0.
 import XCTest
@@ -7,18 +9,44 @@ import XCTest
 final class DemoPathUITests: XCTestCase {
     private var app: XCUIApplication!
     private var lang = "en"
+    private var largest = false
+    private var api: String?
 
     override func setUp() {
         continueAfterFailure = false
         let env = ProcessInfo.processInfo.environment
         lang = env["PYXIS_LANG"] ?? "en"
+        api = env["PYXIS_API_URL"]
+        // Only an API named explicitly is reset (never the default one someone may be demoing on).
+        if let api { reset(api) }
+    }
+
+    override func tearDown() {
+        if let api { reset(api) }
+    }
+
+    private func launch(largestText: Bool) {
+        largest = largestText
         app = XCUIApplication()
         app.launchArguments = ["-PyxisLang", lang]
-        if let api = env["PYXIS_API_URL"] { app.launchArguments += ["-PyxisBaseURL", api] }
+        if let api { app.launchArguments += ["-PyxisBaseURL", api] }
+        if largestText {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
         app.launch()
     }
 
     func testDemoPath() {
+        launch(largestText: false)
+        runDemo()
+    }
+
+    func testDemoPathAtLargestText() {
+        launch(largestText: true)
+        runDemo()
+    }
+
+    private func runDemo() {
         // 1. Connect (skipped when the API is already connected).
         let connect = app.buttons["connectBank"]
         if connect.waitForExistence(timeout: 8) {
@@ -32,6 +60,7 @@ final class DemoPathUITests: XCTestCase {
         shot("02-overview")
         let approveAll = app.buttons["approveAll"]
         scrollTo(approveAll)
+        assertTappable(approveAll)
         shot("03-plan")
         approveAll.tap()
         confirmAlert()
@@ -41,6 +70,7 @@ final class DemoPathUITests: XCTestCase {
         sleep(2)
         scrollToTop()
         scrollTo(bridge, timeout: 30)
+        assertTappable(bridge)
         shot("04-bridge-offer")
         bridge.tap()
         confirmAlert()
@@ -50,9 +80,10 @@ final class DemoPathUITests: XCTestCase {
         sleep(2)
         scrollToTop()
         scrollTo(grow, timeout: 30)
+        assertTappable(grow)
         shot("05-now-grow")
         grow.tap()
-        let send = app.buttons["sendGrowth"]
+        let send = app.buttons["sendGrowth"].firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 5))
         send.tap()
         XCTAssertTrue(app.staticTexts["growthSent"].waitForExistence(timeout: 20) || app.images["growthSent"].exists
@@ -63,13 +94,17 @@ final class DemoPathUITests: XCTestCase {
         if winWin.exists { scrollTo(winWin, timeout: 5) ; shot("07-win-win") }
 
         // 5. Ask Pyxis.
-        app.buttons["askPyxis"].tap()
+        let ask = app.buttons["askPyxis"]
+        assertTappable(ask)
+        ask.tap()
         let input = app.textFields["assistantInput"].exists ? app.textFields["assistantInput"] : app.textViews["assistantInput"]
         XCTAssertTrue(input.waitForExistence(timeout: 10))
         shot("08-ask-empty")
         input.tap()
         input.typeText(lang == "el" ? "Ποιος μου χρωστά;" : "Who owes me money?")
-        app.buttons["sendQuestion"].tap()
+        let sendQuestion = app.buttons["sendQuestion"]
+        assertTappable(sendQuestion)
+        sendQuestion.tap()
         XCTAssertTrue(app.otherElements["listCard"].waitForExistence(timeout: 20)
                       || app.staticTexts["assistantReply"].waitForExistence(timeout: 5))
         sleep(1)
@@ -78,14 +113,34 @@ final class DemoPathUITests: XCTestCase {
 
     // MARK: Helpers
 
+    /// "Do this now?" → "Yes, do it" (the dialog every decision uses).
     private func confirmAlert() {
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         // iOS lays the cancel button out first; tap the action.
-        let cancel = ["Cancel", "Ακύρωση"]
-        let action = alert.buttons.allElementsBoundByIndex.first { !cancel.contains($0.label) }
+        let back = ["Cancel", "Ακύρωση", "Go back", "Πίσω"]
+        let action = alert.buttons.allElementsBoundByIndex.first { $0.identifier != "confirmBack" && !back.contains($0.label) }
         XCTAssertNotNil(action)
+        if largest, let action { assertTappable(action) }
         action?.tap()
+    }
+
+    /// A key button is on screen, hittable and at least 44 pt high (checked at the largest text size).
+    private func assertTappable(_ el: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(el.waitForExistence(timeout: 10), "\(el) missing", file: file, line: line)
+        XCTAssertTrue(el.isHittable, "\(el) is not hittable", file: file, line: line)
+        if largest {
+            XCTAssertGreaterThanOrEqual(el.frame.height, 44, "\(el) is smaller than 44 pt", file: file, line: line)
+            XCTAssertLessThanOrEqual(el.frame.maxX, app.windows.firstMatch.frame.maxX + 1, "\(el) runs off screen", file: file, line: line)
+        }
+    }
+
+    private func reset(_ api: String) {
+        var req = URLRequest(url: URL(string: api + "/demo/reset")!)
+        req.httpMethod = "POST"
+        let sem = DispatchSemaphore(value: 0)
+        URLSession.shared.dataTask(with: req) { _, _, _ in sem.signal() }.resume()
+        _ = sem.wait(timeout: .now() + 30)
     }
 
     /// Swipes until the element is on screen, clear of the tab bar and the Ask Pyxis bar.
@@ -116,11 +171,11 @@ final class DemoPathUITests: XCTestCase {
     private func shot(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()
         let att = XCTAttachment(screenshot: screenshot)
-        att.name = "\(name)-\(lang)"
+        att.name = "\(name)-\(lang)\(largest ? "-ax5" : "")"
         att.lifetime = .keepAlways
         add(att)
         if let dir = ProcessInfo.processInfo.environment["PYXIS_SHOTS_DIR"] {
-            try? screenshot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(lang).png"))
+            try? screenshot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(lang)\(largest ? "-ax5" : "").png"))
         }
     }
 }

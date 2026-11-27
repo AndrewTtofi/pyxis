@@ -1,10 +1,11 @@
 """Big goals: a deposit for a home or a car, turned into a saving plan and a Bank of Cyprus
 pre-approval when the person is ready.
 
-- The person picks a template and sets the price (e.g. a €220,000 flat in Strovolos). Pyxis works
-  out the deposit (20% for a home: a Bank of Cyprus mortgage lends up to 80% of the price,
-  indicative), a monthly saving the household can carry (what it usually keeps each month, after
-  earlier goals) and the date the deposit is there.
+- The person picks a template and sets the price (e.g. a €140,000 first flat in Latsia). Pyxis
+  works out the deposit (10% for a first home: Bank of Cyprus can lend up to 90% of the price to a
+  first-time buyer, indicative), a monthly saving the household can carry (what it usually keeps
+  each month, after earlier goals), an optional head start from cash sitting idle in the current
+  account, and the month the deposit is there.
 - The monthly saving goes by Bank of Cyprus standing order (the existing B1 endpoint).
 - Readiness (0-100 and a date) combines the deposit saved and the loans risk grade on the future
   repayment (income regularity, free cash, safety net, commitments; for a home the rent it
@@ -31,12 +32,12 @@ MIN_MONTHLY = 5_000  # €50
 TEMPLATES: dict[str, dict[str, Any]] = {
     "home": {
         "key": "home", "kind": "mortgage", "icon": "home",
-        "name_en": "Deposit for a home", "name_el": "Προκαταβολή για σπίτι",
+        "name_en": "Deposit for a first home", "name_el": "Προκαταβολή για το πρώτο σπίτι",
         "hint_en": "A flat or a house: Pyxis saves the deposit, then Bank of Cyprus lends the "
         "rest.",
         "hint_el": "Διαμέρισμα ή σπίτι: η Pyxis μαζεύει την προκαταβολή και η Τράπεζα Κύπρου "
         "δανείζει τα υπόλοιπα.",
-        "price_cents": 22_000_000, "place": "Strovolos", "deposit_pct": 20,
+        "price_cents": 14_000_000, "place": "Latsia", "deposit_pct": 10,
         "loan_term_months": 300, "apr": E.MORTGAGE_APR,
         "loan_en": "mortgage", "loan_el": "στεγαστικό",
     },
@@ -57,10 +58,10 @@ SIMPLE = [
      "price_cents": 300_000},
 ]  # fmt: skip
 RULES = (
-    "Indicative: a Bank of Cyprus mortgage usually lends up to 80% of the price, so the deposit is "
-    "20%; a car loan here also assumes 20% down. Real rules, rates and terms may differ.",
-    "Ενδεικτικά: ένα στεγαστικό της Τράπεζας Κύπρου συνήθως δανείζει έως το 80% της τιμής, άρα η "
-    "προκαταβολή είναι 20%· και για το αυτοκίνητο υποθέτουμε 20% προκαταβολή. Οι πραγματικοί "
+    "Indicative: for a first home Bank of Cyprus can lend up to 90% of the price, so the deposit "
+    "is 10%; a car loan here assumes 20% down. Real rules, rates and terms may differ.",
+    "Ενδεικτικά: για το πρώτο σπίτι η Τράπεζα Κύπρου μπορεί να δανείσει έως το 90% της τιμής, άρα "
+    "η προκαταβολή είναι 10%· για το αυτοκίνητο υποθέτουμε 20% προκαταβολή. Οι πραγματικοί "
     "κανόνες, τα επιτόκια και οι όροι μπορεί να διαφέρουν.",
 )
 
@@ -106,22 +107,26 @@ def deposit_for(price: int, pct: int) -> int:
     return math.ceil(price * pct / 100 / 10_000) * 10_000  # whole €100s
 
 
-def plan(price: int, tpl: dict, capacity: int, today: date) -> dict:
-    """Deposit, a monthly saving the household can carry, and the date it gets there."""
+def plan(price: int, tpl: dict, capacity: int, today: date, start: int = 0) -> dict:
+    """Deposit, a head start (money already there), a monthly saving the household can carry,
+    and the month it gets there."""
     deposit = deposit_for(price, int(tpl["deposit_pct"]))
+    start = max(0, min(start, deposit))
     monthly = max(MIN_MONTHLY, min(deposit, max(0, capacity) // ROUND * ROUND))
-    months = max(1, math.ceil(deposit / monthly))
-    return {"deposit_cents": deposit, "loan_cents": price - deposit, "monthly_cents": monthly,
-            "months": months, "ready_by": add_months(today.replace(day=1), months + 1)}  # fmt: skip
+    months = max(1, math.ceil((deposit - start) / monthly))
+    return {"deposit_cents": deposit, "loan_cents": price - deposit, "start_cents": start,
+            "monthly_cents": monthly, "months": months,
+            "ready_by": add_months(today.replace(day=1), months + 1)}  # fmt: skip
 
 
-def templates(capacity: int, today: date) -> dict:
+def templates(capacity: int, today: date, idle: int = 0) -> dict:
+    """`idle` is cash sitting unused in the current account: the suggested head start."""
     out = []
     for tpl in TEMPLATES.values():
-        p = plan(tpl["price_cents"], tpl, capacity, today)
+        p = plan(tpl["price_cents"], tpl, capacity, today, idle)
         out.append({k: v for k, v in tpl.items() if k != "apr"} | {"apr": tpl["apr"], "example": p})
     return {"big": out, "simple": SIMPLE, "rules_en": RULES[0], "rules_el": RULES[1],
-            "capacity_cents": max(0, capacity)}  # fmt: skip
+            "capacity_cents": max(0, capacity), "start_cents": max(0, idle)}  # fmt: skip
 
 
 def name_for(tpl: dict, place: str, lang: str = "en") -> str:
@@ -135,16 +140,16 @@ def name_for(tpl: dict, place: str, lang: str = "en") -> str:
 
 
 def create(state: dict, today: date, template: str, price: int, place: str, capacity: int,
-           monthly: int | None = None) -> dict:  # fmt: skip
+           monthly: int | None = None, start: int = 0) -> dict:  # fmt: skip
     tpl = TEMPLATES.get(template)
     if tpl is None:
         raise PersonalError(404, "Unknown goal template")
     if len(state["goals"]) >= 20:
         raise PersonalError(409, "You can have up to 20 goals")
-    p = plan(price, tpl, capacity, today)
+    p = plan(price, tpl, capacity, today, start)
     if monthly:
         p["monthly_cents"] = monthly
-        p["months"] = max(1, math.ceil(p["deposit_cents"] / monthly))
+        p["months"] = max(1, math.ceil((p["deposit_cents"] - p["start_cents"]) / monthly))
         p["ready_by"] = add_months(today.replace(day=1), p["months"] + 1)
     g = {
         "id": state["next_goal_id"],
@@ -156,7 +161,7 @@ def create(state: dict, today: date, template: str, price: int, place: str, capa
         "big": {"template": template, "kind": tpl["kind"], "price_cents": price,
                 "deposit_pct": tpl["deposit_pct"], "loan_cents": p["loan_cents"],
                 "monthly_cents": p["monthly_cents"], "place": place,
-                "created_on": today.isoformat()},
+                "start_cents": p["start_cents"], "created_on": today.isoformat()},
     }  # fmt: skip
     state["next_goal_id"] += 1
     state["goals"].append(g)

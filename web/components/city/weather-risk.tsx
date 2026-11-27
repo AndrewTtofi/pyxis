@@ -2,6 +2,7 @@
 
 import { CloudRain, Sun } from "lucide-react";
 
+import { MoreDetails } from "@/components/ui/decision";
 import { Panel } from "@/components/personal/ui";
 import { type CityWeather, cityPaths } from "@/lib/city-api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -20,7 +21,8 @@ export function WeatherRisk() {
       <p className="font-semibold text-ink" data-testid="weather-summary">
         {w.summary}
       </p>
-      <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <MoreDetails summary={t("city.weather.days")} className="mt-3">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {w.days.map((d) => {
           const wet = d.effect_cents < 0;
           const Icon = d.rain_mm >= 0.5 ? CloudRain : Sun;
@@ -46,6 +48,7 @@ export function WeatherRisk() {
       <p className="mt-2 text-xs text-muted-foreground">
         {t("city.weather.source", { licence: w.source.licence, date: formatDate(w.source.fetched, locale, "long") })}
       </p>
+      </MoreDetails>
     </Panel>
   );
 }

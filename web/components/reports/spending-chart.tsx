@@ -92,7 +92,7 @@ export function SpendingChart({ periods }: { periods: SpendingPeriod[] }) {
               aria-pressed={p.key === key}
               onClick={() => setKey(p.key)}
               className={cn(
-                "inline-flex min-h-8 items-center rounded-md border px-3 text-sm font-medium transition-colors",
+                "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-medium transition-colors",
                 p.key === key ? "border-ink bg-ink text-white" : "border-border text-ink hover:bg-muted",
               )}
             >

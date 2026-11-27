@@ -116,7 +116,7 @@ export function ImportView() {
           <div className="flex items-center gap-1">
             <Link
               href={workspace === "personal" ? "/personal" : "/"}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
             >
               <ArrowLeft aria-hidden className="size-4" />
               {t(workspace === "personal" ? "import.backPersonal" : "import.back")}
@@ -126,7 +126,7 @@ export function ImportView() {
               lang={lang === "en" ? "el" : "en"}
               title={t("lang.switchLabel")}
               onClick={() => setLang(lang === "en" ? "el" : "en")}
-              className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+              className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
             >
               {t("lang.switch")}
             </button>

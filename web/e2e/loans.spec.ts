@@ -27,9 +27,31 @@ async function shot(page: Page, name: string, project: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${project}.png`, fullPage: true });
 }
 
+/** Step 2 → 3 → 4 of the loan flow: on to the options (or "spread the cost" when cash is advised), then Next. */
+async function toOptions(page: Page, el = false) {
+  await page.getByRole("button", { name: el ? /Δείτε πώς θα το αποπληρώσετε|σε δόσεις/ : /See how to pay it back|spread the cost/ }).click();
+}
+async function toSend(page: Page, el = false) {
+  await page.getByRole("button", { name: el ? "Επόμενο" : "Next", exact: true }).click();
+}
+
 async function greek(page: Page) {
   await page.addInitScript(() => window.localStorage.setItem("pyxis.lang", "el"));
 }
+
+test("the loan form is step 1 of 4 and Back keeps what you typed", async ({ page, request }) => {
+  await connect(request);
+  await page.goto("/personal/loans");
+  await expect(page.getByText("Step 1 of 4")).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("What is it?").fill("Laptop");
+  await page.getByLabel("How much does it cost? (€)").fill("2500");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByText("Step 2 of 4")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByText("Step 1 of 4")).toBeVisible();
+  await expect(page.getByLabel("What is it?")).toHaveValue("Laptop");
+  await expect(page.getByLabel("How much does it cost? (€)")).toHaveValue("2500");
+});
 
 test("Personal: a laptop on a Bank of Cyprus loan, from quote to accepted", async ({ page, request }, info) => {
   await connect(request);
@@ -39,10 +61,19 @@ test("Personal: a laptop on a Bank of Cyprus loan, from quote to accepted", asyn
   await page.goto("/personal/loans?purpose=Laptop&amount=250000");
   await expect(page.getByRole("heading", { name: "Can you pay cash?" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: quote.affordability.headline_en })).toBeVisible();
+  // One step per screen: "Step 2 of 4", then the options, then the grade and Send.
+  await expect(page.getByText("Step 2 of 4")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await axe(page);
+  await noOverflow(page);
+  await toOptions(page);
+  await expect(page.getByText("Step 3 of 4")).toBeVisible();
   const options = page.getByRole("radiogroup", { name: "Choose how to pay it back" }).getByRole("radio");
   await expect(options).toHaveCount(quote.options.length);
-  await expect(page.getByRole("radio", { checked: true })).toContainText(best.summary_en);
+  await expect(page.getByRole("radio", { checked: true })).toContainText(best.summary_en.split(". ")[0]);
+  await toSend(page);
   // The grade in one sentence; the APR stays in the details
+  await expect(page.getByText("Step 4 of 4")).toBeVisible();
   await expect(page.getByText(best.risk.headline_en).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   await axe(page);
@@ -77,6 +108,8 @@ test("Business: the oven, pre-approved after the plan; the forecast moves only o
   const before = (await (await request.get(`${API}/forecast`)).json()).summary;
   await page.goto("/loans?purpose=Deck%20oven&amount=650000");
   await expect(page.getByRole("heading", { name: "Can you pay cash?" })).toBeVisible({ timeout: 20_000 });
+  await toOptions(page);
+  await toSend(page);
   await page.getByRole("button", { name: "Send to Bank of Cyprus" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Yes, send it" }).click();
   await expect(page.getByRole("heading", { name: /Bank of Cyprus said yes/ })).toBeVisible({ timeout: 20_000 });
@@ -94,6 +127,9 @@ test("Greek: the loan quote reads in Greek and passes axe", async ({ page, reque
   await greek(page);
   await page.goto("/personal/loans?purpose=Laptop&amount=250000");
   await expect(page.getByRole("heading", { name: "Μπορείτε να πληρώσετε μετρητά;" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Βήμα 2 από 4")).toBeVisible();
+  await toOptions(page, true);
+  await toSend(page, true);
   await expect(page.getByRole("button", { name: "Αποστολή στην Τράπεζα Κύπρου" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await axe(page);

@@ -9,7 +9,8 @@ import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YA
 import { GuidedPlan } from "@/components/guided/guided-plan";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { DecisionCard, MoreDetails } from "@/components/ui/decision";
 import { ApiError } from "@/lib/api";
 import {
   compareQuery,
@@ -113,109 +114,100 @@ function CompareView({ query }: { query: PurchaseQuery }) {
         {t("funding.purchase", { what, amount: money(c.purchase.amount_cents), date: formatDate(c.purchase.date, locale, "long") })}
       </p>
 
-      {/* The one decision: Pyxis's advice, plain words, one main button. */}
-      <section aria-labelledby="funding-advice" className={cn("rounded-xl border-2 p-4 sm:p-6", loan ? "border-verdigris bg-accent/40" : "border-carob bg-carob-soft")}>
-        <p className="text-sm font-semibold tracking-wide text-ink uppercase">{t("funding.pyxis")}</p>
-        <h2 id="funding-advice" className="mt-1 text-xl leading-snug font-semibold text-ink sm:text-2xl" data-testid="funding-headline">
-          {L(c.headline, c.headline_el)}
-        </h2>
-        <p className="mt-2 text-base leading-relaxed text-ink">{L(c.reason, c.reason_el)}</p>
-        <dl className="mt-3 space-y-1 text-sm text-ink">
-          <div className="flex flex-wrap gap-x-2">
-            <dt className="font-semibold">{t("funding.for.you")}:</dt>
-            <dd>{L(c.for_you, c.for_you_el)}</dd>
-          </div>
-          <div className="flex flex-wrap gap-x-2">
-            <dt className="font-semibold">{t("funding.for.bank")}:</dt>
-            <dd>{L(c.for_bank, c.for_bank_el)}</dd>
-          </div>
-        </dl>
-        {!plan && (
-          <div className="mt-4 flex flex-wrap gap-3">
-            {loan ? (
-              <>
-                <Button className="h-auto min-h-12 px-6 py-2 text-lg whitespace-normal max-w-full shrink" onClick={accept} disabled={busy} data-testid="funding-accept">
-                  {busy ? t("funding.accepting") : t("funding.accept")}
-                </Button>
-                <Link href={c.pre_approve_href} className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-12 px-6 py-2 text-lg whitespace-normal max-w-full shrink")}>
-                  {t("funding.preapprove")}
-                </Link>
-              </>
-            ) : (
-              <Link
-                href={c.purchase.key === "oven" ? "/inventory" : "/afford"}
-                className={cn(buttonVariants(), "h-auto min-h-12 px-6 py-2 text-lg whitespace-normal max-w-full shrink")}
-              >
-                {t("funding.payCash")}
-              </Link>
+      {/* The one decision: Pyxis's advice, plain words, one main button; the comparison sits behind "More details". */}
+      <DecisionCard
+        as="article"
+        testId="funding-advice"
+        className={cn("border-2", loan ? "border-verdigris" : "border-carob")}
+        source={t("ui.pyxisSuggests")}
+        title={L(c.headline, c.headline_el)}
+        why={
+          <div className="space-y-2">
+            <p>{L(c.reason, c.reason_el)}</p>
+            {failed && (
+              <p role="alert" className="font-medium text-shortfall">
+                {failed}
+              </p>
             )}
           </div>
-        )}
-        {failed && (
-          <p role="alert" className="mt-3 text-base font-medium text-shortfall">
-            {failed}
-          </p>
-        )}
-      </section>
+        }
+        primary={
+          loan
+            ? { label: t("funding.accept"), onClick: accept, busy }
+            : { label: t("funding.payCash"), href: c.purchase.key === "oven" ? "/inventory" : "/afford" }
+        }
+        secondary={{ href: "/" }}
+        done={plan ? t("funding.planReady") : undefined}
+        details={
+          <div className="space-y-5">
+            <dl className="space-y-1 text-base text-ink">
+              <div className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold">{t("funding.for.you")}:</dt>
+                <dd>{L(c.for_you, c.for_you_el)}</dd>
+              </div>
+              <div className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold">{t("funding.for.bank")}:</dt>
+                <dd>{L(c.for_bank, c.for_bank_el)}</dd>
+              </div>
+            </dl>
+            {loan && (
+              <Link href={c.pre_approve_href} className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-12 max-w-full shrink px-5 py-2 text-base whitespace-normal")}>
+                {t("funding.preapprove")}
+              </Link>
+            )}
+            {/* Side by side on desktop, stacked on phones. */}
+            <div className="grid gap-4 md:grid-cols-2">
+              <OptionCard option={c.cash} c={c} picked={!loan} icon={<Wallet aria-hidden className="size-6" />} />
+              <OptionCard option={c.loan} c={c} picked={loan} icon={<Building2 aria-hidden className="size-6" />} />
+            </div>
+            <MoreDetails summary={t("funding.details")} className="rounded-xl border border-border bg-card p-4">
+              <div className="space-y-5">
+                <CashChart c={c} />
+                <div>
+                  <h3 className="text-base font-semibold text-ink">{t("funding.uses.title")}</h3>
+                  <ul className="mt-2 space-y-2">
+                    {c.uses.map((u) => (
+                      <li key={u.id} className={cn("rounded-md border p-3", u.best ? "border-verdigris" : "border-border")}>
+                        <p className="flex flex-wrap items-baseline justify-between gap-2 text-base font-semibold text-ink">
+                          <span>{L(u.title, u.title_el)}</span>
+                          {u.value_cents > 0 && <span className="text-verdigris-deep">+{money(u.value_cents)}</span>}
+                        </p>
+                        <p className="mt-0.5 text-base text-ink">{L(u.detail, u.detail_el)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <dl className="grid gap-x-6 gap-y-2 text-base text-ink sm:grid-cols-2">
+                  <div>
+                    <dt className="text-muted-foreground">{L(c.loan_terms.product, c.loan_terms.product_el)}</dt>
+                    <dd className="font-semibold">{t("funding.monthlyValue", { amount: money(c.loan_terms.monthly_cents), months: c.loan_terms.term_months })}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">{t("funding.interest")}</dt>
+                    <dd className="font-semibold">{money(c.loan_terms.total_interest_cents)}</dd>
+                  </div>
+                  {c.loan_terms.grade && (
+                    <div>
+                      <dt className="text-muted-foreground">{t("funding.grade", { grade: c.loan_terms.grade })}</dt>
+                      <dd className="font-semibold">{c.loan_terms.submittable ? "✓" : "✕"}</dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="text-sm text-muted-foreground">{L(c.disclaimer, c.disclaimer_el)}</p>
+              </div>
+            </MoreDetails>
+          </div>
+        }
+      />
 
       {plan && (
         <div className="space-y-2">
-          <p className="text-base font-semibold text-verdigris-deep" role="status">
-            {t("funding.planReady")}
-          </p>
           <GuidedPlan plan={plan} onChange={setPlan} />
-          <Link href="/plans" className="inline-block min-h-10 text-base text-ink underline underline-offset-4">
+          <Link href="/plans" className="inline-flex min-h-11 items-center text-base text-ink underline underline-offset-4">
             {t("funding.openPlan")}
           </Link>
         </div>
       )}
-
-      {/* Side by side on desktop, stacked on phones. */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <OptionCard option={c.cash} c={c} picked={!loan} icon={<Wallet aria-hidden className="size-6" />} />
-        <OptionCard option={c.loan} c={c} picked={loan} icon={<Building2 aria-hidden className="size-6" />} />
-      </div>
-
-      <details className="group rounded-lg border border-border bg-card p-4">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
-          <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180" />
-          {t("funding.details")}
-        </summary>
-        <div className="mt-3 space-y-5">
-          <CashChart c={c} />
-          <div>
-            <h3 className="text-base font-semibold text-ink">{t("funding.uses.title")}</h3>
-            <ul className="mt-2 space-y-2">
-              {c.uses.map((u) => (
-                <li key={u.id} className={cn("rounded-md border p-3", u.best ? "border-verdigris" : "border-border")}>
-                  <p className="flex flex-wrap items-baseline justify-between gap-2 text-base font-semibold text-ink">
-                    <span>{L(u.title, u.title_el)}</span>
-                    {u.value_cents > 0 && <span className="text-verdigris-deep">+{money(u.value_cents)}</span>}
-                  </p>
-                  <p className="mt-0.5 text-sm text-ink">{L(u.detail, u.detail_el)}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <dl className="grid gap-x-6 gap-y-2 text-sm text-ink sm:grid-cols-2">
-            <div>
-              <dt className="text-muted-foreground">{L(c.loan_terms.product, c.loan_terms.product_el)}</dt>
-              <dd className="font-semibold">{t("funding.monthlyValue", { amount: money(c.loan_terms.monthly_cents), months: c.loan_terms.term_months })}</dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">{t("funding.interest")}</dt>
-              <dd className="font-semibold">{money(c.loan_terms.total_interest_cents)}</dd>
-            </div>
-            {c.loan_terms.grade && (
-              <div>
-                <dt className="text-muted-foreground">{t("funding.grade", { grade: c.loan_terms.grade })}</dt>
-                <dd className="font-semibold">{c.loan_terms.submittable ? "✓" : "✕"}</dd>
-              </div>
-            )}
-          </dl>
-          <p className="text-sm text-muted-foreground">{L(c.disclaimer, c.disclaimer_el)}</p>
-        </div>
-      </details>
     </div>
   );
 }
@@ -329,12 +321,12 @@ function CashChart({ c }: { c: Comparison }) {
         aria-expanded={table}
         aria-controls={tableId}
         onClick={() => setTable(!table)}
-        className="mt-2 min-h-10 text-sm font-medium text-ink underline underline-offset-4"
+        className="mt-2 min-h-11 text-sm font-medium text-ink underline underline-offset-4"
       >
         {table ? t("funding.table.hide") : t("funding.table.show")}
       </button>
       {table && (
-        <div id={tableId} className="mt-2 overflow-x-auto">
+        <div id={tableId} className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={t("funding.chart.label")}>
           <table className="w-full min-w-[320px] text-left text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -384,7 +376,7 @@ function HireView() {
         ))}
       </div>
       <section aria-labelledby="hire-headline" className={cn("rounded-xl border-2 p-4 sm:p-6", h.pays_for_itself && h.start ? "border-verdigris bg-accent/40" : "border-carob bg-carob-soft")}>
-        <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-ink uppercase">
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
           <Users aria-hidden className="size-4" /> {t("funding.hire.title")}
         </p>
         <h2 id="hire-headline" className="mt-1 text-xl leading-snug font-semibold text-ink sm:text-2xl" data-testid="hire-headline">
@@ -392,24 +384,13 @@ function HireView() {
         </h2>
         <p className="mt-2 text-base leading-relaxed text-ink">{L(h.detail, h.detail_el)}</p>
       </section>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3">
         <Stat label={t("funding.hire.cost")} value={money(h.cost.month_cents)} />
-        <Stat label={t("funding.hire.gain")} value={money(h.gain_month_cents)} good />
-        <Stat label={t("funding.hire.needed")} value={money(h.cash_needed_cents)} />
         <Stat
           label={t("funding.hire.payback")}
           value={h.payback_months && h.payback_month ? t("funding.hire.paybackValue", { months: h.payback_months, month: monthName(h.payback_month) }) : t("funding.hire.never")}
         />
       </dl>
-      {h.product && (
-        <section className="rounded-lg border border-border bg-card p-4">
-          <h3 className="text-base font-semibold text-ink">{t("funding.hire.product")}</h3>
-          <p className="mt-1 text-base text-ink">{L(h.product.why, h.product.why_el)}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {L(h.product.product, h.product.product_el)} · {money(h.product.amount_cents)}
-          </p>
-        </section>
-      )}
       <div className="flex flex-wrap gap-3">
         <Link href={h.payroll_href} className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-11 px-5 py-2 text-base whitespace-normal max-w-full shrink")}>
           {t("funding.hire.openPayroll")}
@@ -421,11 +402,13 @@ function HireView() {
         )}
       </div>
       <details className="group rounded-lg border border-border bg-card p-4">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
           <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180" />
-          {t("funding.details")}
+          {t("ui.moreDetails")}
         </summary>
         <dl className="mt-3 grid gap-2 text-base text-ink sm:grid-cols-2">
+          <Row label={t("funding.hire.gain")} value={money(h.gain_month_cents)} />
+          <Row label={t("funding.hire.needed")} value={money(h.cash_needed_cents)} />
           <Row label={t("funding.hire.salary")} value={money(h.cost.salary_month_cents)} />
           <Row label={t("funding.hire.employer")} value={money(h.cost.employer_month_cents)} />
           <Row label={t("funding.hire.thirteenth")} value={money(h.cost.thirteenth_cents)} />
@@ -435,6 +418,15 @@ function HireView() {
         <p className="mt-3 text-base text-ink">
           {t("funding.hire.payroll", { now: money(h.payroll_now_cents), after: money(h.payroll_after_cents) })}
         </p>
+        {h.product && (
+          <div className="mt-3">
+            <h3 className="text-base font-semibold text-ink">{t("funding.hire.product")}</h3>
+            <p className="mt-1 text-base text-ink">{L(h.product.why, h.product.why_el)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {L(h.product.product, h.product.product_el)}, {money(h.product.amount_cents)}
+            </p>
+          </div>
+        )}
         <p className="mt-2 text-sm text-muted-foreground">{L(h.disclaimer, h.disclaimer_el)}</p>
       </details>
     </div>

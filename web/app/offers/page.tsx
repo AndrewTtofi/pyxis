@@ -9,16 +9,19 @@ export default function Page() {
   const { t } = useI18n();
   return (
     <AppShell>
-      <OffersView side="business" />
-      <NextMoves
-        workspace="business"
-        filter={(a) => a.kind === "tender" || a.kind === "shop"}
-        title={t("moves.here")}
-        subtitle=""
-        shown={2}
-        hideWhenEmpty
-        className="mt-10"
-        testId="offers-next-moves"
+      <OffersView
+        side="business"
+        extra={
+          <NextMoves
+            workspace="business"
+            filter={(a) => a.kind === "tender" || a.kind === "shop"}
+            title={t("moves.here")}
+            subtitle=""
+            shown={2}
+            hideWhenEmpty
+            testId="offers-next-moves"
+          />
+        }
       />
     </AppShell>
   );

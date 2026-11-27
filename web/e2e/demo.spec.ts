@@ -7,7 +7,7 @@ test.beforeEach(async ({ request }) => {
   await request.post(`${API}/demo/reset`);
 });
 
-test("Maria connects, reads her CFO briefing, sees the February gap, approves the plan, gets financing and applies to grow", async ({ page }) => {
+test("Maria connects, reads her day, sees the February gap, approves the plan, gets financing and applies to grow", async ({ page }) => {
   await page.goto("/");
 
   // 1. Connect Bank of Cyprus
@@ -16,8 +16,8 @@ test("Maria connects, reads her CFO briefing, sees the February gap, approves th
   // 2. Home: "Welcome, Maria: here's your day" (the CFO's briefing), then into Cash flow
   const headline = page.getByRole("heading", { level: 1 });
   await expect(headline).toContainText("Maria", { timeout: 15_000 });
-  await expect(headline).toContainText("CFO briefing");
-  await expect(page.getByTestId("home-status")).toContainText("runs");
+  await expect(headline).toContainText("Here's your day");
+  await expect(page.getByTestId("home-status")).toContainText("run short");
   await expect(page.getByRole("heading", { name: /Decisions for you/ })).toBeVisible();
   await page.getByRole("link", { name: "See your cash flow" }).click();
   await expect(page).toHaveURL(/\/cashflow$/);

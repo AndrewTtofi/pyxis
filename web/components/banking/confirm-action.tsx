@@ -9,9 +9,9 @@ import { useI18n } from "@/lib/i18n";
 import { DATA_CHANGED_EVENT } from "@/lib/use-api";
 
 const PRIMARY =
-  "inline-flex min-h-9 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
+  "inline-flex min-h-11 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
 const GHOST =
-  "inline-flex min-h-9 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris";
+  "inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris";
 
 /**
  * A proposal's button: the first tap shows what will happen and the amount, the second runs it
@@ -51,7 +51,7 @@ export function ConfirmAction<T>({
 
   if (state === "done") {
     return (
-      <span role="status" className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-verdigris-deep">
+      <span role="status" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-verdigris-deep">
         <Check aria-hidden className="size-4" />
         {t("banking.done")}
       </span>

@@ -157,7 +157,7 @@ function AlternativeCard({ alt, result, onCheck, busy }: { alt: Alternative; res
         {alt.kind === "financing" ? (
           <Link
             href="/financing"
-            className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 text-sm font-medium text-verdigris-deep hover:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3 text-sm font-medium text-verdigris-deep hover:bg-muted"
           >
             {t("afford.alt.financingLink")}
           </Link>
@@ -216,7 +216,7 @@ function AddToCashflow({ result }: { result: AffordResult }) {
         </p>
         <Link
           href="/cashflow"
-          className="inline-flex min-h-9 items-center rounded-lg bg-verdigris-deep px-3 text-sm font-medium text-white hover:bg-ink"
+          className="inline-flex min-h-11 items-center rounded-lg bg-verdigris-deep px-3 text-sm font-medium text-white hover:bg-ink"
         >
           {t("afford.add.open")}
         </Link>

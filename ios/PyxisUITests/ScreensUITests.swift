@@ -1,21 +1,24 @@
 // The screens beyond the demo path: cash flow (paging + add/remove a what-if), statement import (sample →
 // preview → import → delete), and a screenshot tour of agents, brief, alerts, afford, activity, transactions
-// and settings. Needs the API on localhost:8000 with the demo connected (`POST /demo/reset`, then connect).
+// and settings. Needs the API on localhost:8000 (or $PYXIS_API_URL) with the demo connected (`POST /demo/reset`,
+// then connect).
 // Screenshots go to $PYXIS_SHOTS_DIR. CC BY-SA 4.0.
 import XCTest
 
 final class ScreensUITests: XCTestCase {
     private var app: XCUIApplication!
     private var lang = "en"
+    private var apiURL = "http://localhost:8000"
 
     override func setUp() {
         continueAfterFailure = false
         lang = ProcessInfo.processInfo.environment["PYXIS_LANG"] ?? "en"
+        apiURL = ProcessInfo.processInfo.environment["PYXIS_API_URL"] ?? apiURL
     }
 
     /// Leave the shared demo as it was (account type "both", no imported data), even after a failure.
     override func tearDown() {
-        var req = URLRequest(url: URL(string: "http://localhost:8000/demo/reset")!)
+        var req = URLRequest(url: URL(string: apiURL + "/demo/reset")!)
         req.httpMethod = "POST"
         let done = expectation(description: "reset")
         URLSession.shared.dataTask(with: req) { _, _, _ in done.fulfill() }.resume()
@@ -24,7 +27,7 @@ final class ScreensUITests: XCTestCase {
 
     private func launch(_ route: String? = nil, tab: String? = nil) {
         app = XCUIApplication()
-        app.launchArguments = ["-PyxisLang", lang]
+        app.launchArguments = ["-PyxisLang", lang, "-PyxisBaseURL", apiURL]
         if let route { app.launchArguments += ["-PyxisRoute", route] }
         if let tab { app.launchArguments += ["-PyxisTab", tab] }
         app.launch()

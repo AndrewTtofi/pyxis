@@ -40,11 +40,11 @@ test("Home shows the next best moves, best first, and one confirmed tap takes on
   await expect(page.getByRole("heading", { level: 2, name: new RegExp(`Your next best moves\\s*${expected.length}`) })).toBeVisible();
   const section = page.getByTestId("home-next-moves");
   const rows = section.getByTestId("next-move");
-  await expect(rows).toHaveCount(3);
-  for (let i = 0; i < 3; i++) await expect(rows.nth(i).getByRole("heading", { level: 3 })).toHaveText(expected[i].title);
+  await expect(rows).toHaveCount(2);
+  for (let i = 0; i < 2; i++) await expect(rows.nth(i).getByRole("heading", { level: 3 })).toHaveText(expected[i].title);
 
   // Show more reveals the rest of the ranked list.
-  await section.getByRole("button", { name: `Show ${expected.length - 3} more` }).click();
+  await section.getByRole("button", { name: `Show ${expected.length - 2} more` }).click();
   await expect(rows).toHaveCount(expected.length);
   await section.getByRole("button", { name: "Show fewer" }).click();
   await page.waitForLoadState("networkidle");
@@ -59,10 +59,11 @@ test("Home shows the next best moves, best first, and one confirmed tap takes on
   }
   const row = section.locator(`[data-action-id="${tender.id}"]`);
   await row.getByRole("button", { name: "Ask for prices" }).click();
-  await expect(row.getByText(`Do this now? ${tender.title}`)).toBeVisible();
+  const dialog = row.getByRole("dialog", { name: "Do this now?" });
+  await expect(dialog).toContainText(tender.title);
   await shot(page, "moves-confirm", info.project.name);
-  await row.getByRole("button", { name: "Yes, do it" }).click();
-  await expect(section.getByRole("status")).toHaveText("Request sent through Jinius");
+  await dialog.getByRole("button", { name: "Yes, do it" }).click();
+  await expect(section.getByRole("status").last()).toHaveText("Request sent through Jinius");
   await expect(section.locator(`[data-action-id="${tender.id}"]`)).toHaveCount(0);
   const audit = await (await request.get(`${API}/audit`)).json();
   expect(audit.some((e: { action: string }) => e.action === "offers.switch")).toBe(true);
@@ -88,7 +89,7 @@ test("the moves are in Greek, accessible and fit a phone", async ({ page, reques
   const expected = (await actions(request, "business", "el")).filter((a) => !planAction(a));
   await page.addInitScript(() => localStorage.setItem("pyxis.lang", "el"));
   await page.goto("/");
-  await page.getByRole("tab", { name: /Επόμενες κινήσεις/ }).click({ timeout: 15_000 });
+  await page.getByRole("tab", { name: /^Κινήσεις/ }).click({ timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 2, name: /Οι επόμενες καλύτερες κινήσεις σας/ })).toBeVisible();
   const section = page.getByTestId("home-next-moves");
   await expect(section.getByTestId("next-move").first().getByRole("heading", { level: 3 })).toHaveText(expected[0].title);
@@ -99,7 +100,7 @@ test("the moves are in Greek, accessible and fit a phone", async ({ page, reques
 
   // The personal list's order comes from the API (big goals may now rank first); check its top move is shown in Greek.
   const personalMoves = (await actions(request, "personal", "el")).filter((a) => !a.id.startsWith("suggestion:"));
-  await page.goto("/personal");
+  await page.goto("/personal#moves");
   const personal = page.getByTestId("p-home-next-moves");
   await expect(personal.getByText(personalMoves[0].title, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
   await page.waitForLoadState("networkidle");
@@ -110,13 +111,14 @@ test("the moves are in Greek, accessible and fit a phone", async ({ page, reques
 
 test("contextual moves sit next to invoices, offers and saving", async ({ page, request }, info) => {
   await connect(request);
-  await page.goto("/invoices");
+  // Invoices keeps its suggestions in the "Pyxis suggests" tab.
+  await page.goto("/invoices#suggests");
   const inv = page.getByTestId("invoices-next-moves");
   await expect(inv.getByRole("heading", { name: "Best moves here" })).toBeVisible({ timeout: 15_000 });
   await expect(inv.getByText(/supplier bills \(€[\d,]+\) in one go with Bank of Cyprus/)).toBeVisible();
   await shot(page, "moves-invoices", info.project.name);
 
-  await page.goto("/offers");
+  await page.goto("/offers#jinius");
   await expect(page.getByTestId("offers-next-moves").getByText(/through Jinius: save €2,664 a year/)).toBeVisible({ timeout: 15_000 });
 
   await page.goto("/personal/save");

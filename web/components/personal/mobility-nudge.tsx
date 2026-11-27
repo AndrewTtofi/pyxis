@@ -16,7 +16,7 @@ export function MobilityNudge() {
   if (!m) return null;
   const money = (c: number) => formatMoney(c, locale);
   return (
-    <div className="mt-6 pb-10">
+    <div>
       <Panel title={t("city.mobility.title")} subtitle={t("city.mobility.subtitle")}>
         <div data-testid="mobility-nudge">
           <p className="inline-flex items-center gap-2 text-lg font-semibold text-ink">

@@ -1,5 +1,7 @@
-// Business overview: headline, key stats, forecast (90 days / 12 months), the agents' plan, the bridge offer,
-// "Now grow" and the win-win. Mirrors web/components/dashboard.tsx + forecast-hero.tsx. CC BY-SA 4.0.
+// Business overview, kept simple for owners who are not used to apps: one sentence about the cash ("Your
+// cash is fine until …" or "You'll be €4,607 short on 12 February."), the one decision that matters now
+// (one main button + "Not now"), four big tiles, the forecast chart, and everything else under "More".
+// Mirrors web/components/dashboard.tsx. CC BY-SA 4.0.
 import SwiftUI
 
 enum ChartPeriod: String, Hashable { case days, months }
@@ -8,64 +10,41 @@ struct BusinessOverviewView: View {
     @Environment(AppModel.self) private var app
     @State private var model = BusinessOverviewModel()
     @State private var picked: ChartPeriod?
+    /// Decisions put aside with "Not now" during this visit.
+    @State private var putAside: Set<String> = []
+    /// "Now grow" stays on screen (as "sent") right after the owner applies.
+    @State private var growthJustSent = false
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 20) {
                     if let f = model.forecast {
-                        HeadlineBlock(forecast: f, path: model.path)
+                        CashStoryCard(forecast: f, path: model.path)
                             .id("top")
-                        // A guided plan is running (app/plans_guided): its next step comes first.
-                        GuidedNextStepRow()
-                        StatsGrid(summary: f.summary)
-                        chartCard(f).id("chart")
                     } else if let err = model.loadError {
                         LoadErrorView(message: err) { Task { await model.load(app.api) } }
                     } else {
-                        LoadingCard(text: app.t("plan.thinking"), height: 420)
+                        LoadingCard(text: app.t("plan.thinking"), height: 320)
                     }
 
-                    if let offer = model.offer {
-                        FinancingOfferCard(offer: offer, busy: model.busy.contains(offer.id)) {
-                            await model.approve([offer.id], api: app.api)
-                            app.dataChanged()
-                        }
-                        .id("offer")
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(app.t("overview.next"))
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(Color.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        topDecision(proxy)
+                    }
+                    .id("decision")
+
+                    BusinessTiles()
+
+                    if let f = model.forecast {
+                        chart(f)
+                            .pyxisCard(padding: 14)
                     }
 
-                    if model.showGrowth, let path = model.path {
-                        NowGrowCard(path: path, sending: model.growthSending) {
-                            let ok = await model.applyGrowth(api: app.api)
-                            if ok {
-                                picked = .months
-                                app.dataChanged()
-                                try? await Task.sleep(for: .milliseconds(500))
-                                withAnimation { proxy.scrollTo("chart", anchor: .top) }
-                            }
-                            return ok
-                        } onSeeChart: {
-                            picked = .months
-                            withAnimation { proxy.scrollTo("chart", anchor: .top) }
-                        }
-                        .id("grow")
-                    }
-
-                    PlanSection(model: model)
-                        .id("plan")
-
-                    // Jinius order requests, shown to the owner first (sent to Jinius only with consent).
-                    OpportunitiesSection()
-                        .id("opportunities")
-
-                    // Bank of Cyprus and Jinius services beyond the plan, the bridge offer and "Now grow".
-                    StaffNudge()
-                    NextMovesSection(workspace: "business", exclude: { [showGrowth = model.showGrowth] a in
-                        a.isPlan || (showGrowth && a.kind == "growth_loan")
-                    })
-                    .id("moves")
-
-                    BusinessMoreLinks()
+                    MoreRow()
 
                     if let f = model.forecast {
                         Text(app.t("forecast.asOf", app.date(f.summary.today, .long)))
@@ -105,13 +84,58 @@ struct BusinessOverviewView: View {
         .inkNavigationBar()
     }
 
+    // MARK: The one decision that matters now
+
+    /// In order: Pyxis's open steps, the Bank of Cyprus bridge offer, "Now grow", a running guided plan's
+    /// next step, then the best next move.
+    @ViewBuilder
+    private func topDecision(_ proxy: ScrollViewProxy) -> some View {
+        if model.proposals == nil && model.loadError == nil {
+            LoadingCard(text: app.t("plan.thinking"), height: 120)
+        } else if !model.pending.isEmpty && !putAside.contains("plan") {
+            PlanDecisionCard(model: model) { withAnimation { _ = putAside.insert("plan") } }
+        } else if let offer = model.offer, offer.status == "proposed", !putAside.contains("offer") {
+            FinancingOfferCard(offer: offer, busy: model.busy.contains(offer.id)) {
+                await model.approve([offer.id], api: app.api)
+                app.dataChanged()
+            } onNotNow: {
+                withAnimation { _ = putAside.insert("offer") }
+            }
+        } else if model.showGrowth, let path = model.path, path.application == nil || growthJustSent,
+                  !putAside.contains("grow") {
+            NowGrowCard(path: path, sending: model.growthSending) {
+                let ok = await model.applyGrowth(api: app.api)
+                if ok {
+                    growthJustSent = true
+                    picked = .months
+                    app.dataChanged()
+                    try? await Task.sleep(for: .milliseconds(500))
+                    withAnimation { proxy.scrollTo("chart", anchor: .top) }
+                }
+                return ok
+            } onSeeChart: {
+                picked = .months
+                withAnimation { proxy.scrollTo("chart", anchor: .top) }
+            } onNotNow: {
+                withAnimation { _ = putAside.insert("grow") }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                GuidedNextStepRow()
+                NextMovesSection(workspace: "business", exclude: { $0.isPlan }, shown: 1, compact: true)
+            }
+        }
+    }
+
+    // MARK: Chart
+
     private var period: ChartPeriod {
         guard let path = model.path else { return .days }
         return picked ?? (path.bridgeApplied ? .months : .days)
     }
 
     @ViewBuilder
-    private func chartCard(_ f: Forecast) -> some View {
+    private func chart(_ f: Forecast) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if model.path != nil {
                 Picker(app.t("growth.view.label"), selection: Binding(get: { period }, set: { picked = $0 })) {
@@ -130,15 +154,16 @@ struct BusinessOverviewView: View {
                     .transition(.opacity)
             }
         }
+        .id("chart")
         .animation(.easeInOut(duration: 0.25), value: period)
-        .pyxisCard(padding: 14)
     }
 }
 
-// MARK: Headline
+// MARK: One sentence about the cash
 
-private struct HeadlineBlock: View {
+private struct CashStoryCard: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var typeSize
     let forecast: Forecast
     let path: GrowthTrajectory?
 
@@ -146,30 +171,53 @@ private struct HeadlineBlock: View {
         let s = forecast.summary
         let short = s.gapCents > 0
         let planHelped = s.baselineGapCents > s.gapCents
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
+            Label {
+                Text(app.t(short ? "a11y.status.short" : "a11y.status.fine"))
+            } icon: {
+                Image(systemName: short ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(short ? Color.shortfall : Color.verdigrisDeep)
+            .accessibilityLabel(app.t("a11y.status", app.t(short ? "a11y.status.short" : "a11y.status.fine")))
             Text(headline(s, short: short))
-                .font(.system(.title, design: .default).weight(.bold))
-                .foregroundStyle(short ? Color.ink : Color.verdigrisDeep)
+                .font(.title.weight(.bold))
+                .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("headline")
-            Text(subline(s, short: short, planHelped: planHelped))
-                .font(.body)
-                .foregroundStyle(Color.mutedInk)
-            if short, let why = path?.why {
-                Text(whyLine(why))
-                    .font(.callout)
+            // At the accessibility text sizes the second sentence waits behind "Why?" so the next step stays close.
+            if !typeSize.isAccessibilitySize {
+                Text(subline(s, short: short, planHelped: planHelped))
+                    .font(.body)
                     .foregroundStyle(Color.ink)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityIdentifier("whyDip")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if short || typeSize.isAccessibilitySize {
+                DetailsDisclosure(title: app.t(short ? "overview.why" : "decision.details"), identifier: "whyDipDetails") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if typeSize.isAccessibilitySize {
+                            Text(subline(s, short: short, planHelped: planHelped))
+                        }
+                        if short, let why = path?.why {
+                            Text(whyLine(why)).accessibilityIdentifier("whyDip")
+                        }
+                    }
+                    .font(.body)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+        .pyxisCard(padding: 16)
     }
 
     private func headline(_ s: ForecastSummary, short: Bool) -> AttributedString {
-        guard short else { return AttributedString(app.t("forecast.ok")) }
+        guard short else {
+            // "Your cash is fine until …": the day it would dip under the safety cushion, else the forecast's end.
+            let until = s.firstBelowBufferDate ?? forecast.points.last?.date ?? s.lowestDate
+            return AttributedString(app.t("overview.fine", app.date(until, .dayMonth)))
+        }
         let marker = "\u{1}"
         let template = app.t("forecast.short", marker, app.date(s.lowestDate, .dayMonth))
         let parts = template.components(separatedBy: marker)
@@ -184,8 +232,7 @@ private struct HeadlineBlock: View {
     private func subline(_ s: ForecastSummary, short: Bool, planHelped: Bool) -> String {
         if short && planHelped { return app.t("forecast.shortAfterPlan", app.money(s.baselineGapCents)) }
         if short { return app.t("forecast.shortSub", app.date(s.firstNegativeDate ?? s.lowestDate, .dayMonth)) }
-        if planHelped { return app.t("forecast.closedSub", app.money(s.baselineGapCents)) }
-        return app.t("forecast.okLow", app.money(s.lowestBalanceCents), app.date(s.lowestDate, .dayMonth))
+        return app.t("overview.fineSub", app.money(s.lowestBalanceCents), app.date(s.lowestDate, .dayMonth))
     }
 
     private func whyLine(_ why: GrowthTrajectory.Why) -> String {
@@ -200,107 +247,154 @@ private struct HeadlineBlock: View {
     }
 }
 
-// MARK: Stats
+// MARK: Pyxis's open steps as one decision
 
-private struct StatsGrid: View {
+private struct PlanDecisionCard: View {
     @Environment(AppModel.self) private var app
-    let summary: ForecastSummary
+    let model: BusinessOverviewModel
+    let onNotNow: () -> Void
+    @State private var confirming = false
 
     var body: some View {
-        let s = summary
-        var stats: [(String, String, Color, String)] = [
-            (app.t("forecast.cashToday"), app.money(s.openingBalanceCents), .ink, "cashToday"),
-            (app.t("forecast.lowest"), app.money(s.lowestBalanceCents), s.lowestBalanceCents < 0 ? .shortfall : .ink, "lowest"),
-        ]
-        if s.atRiskCents > 0 { stats.append((app.t("forecast.atRisk"), app.money(s.atRiskCents), .warnText, "atRisk")) }
-        if let vat = s.vat { stats.append((app.t("forecast.vatDue", app.date(vat.due)), app.money(vat.amountCents), .ink, "vat")) }
-        let rows = stride(from: 0, to: stats.count, by: 2).map { Array(stats[$0..<min($0 + 2, stats.count)]) }
-        return Grid(horizontalSpacing: 1, verticalSpacing: 1) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                GridRow {
-                    ForEach(row, id: \.3) { st in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(st.0).font(.subheadline).foregroundStyle(Color.mutedInk)
-                            Spacer(minLength: 0)
-                            Text(st.1)
-                                .font(.title2.weight(.semibold))
-                                .monospacedDigit()
-                                .foregroundStyle(st.2)
-                                .minimumScaleFactor(0.7)
-                                .lineLimit(1)
+        let pending = model.pending
+        let total = pending.reduce(0) { $0 + max(0, $1.impactCents) }
+        DecisionCard(
+            source: .pyxis,
+            title: pending.count == 1 ? app.t("plan.card.titleOne") : app.t("plan.card.title", String(pending.count)),
+            benefit: total > 0 ? app.t("plan.card.benefit", app.money(total)) : nil,
+            primary: pending.count == 1 ? app.t("decision.yes") : app.t("plan.card.all"),
+            primaryID: "approveAll",
+            primaryHint: app.t("decision.hint"),
+            busy: !model.busy.isEmpty,
+            notNowID: "planNotNow",
+            emphasis: true,
+            onPrimary: { confirming = true },
+            onNotNow: onNotNow
+        ) {
+            if let err = model.actionError {
+                StatusNote(text: app.t("plan.result.failed", err), error: true)
+            }
+            DetailsDisclosure(title: app.t("plan.card.see"), identifier: "planSteps") {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(pending) { p in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: "circle.fill").font(.system(.caption2)).foregroundStyle(Color.verdigrisDeep)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(app.t.pick(p.title, p.titleEl)).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if p.impactCents > 0 {
+                                    Text(app.t("plan.impact", app.money(p.impactCents))).font(.subheadline).foregroundStyle(Color.verdigrisDeep)
+                                }
+                            }
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        .background(Color.white)
                         .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("stat.\(st.3)")
-                        .gridCellColumns(row.count == 1 ? 2 : 1)
                     }
+                    NavigationLink(value: Route.suggestions) {
+                        Label(app.t("plan.card.see"), systemImage: "chevron.right")
+                            .labelStyle(TrailingIconLabel())
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Color.verdigrisDeep)
+                            .frame(minHeight: Metrics.minTap)
+                    }
+                    .accessibilityIdentifier("planSeeAll")
                 }
             }
         }
-        .background(Color.hairline)
-        .clipShape(RoundedRectangle(cornerRadius: Metrics.radiusLarge, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Metrics.radiusLarge, style: .continuous).strokeBorder(Color.hairline))
+        .confirmDecision(isPresented: $confirming, message: message(pending), yesID: "confirmApprove") {
+            let ids = pending.map(\.id)
+            Task {
+                await model.approve(ids, api: app.api)
+                app.dataChanged()
+            }
+        }
+    }
+
+    private func message(_ items: [Proposal]) -> String {
+        if items.count == 1, let p = items.first { return app.t("plan.confirmOne", app.t.pick(p.title, p.titleEl)) }
+        let moving = items.filter(\.movesMoney).count
+        return moving > 0 ? app.t("plan.confirmAllMoney", String(items.count)) : app.t("plan.confirmAll", String(items.count))
     }
 }
 
-// MARK: Links to the other business screens
+// MARK: Four big tiles
 
-private struct BusinessMoreLinks: View {
+private struct BusinessTiles: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
+        let tiles: [(Route, String, String, String)] = [
+            (.cashflow, "nav.cashflow", "tile.cashflow.sub", "chart.line.uptrend.xyaxis"),
+            (.ledger, "nav.ledger", "tile.ledger.sub", "doc.text"),
+            (.funding, "tile.loans", "tile.loans.sub", "building.columns"),
+            (.inventory, "nav.inventory", "tile.inventory.sub", "shippingbox"),
+        ]
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: size.isAccessibilitySize ? 1 : 2)
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: app.t("shell.ownBusiness"))
-            VStack(spacing: 0) {
-                link(.cashflow, "nav.cashflow", "chart.line.uptrend.xyaxis")
-                Divider().padding(.leading, 52)
-                link(.ledger, "nav.ledger", "doc.text")
-                Divider().padding(.leading, 52)
-                link(.inventory, "nav.inventory", "shippingbox")
-                Divider().padding(.leading, 52)
-                link(.staff, "nav.staff", "person.2.badge.plus")
-                Divider().padding(.leading, 52)
-                link(.agents, "nav.agents", "person.3")
-                Divider().padding(.leading, 52)
-                link(.afford, "nav.afford", "cart")
-                Divider().padding(.leading, 52)
-                link(.brief, "nav.brief", "envelope.open")
-                Divider().padding(.leading, 52)
-                link(.offers, "nav.offers", "tag")
-                Divider().padding(.leading, 52)
-                link(.city, "nav.city", "building.columns")
-                Divider().padding(.leading, 52)
-                link(.reports, "nav.reports", "chart.bar.doc.horizontal")
-                Divider().padding(.leading, 52)
-                link(.importer, "nav.import", "square.and.arrow.down")
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(tiles, id: \.0) { route, title, sub, icon in
+                    NavigationLink(value: route) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Image(systemName: icon)
+                                .font(.title.weight(.medium))
+                                .foregroundStyle(Color.verdigrisDeep)
+                                .accessibilityHidden(true)
+                            Text(app.t(title))
+                                .font(.headline)
+                                .foregroundStyle(Color.ink)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(app.t(sub))
+                                .font(.subheadline)
+                                .foregroundStyle(Color.mutedInk)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
+                        .pyxisCard(padding: 14)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(app.t(title))
+                    .accessibilityHint(app.t(sub))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("link.\(route.rawValue)")
+                }
             }
-            .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Color.hairline))
         }
     }
+}
 
-    private func link(_ route: Route, _ key: String, _ icon: String) -> some View {
-        NavigationLink(value: route) {
+// MARK: More
+
+private struct MoreRow: View {
+    @Environment(AppModel.self) private var app
+    var body: some View {
+        NavigationLink(value: Route.more) {
             HStack(spacing: 14) {
-                Image(systemName: icon)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Color.verdigrisDeep)
-                    .frame(width: 24)
-                    .accessibilityHidden(true)
-                Text(app.t(key)).foregroundStyle(Color.ink)
-                Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.mutedInk)
-                    .accessibilityHidden(true)
+                Image(systemName: "square.grid.2x2").font(.title2).foregroundStyle(Color.verdigrisDeep).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(app.t("overview.more")).font(.headline).foregroundStyle(Color.ink)
+                    Text(app.t("overview.more.sub")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").foregroundStyle(Color.mutedInk).accessibilityHidden(true)
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 52)
+            .frame(minHeight: 60)
+            .pyxisCard(padding: 14)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("link.\(route.rawValue)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(app.t("overview.more"))
+        .accessibilityHint(app.t("overview.more.sub"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("link.more")
     }
 }
 

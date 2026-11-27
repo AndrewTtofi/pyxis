@@ -23,7 +23,7 @@ export function ParkingPricingView() {
   const data = useApi<ParkingPricing>(cityPaths.parking(lang)).data;
   if (!data) return null;
   return (
-    <div className="mt-8 min-w-0 border-t border-border pt-6" data-testid="parking-pricing">
+    <div className="mt-2 min-w-0" data-testid="parking-pricing">
       <h3 className="inline-flex items-center gap-2 text-lg font-semibold text-ink">
         <SquareParking aria-hidden className="size-5" strokeWidth={1.8} />
         {t("city.parking.title")}
@@ -58,7 +58,7 @@ export function ParkingPricingView() {
                     w.change_cents > 0 ? "bg-[#f3d29a] text-ink" : w.change_cents < 0 ? "bg-accent text-verdigris-deep" : "bg-muted text-ink",
                   )}
                 >
-                  <span className="block text-[11px] text-muted-foreground">{formatDate(w.start, locale)}</span>
+                  <span className="block text-xs text-muted-foreground">{formatDate(w.start, locale)}</span>
                   <span className="font-semibold">{price(w.price_cents, locale)}</span>
                 </li>
               ))}

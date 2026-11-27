@@ -2,7 +2,7 @@
 // The brief's own text (subject, paragraphs, sections) is written server-side in EN or EL.
 export const en = {
   "brief.title": "Weekly brief",
-  "brief.subtitle": "The short note Pyxis sends you every week, written from your latest numbers. Here is a preview.",
+  "brief.subtitle": "The short note Pyxis sends you every week. Here is a preview.",
   "brief.weeks": "Choose a week",
   "brief.from": "From",
   "brief.fromName": "Pyxis, your finance assistant",
@@ -21,15 +21,15 @@ export const en = {
   "brief.copied": "Copied to the clipboard",
   "brief.copyFailed": "Couldn't copy. Try again.",
   "brief.how.title": "How it's written",
-  "brief.how.body":
-    "Every line comes from your Bank of Cyprus account, your Jinius invoices and bills, and the same 90-day forecast you see on the overview. Nothing is guessed, and sections with nothing to say are left out.",
+  "brief.how.body": "Every line comes from your Bank of Cyprus account, your Jinius invoices and bills, and the same look at the next 3 months you see on Home. Nothing is guessed, and sections with nothing to say are left out.",
   "brief.empty": "Nothing to report for this week.",
   "brief.loading": "Writing your brief…",
+  "brief.readAll": "Read the whole brief",
 };
 
 export const el: Record<keyof typeof en, string> = {
   "brief.title": "Εβδομαδιαία ενημέρωση",
-  "brief.subtitle": "Το σύντομο σημείωμα που σας στέλνει η Pyxis κάθε εβδομάδα, με τα πιο πρόσφατα στοιχεία σας. Δείτε πώς θα είναι.",
+  "brief.subtitle": "Το σύντομο σημείωμα που σας στέλνει η Pyxis κάθε εβδομάδα. Δείτε πώς θα είναι.",
   "brief.weeks": "Επιλέξτε εβδομάδα",
   "brief.from": "Από",
   "brief.fromName": "Pyxis, η οικονομική σας βοηθός",
@@ -48,8 +48,8 @@ export const el: Record<keyof typeof en, string> = {
   "brief.copied": "Αντιγράφηκε στο πρόχειρο",
   "brief.copyFailed": "Η αντιγραφή δεν έγινε. Δοκιμάστε ξανά.",
   "brief.how.title": "Πώς γράφεται",
-  "brief.how.body":
-    "Κάθε γραμμή βασίζεται στον λογαριασμό σας στην Τράπεζα Κύπρου, στα τιμολόγια και τους λογαριασμούς σας στο Jinius και στην ίδια πρόβλεψη 90 ημερών που βλέπετε στην επισκόπηση. Τίποτα δεν είναι εικασία και όσες ενότητες δεν έχουν κάτι να πουν παραλείπονται.",
+  "brief.how.body": "Κάθε γραμμή βασίζεται στον λογαριασμό σας στην Τράπεζα Κύπρου, στα τιμολόγια και τους λογαριασμούς σας στο Jinius και στους ίδιους επόμενους 3 μήνες που βλέπετε στην Αρχική. Τίποτα δεν είναι εικασία και όσες ενότητες δεν έχουν κάτι να πουν παραλείπονται.",
   "brief.empty": "Δεν υπάρχει κάτι να αναφερθεί αυτή την εβδομάδα.",
   "brief.loading": "Γράφουμε την ενημέρωσή σας…",
+  "brief.readAll": "Διαβάστε όλη την ενημέρωση",
 };

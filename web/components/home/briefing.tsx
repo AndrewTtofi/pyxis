@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { ASK_EVENT } from "@/components/app-shell";
 import { btn } from "@/components/personal/ui";
+import { MoreDetails } from "@/components/ui/decision";
 import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import { useI18n } from "@/lib/i18n";
 import { en, type Messages } from "@/lib/messages/en";
@@ -101,7 +102,7 @@ export function BriefingSection({
         <h2 id={id} className="flex items-baseline gap-2 text-lg font-semibold text-ink">
           {title}
           {count !== undefined && count > 0 && (
-            <span className="rounded-full bg-carob-soft px-2 py-0.5 text-xs font-semibold text-carob-deep tabular-nums">
+            <span className="rounded-full bg-carob-soft px-2 py-0.5 text-sm font-semibold text-carob-deep tabular-nums">
               {count}
             </span>
           )}
@@ -122,7 +123,7 @@ export type Metric = {
   testId?: string;
 };
 
-/** The numbers as a ruled list with dotted leaders, like the figures page of a board pack. Each row links on. */
+/** The numbers as a ruled list: a plain label on the left, the value on the right. Each row links on. */
 export function MetricList({ metrics }: { metrics: Metric[] }) {
   return (
     <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-1">
@@ -131,16 +132,15 @@ export function MetricList({ metrics }: { metrics: Metric[] }) {
           <Link
             href={m.href}
             data-testid={m.testId}
-            className="group flex min-h-11 items-baseline gap-2 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+            className="group grid min-h-11 grid-cols-[minmax(7rem,1fr)_minmax(0,auto)] items-baseline gap-x-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
           >
-            <span className="min-w-0 shrink text-sm text-muted-foreground group-hover:text-ink">
+            <span className="min-w-0 text-sm [overflow-wrap:anywhere] text-muted-foreground group-hover:text-ink">
               {m.label}
-              {m.via && <span className="block text-xs text-muted-foreground/90 max-sm:hidden">{m.via}</span>}
+              {m.via && <span className="block text-sm text-muted-foreground max-sm:hidden">{m.via}</span>}
             </span>
-            <span aria-hidden className="mb-1 min-w-4 flex-1 self-end border-b border-dotted border-ink/25" />
             <span
               className={cn(
-                "shrink-0 text-right text-sm font-semibold tabular-nums group-hover:underline sm:text-base",
+                "min-w-0 text-right text-sm font-semibold [overflow-wrap:anywhere] tabular-nums group-hover:underline sm:text-base",
                 m.tone === "bad" ? "text-shortfall" : m.tone === "good" ? "text-verdigris-deep" : m.tone === "quiet" ? "text-ink/70" : "text-ink",
               )}
             >
@@ -170,7 +170,18 @@ const DOT: Record<TeamReport["state"], string> = {
 };
 
 /** One line per team member: who they are, what they did or watch, and which partner they work through. */
-export function TeamList({ title, id, members }: { title: string; id: string; members: TeamReport[] }) {
+export function TeamList({
+  title,
+  id,
+  members,
+  collapsed = false,
+}: {
+  title: string;
+  id: string;
+  members: TeamReport[];
+  /** Closed behind its title on every screen size (business Home keeps the decisions first). */
+  collapsed?: boolean;
+}) {
   const list = (
     <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
       {members.map((m) => (
@@ -184,7 +195,7 @@ export function TeamList({ title, id, members }: { title: string; id: string; me
             <span className="min-w-0">
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-sm font-semibold text-ink group-hover:underline">{m.name}</span>
-                {m.via && <span className="text-xs text-muted-foreground">{m.via}</span>}
+                {m.via && <span className="text-sm text-muted-foreground">{m.via}</span>}
               </span>
               <span className="mt-0.5 block text-sm leading-snug text-ink/80">{m.report}</span>
             </span>
@@ -193,6 +204,13 @@ export function TeamList({ title, id, members }: { title: string; id: string; me
       ))}
     </ul>
   );
+  if (collapsed) {
+    return (
+      <section aria-label={title} className="min-w-0">
+        <MoreDetails summary={title}>{list}</MoreDetails>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby={id} className="min-w-0">
       <MobileDisclosure

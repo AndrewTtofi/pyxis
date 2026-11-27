@@ -26,6 +26,8 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
       CORS_ORIGINS: http://localhost:3000
+      # Tests run on demo data even when .env points at the sandbox: MOCK_MODE_OVERRIDE=true docker compose up -d api
+      MOCK_MODE: ${MOCK_MODE_OVERRIDE:-${MOCK_MODE:-true}}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

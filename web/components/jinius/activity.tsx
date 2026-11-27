@@ -6,6 +6,8 @@ import { LoadError } from "@/components/load-error";
 import { OpportunitiesSection } from "@/components/opportunities/opportunities-list";
 import { btn, useMoney } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
+import { MoreDetails } from "@/components/ui/decision";
+import { PageTabs } from "@/components/ui/page-tabs";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { JINIUS, type JiniusActivity } from "@/lib/jinius-api";
@@ -18,6 +20,7 @@ import { JiniusSupplierInvites } from "./supplier-invites";
 
 /** J5 "Through Jinius": invoices, public-sector payments, tenders, suppliers and marketplace. */
 export function JiniusActivityView() {
+  const { t } = useI18n();
   const { data, error, refresh } = useApi<JiniusActivity>(JINIUS.activity);
   if (error && !data) return <LoadError error={error} onRetry={refresh} />;
   if (!data) {
@@ -29,18 +32,42 @@ export function JiniusActivityView() {
     );
   }
   return (
-    <div className="flex max-w-5xl min-w-0 flex-col gap-10">
-      <JiniusMockBadge className="-mt-4 self-start" />
-      <OpportunitiesSection />
-      <Invoices data={data} />
-      <PublicSector data={data} />
-      <div className="grid gap-4 md:grid-cols-3">
-        <Tenders data={data} />
-        <Suppliers data={data} />
-        <Marketplace data={data} />
-      </div>
-      <JiniusShopPreview />
-      <JiniusSupplierInvites />
+    <div className="max-w-5xl min-w-0">
+      <PageTabs
+        label={t("jinius.tabs")}
+        tabs={[
+          { id: "opportunities", label: t("jinius.tab.opportunities"), content: <OpportunitiesSection /> },
+          {
+            id: "invoices",
+            label: t("jinius.tab.invoices"),
+            content: (
+              <div className="flex flex-col gap-8">
+                <JiniusMockBadge className="self-start" />
+                <Invoices data={data} />
+                <PublicSector data={data} />
+              </div>
+            ),
+          },
+          {
+            id: "suppliers",
+            label: t("jinius.tab.suppliers"),
+            anchors: ["jinius-suppliers"],
+            content: (
+              <div className="flex flex-col gap-8">
+                <JiniusSupplierInvites />
+                <MoreDetails summary={t("jinius.tab.suppliersMore")}>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <Tenders data={data} />
+                    <Suppliers data={data} />
+                    <Marketplace data={data} />
+                  </div>
+                </MoreDetails>
+              </div>
+            ),
+          },
+          { id: "shop", label: t("jinius.tab.shop"), content: <JiniusShopPreview /> },
+        ]}
+      />
     </div>
   );
 }

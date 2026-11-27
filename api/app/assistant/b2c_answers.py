@@ -164,12 +164,12 @@ def goal_readiness(ctx: Ctx, template: str = "home", price_cents: int | None = N
                         goal["saved_cents"], tone="good" if r["ready"] else None)]  # fmt: skip
         return ToolResult(data, cards, actions)
     price = price_cents or tpl["price_cents"]
-    p = B.plan(price, tpl, d["capacity_cents"], d["today"])
+    p = B.plan(price, tpl, d["capacity_cents"], d["today"], d.get("start_cents", 0))
     place = place or tpl["place"]
     data = {"has_goal": False, "template": template, "price_cents": price,
             "deposit_cents": p["deposit_cents"], "deposit_pct": tpl["deposit_pct"],
             "loan_cents": p["loan_cents"], "monthly_cents": p["monthly_cents"],
-            "months": p["months"], "ready_by": p["ready_by"],
+            "months": p["months"], "ready_by": p["ready_by"], "start_cents": p["start_cents"],
             "rules": ctx.t(B.RULES[0], B.RULES[1])}  # fmt: skip
     cards = [list_card(ctx.t(tpl["name_en"], tpl["name_el"]), [
         item(ctx.t("Price", "Τιμή"), None, price),
@@ -177,8 +177,14 @@ def goal_readiness(ctx: Ctx, template: str = "home", price_cents: int | None = N
                    f"Προκαταβολή ({tpl['deposit_pct']}%, ενδεικτικά)"), None, p["deposit_cents"]),
         item(ctx.t("A month, by standing order", "Τον μήνα, με πάγια εντολή"), None,
              p["monthly_cents"]),
-    ])]  # fmt: skip
-    body: dict[str, Any] = {"template": template, "price_cents": price, "place": place}
+    ] + ([item(ctx.t("Head start from idle cash", "Αρχή από αδρανή μετρητά"), None,
+               p["start_cents"])] if p["start_cents"] else []))]  # fmt: skip
+    body: dict[str, Any] = {
+        "template": template,
+        "price_cents": price,
+        "place": place,
+        "start_cents": p["start_cents"],
+    }
     actions = [
         call(ctx.t("Yes, set this goal", "Ναι, βάλτε τον στόχο"), "/personal/goals/big",
              ctx.t("Goal set", "Ο στόχος μπήκε"), body=body),

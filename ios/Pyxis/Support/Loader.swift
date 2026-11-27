@@ -45,11 +45,14 @@ struct Page<Content: View>: View {
     let title: String
     var subtitle: String?
     @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                SectionHeader(title: title, subtitle: subtitle)
+                // At the accessibility text sizes the intro sentence would fill the whole screen: the title stays,
+                // the content comes straight after it.
+                SectionHeader(title: title, subtitle: typeSize.isAccessibilitySize ? nil : subtitle)
                 content()
             }
             .padding(Metrics.gutter)
@@ -67,12 +70,24 @@ struct KeyValueRow: View {
     let label: String
     let value: String
     var valueColor: Color = .ink
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label).foregroundStyle(Color.mutedInk)
-            Spacer(minLength: 12)
-            Text(value).fontWeight(.semibold).monospacedDigit().foregroundStyle(valueColor).multilineTextAlignment(.trailing)
+        // Label and value side by side; one under the other at the accessibility text sizes.
+        Group {
+            if size.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label).foregroundStyle(Color.mutedInk)
+                    Text(value).fontWeight(.semibold).monospacedDigit().foregroundStyle(valueColor)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(label).foregroundStyle(Color.mutedInk)
+                    Spacer(minLength: 12)
+                    Text(value).fontWeight(.semibold).monospacedDigit().foregroundStyle(valueColor).multilineTextAlignment(.trailing)
+                }
+            }
         }
         .font(.subheadline)
         .accessibilityElement(children: .combine)

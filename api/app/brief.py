@@ -509,10 +509,10 @@ def _intro(
             + " "
             + _t(
                 lang,
-                f"On current numbers, cash runs out on {day(first_neg)}, and at the lowest point, "
+                f"On current numbers, your cash runs out on {day(first_neg)}. When money is tightest, "
                 f"on {day(low)}, you'd be {eur(gap)} short.",
                 f"Με τα σημερινά δεδομένα, τα μετρητά τελειώνουν στις {day(first_neg, 'el')} και "
-                f"στο χαμηλότερο σημείο, στις {day(low, 'el')}, θα σας λείπουν {eur(gap, 'el')}.",
+                f"όταν τα χρήματα είναι πιο λίγα, στις {day(low, 'el')}, θα σας λείπουν {eur(gap, 'el')}.",
             )
         )
         follow = []
@@ -599,8 +599,8 @@ def _decisions(pending: list[Proposal], lang: Lang) -> BriefSection | None:
         elif p.impact_cents > 0:
             detail = _t(
                 lang,
-                f"Lifts your lowest point by {eur(p.impact_cents)}.",
-                f"Ανεβάζει το χαμηλότερο σημείο σας κατά {eur(p.impact_cents, 'el')}.",
+                f"Leaves you {eur(p.impact_cents)} more when money is tightest.",
+                f"Σας αφήνει {eur(p.impact_cents, 'el')} περισσότερα όταν τα χρήματα είναι πιο λίγα.",
             )
         else:
             en, el = DECISION_DETAIL.get(
@@ -813,8 +813,8 @@ def _coming_up(
                 amount=eur(-fc.gap_cents, lang),
                 detail=_t(
                     lang,
-                    f"{eur(fc.gap_cents)} short at the lowest point, on {day(fc.lowest_date)}.",
-                    f"Λείπουν {eur(fc.gap_cents, 'el')} στο χαμηλότερο σημείο, στις "
+                    f"{eur(fc.gap_cents)} short when money is tightest, on {day(fc.lowest_date)}.",
+                    f"Λείπουν {eur(fc.gap_cents, 'el')} όταν τα χρήματα είναι πιο λίγα, στις "
                     f"{day(fc.lowest_date, 'el')}.",
                 ),
                 tone="shortfall",

@@ -30,7 +30,7 @@ export function OweCity() {
             aria-pressed={payer === p}
             onClick={() => setPayer(p)}
             className={cn(
-              "min-h-9 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-verdigris",
+              "min-h-11 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-verdigris",
               payer === p ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink",
             )}
           >
@@ -59,16 +59,16 @@ export function OweCity() {
               <FeeRow key={i.id} item={i} payee={data.payee} account={data.payee_account} onDone={() => void fees.refresh()} />
             ))}
           </ul>
-          {data.not_owed.map((n) => (
-            <p key={n.id} className="text-sm text-muted-foreground">
-              <span className="font-semibold text-ink">{n.name}:</span> {n.reason}
-            </p>
-          ))}
           <details className="text-sm">
-            <summary className="inline-flex min-h-8 cursor-pointer items-center rounded font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center rounded font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris">
               {t("city.owe.sources")}
             </summary>
             <ul className="mt-2 space-y-2">
+              {data.not_owed.map((n) => (
+                <li key={n.id} className="text-muted-foreground">
+                  <span className="font-semibold text-ink">{n.name}:</span> {n.reason}
+                </li>
+              ))}
               {data.facts.map((f) => (
                 <li key={f.id} className="text-ink">
                   {f.text}{" "}
@@ -133,7 +133,7 @@ function FeeRow({ item, payee, account, onDone }: { item: FeeItem; payee: string
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={btn.primary} disabled={busy} onClick={() => void send(confirm)}>
-              {busy ? t("city.owe.sending") : t("city.owe.approve")}
+              {busy ? t("city.owe.sending") : t("ui.yes")}
             </button>
             <button type="button" className={btn.secondary} disabled={busy} onClick={() => setConfirm(null)}>
               {t("city.owe.cancel")}

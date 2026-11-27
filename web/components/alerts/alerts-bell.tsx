@@ -118,7 +118,7 @@ export function AlertsBell() {
         aria-controls={open ? panelId : undefined}
         aria-label={unread > 0 ? t("alerts.buttonUnread", { count: unread }) : t("alerts.button")}
         className={cn(
-          "relative inline-flex size-10 items-center justify-center rounded-md text-ink transition-colors hover:bg-muted",
+          "relative inline-flex size-11 items-center justify-center rounded-md text-ink transition-colors hover:bg-muted",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris",
           open && "bg-muted",
         )}
@@ -154,12 +154,12 @@ export function AlertsBell() {
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="inline-flex min-h-8 items-center rounded-md px-1 text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
+                  className="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
                 >
                   {t("alerts.markAllRead")}
                 </button>
               ) : (
-                <span className="inline-flex min-h-8 items-center text-sm text-muted-foreground">{t("alerts.allRead")}</span>
+                <span className="inline-flex min-h-11 items-center text-sm text-muted-foreground">{t("alerts.allRead")}</span>
               ))}
           </div>
           <PanelBody
@@ -202,7 +202,7 @@ function PanelBody({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
+          className="mt-2 inline-flex min-h-11 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
         >
           {t("alerts.retry")}
         </button>

@@ -3,7 +3,7 @@
 import { Building2, ShieldCheck, TrendingDown, TrendingUp } from "lucide-react";
 
 import { TableFrame } from "@/components/reports/shared";
-import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { MoreDetails } from "@/components/ui/decision";
 import type { Level, Municipality } from "@/lib/city-api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -106,11 +106,10 @@ export function MunicipalityView({ data, children }: { data: Municipality; child
         </p>
       )}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <MobileDisclosure
-          summary={t("city.muni.insightsTitle")}
-          desktopTitle={<h3 className="text-base font-semibold text-ink">{t("city.muni.insightsTitle")}</h3>}
-        >
+      <MoreDetails summary={t("city.muni.more")} className="mt-6">
+      <div className="mt-2 grid gap-8 lg:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="text-base font-semibold text-ink">{t("city.muni.insightsTitle")}</h3>
           <ul className="mt-3 space-y-3">
             {data.insights.map((i) => (
               <li key={i.id} className="border-l-2 border-verdigris pl-3 text-ink">
@@ -118,7 +117,7 @@ export function MunicipalityView({ data, children }: { data: Municipality; child
               </li>
             ))}
           </ul>
-        </MobileDisclosure>
+        </div>
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-ink">{t("city.muni.reachTitle")}</h3>
           <ul className="mt-3 divide-y divide-border">
@@ -146,6 +145,7 @@ export function MunicipalityView({ data, children }: { data: Municipality; child
           </ul>
         </div>
       </div>
+      </MoreDetails>
       {children}
     </section>
   );

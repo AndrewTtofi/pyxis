@@ -151,7 +151,7 @@ export function AffordChart({ result }: { result: AffordResult }) {
           onClick={() => setTable((v) => !v)}
           aria-expanded={table}
           aria-controls={tableId}
-          className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
         >
           {table ? t("afford.chart.hideTable") : t("afford.chart.showTable")}
         </button>

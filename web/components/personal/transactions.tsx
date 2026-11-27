@@ -35,17 +35,17 @@ export function TransactionList({
       getKey={(tx) => tx.id}
       className="divide-y divide-border"
       render={(tx) => (
-        <li className="flex items-center gap-3 py-2.5">
+        <li className="flex items-center gap-3 py-3">
           <CategoryIcon category={tx.category} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-ink">{tx.merchant}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-base font-medium text-ink">{tx.merchant}</p>
+            <p className="truncate text-sm text-muted-foreground">
               {labels.get(tx.category) ?? prettify(tx.category)}, {formatDate(tx.date, locale)}
             </p>
           </div>
           <span
             className={cn(
-              "shrink-0 text-sm font-semibold tabular-nums",
+              "shrink-0 text-base font-semibold tabular-nums",
               tx.amount_cents > 0 ? "text-verdigris-deep" : "text-ink",
             )}
           >

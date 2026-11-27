@@ -48,6 +48,9 @@ final class FundingUITests: XCTestCase {
             return
         }
         app.buttons["fundingAccept"].tap()
+        let yes = app.buttons["fundingAcceptYes"].firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 5))
+        yes.tap()
         let step = app.descendants(matching: .any)["guidedStep.preapprove"]
         XCTAssertTrue(step.waitForExistence(timeout: 30))
         shot("61-funding-plan")

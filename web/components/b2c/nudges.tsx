@@ -1,6 +1,6 @@
 "use client";
 
-import { PyxisSuggests } from "@/components/b2c/ui";
+import { monthYear, PyxisSuggests } from "@/components/b2c/ui";
 import { useMoney } from "@/components/personal/ui";
 import { BIG_GOALS_PATH, type BigGoals, STAFF_PATH, type StaffOverview } from "@/lib/b2c-api";
 import { useI18n } from "@/lib/i18n";
@@ -36,13 +36,14 @@ export function GoalNudge({ className }: { className?: string }) {
   }
   const home = data.big.find((x) => x.key === "home");
   if (!home) return null;
-  const when = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${home.example.ready_by}T12:00:00`));
+  const ex = home.example;
+  const vars = { start: money(ex.start_cents ?? 0), monthly: money(ex.monthly_cents), date: monthYear(ex.ready_by, locale, true) };
   return (
     <PyxisSuggests
       className={className}
-      text={`${el ? home.name_el : home.name_en}: ${t("goals.preview", { deposit: money(home.example.deposit_cents), monthly: money(home.example.monthly_cents), date: when })}`}
+      text={t(ex.start_cents ? "goals.nudge" : "goals.nudgeNoStart", vars)}
       href="/personal/goals?template=home"
-      cta={t("nav.p.goals")}
+      cta={t("goals.nudge.cta")}
       testId="goal-nudge"
     />
   );

@@ -25,7 +25,7 @@ export function AuditPanel({ refreshKey = 0 }: { refreshKey?: number }) {
         <ShowMore
           as="ol"
           items={data}
-          pageSize={5}
+          pageSize={3}
           getKey={(e) => e.id}
           label={t("audit.title")}
           className="receipt rounded-sm bg-card px-4 py-3 text-sm shadow-[0_1px_0_var(--border)]"

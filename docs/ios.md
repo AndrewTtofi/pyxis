@@ -49,7 +49,8 @@ On a physical device, set your own team under Signing and point Settings → Pyx
 | `-PyxisBaseURL <url>` | API base URL for this launch |
 | `-PyxisTab business\|personal\|settings` | Start tab |
 | `-PyxisRoute ledger\|offers\|city\|reports\|cashflow\|agents\|brief\|alerts\|afford\|inventory\|activity\|import\|save\|invest\|deals\|transactions\|funding\|hire\|plans` | Open a screen (`funding` = Cash or loan?, `hire` = Can I hire?, `plans` = guided plans) |
-| `-PyxisScrollTo top\|chart\|offer\|grow\|plan` | Scroll the business overview to a section |
+| `-PyxisScrollTo top\|chart\|decision\|moves\|opportunities` | Scroll the business overview to a section (`offer`, `grow`, `plan` → the "next step" slot); `moves` / `opportunities` open their screen under More |
+| `-PyxisHref <web route>` | Open a web route after boot, e.g. `/loans?purpose=Deck%20oven&amount=650000` |
 | `-PyxisAsk "<question>"` | Open Ask Pyxis and send the question |
 | `-PyxisWebConsent YES` | Use the consent page (browser sheet) even in demo mode, to try the hand-back below |
 
@@ -85,7 +86,7 @@ xcrun simctl launch booted org.pyxis.app -PyxisLang el -PyxisAsk "Μπορώ ν�
 | Area | Screens | API |
 | --- | --- | --- |
 | Onboarding | "What do you want to manage?" (business / personal / both, default both), Connect Bank of Cyprus, Jinius status, consent note | `GET /bank/status`, `/integrations`, `/profile`; `PUT /profile` (only if the choice changed); `POST /bank/connect` → `POST /bank/callback` |
-| Business overview | Headline "You'll be €4,607 short on 12 February." with the growth-not-decline line, key stats, forecast chart with **Next 90 days / Next 12 months**, the bridge offer "Apply in one tap", "Now grow" growth package with inline confirm, win-win (you / Bank of Cyprus / Jinius), Pyxis's plan with Approve / Dismiss / **Approve all** and the done list | `POST /agents/run` (once per visit, like the web), `GET /proposals`, `/forecast`, `/financing/growth/path`; `POST /proposals/{id}/approve\|reject`; `POST /financing/growth/apply` |
+| Business overview | Kept simple: one sentence ("You'll be €4,607 short on 12 February." / "Your cash is fine until …") with status icon + word and "Why is this happening?" behind a disclosure; **Your next step**: one decision card (Pyxis's open steps → **Yes, do them all**, then the bridge offer, then "Now grow", then a running guided plan's step / the best next move), each with one main button + **Not now** and the rest behind **More details**; four big tiles (Cash flow, Invoices & bills, Loans & growth, Inventory); the forecast chart (**The next 3 months / Next 12 months**, win-win under 12 months); **More** (Pyxis suggests, Jinius opportunities, next moves, guided plans, staff, and every other tool, each on its own screen) | `POST /agents/run` (once per visit, like the web), `GET /proposals`, `/forecast`, `/financing/growth/path`; `POST /proposals/{id}/approve\|reject`; `POST /financing/growth/apply` |
 | Jinius opportunities (business overview) | Order requests in plain words (who wants what, what you'd keep, whether you have the kitchen time and cash, when you pay and get paid), **Send to Jinius** behind a confirmation that lists what is shared, "Jinius is checking it" (polls), Jinius's answer, **Take the order** (adds its cash flows to the forecast), Not now | `GET /opportunities`, `POST /opportunities/{id}/accept {"consent":true}\|dismiss\|confirm` |
 | Invoices & bills | Invoices / bills segmented, overdue and reminder badges | `GET /ledger` |
 | Suppliers & offers | Yearly saving, today vs same-quality candidate, reasons, **Request a quote via Jinius** (confirm) / Not now | `GET /offers/savings?workspace=business`, `POST /offers/savings/{id}/switch\|dismiss` |
@@ -99,7 +100,7 @@ xcrun simctl launch booted org.pyxis.app -PyxisLang el -PyxisAsk "Μπορώ ν�
 | Weekly brief | Week picker, the note as an email (subject, intro, sections, sign-off), **Share** (the plain-text email from the API) | `GET /brief?week=&lang=`, `GET /brief/email.txt` |
 | Alerts | Bell on the overview with an unread badge (seen ids kept on the device) → list with severity, kind, "New", and a link to the screen that deals with it | `GET /alerts` |
 | Can I afford it? | What / amount / once or monthly / date → verdict, headline, reasons, lowest balance before and after, chart, other ways to make it fit ("Check this instead") | `POST /afford/check` |
-| Smart loans | From "Can I afford it?" (**See loan options**) or the assistant ("Can I get a loan for a €2,500 laptop?" → **Get pre-approved**, `/loans` and `/personal/loans` hrefs): can you pay cash (free fixes first), Bank of Cyprus options with the grade in one sentence (APR and interest under **Details**), **Why this grade**, consent sheet listing what is shared, the bank's answer (polled), **Accept** with a confirm, pack PDF. Routes `loans`, `personal-loans`. UI test `LoansUITests` (`PYXIS_API_URL`, `PYXIS_LANG`) | `POST /loans/quote`, `POST /loans/applications`, `GET /loans/applications[/{id}]`, `POST /loans/applications/{id}/accept` |
+| Smart loans | From "Can I afford it?" (**See loan options**) or the assistant ("Can I get a loan for a €2,500 laptop?" → **Get pre-approved**, `/loans` and `/personal/loans` hrefs). **One step per screen** with "Step 2 of 5" and Back / Next: 1 can you pay cash (free fixes behind a disclosure), 2 choose a Bank of Cyprus option (APR and interest under **More details**), 3 your grade in one sentence + **Why this grade**, 4 what is shared (consent), 5 the bank's answer (polled), **Accept** with "Do this now?", pack PDF. Routes `loans`, `personal-loans`. UI test `LoansUITests` (`PYXIS_API_URL`, `PYXIS_LANG`) | `POST /loans/quote`, `POST /loans/applications`, `GET /loans/applications[/{id}]`, `POST /loans/applications/{id}/accept` |
 | Upload statement | Business or personal side, how to export from 1bank, **Choose a file** (CSV / OFX document picker) or the bundled sample, preview (summary, warnings, first rows with Show more, account name / type / balance), **Import**, imported-data status with delete. Only Bank of Cyprus 1bank exports can be imported (Import stays disabled otherwise). As on the web, what you manage follows the imports (one side imported → that side only; deleting it → "both") | `POST /import/preview\|commit` (multipart), `GET /import/status`, `DELETE /import?workspace=` |
 | Activity | The audit log, newest first, 15 per page (from Settings) | `GET /audit?limit=500` |
 | Transactions (personal) | Category filter, 10 per page | `GET /personal/transactions?limit=500` |
@@ -175,6 +176,20 @@ fictional suppliers, `.example` e-mail addresses).
    client at a time, and `POST /demo/reset` before starting.
 5. **No per-call engine for starters.** `GET /assistant/suggestions` doesn't say which engine is active; the app
    shows "Answers from your data, no AI service" until a reply says `engine: "claude"`.
+
+### Simple by default (owners who are not used to apps)
+
+- Plain words from `docs/plain-words.md` (shared with the web): "Pyxis suggests", "Yes, do it", "Not now",
+  "Test a scenario", "safety cushion", "Least cash you'll have", "Leaves you €N more when money is tightest";
+  APR and total interest only behind **More details**. Pyxis is feminine in Greek (η Pyxis).
+- One decision per card (`Support/Decision.swift`: `DecisionCard`, `confirmDecision`, `StatusPill`,
+  `DetailsDisclosure`, `ButtonPair`), used by the overview, Pyxis's steps, next moves, Jinius opportunities,
+  inventory needs, funding and guided plans. Every action asks **Do this now?** → **Yes, do it** / **Go back**.
+- Status is always SF Symbol + colour + word (`StatusPill`); VoiceOver reads "Status: …".
+- Dynamic Type everywhere: no fixed font sizes, button pairs and label/value rows stack at accessibility sizes,
+  tiles go to one column, the grade badge scales (`@ScaledMetric`). `DemoPathUITests.testDemoPathAtLargestText`
+  runs the demo at the largest accessibility size and checks every key button is hittable and ≥ 44 pt.
+- Increase Contrast: secondary text, hairlines and verdigris switch to darker shades (`Color(hex:highContrast:)`).
 
 ### No long scrolling pages
 

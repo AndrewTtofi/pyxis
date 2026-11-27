@@ -97,7 +97,8 @@ final class ScreenDecodingTests: XCTestCase {
         }
         app.navigate(href: "/financing#grow")
         XCTAssertEqual(app.businessPath, [])
-        XCTAssertEqual(app.scrollTarget, "grow")
+        // The overview shows the bridge offer and "Now grow" in its single "next step" slot.
+        XCTAssertEqual(app.scrollTarget, "decision")
         app.navigate(href: "/personal/transactions")
         XCTAssertEqual(app.tab, .personal)
         XCTAssertEqual(app.personalPath, [.transactions])

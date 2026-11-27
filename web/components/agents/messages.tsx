@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
 import { StatusBadge, TextButton } from "@/components/agents/shared";
-import { Button } from "@/components/ui/button";
+import { ConfirmDialog, decisionBtn } from "@/components/ui/decision";
 import type { AgentMessage } from "@/lib/agents-api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { ShareBar } from "@/components/share/share-bar";
@@ -34,7 +34,7 @@ export function Messages({ messages, error, onRetry, busy, onApprove, onReject }
         <>
           <ShowMore
             items={messages}
-            pageSize={4}
+            pageSize={2}
             getKey={(m) => m.proposal_id}
             className="grid gap-4 lg:grid-cols-2"
             render={(m) => (
@@ -56,6 +56,7 @@ export function Messages({ messages, error, onRetry, busy, onApprove, onReject }
 function MessageCard({ m, busy, onApprove, onReject }: { m: AgentMessage; busy: boolean; onApprove: () => void; onReject: () => void }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
   const bodyId = `message-body-${m.proposal_id}`;
   const status = m.delivery === "outbox" ? "executed" : m.delivery === "draft" ? "proposed" : "rejected";
   const msgLang = m.language === "el" ? "el" : "en";
@@ -84,7 +85,7 @@ function MessageCard({ m, busy, onApprove, onReject }: { m: AgentMessage; busy: 
       </dl>
 
       <div className="flex flex-1 flex-col px-4 py-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("agents.messages.meta", {
             number: m.invoice_number,
             amount: formatMoney(m.amount_cents, locale),
@@ -95,7 +96,7 @@ function MessageCard({ m, busy, onApprove, onReject }: { m: AgentMessage; busy: 
           id={bodyId}
           lang={msgLang}
           className={
-            "mt-2 text-sm leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere]" + (open ? "" : " line-clamp-6")
+            "mt-2 text-sm leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere]" + (open ? "" : " line-clamp-3")
           }
         >
           {m.body}
@@ -110,29 +111,41 @@ function MessageCard({ m, busy, onApprove, onReject }: { m: AgentMessage; busy: 
             target="_blank"
             rel="noopener"
             data-testid="pay-link"
-            className="mt-2 self-start text-sm font-semibold text-verdigris-deep underline-offset-4 hover:underline"
+            className="mt-2 inline-flex min-h-11 items-center self-start text-base font-semibold text-verdigris-deep underline-offset-4 hover:underline"
           >
             {t("pay.openReminderLink")}
           </a>
         )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {m.sent_at
               ? t("agents.messages.queued", { time: formatDateTime(m.sent_at, locale) })
               : t("agents.messages.drafted", { time: formatDateTime(m.created_at, locale) })}
           </p>
           {m.delivery === "draft" && m.status === "proposed" && (
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={onApprove} disabled={busy}>
-                {busy ? t("plan.working") : t("plan.approve")}
-              </Button>
-              <Button variant="ghost" onClick={onReject} disabled={busy}>
-                {t("plan.dismiss")}
-              </Button>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className={decisionBtn.primary} onClick={() => setAsking(true)} disabled={busy}>
+                {busy ? t("ui.working") : t("agents.messages.send")}
+              </button>
+              <button type="button" className={decisionBtn.secondary} onClick={onReject} disabled={busy}>
+                {t("ui.notNow")}
+              </button>
             </div>
           )}
         </div>
+        {asking && (
+          <ConfirmDialog
+            body={t("agents.messages.confirm", { customer: m.customer })}
+            confirmLabel={t("agents.messages.send")}
+            busy={busy}
+            onConfirm={() => {
+              setAsking(false);
+              onApprove();
+            }}
+            onCancel={() => setAsking(false)}
+          />
+        )}
       </div>
     </li>
   );

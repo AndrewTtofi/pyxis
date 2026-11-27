@@ -6,6 +6,7 @@ import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { ShowMore } from "@/components/ui/show-more";
+import { decisionBtn, MoreDetails } from "@/components/ui/decision";
 import type { Proposal } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -24,8 +25,8 @@ type Props = {
 export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry }: Props) {
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useState(false);
-  // Two proposals at a time on a phone, three on wider screens ("Approve all" still approves every one).
-  const pageSize = useMediaQuery(SM_UP) ? 3 : 2;
+  // One proposal at a time on a phone, three on wider screens ("Approve all" still approves every one).
+  const pageSize = useMediaQuery(SM_UP) ? 3 : 1;
   const actions = (proposals ?? []).filter((p) => p.agent !== "financing");
   const pending = actions.filter((p) => p.status === "proposed");
   const done = actions.filter((p) => p.status !== "proposed");
@@ -68,7 +69,7 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
           {/* Approved moves stay one tap away, so the page stays short once everything is done. */}
           <button
             type="button"
-            className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
             onClick={() => setShowHistory((v) => !v)}
             aria-expanded={showHistory}
           >
@@ -94,12 +95,12 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
   const email = p.payload?.email as { subject: string; body: string } | undefined;
 
   return (
-    <li className="rounded-lg border border-border bg-card p-4 sm:p-5">
+    <li className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-medium text-muted-foreground">{t(`plan.agent.${p.agent}` as "plan.agent.collections")}</span>
         <span
           className={cn(
-            "rounded-full px-2 py-0.5 text-xs font-semibold",
+            "rounded-full px-2 py-0.5 text-sm font-semibold",
             p.impact_cents > 0 ? "bg-accent text-verdigris-deep" : "bg-secondary text-muted-foreground",
           )}
         >
@@ -107,14 +108,25 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
         </span>
       </div>
       <h3 className="mt-2 text-lg leading-snug font-semibold text-ink">{lang === "el" ? p.title_el : p.title}</h3>
-      <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">
+
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button type="button" className={decisionBtn.primary} onClick={onApprove} disabled={busy}>
+          {busy ? t("plan.working") : t("plan.approve")}
+        </button>
+        <button type="button" className={decisionBtn.secondary} onClick={onReject} disabled={busy}>
+          {t("plan.dismiss")}
+        </button>
+      </div>
+
+      <MoreDetails className="mt-2">
+      <p className="max-w-prose text-base leading-relaxed text-ink/85">
         {lang === "el" ? p.rationale_el : p.rationale}
       </p>
 
       {p.kind === "payments.batch" && Array.isArray(p.payload.payments) && (
         <button
           type="button"
-          className="mt-2 inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+          className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
           onClick={() => setPayments((v) => !v)}
           aria-expanded={payments}
         >
@@ -137,7 +149,7 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
         <div className="mt-2">
           <button
             type="button"
-            className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
             onClick={() => setPreview((v) => !v)}
             aria-expanded={preview}
           >
@@ -151,15 +163,7 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
           )}
         </div>
       )}
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button onClick={onApprove} disabled={busy}>
-          {busy ? t("plan.working") : t("plan.approve")}
-        </Button>
-        <Button variant="ghost" onClick={onReject} disabled={busy}>
-          {t("plan.dismiss")}
-        </Button>
-      </div>
+      </MoreDetails>
     </li>
   );
 }

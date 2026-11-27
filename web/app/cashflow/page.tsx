@@ -10,7 +10,7 @@ import { ForecastOverview } from "@/components/cashflow/forecast-overview";
 import { WeeklyView } from "@/components/cashflow/weekly-view";
 import { WhatIfPanel } from "@/components/cashflow/what-if-panel";
 import { LoadError } from "@/components/load-error";
-import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { MoreDetails } from "@/components/ui/decision";
 import { Section, Skeleton } from "@/components/section";
 import { TransactionsPanel } from "@/components/transactions-panel";
 import { type Cashflow, cashflowApi } from "@/lib/cashflow-api";
@@ -54,21 +54,19 @@ function CashflowPage() {
                 <WhatIfPanel data={data} onChanged={changed} />
               </ScenarioDisclosure>
               <div className="grid gap-6 sm:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-8">
-                <Section title={t("cashflow.events.title")} subtitle={t("cashflow.events.subtitle")}>
+                <Section title={t("cashflow.events.title")}>
                   <EventsList events={data.events} plan={data.adjustments} />
                 </Section>
-                <MobileDisclosure
-                  summary={t("cashflow.weeks.title")}
-                  desktopTitle={<SectionHeading title={t("cashflow.weeks.title")} subtitle={t("cashflow.weeks.subtitle")} />}
-                >
+                <MoreDetails summary={t("cashflow.weeks.title")}>
+                  <p className="mb-3 text-sm text-muted-foreground">{t("cashflow.weeks.subtitle")}</p>
                   <WeeklyView weeks={data.weeks} />
-                </MobileDisclosure>
+                </MoreDetails>
               </div>
             </div>
           )}
         </Loaded>
       }
-      transactions={<TransactionsPanel />}
+      transactions={<TransactionsPanel pageSize={4} />}
     />
   );
 }
@@ -90,15 +88,6 @@ function ScenarioDisclosure({ children }: { children: ReactNode }) {
       </summary>
       <div className="mt-3">{children}</div>
     </details>
-  );
-}
-
-function SectionHeading({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <div className="mb-3">
-      <h2 className="text-lg font-semibold text-ink">{title}</h2>
-      <p className="text-sm text-muted-foreground">{subtitle}</p>
-    </div>
   );
 }
 

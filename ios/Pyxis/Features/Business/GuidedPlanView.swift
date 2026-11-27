@@ -10,20 +10,33 @@ struct GuidedPlanView: View {
     var onChange: (GuidedPlanOut) -> Void = { _ in }
     @State private var busy: String?
     @State private var error: String?
+    @State private var confirmDone: GuidedPlanOut.Step?
 
     var body: some View {
+        // Done steps and the open step are shown; the later (locked) ones wait behind a disclosure.
+        let later = plan.steps.filter { $0.status == "locked" }
+        let shown = plan.steps.filter { $0.status != "locked" }
         VStack(alignment: .leading, spacing: 12) {
             Text(app.t.pick(plan.title, plan.titleEl)).font(.title3.weight(.bold)).foregroundStyle(Color.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(app.t("guided.progress", String(plan.done), String(plan.total))).font(.subheadline).foregroundStyle(Color.mutedInk)
             ProgressView(value: Double(plan.done), total: Double(max(plan.total, 1))).tint(Color.verdigrisDeep)
-            ForEach(plan.steps) { s in step(s) }
-            if let error { Text(error).font(.footnote).foregroundStyle(Color.shortfall) }
+            ForEach(shown) { s in step(s) }
+            if !later.isEmpty {
+                DetailsDisclosure(title: app.t("guided.later", String(later.count)), identifier: "guidedLater") {
+                    VStack(alignment: .leading, spacing: 8) { ForEach(later) { s in step(s) } }
+                }
+            }
+            if let error { StatusNote(text: error, error: true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .pyxisCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("guidedPlan")
+        .confirmDecision(item: $confirmDone, yesID: "guidedDoneYes",
+                         message: { "\(app.t("guided.markDone")): \(app.t.pick($0.title, $0.titleEl))" }) { s in
+            Task { await complete(s) }
+        }
     }
 
     @ViewBuilder private func step(_ s: GuidedPlanOut.Step) -> some View {
@@ -36,7 +49,7 @@ struct GuidedPlanView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(app.t("guided.step", String(s.n))) · \(app.t(s.status == "done" ? "guided.done" : ready ? "guided.next" : "guided.locked"))")
-                        .font(.caption).foregroundStyle(Color.mutedInk)
+                        .font(.subheadline).foregroundStyle(Color.mutedInk)
                     Text(app.t.pick(s.title, s.titleEl)).font(.headline)
                         .foregroundStyle(s.status == "done" ? Color.mutedInk : Color.ink)
                         .strikethrough(s.status == "done")
@@ -52,23 +65,25 @@ struct GuidedPlanView: View {
                 Text(app.t.pick(s.how, s.howEl)).font(.body).foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let draft = app.lang == .el ? s.draftEl : s.draft {
-                    DisclosureGroup(app.t("guided.draft")) {
-                        Text(draft).font(.footnote).foregroundStyle(Color.ink).padding(.top, 4)
-                        ShareLink(item: draft) { Label(app.t("guided.copy"), systemImage: "square.and.arrow.up") }
-                            .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                    DetailsDisclosure(title: app.t("guided.draft"), identifier: "guidedDraft.\(s.id)") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(draft).font(.body).foregroundStyle(Color.ink)
+                            ShareLink(item: draft) { Label(app.t("guided.copy"), systemImage: "square.and.arrow.up") }
+                                .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                        }
                     }
-                    .font(.subheadline)
                 }
                 if let a = s.action, let href = a.href {
                     Button { app.navigate(href: href) } label: { Text(app.t.pick(a.label, a.labelEl)).frame(maxWidth: .infinity) }
                         .buttonStyle(PrimaryButtonStyle())
                         .accessibilityIdentifier("guidedAction.\(s.id)")
                 }
-                Button { Task { await complete(s) } } label: {
+                Button { confirmDone = s } label: {
                     Label(app.t("guided.markDone"), systemImage: "checkmark").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .disabled(busy != nil)
+                .accessibilityHint(app.t("decision.hint"))
                 .accessibilityIdentifier("guidedDone.\(s.id)")
             }
         }

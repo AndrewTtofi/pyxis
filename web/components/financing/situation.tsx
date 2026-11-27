@@ -6,9 +6,10 @@ import type { Financing } from "@/lib/financing-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { MoreDetails } from "@/components/ui/decision";
 
 const LINK =
-  "inline-flex min-h-8 items-center rounded-sm font-medium text-verdigris-deep underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris";
+  "inline-flex min-h-11 items-center rounded-sm font-medium text-verdigris-deep underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris";
 
 /** Where the owner stands: the gap, what the plan already closed, and the safety floor. */
 export function Situation({ data }: { data: Financing }) {
@@ -54,7 +55,8 @@ export function Situation({ data }: { data: Financing }) {
         )}
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
+      <MoreDetails summary={t("financing.sit.numbers")} className="mt-3">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
         <Stat
           label={t("financing.sit.withoutHelp")}
           value={money(s.baseline_gap_cents)}
@@ -79,13 +81,14 @@ export function Situation({ data }: { data: Financing }) {
             ) : s.cash_buffer_cents > 0 ? (
               t("financing.sit.aboveBuffer")
             ) : (
-              <Link href="/settings" className={cn(LINK, "min-h-8 text-xs")}>
+              <Link href="/settings" className={cn(LINK, "min-h-11 text-xs")}>
                 {t("financing.sit.setBuffer")}
               </Link>
             )}
           </dd>
         </div>
       </dl>
+      </MoreDetails>
     </section>
   );
 }

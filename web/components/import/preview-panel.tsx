@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 const FIELDS: MappingField[] = ["date", "description", "amount", "debit", "credit", "balance"];
 const KINDS: AccountKind[] = ["current", "savings", "card"];
-const field = "mt-1 block min-h-10 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-verdigris";
+const field = "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-verdigris";
 
 /** Parses "2.450,00", "-120" or "1,234.56" into cents (null when empty, NaN when invalid). */
 function parseBalance(text: string): number | null {

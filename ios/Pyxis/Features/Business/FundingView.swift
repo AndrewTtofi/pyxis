@@ -35,6 +35,7 @@ private struct FundingCompareContent: View {
     @State private var busy = false
     @State private var error: String?
     @State private var details = false
+    @State private var confirming = false
 
     var body: some View {
         let loan = c.recommendation == "loan"
@@ -48,21 +49,23 @@ private struct FundingCompareContent: View {
                     .accessibilityIdentifier("fundingHeadline")
                 Text(app.t.pick(c.reason, c.reasonEl)).font(.body).foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(app.t("funding.for.you")): \(app.t.pick(c.forYou, c.forYouEl))").font(.footnote).foregroundStyle(Color.ink)
-                Text("\(app.t("funding.for.bank")): \(app.t.pick(c.forBank, c.forBankEl))").font(.footnote).foregroundStyle(Color.ink)
                 if plan == nil {
                     if loan {
-                        Button { Task { await accept() } } label: {
-                            if busy { ProgressView() } else { Text(app.t("funding.accept")).frame(maxWidth: .infinity) }
+                        ButtonPair {
+                            Button { confirming = true } label: {
+                                if busy { ProgressView() } else { Text(app.t("funding.accept")).frame(maxWidth: .infinity) }
+                            }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(busy)
+                            .accessibilityHint(app.t("decision.hint"))
+                            .accessibilityIdentifier("fundingAccept")
+                        } secondary: {
+                            Button(app.t("decision.notNow")) {
+                                if !app.businessPath.isEmpty { app.businessPath.removeLast() }
+                            }
+                            .buttonStyle(SecondaryButtonStyle())
+                            .accessibilityIdentifier("fundingNotNow")
                         }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(busy)
-                        .accessibilityIdentifier("fundingAccept")
-                        Button { app.navigate(href: c.preApproveHref) } label: {
-                            Text(app.t("funding.preapprove")).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
-                        .accessibilityIdentifier("fundingPreapprove")
                     } else {
                         Button { app.navigate(href: c.purchase.key == "oven" ? "/inventory" : "/afford") } label: {
                             Text(app.t("funding.payCash")).frame(maxWidth: .infinity)
@@ -77,6 +80,9 @@ private struct FundingCompareContent: View {
             .pyxisCard(fill: loan ? .accentSoft : .carobSoft, stroke: loan ? .verdigris : .carob, lineWidth: 2)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("fundingAdvice")
+            .confirmDecision(isPresented: $confirming, message: app.t.pick(c.headline, c.headlineEl), yesID: "fundingAcceptYes") {
+                Task { await accept() }
+            }
 
             if let plan {
                 Text(app.t("funding.planReady")).font(.headline).foregroundStyle(Color.verdigrisDeep)
@@ -90,6 +96,17 @@ private struct FundingCompareContent: View {
 
             DisclosureGroup(isExpanded: $details) {
                 VStack(alignment: .leading, spacing: 14) {
+                    Text("\(app.t("funding.for.you")): \(app.t.pick(c.forYou, c.forYouEl))").font(.body).foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("\(app.t("funding.for.bank")): \(app.t.pick(c.forBank, c.forBankEl))").font(.body).foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if loan && plan == nil {
+                        Button { app.navigate(href: c.preApproveHref) } label: {
+                            Text(app.t("funding.preapprove")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                        .accessibilityIdentifier("fundingPreapprove")
+                    }
                     FundingChart(points: c.path)
                     Text(app.t("funding.uses")).font(.headline).foregroundStyle(Color.ink)
                     ForEach(c.uses) { u in
@@ -110,6 +127,7 @@ private struct FundingCompareContent: View {
                 .padding(.top, 8)
             } label: {
                 Text(app.t("funding.details")).font(.headline).foregroundStyle(Color.ink)
+                    .frame(maxWidth: .infinity, minHeight: Metrics.minTap, alignment: .leading)
             }
             .accessibilityIdentifier("fundingDetails")
             .pyxisCard()

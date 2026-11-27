@@ -12,7 +12,7 @@ final class InventoryUITests: XCTestCase {
         continueAfterFailure = false
         let env = ProcessInfo.processInfo.environment
         lang = env["PYXIS_LANG"] ?? "en"
-        api = env["PYXIS_API"] ?? api
+        api = env["PYXIS_API_URL"] ?? env["PYXIS_API"] ?? api
         reset()
         connectViaAPI()
     }
@@ -57,6 +57,9 @@ final class InventoryUITests: XCTestCase {
         shot("40-inventory-needs")
         scrollTo(tender)
         tender.tap()
+        let yes = app.buttons["confirmNeed"].firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 5))
+        yes.tap()
         XCTAssertTrue(app.staticTexts["need.stock-semolina.tenderDone"].waitForExistence(timeout: 20)
             || app.otherElements["need.stock-semolina.tenderDone"].waitForExistence(timeout: 2))
         shot("41-inventory-quote-requested")

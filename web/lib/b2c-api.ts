@@ -117,7 +117,7 @@ export type Template = {
   price_cents: number;
   place: string;
   deposit_pct: number;
-  example: { deposit_cents: number; loan_cents: number; monthly_cents: number; months: number; ready_by: string };
+  example: { deposit_cents: number; loan_cents: number; start_cents?: number; monthly_cents: number; months: number; ready_by: string };
 };
 export type BigGoals = {
   goals: BigGoal[];
@@ -126,6 +126,9 @@ export type BigGoals = {
   rules_en: string;
   rules_el: string;
   capacity_cents: number;
+  /** Cash sitting unused in the current account: the suggested head start. */
+  start_cents?: number;
+  today?: string;
 };
 
 export type CheckoutVerdict = {
@@ -163,8 +166,8 @@ export const b2cApi = {
   join: (code: string) => api.post<JoinView>(`/staff/join/${encodeURIComponent(code)}`),
   openAccount: (code: string, name: string, phone: string) =>
     api.post<JoinView>(`/staff/join/${encodeURIComponent(code)}/account`, { name, phone, consent: true }),
-  createBig: (template: string, price_cents: number, place: string) =>
-    changed(api.post<BigGoal>("/personal/goals/big", { template, price_cents, place })),
+  createBig: (template: string, price_cents: number, place: string, start_cents = 0) =>
+    changed(api.post<BigGoal>("/personal/goals/big", { template, price_cents, place, start_cents })),
   standingOrder: (goalId: number, amount_cents: number) =>
     changed(api.post(`/personal/goals/${goalId}/standing-order`, { amount_cents, frequency: "MONTHLY" })),
   check: (goalId: number) => changed(api.post<Readiness>(`/personal/goals/${goalId}/check`)),

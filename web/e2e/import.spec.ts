@@ -36,6 +36,8 @@ test("a household statement becomes the personal overview, then goes away", asyn
   // Real numbers, not the demo person
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Maria");
+  // The balance lives on the "Your numbers" tab of the personal home.
+  await page.getByRole("tab", { name: "Your numbers" }).click();
   await expect(page.getByText("€4,861.28").first()).toBeVisible();
   await expect(page.getByText(/From your statement, up to/)).toBeVisible();
 

@@ -3,6 +3,7 @@
 import { CalendarDays, Construction, Radio } from "lucide-react";
 
 import { Panel } from "@/components/personal/ui";
+import { ShowMore } from "@/components/ui/show-more";
 import { type CityLive, cityPaths } from "@/lib/city-api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -23,9 +24,14 @@ export function LiveCity() {
             <CalendarDays aria-hidden className="size-4" strokeWidth={1.8} />
             {t("city.live.events")}
           </h3>
-          <ul className="mt-2 divide-y divide-border">
-            {d.events.map((e) => (
-              <li key={e.url} className="py-2 text-sm">
+          <ShowMore
+            items={d.events}
+            pageSize={3}
+            getKey={(e) => e.url}
+            className="mt-2 divide-y divide-border"
+            label={t("city.live.events")}
+            render={(e) => (
+              <li className="py-2 text-sm">
                 <a href={e.url} target="_blank" rel="noreferrer" lang="el" className="font-medium text-ink underline-offset-2 hover:underline">
                   {e.name}
                 </a>
@@ -33,8 +39,8 @@ export function LiveCity() {
                   {when(e.start, e.end)} · {e.time} · <span lang="el">{e.venue}</span>
                 </span>
               </li>
-            ))}
-          </ul>
+            )}
+          />
           <p className="mt-2 text-xs text-muted-foreground">
             {t("city.live.eventsSource", { licence: d.events_source.licence, date: formatDate(d.events_source.fetched, locale, "long") })}
           </p>

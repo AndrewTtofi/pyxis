@@ -43,7 +43,7 @@ export function LenderPackLink({ withNote = false }: { withNote?: boolean }) {
         onClick={() => void download()}
         disabled={busy}
         aria-busy={busy}
-        className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-verdigris-deep underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-verdigris-deep underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:cursor-wait disabled:opacity-70"
       >
         <FileDown aria-hidden className="size-4" />
         {t("banking.lenderPack")}

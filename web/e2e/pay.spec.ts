@@ -24,7 +24,7 @@ test("a reminder's pay link takes a test card payment and the invoice shows paid
   await connect(request);
 
   // The Collections agent's reminder to the hotel carries the pay link
-  await page.goto("/agents");
+  await page.goto("/agents#reminders");
   const card = page.getByRole("listitem", { name: /Ledra Avenue Hotel/ });
   const link = card.getByTestId("pay-link");
   await expect(link).toBeVisible({ timeout: 15_000 });
@@ -45,7 +45,7 @@ test("a reminder's pay link takes a test card payment and the invoice shows paid
   await axe(page);
 
   // The business sees it: paid in the card payments list, no longer overdue, and an alert
-  await page.goto("/invoices");
+  await page.goto("/invoices#get-paid");
   const payments = page.getByTestId("jcc-orders");
   await expect(payments.getByRole("listitem").filter({ hasText: "Ledra Avenue Hotel" })).toContainText("Paid", { timeout: 15_000 });
   await expect(page.getByText(/received by card/)).toBeVisible();
@@ -68,7 +68,7 @@ test("the pay page in Greek, and the counter QR with an amount field", async ({ 
   await page.getByRole("button", { name: "Αλλαγή γλώσσας στα Αγγλικά" }).click();
 
   // Show my payment QR on Invoices & bills
-  await page.goto("/invoices");
+  await page.goto("/invoices#get-paid");
   await page.getByRole("button", { name: "Show my payment QR" }).click();
   await expect(page.getByRole("img", { name: "QR code that opens your payment page" })).toBeVisible();
   await axe(page);

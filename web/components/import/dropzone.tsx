@@ -40,7 +40,7 @@ export function Dropzone({ onFile, busyName }: { onFile: (file: File) => void; b
           <p className="mt-1 text-sm text-muted-foreground">{t("import.drop.or")}</p>
           <label
             htmlFor={id}
-            className="mt-2 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-verdigris-deep has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-verdigris"
+            className="mt-2 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-verdigris-deep has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-verdigris"
           >
             {t("import.drop.choose")}
             <input

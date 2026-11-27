@@ -1,22 +1,22 @@
 // Messages for the /invoices page (invoices and bills). Keys are prefixed "ledger." to avoid clashes.
 export const en = {
   "ledger.title": "Invoices and bills",
-  "ledger.subtitle": "Who owes you, and whom you owe. Straight from Jinius, with Pyxis's plan on top.",
+  "ledger.subtitle": "Who owes you money, and which bills you have to pay.",
   "ledger.sourceDemo": "Demo data, shaped like Jinius",
   "ledger.sourceLive": "From Jinius",
 
   "ledger.owedToYou": "Customers owe you",
   "ledger.youOwe": "You owe",
-  "ledger.overdueAmount": "{amount} overdue",
-  "ledger.nothingOverdue": "Nothing overdue",
-  "ledger.expected30": "{amount} expected in the next 30 days",
-  "ledger.due14": "{amount} due in the next 14 days",
+  "ledger.overdueAmount": "{amount} is late",
+  "ledger.nothingOverdue": "Nothing is late",
+  "ledger.expected30": "{amount} should come in over the next 30 days",
+  "ledger.due14": "{amount} to pay in the next 14 days",
   "ledger.scheduled": "{amount} already in a payment batch",
   "ledger.sales": "Jinius marketplace: {amount} from {count} orders in the last {days} days.",
 
   "ledger.tabsLabel": "Invoices and bills",
-  "ledger.tabInvoices": "Customers owe you",
-  "ledger.tabBills": "You owe",
+  "ledger.tabInvoices": "Owed to you",
+  "ledger.tabBills": "Bills to pay",
 
   "ledger.ageingTitle": "How late is it?",
   "ledger.dueTitle": "When is it due?",
@@ -30,9 +30,9 @@ export const en = {
   "ledger.bucket.due_30": "In 8 to 30 days",
   "ledger.bucket.later": "Later",
 
-  "ledger.invoicesTitle": "Open invoices",
+  "ledger.invoicesTitle": "Invoices not paid yet",
   "ledger.invoicesSubtitle": "Most overdue first.",
-  "ledger.billsTitle": "Supplier bills",
+  "ledger.billsTitle": "Bills from suppliers",
   "ledger.billsSubtitle": "In the order the money leaves your account.",
   "ledger.tableInvoicesLabel": "Open invoices",
   "ledger.tableBillsLabel": "Supplier bills",
@@ -51,8 +51,8 @@ export const en = {
   "ledger.billMeta": "{description}, due {due}",
 
   "ledger.state.open": "Not due yet",
-  "ledger.state.overdue.one": "1 day overdue",
-  "ledger.state.overdue.other": "{count} days overdue",
+  "ledger.state.overdue.one": "1 day late",
+  "ledger.state.overdue.other": "{count} days late",
   "ledger.state.reminder_sent": "Reminder sent",
   "ledger.state.expected": "Expected {date}",
   "ledger.state.due": "To pay",
@@ -60,9 +60,9 @@ export const en = {
   "ledger.state.moved": "Moved to {date}",
 
   "ledger.detail.expected": "Expected around {date}",
-  "ledger.detail.atRisk": "Not counted in your forecast until it's chased",
+  "ledger.detail.atRisk": "Pyxis doesn't count on this money until you remind them",
   "ledger.detail.reminder": "Sent {sent}, payment expected around {date}",
-  "ledger.detail.whatIf": "You set this date on the cash flow page",
+  "ledger.detail.whatIf": "You picked this date when you tested a scenario",
   "ledger.detail.payBy": "Latest {date} within terms",
   "ledger.detail.goesOut": "Goes out {date}",
   "ledger.detail.moved": "Was due {date}, still within terms",
@@ -73,7 +73,7 @@ export const en = {
   "ledger.review": "Review in the plan",
 
   "ledger.customersTitle": "How your customers pay",
-  "ledger.customersSubtitle": "Based on paid invoices. Pyxis uses this to date the money in your forecast.",
+  "ledger.customersSubtitle": "From invoices they already paid. Pyxis uses this to guess when the money comes in.",
   "ledger.usualLate.one": "Usually pays 1 day late",
   "ledger.usualLate.other": "Usually pays {count} days late",
   "ledger.usualOnTime": "Usually pays on time",
@@ -88,27 +88,31 @@ export const en = {
   "ledger.daysLate.one": "1 day late",
   "ledger.daysLate.other": "{count} days late",
 
-  "ledger.approvalNote": "Payments and reminders are approved in the plan, never from this page.",
+  "ledger.approvalNote": "Pyxis never pays or sends a reminder without your yes.",
+  "ledger.tabSuggests": "Pyxis suggests",
+  "ledger.tabGetPaid": "Get paid by card",
+  "ledger.moreOwed": "How late, and how each customer pays",
+  "ledger.moreBills": "When the bills are due",
 };
 
 export const el: Record<keyof typeof en, string> = {
   "ledger.title": "Τιμολόγια και λογαριασμοί",
-  "ledger.subtitle": "Ποιος σας χρωστά και σε ποιον χρωστάτε. Απευθείας από το Jinius, μαζί με το πλάνο της Pyxis.",
+  "ledger.subtitle": "Ποιος σας χρωστά και ποιους λογαριασμούς έχετε να πληρώσετε.",
   "ledger.sourceDemo": "Δοκιμαστικά δεδομένα, όπως του Jinius",
   "ledger.sourceLive": "Από το Jinius",
 
   "ledger.owedToYou": "Σας χρωστούν",
   "ledger.youOwe": "Χρωστάτε",
-  "ledger.overdueAmount": "{amount} σε καθυστέρηση",
-  "ledger.nothingOverdue": "Τίποτα σε καθυστέρηση",
-  "ledger.expected30": "{amount} αναμένονται τις επόμενες 30 μέρες",
-  "ledger.due14": "{amount} πληρωτέα τις επόμενες 14 μέρες",
+  "ledger.overdueAmount": "{amount} έχουν καθυστερήσει",
+  "ledger.nothingOverdue": "Τίποτα δεν καθυστερεί",
+  "ledger.expected30": "{amount} θα μπουν τις επόμενες 30 μέρες",
+  "ledger.due14": "{amount} για πληρωμή τις επόμενες 14 μέρες",
   "ledger.scheduled": "{amount} ήδη σε δέσμη πληρωμών",
   "ledger.sales": "Αγορά Jinius: {amount} από {count} παραγγελίες τις τελευταίες {days} μέρες.",
 
   "ledger.tabsLabel": "Τιμολόγια και λογαριασμοί",
   "ledger.tabInvoices": "Σας χρωστούν",
-  "ledger.tabBills": "Χρωστάτε",
+  "ledger.tabBills": "Για πληρωμή",
 
   "ledger.ageingTitle": "Πόσο έχουν καθυστερήσει;",
   "ledger.dueTitle": "Πότε λήγουν;",
@@ -122,7 +126,7 @@ export const el: Record<keyof typeof en, string> = {
   "ledger.bucket.due_30": "Σε 8 έως 30 μέρες",
   "ledger.bucket.later": "Αργότερα",
 
-  "ledger.invoicesTitle": "Ανοιχτά τιμολόγια",
+  "ledger.invoicesTitle": "Απλήρωτα τιμολόγια",
   "ledger.invoicesSubtitle": "Πρώτα όσα καθυστερούν περισσότερο.",
   "ledger.billsTitle": "Λογαριασμοί προμηθευτών",
   "ledger.billsSubtitle": "Με τη σειρά που φεύγουν τα χρήματα από τον λογαριασμό σας.",
@@ -152,9 +156,9 @@ export const el: Record<keyof typeof en, string> = {
   "ledger.state.moved": "Μεταφέρθηκε στις {date}",
 
   "ledger.detail.expected": "Αναμένεται γύρω στις {date}",
-  "ledger.detail.atRisk": "Δεν μετρά στην πρόβλεψη μέχρι να σταλεί υπενθύμιση",
+  "ledger.detail.atRisk": "Η Pyxis δεν υπολογίζει αυτά τα χρήματα μέχρι να τους το υπενθυμίσετε",
   "ledger.detail.reminder": "Στάλθηκε {sent}, η πληρωμή αναμένεται γύρω στις {date}",
-  "ledger.detail.whatIf": "Την ημερομηνία την ορίσατε εσείς στη σελίδα ταμειακών ροών",
+  "ledger.detail.whatIf": "Αυτή την ημερομηνία τη διαλέξατε όταν δοκιμάσατε ένα σενάριο",
   "ledger.detail.payBy": "Το αργότερο {date} εντός όρων",
   "ledger.detail.goesOut": "Φεύγει στις {date}",
   "ledger.detail.moved": "Έληγε {date}, παραμένει εντός όρων",
@@ -165,7 +169,7 @@ export const el: Record<keyof typeof en, string> = {
   "ledger.review": "Δείτε το στο πλάνο",
 
   "ledger.customersTitle": "Πώς πληρώνουν οι πελάτες σας",
-  "ledger.customersSubtitle": "Με βάση τα εξοφλημένα τιμολόγια. Έτσι η Pyxis υπολογίζει πότε θα μπουν τα χρήματα στην πρόβλεψη.",
+  "ledger.customersSubtitle": "Από τιμολόγια που έχουν ήδη πληρώσει. Έτσι η Pyxis υπολογίζει πότε θα μπουν τα χρήματα.",
   "ledger.usualLate.one": "Συνήθως πληρώνει με 1 μέρα καθυστέρηση",
   "ledger.usualLate.other": "Συνήθως πληρώνει με {count} μέρες καθυστέρηση",
   "ledger.usualOnTime": "Συνήθως πληρώνει στην ώρα του",
@@ -180,5 +184,9 @@ export const el: Record<keyof typeof en, string> = {
   "ledger.daysLate.one": "1 μέρα αργότερα",
   "ledger.daysLate.other": "{count} μέρες αργότερα",
 
-  "ledger.approvalNote": "Πληρωμές και υπενθυμίσεις εγκρίνονται μόνο στο πλάνο, ποτέ από αυτή τη σελίδα.",
+  "ledger.approvalNote": "Η Pyxis δεν πληρώνει ούτε στέλνει υπενθύμιση χωρίς το «ναι» σας.",
+  "ledger.tabSuggests": "Η Pyxis προτείνει",
+  "ledger.tabGetPaid": "Πληρωμή με κάρτα",
+  "ledger.moreOwed": "Πόσο καθυστερούν και πώς πληρώνει κάθε πελάτης",
+  "ledger.moreBills": "Πότε λήγουν οι λογαριασμοί",
 };

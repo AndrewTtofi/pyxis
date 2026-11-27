@@ -18,9 +18,12 @@ async function connect(request: APIRequestContext) {
 
 test("the growth plan shows honest numbers, a win-win, and applying changes nothing in the forecast", async ({ page, request }, info) => {
   await connect(request);
-  await page.goto("/financing");
+  // The growth plan is the "Grow" tab of Loans & growth (old /financing#grow links open it).
+  await page.goto("/financing#grow");
   const grow = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Grow out of it" }) });
   await expect(grow.getByTestId("growth-headline")).toContainText("The oven pays for itself", { timeout: 15_000 });
+  // Who gains, and the month-by-month chart, sit behind "more" so the plan stays short.
+  await grow.locator("summary", { hasText: "Who gains" }).click();
   await expect(grow.getByRole("heading", { name: "For Bank of Cyprus" })).toBeVisible();
   await expect(grow.getByText("Interest income over the loans' terms")).toBeVisible();
   await expect(grow.getByTestId("lever-oven")).toContainText("BoC equipment loan");
@@ -28,6 +31,7 @@ test("the growth plan shows honest numbers, a win-win, and applying changes noth
   await expect(grow.getByTestId("lever-suppliers")).toContainText("Jinius Tenders");
 
   // The table alternative to the chart
+  await grow.locator("summary", { hasText: "See it month by month" }).click();
   await grow.getByText("Show the figures as a table").click();
   await expect(grow.getByRole("table")).toBeVisible();
   await expect(grow.getByRole("table").getByRole("row")).toHaveCount(14); // header + 12 months + total
@@ -63,9 +67,12 @@ test("the growth plan in Greek is accessible and wraps on a phone", async ({ pag
   await connect(request);
   await page.addInitScript(() => localStorage.setItem("pyxis.lang", "el"));
   await page.goto("/financing");
+  await page.getByRole("tab", { name: "Ανάπτυξη" }).click();
   const grow = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Ανάπτυξη, όχι μόνο μπάλωμα" }) });
   await expect(grow.getByTestId("growth-headline")).toContainText("Ο φούρνος αποπληρώνει τον εαυτό του", { timeout: 15_000 });
+  await grow.locator("summary", { hasText: "Ποιος κερδίζει" }).click();
   await expect(grow.getByRole("heading", { name: "Για την Τράπεζα Κύπρου" })).toBeVisible();
+  await grow.locator("summary", { hasText: "Δείτε το μήνα με τον μήνα" }).click();
   await grow.getByText("Εμφάνιση των ποσών σε πίνακα").click();
   await grow.getByText("Πώς το υπολογίζουμε").click();
   await axe(page);
@@ -133,8 +140,9 @@ test("the overview ends on growth: 12-month view, Now grow, win-win", async ({ p
 
 test("the optional second counter from city data: off by default, adds to the plan when switched on", async ({ page, request }, info) => {
   await connect(request);
-  await page.goto("/financing");
+  await page.goto("/financing#grow");
   const grow = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Grow out of it" }) });
+  await grow.locator("summary", { hasText: "a second counter" }).click();
   const counter = grow.getByTestId("lever-counter");
   await expect(counter).toContainText("From Nicosia city data", { timeout: 15_000 });
   await expect(counter.getByLabel("Include in the plan")).not.toBeChecked();

@@ -22,7 +22,7 @@ export function ShareBar({ text, subject, className }: { text: string; subject?:
   const full = subject ? `${subject}\n\n${text}` : text;
   const enc = encodeURIComponent(full);
   const item =
-    "inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris";
+    "inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris";
 
   return (
     <div role="group" aria-label={t("share.label")} className={cn("flex flex-wrap items-center gap-2", className)}>

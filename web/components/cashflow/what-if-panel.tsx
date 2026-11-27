@@ -16,7 +16,7 @@ const KINDS: WhatIfKind[] = ["one_off", "collection", "bill_date"];
 const PLAN_KINDS = new Set(["collection", "bill_date", "bill_paid", "vat_reserve", "financing"]);
 
 const field =
-  "mt-1 block min-h-9 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-verdigris";
+  "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-verdigris";
 const labelCls = "block text-sm font-medium text-ink";
 
 /** Parses "4500", "4,500.50", "4.500" or "4.500,50" into cents; NaN if it isn't an amount. */
@@ -230,7 +230,7 @@ function WhatIfForm({ data, onAdded }: { data: Cashflow; onAdded: () => Promise<
             <label
               key={k}
               className={cn(
-                "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-1.5 text-sm transition-colors",
+                "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-1.5 text-sm transition-colors",
                 "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-verdigris",
                 kind === k ? "border-ink bg-ink/[0.04] font-medium text-ink" : "border-border text-ink/85 hover:bg-muted",
               )}
@@ -331,7 +331,7 @@ function WhatIfForm({ data, onAdded }: { data: Cashflow; onAdded: () => Promise<
                     <label
                       key={s}
                       className={cn(
-                        "flex min-h-9 flex-1 basis-36 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm",
+                        "flex min-h-11 flex-1 basis-36 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm",
                         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-verdigris",
                         sign === s ? "border-ink bg-ink/[0.04] font-medium text-ink" : "border-border text-ink/85 hover:bg-muted",
                       )}

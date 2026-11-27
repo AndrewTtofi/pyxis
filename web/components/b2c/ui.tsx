@@ -9,6 +9,15 @@ import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
 import { cn } from "@/lib/utils";
 
+const EL_MONTHS_ACC = ["Ιανουάριο", "Φεβρουάριο", "Μάρτιο", "Απρίλιο", "Μάιο", "Ιούνιο", "Ιούλιο", "Αύγουστο", "Σεπτέμβριο", "Οκτώβριο", "Νοέμβριο", "Δεκέμβριο"];
+
+/** "April 2029"; in Greek after "τον" the accusative ("Απρίλιο 2029") when `after` is set. */
+export function monthYear(iso: string, locale: string, after = false) {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
+  if (after && locale.startsWith("el")) return `${EL_MONTHS_ACC[d.getMonth()]} ${d.getFullYear()}`;
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(d);
+}
+
 /** "Pyxis suggests: …" in one line, with one link. Used where a feature fits without being asked. */
 export function PyxisSuggests({ text, href, cta, className, testId }: { text: string; href?: string; cta?: string; className?: string; testId?: string }) {
   const { t } = useI18n();
@@ -47,7 +56,7 @@ export function PackageList({ pkg, className }: { pkg: Package; className?: stri
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-muted-foreground">{el ? pkg.label_el : pkg.label_en}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{el ? pkg.label_el : pkg.label_en}</p>
     </div>
   );
 }
@@ -70,7 +79,7 @@ export function GuideSteps({ steps, className, title }: { steps: GuideStep[]; cl
                   {i + 1}. {el ? s.title_el : s.title_en}
                   <span className="sr-only"> ({t(`goals.step.${s.status}` as keyof Messages)})</span>
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t(`goals.who.${s.who}` as keyof Messages)} · {el ? s.how_el : s.how_en}
                 </p>
               </div>

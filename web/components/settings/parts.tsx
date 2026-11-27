@@ -49,5 +49,5 @@ export function CrossIcon({ className }: { className?: string }) {
 }
 
 export const linkButton =
-  "inline-flex min-h-9 items-center justify-center rounded-md px-3.5 text-sm font-medium transition-colors " +
+  "inline-flex min-h-11 items-center justify-center rounded-md px-3.5 text-sm font-medium transition-colors " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-60";

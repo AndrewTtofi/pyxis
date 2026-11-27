@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
+
 import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
 import { StatusBadge, TextButton } from "@/components/agents/shared";
-import { Button } from "@/components/ui/button";
+import { ConfirmDialog, decisionBtn, MoreDetails } from "@/components/ui/decision";
 import { AGENT_NAMES, type AgentName, type ProposalStatus } from "@/lib/agents-api";
 import type { Proposal } from "@/lib/api";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
@@ -41,7 +43,7 @@ export function History({ proposals, error, onRetry, status, agent, onStatus, on
 
   return (
     <Section title={t("agents.history.title")} subtitle={t("agents.history.subtitle")}>
-      <div className="space-y-2">
+      <div className="space-y-3">
         <FilterGroup label={t("agents.filter.status")}>
           <Chip pressed={status === "all"} onClick={() => onStatus("all")}>
             {t("agents.filter.all")} <Count n={byAgent.length} />
@@ -52,16 +54,21 @@ export function History({ proposals, error, onRetry, status, agent, onStatus, on
             </Chip>
           ))}
         </FilterGroup>
-        <FilterGroup label={t("agents.filter.agent")}>
-          <Chip pressed={agent === "all"} onClick={() => onAgent("all")}>
-            {t("agents.filter.allAgents")}
-          </Chip>
-          {AGENT_NAMES.map((a) => (
-            <Chip key={a} pressed={agent === a} onClick={() => onAgent(a)}>
-              {t(`plan.agent.${a}`)}
-            </Chip>
-          ))}
-        </FilterGroup>
+        <label className="flex flex-wrap items-center gap-2 text-base font-medium text-ink">
+          {t("agents.filter.agent")}
+          <select
+            value={agent}
+            onChange={(e) => onAgent(e.target.value as AgentFilter)}
+            className="min-h-11 rounded-xl border border-input bg-card px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris"
+          >
+            <option value="all">{t("agents.filter.allAgents")}</option>
+            {AGENT_NAMES.map((a) => (
+              <option key={a} value={a}>
+                {t(`plan.agent.${a}`)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div className="mt-4" aria-live="polite">
@@ -119,7 +126,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-8 items-center gap-1 rounded-md border px-2.5 text-sm font-medium transition-colors",
+        "inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 text-base font-medium transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris",
         pressed ? "border-ink bg-ink text-white" : "border-border bg-card text-ink hover:bg-muted",
       )}
@@ -135,55 +142,69 @@ function Count({ n }: { n: number }) {
 
 function HistoryItem({ p, busy, onApprove, onReject }: { p: Proposal; busy: boolean; onApprove: () => void; onReject: () => void }) {
   const { t, lang, locale } = useI18n();
+  const [asking, setAsking] = useState(false);
   const when = (iso: string | null) => (iso ? formatDateTime(iso, locale) : "");
+  const title = lang === "el" ? p.title_el : p.title;
 
   return (
-    <li className={cn("rounded-lg border bg-card p-4 sm:p-5", p.status === "proposed" ? "border-carob/60" : "border-border")}>
+    <li className={cn("rounded-2xl border bg-card p-4 sm:p-5", p.status === "proposed" ? "border-carob/60" : "border-border")}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-        <span className="font-medium text-muted-foreground">{t(`plan.agent.${p.agent}`)}</span>
         <StatusBadge status={p.status} />
-        <Impact p={p} />
+        <span className="font-medium text-muted-foreground">{t(`plan.agent.${p.agent}`)}</span>
       </div>
-      <h3 className="mt-2 text-base leading-snug font-semibold break-words text-ink sm:text-lg">
-        {lang === "el" ? p.title_el : p.title}
-      </h3>
-      <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">{lang === "el" ? p.rationale_el : p.rationale}</p>
-
-      {p.kind === "payments.batch" && Array.isArray(p.payload.payments) && <BatchPayments payments={p.payload.payments} />}
-
-      {(p.status === "executed" || p.status === "failed") && <Result p={p} />}
-
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <li>{t("agents.time.created", { time: when(p.created_at) })}</li>
-        {p.decided_at && (
-          <li>
-            {p.status === "rejected"
-              ? t("agents.time.rejected", { time: when(p.decided_at) })
-              : t("agents.time.approved", { time: when(p.decided_at) })}
-          </li>
-        )}
-        {p.executed_at && <li>{t("agents.time.executed", { time: when(p.executed_at) })}</li>}
-      </ul>
-
-      {p.kind === "collections.reminder" && (
-        <a
-          href={`#message-${p.id}`}
-          className="mt-1 inline-flex min-h-8 items-center rounded-sm text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
-        >
-          {t("plan.preview")}
-        </a>
-      )}
+      <h3 className="mt-2 text-lg leading-snug font-semibold break-words text-ink">{title}</h3>
+      <Impact p={p} />
 
       {p.status === "proposed" && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button onClick={onApprove} disabled={busy}>
-            {busy ? t("plan.working") : t("plan.approve")}
-          </Button>
-          <Button variant="ghost" onClick={onReject} disabled={busy}>
-            {t("plan.dismiss")}
-          </Button>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className={decisionBtn.primary} onClick={() => setAsking(true)} disabled={busy}>
+            {busy ? t("ui.working") : t("ui.yes")}
+          </button>
+          <button type="button" className={decisionBtn.secondary} onClick={onReject} disabled={busy}>
+            {t("ui.notNow")}
+          </button>
         </div>
       )}
+      {asking && (
+        <ConfirmDialog
+          body={title}
+          busy={busy}
+          onConfirm={() => {
+            setAsking(false);
+            onApprove();
+          }}
+          onCancel={() => setAsking(false)}
+        />
+      )}
+
+      <MoreDetails className="mt-2">
+        <p className="max-w-prose text-base leading-relaxed text-ink">{lang === "el" ? p.rationale_el : p.rationale}</p>
+
+        {p.kind === "payments.batch" && Array.isArray(p.payload.payments) && <BatchPayments payments={p.payload.payments} />}
+
+        {(p.status === "executed" || p.status === "failed") && <Result p={p} />}
+
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <li>{t("agents.time.created", { time: when(p.created_at) })}</li>
+          {p.decided_at && (
+            <li>
+              {p.status === "rejected"
+                ? t("agents.time.rejected", { time: when(p.decided_at) })
+                : t("agents.time.approved", { time: when(p.decided_at) })}
+            </li>
+          )}
+          {p.executed_at && <li>{t("agents.time.executed", { time: when(p.executed_at) })}</li>}
+        </ul>
+
+        {p.kind === "collections.reminder" && (
+          <a
+            href="#reminders"
+            className="mt-1 inline-flex min-h-11 items-center rounded-sm text-base font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+          >
+            {t("plan.preview")}
+          </a>
+        )}
+      </MoreDetails>
     </li>
   );
 }
@@ -193,14 +214,9 @@ function Impact({ p }: { p: Proposal }) {
   if (p.status === "rejected" || p.status === "failed") return null;
   const positive = p.impact_cents > 0;
   return (
-    <span
-      className={cn(
-        "rounded-md px-2 py-0.5 text-xs font-semibold",
-        positive ? "bg-accent text-verdigris-deep" : "bg-secondary text-muted-foreground",
-      )}
-    >
-      {positive ? t("plan.impact", { amount: formatMoney(p.impact_cents, locale) }) : t("plan.noImpact")}
-    </span>
+    <p className={cn("mt-1 text-base", positive ? "font-semibold text-verdigris-deep tabular-nums" : "text-muted-foreground")}>
+      {positive ? t("agents.impact", { amount: formatMoney(p.impact_cents, locale) }) : t("plan.noImpact")}
+    </p>
   );
 }
 
@@ -210,7 +226,7 @@ function BatchPayments({ payments }: { payments: BatchLine[] }) {
   const { t, locale } = useI18n();
   return (
     <div className="mt-3">
-      <p className="text-xs font-medium text-muted-foreground">{t("agents.payments.title")}</p>
+      <p className="text-sm font-medium text-muted-foreground">{t("agents.payments.title")}</p>
       <ul className="mt-1 divide-y divide-border rounded-md border border-border text-sm">
         {payments.map((x) => (
           <li key={x.bill_id} className="flex items-start gap-3 px-3 py-2">
@@ -270,7 +286,7 @@ function Result({ p }: { p: Proposal }) {
   if (lines.length === 0) return null;
   return (
     <div className={cn("mt-3 rounded-md px-3 py-2 text-sm", p.status === "failed" ? "bg-shortfall-soft" : "bg-accent/60")}>
-      <p className="text-xs font-medium text-muted-foreground">{t("agents.result.title")}</p>
+      <p className="text-sm font-medium text-muted-foreground">{t("agents.result.title")}</p>
       {lines.map((l) => (
         <p key={l} className="mt-0.5 text-ink [overflow-wrap:anywhere]">
           {l}

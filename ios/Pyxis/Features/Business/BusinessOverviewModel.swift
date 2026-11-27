@@ -11,7 +11,8 @@ final class BusinessOverviewModel {
     var actionError: String?
     var busy: Set<Int> = []
     var growthSending = false
-    private var ranAgents = false
+    /// Set by screens that only show proposals, so they don't start the agents again.
+    var ranAgents = false
 
     /// The bridge offer: the financing agent's proposal, open or already taken.
     var offer: Proposal? {

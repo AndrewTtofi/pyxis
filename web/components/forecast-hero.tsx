@@ -6,6 +6,7 @@ import { ForecastChart } from "@/components/forecast-chart";
 import { GrowthPath } from "@/components/growth/growth-path";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
+import { MoreDetails } from "@/components/ui/decision";
 import type { Forecast } from "@/lib/api";
 import type { GrowthTrajectory } from "@/lib/growth-api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -120,7 +121,7 @@ export function ForecastHero({
                   aria-pressed={view === v}
                   onClick={() => setPicked(v)}
                   className={cn(
-                    "min-h-9 rounded-md px-3 text-sm font-medium sm:px-4",
+                    "min-h-11 rounded-md px-3 text-sm font-medium sm:px-4",
                     view === v ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink",
                   )}
                 >
@@ -141,7 +142,7 @@ export function ForecastHero({
           showBaseline={planHelped}
           bufferCents={buffer}
         />
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-xs text-muted-foreground sm:text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-sm text-muted-foreground">
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-0.5 w-5 bg-ink" />
@@ -169,7 +170,7 @@ export function ForecastHero({
           <button
             type="button"
             onClick={() => setTable((v) => !v)}
-            className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
             aria-expanded={table}
           >
             {table ? t("forecast.hideTable") : t("forecast.showTable")}
@@ -179,7 +180,9 @@ export function ForecastHero({
         </>
         )}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
+      <MoreDetails summary={t("forecast.howTitle")} className="mt-1">
+        <p className="text-sm text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
+      </MoreDetails>
     </section>
   );
 }
@@ -211,7 +214,7 @@ function WhyLine({ why }: { why: GrowthTrajectory["why"] }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline sm:hidden"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline sm:hidden"
       >
         {open ? t("cashflow.why.less") : t("cashflow.why.more")}
       </button>

@@ -36,7 +36,7 @@ struct PersonalOverviewView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(app.t("p.netWorth")).font(.subheadline).foregroundStyle(Color.mutedInk)
             Text(app.money(o.netWorthCents))
-                .font(.system(size: 40, weight: .bold))
+                .font(.largeTitle.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(Color.ink)
                 .accessibilityIdentifier("netWorth")
@@ -131,7 +131,7 @@ struct PersonalOverviewView: View {
     private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption).foregroundStyle(Color.mutedInk)
-            Text(value).font(.headline).monospacedDigit().foregroundStyle(color).minimumScaleFactor(0.7).lineLimit(1)
+            Text(value).font(.headline).monospacedDigit().foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

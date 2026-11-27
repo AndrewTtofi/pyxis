@@ -39,6 +39,9 @@ struct NextMovesSection: View {
     let workspace: String
     var exclude: (NextAction) -> Bool = { _ in false }
     var shown = 3
+    /// The overview's single slot: no header, no "show more".
+    var compact = false
+    var showHeader = true
 
     @State private var data: NextActions?
     @State private var expanded = false
@@ -70,14 +73,6 @@ struct NextMovesSection: View {
         UserDefaults.standard.set(["day": Self.today(), "ids": hidden], forKey: Self.notNowKey)
     }
 
-    private func tint(_ a: NextAction) -> Color {
-        switch a.partner {
-        case "jinius": .carobDeep
-        case "boc": .verdigrisDeep
-        default: .ink
-        }
-    }
-
     private func icon(_ a: NextAction) -> String {
         switch a.kind {
         case "plan": "checklist"
@@ -101,123 +96,75 @@ struct NextMovesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: app.t("moves.title"), subtitle: app.t("moves.subtitle"))
+            if showHeader && !compact { SectionHeader(title: app.t("moves.title"), subtitle: app.t("moves.subtitle")) }
             if data == nil {
                 LoadingCard(text: app.t("moves.loading"), height: 120)
             } else if actions.isEmpty {
-                Text(app.t("moves.none"))
-                    .font(.subheadline)
-                    .foregroundStyle(Color.mutedInk)
+                Label(app.t(compact ? "overview.allDone" : "moves.none"), systemImage: "checkmark.circle.fill")
+                    .font(.body)
+                    .foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .pyxisCard()
             } else {
-                VStack(spacing: 0) {
-                    let visible = expanded ? actions : Array(actions.prefix(shown))
-                    ForEach(Array(visible.enumerated()), id: \.element.id) { i, a in
-                        if i > 0 { Divider().padding(.leading, 14) }
-                        row(a, rank: i + 1)
+                let visible = expanded ? actions : Array(actions.prefix(shown))
+                ForEach(visible) { a in card(a) }
+                if actions.count > shown && !compact {
+                    Button(expanded ? app.t("moves.less") : app.t("moves.more", String(actions.count - shown))) {
+                        withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                     }
-                    if actions.count > shown {
-                        Divider()
-                        Button(expanded ? app.t("moves.less") : app.t("moves.more", String(actions.count - shown))) {
-                            withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.verdigrisDeep)
-                        .frame(maxWidth: .infinity, minHeight: Metrics.minTap, alignment: .leading)
-                        .padding(.horizontal, 14)
-                        .accessibilityIdentifier("moves.more")
-                    }
+                    .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                    .accessibilityIdentifier("moves.more")
                 }
-                .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Color.hairline))
             }
             if let error {
-                Text(app.t("moves.failed", error)).font(.footnote).foregroundStyle(Color.shortfall)
+                StatusNote(text: app.t("moves.failed", error), error: true)
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nextMoves.\(workspace)")
         .task(id: "\(app.dataVersion)-\(app.lang.rawValue)-\(workspace)") { await load() }
-        .alert(app.t("moves.confirmTitle"), isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } })) {
-            Button(app.t("moves.yes")) { if let a = confirming { Task { await run(a) } } }
-                .accessibilityIdentifier("confirmMove")
-            Button(app.t("moves.cancel"), role: .cancel) {}
-        } message: {
-            if let a = confirming {
-                Text(confirmText(a))
-            }
+        .confirmDecision(item: $confirming, yesID: "confirmMove", message: confirmText) { a in
+            Task { await run(a) }
         }
     }
 
     @ViewBuilder
-    private func row(_ a: NextAction, rank: Int) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: icon(a))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(tint(a))
-                    .frame(width: 44, height: 44)
-                    .background(tint(a).opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text(app.t("moves.partner.\(a.partner)"))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(tint(a))
-                        if let due = a.dueDate {
-                            Text(app.t("moves.due", app.date(due))).font(.subheadline).foregroundStyle(Color.mutedInk)
-                        }
-                    }
-                    Text(a.title)
+    private func card(_ a: NextAction) -> some View {
+        let source = DecisionSource(partner: a.partner)
+        let who = app.t("moves.partner.\(a.partner)") + (a.dueDate.map { " · " + app.t("moves.due", app.date($0)) } ?? "")
+        let finished = done[a.id]
+        DecisionCard(
+            source: source,
+            sourceLabel: who,
+            title: a.title,
+            benefit: a.benefitLabel,
+            primary: finished == nil ? a.cta : nil,
+            primaryIcon: icon(a),
+            primaryID: "moveCTA.\(a.id)",
+            primaryHint: a.href == nil ? app.t("decision.hint") : app.t("a11y.opens", a.cta),
+            busy: busy == a.id,
+            disabled: busy != nil,
+            notNowID: "moveNotNow.\(a.id)",
+            emphasis: compact,
+            onPrimary: { if let href = a.href { app.navigate(href: href) } else { confirming = a } },
+            onNotNow: { notNow(a) },
+            extra: {
+                if let finished {
+                    Label(finished, systemImage: "checkmark.circle.fill")
                         .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.verdigrisDeep)
+                        .accessibilityIdentifier("moveDone.\(a.id)")
+                }
+            },
+            details: {
+                DetailsDisclosure(title: app.t("moves.why"), identifier: "moveWhy.\(a.id)") {
+                    Text(a.why)
+                        .font(.body)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !a.benefitLabel.isEmpty {
-                        Text(a.benefitLabel)
-                            .font(.body.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.verdigrisDeep)
-                    }
-                    DisclosureGroup(app.t("moves.why")) {
-                        Text(a.why)
-                            .font(.subheadline)
-                            .foregroundStyle(Color.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 4)
-                    }
-                    .font(.subheadline)
-                    .tint(Color.mutedInk)
                 }
             }
-            .accessibilityElement(children: .contain)
-            if let note = done[a.id] {
-                Label(note, systemImage: "checkmark")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.verdigrisDeep)
-                    .accessibilityIdentifier("moveDone.\(a.id)")
-            } else {
-                HStack(spacing: 10) {
-                    Button {
-                        if let href = a.href { app.navigate(href: href) } else { confirming = a }
-                    } label: {
-                        if busy == a.id { ProgressView().tint(.white) } else { Text(a.cta) }
-                    }
-                    .buttonStyle(PrimaryButtonStyle(fill: a.href == nil ? .verdigrisDeep : .ink))
-                    .disabled(busy != nil)
-                    .accessibilityIdentifier("moveCTA.\(a.id)")
-                    Button(app.t("moves.notNow")) { notNow(a) }
-                        .buttonStyle(SecondaryButtonStyle(tint: .mutedInk))
-                        .disabled(busy != nil)
-                        .accessibilityLabel(app.t("moves.notNowLabel", a.title))
-                        .accessibilityIdentifier("moveNotNow.\(a.id)")
-                }
-                .padding(.leading, 54)
-            }
-        }
-        .padding(14)
-        .accessibilityElement(children: .contain)
+        )
         .accessibilityIdentifier("move.\(a.id)")
     }
 

@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 type Direction = "all" | "in" | "out";
 
 // Fewer rows per page on a phone, where each payment wraps onto two or three lines.
-const PAGE = 10;
-const PAGE_PHONE = 5;
+const PAGE = 6;
+const PAGE_PHONE = 3;
 
 export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRow[] }) {
   const { t, lang, locale } = useI18n();
@@ -61,7 +61,7 @@ export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRo
               <label
                 key={d}
                 className={cn(
-                  "inline-flex min-h-8 cursor-pointer items-center rounded-md px-3 text-sm font-medium transition-colors",
+                  "inline-flex min-h-11 cursor-pointer items-center rounded-md px-3 text-sm font-medium transition-colors",
                   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-verdigris",
                   direction === d ? "bg-ink text-white" : "text-ink/80 hover:bg-muted",
                 )}
@@ -87,7 +87,7 @@ export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRo
             id={selectId}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="min-h-9 max-w-full rounded-lg border border-border bg-card px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-verdigris"
+            className="min-h-11 max-w-full rounded-lg border border-border bg-card px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-verdigris"
           >
             <option value="all">{t("cashflow.events.allCategories")}</option>
             {categories.map(([value, label]) => (
@@ -146,7 +146,7 @@ function EventRow({ e, label, paid }: { e: CashEvent; label: string; paid: boole
       </span>
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-medium text-ink">{label}</p>
-        <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+        <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
           <span className={cn(e.origin === "what_if" && "font-medium text-verdigris-deep")}>
             {t(`cashflow.origin.${e.origin}` as keyof Messages)}
           </span>

@@ -107,7 +107,7 @@ export function ChartCard({
               type="button"
               onClick={() => setShowTable((v) => !v)}
               aria-expanded={showTable}
-              className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
+              className="inline-flex min-h-11 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
             >
               {showTable ? t("reports.showChart") : t("reports.showTable")}
             </button>

@@ -1,8 +1,7 @@
 // Messages for the afford feature. Keys are prefixed "afford." to avoid clashes.
 export const en = {
   "afford.title": "Can I afford it?",
-  "afford.subtitle":
-    "Tell Pyxis what you want to spend and when. It checks it against your live 90-day forecast straight away. Nothing is saved unless you choose to.",
+  "afford.subtitle": "Tell Pyxis what you want to spend and when. It checks it against what's coming in the next 90 days straight away. Nothing is saved unless you choose to.",
 
   "afford.ask.label": "Ask in your own words",
   "afford.ask.placeholder": "e.g. €6,500 oven in January",
@@ -43,11 +42,11 @@ export const en = {
   "afford.verdict.tight": "Tight",
   "afford.verdict.no": "Not yet",
 
-  "afford.stat.now": "Lowest balance as things stand",
-  "afford.stat.with": "Lowest balance if you buy it",
+  "afford.stat.now": "Least cash as things stand",
+  "afford.stat.with": "Least cash if you buy it",
   "afford.stat.on": "on {date}",
   "afford.stat.floor": "Comfortable means at least",
-  "afford.stat.floorBuffer": "your safety buffer",
+  "afford.stat.floorBuffer": "your safety cushion",
   "afford.stat.floorDefault": "Pyxis's minimum",
 
   "afford.chart.title": "Your balance, before and after",
@@ -68,17 +67,17 @@ export const en = {
   "afford.alt.later": "Buy it in one go on {date}",
   "afford.alt.smaller": "Spend up to {amount} on {date}",
   "afford.alt.financing": "Line up {amount} more cash by {date}, for example a top-up to your loan",
-  "afford.alt.lowest": "Lowest point {amount}",
+  "afford.alt.lowest": "Least cash {amount}",
   "afford.alt.check": "Check this instead",
   "afford.alt.checkLabel": "Check this instead: {text}",
   "afford.alt.financingLink": "See financing options",
 
   "afford.add.button": "Add to my cash flow",
   "afford.add.adding": "Adding…",
-  "afford.add.hint": "Saves it as a what-if, so your forecast and Pyxis's agents plan around it. You can remove it any time.",
+  "afford.add.hint": "Saves it as a scenario, so everything in Pyxis plans around it. You can remove it any time.",
   "afford.add.done": "Added to your cash flow.",
   "afford.add.doneMany": "Added {n} payments to your cash flow.",
-  "afford.add.skipped": "{n} later payments fall after {date}, outside the forecast, so they weren't added.",
+  "afford.add.skipped": "{n} later payments fall after {date}, beyond the next 90 days, so they weren't added.",
   "afford.add.open": "Open cash flow",
 
   "afford.history.title": "Checked so far",
@@ -91,8 +90,7 @@ export const en = {
 
 export const el: Record<keyof typeof en, string> = {
   "afford.title": "Μπορώ να το αντέξω;",
-  "afford.subtitle":
-    "Πείτε στην Pyxis τι θέλετε να ξοδέψετε και πότε. Το ελέγχει αμέσως με τη ζωντανή πρόβλεψη 90 ημερών. Τίποτα δεν αποθηκεύεται, εκτός αν το επιλέξετε.",
+  "afford.subtitle": "Πείτε στην Pyxis τι θέλετε να ξοδέψετε και πότε. Το ελέγχει αμέσως με όσα έρχονται τις επόμενες 90 ημέρες. Τίποτα δεν αποθηκεύεται, εκτός αν το επιλέξετε.",
 
   "afford.ask.label": "Ρωτήστε με δικά σας λόγια",
   "afford.ask.placeholder": "π.χ. φούρνος 6.500 € τον Ιανουάριο",
@@ -133,11 +131,11 @@ export const el: Record<keyof typeof en, string> = {
   "afford.verdict.tight": "Σφιχτά",
   "afford.verdict.no": "Όχι ακόμα",
 
-  "afford.stat.now": "Χαμηλότερο υπόλοιπο όπως είναι τώρα",
-  "afford.stat.with": "Χαμηλότερο υπόλοιπο αν το αγοράσετε",
+  "afford.stat.now": "Λιγότερα μετρητά όπως είναι τώρα",
+  "afford.stat.with": "Λιγότερα μετρητά αν το αγοράσετε",
   "afford.stat.on": "στις {date}",
   "afford.stat.floor": "Άνετα σημαίνει τουλάχιστον",
-  "afford.stat.floorBuffer": "το αποθεματικό ασφαλείας σας",
+  "afford.stat.floorBuffer": "το μαξιλάρι ασφαλείας σας",
   "afford.stat.floorDefault": "το ελάχιστο της Pyxis",
 
   "afford.chart.title": "Το υπόλοιπό σας, πριν και μετά",
@@ -158,18 +156,17 @@ export const el: Record<keyof typeof en, string> = {
   "afford.alt.later": "Με μία πληρωμή στις {date}",
   "afford.alt.smaller": "Ξοδέψτε έως {amount} στις {date}",
   "afford.alt.financing": "Εξασφαλίστε {amount} επιπλέον έως τις {date}, π.χ. με αύξηση του δανείου σας",
-  "afford.alt.lowest": "Χαμηλότερο σημείο {amount}",
+  "afford.alt.lowest": "Λιγότερα μετρητά {amount}",
   "afford.alt.check": "Έλεγχος αυτού",
   "afford.alt.checkLabel": "Έλεγχος αυτού: {text}",
   "afford.alt.financingLink": "Δείτε επιλογές χρηματοδότησης",
 
   "afford.add.button": "Προσθήκη στις ταμειακές ροές",
   "afford.add.adding": "Γίνεται προσθήκη…",
-  "afford.add.hint":
-    "Αποθηκεύεται ως σενάριο, ώστε η πρόβλεψη και οι βοηθοί της Pyxis να το λαμβάνουν υπόψη. Μπορείτε να το αφαιρέσετε όποτε θέλετε.",
+  "afford.add.hint": "Αποθηκεύεται ως σενάριο, ώστε όλη η Pyxis να το λαμβάνει υπόψη. Μπορείτε να το αφαιρέσετε όποτε θέλετε.",
   "afford.add.done": "Προστέθηκε στις ταμειακές ροές σας.",
   "afford.add.doneMany": "Προστέθηκαν {n} δόσεις στις ταμειακές ροές σας.",
-  "afford.add.skipped": "{n} μεταγενέστερες δόσεις πέφτουν μετά τις {date}, εκτός πρόβλεψης, και δεν προστέθηκαν.",
+  "afford.add.skipped": "{n} μεταγενέστερες δόσεις πέφτουν μετά τις {date}, μετά τις επόμενες 90 ημέρες, και δεν προστέθηκαν.",
   "afford.add.open": "Άνοιγμα ταμειακών ροών",
 
   "afford.history.title": "Έλεγχοι μέχρι τώρα",

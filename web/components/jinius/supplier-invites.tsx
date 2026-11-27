@@ -74,7 +74,7 @@ function InviteCard({ s, onChanged }: { s: JiniusSupplier; onChanged: () => Prom
       {rationale && <p className="mt-1 text-sm text-ink/80">{rationale}</p>}
       {message && (
         <details className="group mt-3 rounded-xl bg-limestone p-3">
-          <summary className="flex min-h-8 cursor-pointer items-center gap-2 text-sm font-semibold text-verdigris-deep">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-verdigris-deep">
             <Mail aria-hidden className="size-4 shrink-0" />
             {t("jinius.invite.preview")}
           </summary>

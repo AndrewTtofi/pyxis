@@ -61,7 +61,7 @@ function SortHeader({ label, k, sort, onSort, align = "left" }: { label: string;
         onClick={() => onSort(k)}
         title={t("offers.sortBy", { column: label })}
         className={cn(
-          "inline-flex min-h-8 items-center gap-1 rounded px-1 -mx-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-verdigris",
+          "inline-flex min-h-11 items-center gap-1 rounded px-1 -mx-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-verdigris",
           on && "text-ink",
         )}
       >
@@ -208,7 +208,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
                 void run(c.q, c.q);
               }}
               className={cn(
-                "inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris",
+                "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris",
                 on ? "border border-ink bg-ink text-white" : "border border-border bg-card text-ink hover:bg-limestone",
               )}
             >
@@ -232,7 +232,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
             </p>
 
             {rows.length > 0 && (
-              <Paginated key={res.query} items={rows} pageSize={5}>
+              <Paginated key={res.query} items={rows} pageSize={3}>
                 {(page) => (
                   <>
                 {/* Desktop: a comparison table */}
@@ -329,7 +329,7 @@ function SpreadLink({ offer, label }: { offer: SearchResult; label: string }) {
   return (
     <Link
       href={loansHref("personal", { purpose: label, amount_cents: offer.unit_price_cents, merchant: offer.supplier, offer_id: offer.id })}
-      className="mt-1.5 inline-flex min-h-8 items-center text-sm font-semibold text-verdigris-deep underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-verdigris"
+      className="mt-1.5 inline-flex min-h-11 items-center text-sm font-semibold text-verdigris-deep underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-verdigris"
     >
       {t("loans.entry.spread")}
     </Link>

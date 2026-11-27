@@ -50,9 +50,11 @@ nonisolated struct Opportunity: Decodable, Sendable, Identifiable {
 struct OpportunitiesSection: View {
     @Environment(AppModel.self) private var app
     var shown = 3
+    var showHeader = true
 
     @State private var data: OpportunitiesResponse?
     @State private var consenting: Opportunity?
+    @State private var taking: Opportunity?
     @State private var busy: String?
     @State private var error: String?
 
@@ -62,17 +64,17 @@ struct OpportunitiesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: app.t("opps.title"), subtitle: app.t("opps.subtitle"))
+            if showHeader { SectionHeader(title: app.t("opps.title"), subtitle: app.t("opps.subtitle")) }
             if data == nil {
                 LoadingCard(text: app.t("opps.loading"), height: 120)
             } else if live.isEmpty {
-                Text(app.t("opps.none")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                Text(app.t("opps.none")).font(.body).foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, alignment: .leading).pyxisCard()
             } else {
-                ForEach(live.prefix(shown)) { o in card(o) }
+                ShowMoreList(live, step: shown, name: "opps") { o in card(o) }
             }
             if let error {
-                Text(app.t("opps.failed", error)).font(.footnote).foregroundStyle(Color.shortfall)
+                StatusNote(text: app.t("opps.failed", error), error: true)
             }
             Text(app.t("opps.mock")).font(.footnote).foregroundStyle(Color.mutedInk)
         }
@@ -87,81 +89,89 @@ struct OpportunitiesSection: View {
                 await load()
             }
         }
-        .alert(app.t("opps.consentTitle"), isPresented: Binding(get: { consenting != nil }, set: { if !$0 { consenting = nil } })) {
-            Button(app.t("opps.consentYes")) { if let o = consenting { Task { await act(o, "accept") } } }
-                .accessibilityIdentifier("confirmOpportunity")
-            Button(app.t("opps.cancel"), role: .cancel) {}
-        } message: {
-            if let o = consenting { Text(consentText(o)) }
+        .confirmDecision(item: $consenting, yesID: "confirmOpportunity", message: consentText) { o in
+            Task { await act(o, "accept") }
+        }
+        .background {
+            Color.clear.confirmDecision(item: $taking, yesID: "confirmTake",
+                                        message: { app.t.pick($0.title, $0.titleEl) }) { o in
+                Task { await act(o, "confirm") }
+            }
+        }
+    }
+
+    private func tone(_ status: String) -> StatusTone {
+        switch status {
+        case "approved", "won": .good
+        case "submitted", "in_review": .waiting
+        case "declined", "expired": .bad
+        default: .info
         }
     }
 
     @ViewBuilder
     private func card(_ o: Opportunity) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(app.t.pick(o.title, o.titleEl)).font(.headline).foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Pill(text: app.t("opps.status.\(o.status)"))
-            }
-            line("person.2.fill", app.t("opps.ask", o.buyer.name, app.money(o.valueCents), app.money(o.marginCents)))
-            if !o.capacity.ok {
-                line("exclamationmark.triangle.fill", app.t("opps.noTime"), tint: .warnText)
-            } else if o.financing.needed {
-                line("exclamationmark.triangle.fill", app.t("opps.needsLoan", app.money(o.financing.amountCents)), tint: .warnText)
-            } else {
-                line("checkmark.seal.fill", app.t("opps.fits"))
-            }
-            if let cost = o.cash.firstCostDate, let paid = o.cash.firstPaymentDate {
-                line("calendar", app.t("opps.when", app.date(cost, .long), app.date(paid, .long)))
-            }
-            if let a = o.assessment, o.status != "won" {
-                Text(app.t("opps.answer.\(a.decision)") + (a.reason.isEmpty ? "" : " " + a.reason))
-                    .font(.subheadline).foregroundStyle(Color.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                    .background(a.decision == "approved" ? Color.accentSoft : Color.limestoneDeep,
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityIdentifier("opportunityAnswer.\(o.id)")
-            }
-            actions(o)
+        let primary: String? = switch o.status {
+        case "open": app.t("opps.send")
+        case "approved": app.t("opps.take")
+        default: nil
         }
-        .pyxisCard()
-        .accessibilityElement(children: .contain)
+        DecisionCard(
+            source: .jinius,
+            title: app.t.pick(o.title, o.titleEl),
+            benefit: app.t("opps.ask", o.buyer.name, app.money(o.valueCents), app.money(o.marginCents)),
+            status: (app.t("opps.status.\(o.status)"), tone(o.status)),
+            primary: primary,
+            primaryIcon: o.status == "open" ? "paperplane.fill" : "checkmark",
+            primaryID: o.status == "open" ? "opportunitySend.\(o.id)" : "opportunityTake.\(o.id)",
+            primaryHint: app.t("decision.hint"),
+            busy: busy == o.id,
+            disabled: busy != nil,
+            notNowID: "opportunityDismiss.\(o.id)",
+            onPrimary: { if o.status == "open" { consenting = o } else { taking = o } },
+            onNotNow: o.status == "open" ? { Task { await act(o, "dismiss") } } : nil,
+            extra: {
+                if !o.capacity.ok {
+                    line("exclamationmark.triangle.fill", app.t("opps.noTime"), tint: .warnText)
+                } else if o.financing.needed {
+                    line("exclamationmark.triangle.fill", app.t("opps.needsLoan", app.money(o.financing.amountCents)), tint: .warnText)
+                } else {
+                    line("checkmark.seal.fill", app.t("opps.fits"))
+                }
+                if let a = o.assessment, o.status != "won" {
+                    Text(app.t("opps.answer.\(a.decision)") + (a.reason.isEmpty ? "" : " " + a.reason))
+                        .font(.body).foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(10)
+                        .background(a.decision == "approved" ? Color.accentSoft : Color.limestoneDeep,
+                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityIdentifier("opportunityAnswer.\(o.id)")
+                }
+                status(o)
+            },
+            details: {
+                if let cost = o.cash.firstCostDate, let paid = o.cash.firstPaymentDate {
+                    DetailsDisclosure(identifier: "opportunityDetails.\(o.id)") {
+                        line("calendar", app.t("opps.when", app.date(cost, .long), app.date(paid, .long)))
+                    }
+                }
+            }
+        )
         .accessibilityIdentifier("opportunity.\(o.id)")
     }
 
     @ViewBuilder
-    private func actions(_ o: Opportunity) -> some View {
+    private func status(_ o: Opportunity) -> some View {
         switch o.status {
-        case "open":
-            HStack(spacing: 10) {
-                Button { consenting = o } label: {
-                    if busy == o.id { ProgressView().tint(.white) } else { Label(app.t("opps.send"), systemImage: "paperplane.fill") }
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(busy != nil)
-                .accessibilityIdentifier("opportunitySend.\(o.id)")
-                Button(app.t("opps.notNow")) { Task { await act(o, "dismiss") } }
-                    .buttonStyle(SecondaryButtonStyle(tint: .mutedInk))
-                    .disabled(busy != nil)
-                    .accessibilityIdentifier("opportunityDismiss.\(o.id)")
-            }
         case "submitted", "in_review":
             Label(app.t("opps.checking"), systemImage: "clock")
-                .font(.subheadline).foregroundStyle(Color.warnText)
+                .font(.body).foregroundStyle(Color.warnText)
                 .accessibilityIdentifier("opportunityWaiting.\(o.id)")
-        case "approved":
-            Button { Task { await act(o, "confirm") } } label: {
-                if busy == o.id { ProgressView().tint(.white) } else { Label(app.t("opps.take"), systemImage: "checkmark") }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(busy != nil)
-            .accessibilityIdentifier("opportunityTake.\(o.id)")
         case "won":
             Label(app.t("opps.won", app.money(o.won?.cash.lowestWithCents ?? o.cash.lowestWithCents)), systemImage: "checkmark.circle.fill")
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
+                .font(.body.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("opportunityWon.\(o.id)")
         default:
             EmptyView()

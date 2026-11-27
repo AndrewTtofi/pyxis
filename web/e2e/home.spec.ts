@@ -23,11 +23,11 @@ test.afterAll(async ({ request }) => {
   await request.post(`${API}/demo/reset`);
 });
 
-test("Home greets Maria with her CFO briefing and every line links on", async ({ page, request }, info) => {
+test("Home greets Maria with her day and every line links on", async ({ page, request }, info) => {
   await connect(request);
   await page.goto("/");
   const h1 = page.getByRole("heading", { level: 1 });
-  await expect(h1).toHaveText(/^Good (morning|afternoon|evening), Maria\. Here's your CFO briefing\.$/, { timeout: 15_000 });
+  await expect(h1).toHaveText(/^Good (morning|afternoon|evening), Maria\. Here's your day\.$/, { timeout: 15_000 });
 
   // The status sentence comes from the forecast: the gap in euros, and how many decisions wait.
   const fc = await (await request.get(`${API}/forecast`)).json();
@@ -37,9 +37,9 @@ test("Home greets Maria with her CFO briefing and every line links on", async ({
   if (fc.summary.gap_cents > 0) await expect(status).toContainText(euros(fc.summary.gap_cents));
   if (open > 1) await expect(status).toContainText(`${open} decisions`);
 
-  // The decision queue shows at most three, with the rest counted.
+  // The decision queue shows at most two (one decision per card), with the rest counted.
   const decisions = page.getByTestId("home-decisions").getByRole("listitem");
-  await expect(decisions).toHaveCount(Math.min(3, open));
+  await expect(decisions).toHaveCount(Math.min(2, open));
   await expect(page.getByRole("heading", { level: 2, name: new RegExp(`Decisions for you\\s*${open}`) })).toBeVisible();
 
   // The numbers link to their pages.
@@ -57,12 +57,16 @@ test("Home greets Maria with her CFO briefing and every line links on", async ({
   await expect(page.getByTestId("metric-cash")).toContainText(euros(fc.summary.opening_balance_cents));
   const reports = await (await request.get(`${API}/reports`)).json();
   await expect(page.getByTestId("metric-dso")).toContainText(`${Math.round(reports.key.avg_days_to_pay)} days`);
+  await expect(page.getByTestId("metric-dso")).toContainText("Your customers pay you in");
 
   // The team: each member one line, linking to where the work lives.
   for (const [id, href] of [["collections", "/agents"], ["payments", "/agents"], ["procurement", "/offers"], ["city", "/city"]]) {
     await expect(page.getByTestId(`team-${id}`).first()).toHaveAttribute("href", href);
   }
-  await expect(page.getByRole("complementary", { name: "Who your team works with" })).toContainText("Bank of Cyprus");
+  // The partner note is a desktop footnote; phones keep Home short.
+  if (info.project.name === "desktop") {
+    await expect(page.getByRole("complementary", { name: "Who your team works with" })).toContainText("Bank of Cyprus");
+  }
 
   await page.waitForLoadState("networkidle");
   await noOverflow(page);
@@ -75,7 +79,7 @@ test("Home greets Maria with her CFO briefing and every line links on", async ({
   await expect(h1).toContainText("short on", { timeout: 15_000 });
 });
 
-test("Home fits about one screen on a laptop", async ({ page, request }, info) => {
+test("Home fits about one and a half screens on a laptop", async ({ page, request }, info) => {
   test.skip(info.project.name !== "desktop", "desktop height budget");
   await connect(request);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -83,7 +87,8 @@ test("Home fits about one screen on a laptop", async ({ page, request }, info) =
   await expect(page.getByTestId("home-status")).toBeVisible({ timeout: 15_000 });
   await page.waitForLoadState("networkidle");
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(height).toBeLessThanOrEqual(900 * 1.3);
+  // Text is larger for owners who rarely use computers (16–17px), so allow a little under one and a half screens.
+  expect(height).toBeLessThanOrEqual(900 * 1.45);
 });
 
 test("approving from Home takes the decision off the queue", async ({ page, request }) => {
@@ -92,7 +97,10 @@ test("approving from Home takes the decision off the queue", async ({ page, requ
   const first = page.getByTestId("home-decisions").getByRole("listitem").first();
   await expect(first).toBeVisible({ timeout: 15_000 });
   const before = (await (await request.get(`${API}/proposals`)).json()).filter((p: { status: string }) => p.status === "proposed").length;
-  await first.getByRole("button", { name: /^Approve: / }).click();
+  await first.getByRole("button", { name: /^Yes, do it: / }).click();
+  // The same "Do this now?" dialog as every Pyxis suggestion.
+  const dialog = page.getByRole("dialog", { name: "Do this now?" });
+  await dialog.getByRole("button", { name: "Yes, do it" }).click();
   await expect(page.getByRole("heading", { level: 2, name: new RegExp(`Decisions for you\\s*${before - 1 || ""}$`) })).toBeVisible({ timeout: 15_000 });
 });
 
@@ -120,7 +128,7 @@ test("the personal Home is the money coach's briefing", async ({ page, request }
   await expect(h1).toContainText("money coach");
   const savings = await (await request.get(`${API}/personal/savings`)).json();
   const open = savings.suggestions.filter((s: { status: string }) => s.status === "proposed").length;
-  await expect(page.getByTestId("p-home-decisions").getByRole("listitem")).toHaveCount(Math.min(3, open));
+  await expect(page.getByTestId("p-home-decisions").getByRole("listitem")).toHaveCount(Math.min(2, open));
   for (const [id, href] of [["spending", "/personal/spending"], ["save", "/personal/save"], ["invest", "/personal/invest"], ["offers", "/personal/offers"]]) {
     await expect(page.getByTestId(`team-${id}`).first()).toHaveAttribute("href", href);
   }

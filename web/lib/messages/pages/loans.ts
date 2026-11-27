@@ -22,6 +22,7 @@ export const en = {
   "loans.cash.kept": "Good choice. Nothing was sent to the bank.",
 
   "loans.step.options": "Choose how to pay it back",
+  "loans.next.options": "See how to pay it back",
   "loans.option.recommended": "Best for you",
   "loans.option.choose": "Choose",
   "loans.option.chosen": "Chosen",
@@ -34,7 +35,7 @@ export const en = {
   "loans.option.free": "Left over each month after the repayment",
   "loans.option.product": "Product",
   "loans.kind.equipment": "Equipment loan",
-  "loans.kind.working_capital": "Working-capital line",
+  "loans.kind.working_capital": "Short loan to get you through",
   "loans.kind.consumer": "Personal loan",
   "loans.kind.instalments": "Interest-free card instalments",
   "loans.kind.term": "{n} months",
@@ -174,6 +175,7 @@ export const el: Record<keyof typeof en, string> = {
   "loans.cash.kept": "Καλή επιλογή. Δεν στάλθηκε τίποτα στην τράπεζα.",
 
   "loans.step.options": "Διαλέξτε πώς θα το αποπληρώσετε",
+  "loans.next.options": "Δείτε πώς θα το αποπληρώσετε",
   "loans.option.recommended": "Το καλύτερο για εσάς",
   "loans.option.choose": "Επιλογή",
   "loans.option.chosen": "Επιλέχθηκε",
@@ -186,7 +188,7 @@ export const el: Record<keyof typeof en, string> = {
   "loans.option.free": "Σας μένουν κάθε μήνα μετά τη δόση",
   "loans.option.product": "Προϊόν",
   "loans.kind.equipment": "Δάνειο εξοπλισμού",
-  "loans.kind.working_capital": "Γραμμή κεφαλαίου κίνησης",
+  "loans.kind.working_capital": "Μικρό δάνειο για να περάσετε",
   "loans.kind.consumer": "Προσωπικό δάνειο",
   "loans.kind.instalments": "Άτοκες δόσεις με κάρτα",
   "loans.kind.term": "{n} μήνες",

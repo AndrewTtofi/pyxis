@@ -69,7 +69,7 @@ function CustomerCard({ c }: { c: LedgerCustomer }) {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls={historyId}
-            className="mt-1 inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
           >
             {open ? t("ledger.hideHistory") : t("ledger.showHistory")}
           </button>

@@ -45,7 +45,7 @@ export function PdfButton() {
         onClick={() => void download()}
         disabled={busy}
         aria-busy={busy}
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:cursor-wait disabled:opacity-70"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" />

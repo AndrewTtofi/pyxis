@@ -19,6 +19,74 @@
         }
       }
     },
+    "a11y.opens": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανοίγει: %@"
+          }
+        }
+      }
+    },
+    "a11y.status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κατάσταση: %@"
+          }
+        }
+      }
+    },
+    "a11y.status.fine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All good"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όλα καλά"
+          }
+        }
+      }
+    },
+    "a11y.status.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs attention"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Θέλει προσοχή"
+          }
+        }
+      }
+    },
     "afford.add.adding": {
       "extractionState": "manual",
       "localizations": {
@@ -93,13 +161,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saves it as a what-if, so your forecast and Pyxis's agents plan around it. You can remove it any time."
+            "value": "Saves it as a scenario, so your cash flow and Pyxis plan around it. You can remove it any time."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αποθηκεύεται ως σενάριο, ώστε η πρόβλεψη και οι βοηθοί της Pyxis να το λαμβάνουν υπόψη. Μπορείτε να το αφαιρέσετε όποτε θέλετε."
+            "value": "Αποθηκεύεται ως σενάριο, ώστε οι ταμειακές ροές και η Pyxis να το λαμβάνουν υπόψη. Μπορείτε να το αφαιρέσετε όποτε θέλετε."
           }
         }
       }
@@ -229,13 +297,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest point %1$@"
+            "value": "Least cash you’ll have: %1$@"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο σημείο %1$@"
+            "value": "Τα λιγότερα μετρητά που θα έχετε: %1$@"
           }
         }
       }
@@ -943,13 +1011,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "your safety buffer"
+            "value": "your safety cushion"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "το αποθεματικό ασφαλείας σας"
+            "value": "το μαξιλάρι ασφαλείας σας"
           }
         }
       }
@@ -2949,13 +3017,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your cash stays above your %1$@ safety buffer for the next 90 days."
+            "value": "Your cash stays above your %1$@ safety cushion for the next 90 days."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα μετρητά σας μένουν πάνω από το αποθεματικό ασφαλείας των %1$@ τις επόμενες 90 μέρες."
+            "value": "Τα μετρητά σας μένουν πάνω από το μαξιλάρι ασφαλείας των %1$@ τις επόμενες 90 μέρες."
           }
         }
       }
@@ -2966,13 +3034,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your cash drops below your %1$@ safety buffer on %2$@."
+            "value": "Your cash drops below your %1$@ safety cushion on %2$@."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα μετρητά σας πέφτουν κάτω από το αποθεματικό ασφαλείας των %1$@ στις %2$@."
+            "value": "Τα μετρητά σας πέφτουν κάτω από το μαξιλάρι ασφαλείας των %1$@ στις %2$@."
           }
         }
       }
@@ -2983,13 +3051,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your cash is already below your %1$@ safety buffer."
+            "value": "Your cash is already below your %1$@ safety cushion."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα μετρητά σας είναι ήδη κάτω από το αποθεματικό ασφαλείας των %1$@."
+            "value": "Τα μετρητά σας είναι ήδη κάτω από το μαξιλάρι ασφαλείας των %1$@."
           }
         }
       }
@@ -3000,13 +3068,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safety buffer %1$@"
+            "value": "Safety cushion %1$@"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αποθεματικό ασφαλείας %1$@"
+            "value": "Μαξιλάρι ασφαλείας %1$@"
           }
         }
       }
@@ -3017,13 +3085,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safety buffer"
+            "value": "Safety cushion"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Όριο ασφαλείας"
+            "value": "Μαξιλάρι ασφαλείας"
           }
         }
       }
@@ -3034,13 +3102,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Below your safety buffer"
+            "value": "Below your safety cushion"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Κάτω από το αποθεματικό ασφαλείας"
+            "value": "Κάτω από το μαξιλάρι ασφαλείας"
           }
         }
       }
@@ -3629,13 +3697,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest point %1$@"
+            "value": "Least cash you’ll have: %1$@"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο σημείο %1$@"
+            "value": "Τα λιγότερα μετρητά που θα έχετε: %1$@"
           }
         }
       }
@@ -4751,7 +4819,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Date from your what-if"
+            "value": "Date from your scenario"
           }
         },
         "el": {
@@ -5244,7 +5312,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your what-if"
+            "value": "Your scenario"
           }
         },
         "el": {
@@ -5465,13 +5533,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest point, %1$@"
+            "value": "Least cash you’ll have, %1$@"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο σημείο, %1$@"
+            "value": "Τα λιγότερα μετρητά που θα έχετε, %1$@"
           }
         }
       }
@@ -5550,13 +5618,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This includes your what-ifs. They don't change the lowest point."
+            "value": "This includes your scenarios. They don’t change the least cash you’ll have."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Περιλαμβάνει τα σενάριά σας. Δεν αλλάζουν το χαμηλότερο σημείο."
+            "value": "Περιλαμβάνει τα σενάριά σας. Δεν αλλάζουν τα λιγότερα μετρητά που θα έχετε."
           }
         }
       }
@@ -5567,13 +5635,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This includes your %1$@ what-ifs, which move the lowest point by %2$@."
+            "value": "This includes your %1$@ scenarios, which change the least cash you’ll have by %2$@."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Περιλαμβάνει τα %1$@ σενάριά σας, που μετακινούν το χαμηλότερο σημείο κατά %2$@."
+            "value": "Περιλαμβάνει τα %1$@ σενάριά σας, που αλλάζουν τα λιγότερα μετρητά που θα έχετε κατά %2$@."
           }
         }
       }
@@ -5584,13 +5652,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This includes your what-if, which moves the lowest point by %1$@."
+            "value": "This includes your scenario, which changes the least cash you’ll have by %1$@."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Περιλαμβάνει το σενάριό σας, που μετακινεί το χαμηλότερο σημείο κατά %1$@."
+            "value": "Περιλαμβάνει το σενάριό σας, που αλλάζει τα λιγότερα μετρητά που θα έχετε κατά %1$@."
           }
         }
       }
@@ -5856,7 +5924,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add what-if"
+            "value": "Add scenario"
           }
         },
         "el": {
@@ -5873,13 +5941,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What-if added. The forecast now includes it."
+            "value": "Scenario added. Your cash flow now includes it."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το σενάριο προστέθηκε. Η πρόβλεψη το περιλαμβάνει πλέον."
+            "value": "Το σενάριο προστέθηκε. Οι ταμειακές σας ροές το περιλαμβάνουν πλέον."
           }
         }
       }
@@ -6485,7 +6553,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove what-if: %1$@"
+            "value": "Remove scenario: %1$@"
           }
         },
         "el": {
@@ -6502,7 +6570,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What-if removed."
+            "value": "Scenario removed."
           }
         },
         "el": {
@@ -6536,7 +6604,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try a what-if"
+            "value": "Test a scenario"
           }
         },
         "el": {
@@ -7312,6 +7380,176 @@
         }
       }
     },
+    "decision.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go back"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πίσω"
+          }
+        }
+      }
+    },
+    "decision.confirm.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do this now?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να γίνει τώρα;"
+          }
+        }
+      }
+    },
+    "decision.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More details"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περισσότερα"
+          }
+        }
+      }
+    },
+    "decision.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks you to confirm first."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Θα σας ζητηθεί επιβεβαίωση πρώτα."
+          }
+        }
+      }
+    },
+    "decision.notNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι τώρα"
+          }
+        }
+      }
+    },
+    "decision.source.boc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "decision.source.jcc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JCC"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JCC"
+          }
+        }
+      }
+    },
+    "decision.source.jinius": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius"
+          }
+        }
+      }
+    },
+    "decision.source.pyxis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis suggests"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis προτείνει"
+          }
+        }
+      }
+    },
+    "decision.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, do it"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, να γίνει"
+          }
+        }
+      }
+    },
     "error.load": {
       "extractionState": "manual",
       "localizations": {
@@ -7403,13 +7641,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apply"
+            "value": "Yes, do it"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Υποβολή αίτησης"
+            "value": "Ναι, να γίνει"
           }
         }
       }
@@ -7437,13 +7675,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apply to Bank of Cyprus?"
+            "value": "Do this now?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αίτηση στην Τράπεζα Κύπρου;"
+            "value": "Να γίνει τώρα;"
           }
         }
       }
@@ -7512,6 +7750,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ μήνες με %2$@%% ετήσιο επιτόκιο, περίπου %3$@ τον μήνα"
+          }
+        }
+      }
+    },
+    "financing.termsPlain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ months, about %2$@ a month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ μήνες, περίπου %2$@ τον μήνα"
           }
         }
       }
@@ -7675,13 +7930,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest point"
+            "value": "Least cash you’ll have"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο σημείο"
+            "value": "Τα λιγότερα μετρητά που θα έχετε"
           }
         }
       }
@@ -7726,13 +7981,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest point: %1$@ on %2$@."
+            "value": "The least cash you’ll have is %1$@, on %2$@."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο σημείο: %1$@ στις %2$@."
+            "value": "Τα λιγότερα μετρητά που θα έχετε: %1$@, στις %2$@."
           }
         }
       }
@@ -8287,13 +8542,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest point"
+            "value": "Least cash you’ll have"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο σημείο"
+            "value": "Τα λιγότερα μετρητά που θα έχετε"
           }
         }
       }
@@ -9120,13 +9375,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Go back"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ακύρωση"
+            "value": "Πίσω"
           }
         }
       }
@@ -9161,6 +9416,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "κάλυψη των δόσεων"
+          }
+        }
+      }
+    },
+    "growth.card.coverDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The extra income covers the repayments %@ times over."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το επιπλέον εισόδημα καλύπτει τις δόσεις %@ φορές."
           }
         }
       }
@@ -9579,13 +9851,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next 90 days"
+            "value": "The next 3 months"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επόμενες 90 μέρες"
+            "value": "Οι επόμενοι 3 μήνες"
           }
         }
       }
@@ -9960,6 +10232,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Επόμενο βήμα: %@"
+          }
+        }
+      }
+    },
+    "guided.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more steps after this"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ακόμη βήματα μετά από αυτό"
           }
         }
       }
@@ -12180,7 +12469,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Now"
+            "value": "Act now"
           }
         },
         "el": {
@@ -12605,13 +12894,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Request quotes via Jinius Tenders"
+            "value": "Ask for prices on Jinius"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Προσφορές μέσω Jinius Tenders"
+            "value": "Ζητήστε τιμές στο Jinius"
           }
         }
       }
@@ -13404,13 +13693,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yes, accept"
+            "value": "Yes, do it"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ναι, αποδοχή"
+            "value": "Ναι, να γίνει"
           }
         }
       }
@@ -13683,6 +13972,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Η Τράπεζα Κύπρου είπε ναι"
+          }
+        }
+      }
+    },
+    "loans.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πίσω"
           }
         }
       }
@@ -14135,13 +14441,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A is the best, E means Pyxis won't send it."
+            "value": "How safe this loan is for you: A is safest. With E, Pyxis won’t send it."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το A είναι το καλύτερο· με E η Pyxis δεν στέλνει την αίτηση."
+            "value": "Πόσο ασφαλές είναι το δάνειο για εσάς: το Α είναι το πιο ασφαλές. Με Ε η Pyxis δεν στέλνει την αίτηση."
           }
         }
       }
@@ -14299,19 +14605,36 @@
         }
       }
     },
+    "loans.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επόμενο"
+          }
+        }
+      }
+    },
     "loans.option.apr": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interest rate (APR, indicative)"
+            "value": "Interest rate a year (indicative)"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επιτόκιο (ΣΕΠΕ, ενδεικτικά)"
+            "value": "Επιτόκιο τον χρόνο (ενδεικτικό)"
           }
         }
       }
@@ -14356,13 +14679,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Details"
+            "value": "More details"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Λεπτομέρειες"
+            "value": "Περισσότερα"
           }
         }
       }
@@ -14424,13 +14747,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest bank balance with the repayments"
+            "value": "Least cash you’ll have with the repayments"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χαμηλότερο υπόλοιπο με τις δόσεις"
+            "value": "Τα λιγότερα μετρητά που θα έχετε με τις δόσεις"
           }
         }
       }
@@ -14588,6 +14911,40 @@
         }
       }
     },
+    "loans.step.consent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the bank will see"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι θα δει η τράπεζα"
+          }
+        }
+      }
+    },
+    "loans.step.decision": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank’s answer"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η απάντηση της τράπεζας"
+          }
+        }
+      }
+    },
     "loans.step.options": {
       "extractionState": "manual",
       "localizations": {
@@ -14605,6 +14962,23 @@
         }
       }
     },
+    "loans.step.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the one that suits you. Pyxis marks the one it suggests."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διαλέξτε αυτό που σας ταιριάζει. Η Pyxis σημειώνει αυτό που προτείνει."
+          }
+        }
+      }
+    },
     "loans.step.risk": {
       "extractionState": "manual",
       "localizations": {
@@ -14618,6 +14992,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Αντέχετε τις δόσεις;"
+          }
+        }
+      }
+    },
+    "loans.stepOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$@ of %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βήμα %1$@ από %2$@"
           }
         }
       }
@@ -15132,6 +15523,91 @@
         }
       }
     },
+    "more.decide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποφασίστε"
+          }
+        }
+      }
+    },
+    "more.numbers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key numbers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βασικά νούμερα"
+          }
+        }
+      }
+    },
+    "more.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything else Pyxis can do for your business."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όλα τα άλλα που μπορεί να κάνει η Pyxis για την επιχείρησή σας."
+          }
+        }
+      }
+    },
+    "more.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περισσότερα"
+          }
+        }
+      }
+    },
+    "more.tools": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tools"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εργαλεία"
+          }
+        }
+      }
+    },
     "moves.amount": {
       "extractionState": "manual",
       "localizations": {
@@ -15495,13 +15971,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents"
+            "value": "Pyxis helpers"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Βοηθοί"
+            "value": "Βοηθοί της Pyxis"
           }
         }
       }
@@ -15982,6 +16458,23 @@
         }
       }
     },
+    "nav.suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis suggests"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis προτείνει"
+          }
+        }
+      }
+    },
     "nav.workspace": {
       "extractionState": "manual",
       "localizations": {
@@ -16277,13 +16770,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Go back"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ακύρωση"
+            "value": "Πίσω"
           }
         }
       }
@@ -16328,13 +16821,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send this to Jinius?"
+            "value": "Do this now?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αποστολή στο Jinius;"
+            "value": "Να γίνει τώρα;"
           }
         }
       }
@@ -16345,13 +16838,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yes, send it"
+            "value": "Yes, do it"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ναι, αποστολή"
+            "value": "Ναι, να γίνει"
           }
         }
       }
@@ -16736,13 +17229,132 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taken: it's in your forecast (lowest point now %@)."
+            "value": "Taken: it’s in your cash flow (least cash you’ll have is now %@)."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αποδεκτή: είναι στην πρόβλεψή σας (χαμηλότερο σημείο τώρα %@)."
+            "value": "Το πήρατε: είναι στις ταμειακές σας ροές (τα λιγότερα μετρητά που θα έχετε είναι τώρα %@)."
+          }
+        }
+      }
+    },
+    "overview.allDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing needs you right now. Pyxis keeps watching."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τίποτα δεν χρειάζεται την προσοχή σας τώρα. Η Pyxis συνεχίζει να προσέχει."
+          }
+        }
+      }
+    },
+    "overview.fine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your cash is fine until %@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα μετρητά σας φτάνουν μέχρι τις %@."
+          }
+        }
+      }
+    },
+    "overview.fineSub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The least cash you’ll have is %1$@, on %2$@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα λιγότερα μετρητά που θα έχετε: %1$@, στις %2$@."
+          }
+        }
+      }
+    },
+    "overview.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περισσότερα"
+          }
+        }
+      }
+    },
+    "overview.more.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis suggestions, Jinius orders, reports and every other tool"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προτάσεις της Pyxis, παραγγελίες Jinius, αναφορές και όλα τα άλλα εργαλεία"
+          }
+        }
+      }
+    },
+    "overview.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next step"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το επόμενο βήμα σας"
+          }
+        }
+      }
+    },
+    "overview.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why is this happening?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γιατί συμβαίνει αυτό;"
           }
         }
       }
@@ -18555,13 +19167,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approve"
+            "value": "Yes, do it"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Έγκριση"
+            "value": "Ναι, να γίνει"
           }
         }
       }
@@ -18572,13 +19184,98 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approve all (%1$@)"
+            "value": "Yes, do them all (%1$@)"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Έγκριση όλων (%1$@)"
+            "value": "Ναι, να γίνουν όλα (%1$@)"
+          }
+        }
+      }
+    },
+    "plan.card.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, do them all"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, να γίνουν όλα"
+          }
+        }
+      }
+    },
+    "plan.card.benefit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Together they leave you %@ more when money is tightest."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μαζί σας αφήνουν %@ περισσότερα όταν τα χρήματα είναι λιγότερα."
+          }
+        }
+      }
+    },
+    "plan.card.see": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See each step"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείτε κάθε βήμα"
+          }
+        }
+      }
+    },
+    "plan.card.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps to protect your cash"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ βήματα για να προστατέψετε τα μετρητά σας"
+          }
+        }
+      }
+    },
+    "plan.card.titleOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One step to protect your cash"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ένα βήμα για να προστατέψετε τα μετρητά σας"
           }
         }
       }
@@ -18640,13 +19337,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approve and run?"
+            "value": "Do this now?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Έγκριση και εκτέλεση;"
+            "value": "Να γίνει τώρα;"
           }
         }
       }
@@ -18657,13 +19354,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dismiss"
+            "value": "Not now"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Απόρριψη"
+            "value": "Όχι τώρα"
           }
         }
       }
@@ -18725,13 +19422,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "+%1$@ on your lowest point"
+            "value": "Leaves you %1$@ more when money is tightest"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "+%1$@ στο χαμηλότερο σημείο"
+            "value": "Σας αφήνει %1$@ περισσότερα όταν τα χρήματα είναι λιγότερα"
           }
         }
       }
@@ -18946,13 +19643,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your agents found these moves. Nothing happens until you approve it."
+            "value": "Steps Pyxis found for you. Nothing happens until you say yes."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Οι ψηφιακοί σας βοηθοί βρήκαν αυτές τις κινήσεις. Τίποτα δεν γίνεται χωρίς την έγκρισή σας."
+            "value": "Βήματα που βρήκε η Pyxis για εσάς. Τίποτα δεν γίνεται χωρίς το «ναι» σας."
           }
         }
       }
@@ -18980,13 +19677,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pyxis's plan"
+            "value": "Pyxis suggests"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το πλάνο της Pyxis"
+            "value": "Η Pyxis προτείνει"
           }
         }
       }
@@ -19031,13 +19728,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cash safety buffer"
+            "value": "Cash safety cushion"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αποθεματικό ασφαλείας"
+            "value": "Μαξιλάρι ασφαλείας"
           }
         }
       }
@@ -20109,6 +20806,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Η Pyxis προτείνει"
+          }
+        }
+      }
+    },
+    "tile.cashflow.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money in and out, week by week"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι μπαίνει και τι βγαίνει, κάθε εβδομάδα"
+          }
+        }
+      }
+    },
+    "tile.inventory.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock and equipment"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απόθεμα και εξοπλισμός"
+          }
+        }
+      }
+    },
+    "tile.ledger.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who owes you, and what you owe"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ποιος σας χρωστά και τι χρωστάτε"
+          }
+        }
+      }
+    },
+    "tile.loans": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loans & growth"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δάνεια & ανάπτυξη"
+          }
+        }
+      }
+    },
+    "tile.loans.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash or loan? Can I hire?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετρητά ή δάνειο; Μπορώ να προσλάβω;"
           }
         }
       }

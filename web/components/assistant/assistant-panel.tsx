@@ -107,7 +107,7 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
     return (
       <Link
         href={action.href}
-        className="inline-flex min-h-9 items-center rounded-xl border border-border bg-card px-3 text-sm font-semibold text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+        className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 text-sm font-semibold text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
       >
         {action.label}
       </Link>
@@ -133,7 +133,7 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
 
   if (state === "done") {
     return (
-      <span role="status" className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-verdigris-deep">
+      <span role="status" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-verdigris-deep">
         <Check aria-hidden className="size-4" />
         {action.done_label ?? t("assistant.done")}
       </span>
@@ -150,10 +150,10 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
           </p>
         )}
         <div className="mt-2 flex gap-2">
-          <button type="button" onClick={() => void run()} className="inline-flex min-h-9 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris">
+          <button type="button" onClick={() => void run()} className="inline-flex min-h-11 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris">
             {t("assistant.approve")}
           </button>
-          <button type="button" onClick={() => setState("idle")} className="inline-flex min-h-9 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris">
+          <button type="button" onClick={() => setState("idle")} className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris">
             {t("assistant.cancel")}
           </button>
         </div>
@@ -166,7 +166,7 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
         type="button"
         disabled={state === "busy"}
         onClick={() => (action.confirm ? setState("confirm") : void run())}
-        className="inline-flex min-h-9 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50"
+        className="inline-flex min-h-11 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50"
       >
         {action.label}
       </button>
@@ -371,7 +371,7 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
           {firstShown > 0 && (
             <button
               type="button"
-              className="mx-auto mb-4 flex min-h-9 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-ink hover:bg-limestone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+              className="mx-auto mb-4 flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-ink hover:bg-limestone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
               onClick={() => {
                 const revealed = Math.min(RECENT_TURNS, firstShown);
                 setExtraTurns((n) => n + RECENT_TURNS);
@@ -410,7 +410,7 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
                       ))}
                     </div>
                   )}
-                  <p className="text-[0.6875rem] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {t(turn.reply.engine === "claude" ? "assistant.engine.claude" : "assistant.engine.rules")}
                   </p>
                 </li>
@@ -442,7 +442,7 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
                 key={s}
                 type="button"
                 onClick={() => void send(s)}
-                className="min-h-9 shrink-0 rounded-full border border-border bg-card px-3 text-sm whitespace-nowrap text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+                className="min-h-11 shrink-0 rounded-full border border-border bg-card px-3 text-sm whitespace-nowrap text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
               >
                 {s}
               </button>
@@ -489,7 +489,7 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
                   void send(input);
                 }
               }}
-              className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-ink outline-none placeholder:text-muted-foreground"
+              className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-ink outline-none placeholder:text-muted-foreground"
             />
             <button
               type="submit"

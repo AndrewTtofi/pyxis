@@ -159,7 +159,7 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-xs text-muted-foreground sm:text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-sm text-muted-foreground">
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5" data-testid="growth-path-legend">
           {[...keys].reverse().map((k) => (
             <li key={k} className={cn("flex items-center gap-2", k === "growth" && "font-semibold text-ink")}>
@@ -175,7 +175,7 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
         <button
           type="button"
           onClick={() => setTable((v) => !v)}
-          className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
           aria-expanded={table}
         >
           {table ? t("growth.path.hideTable") : t("growth.path.showTable")}
@@ -213,7 +213,7 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
           </table>
         </div>
       )}
-      <p className="px-2 pt-2 text-xs text-muted-foreground">
+      <p className="px-2 pt-2 text-sm text-muted-foreground">
         {t("growth.path.note", { date: formatDate(data.horizon_end, locale, "long") })}
       </p>
     </div>

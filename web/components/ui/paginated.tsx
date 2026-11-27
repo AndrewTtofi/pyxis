@@ -40,7 +40,7 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const item =
-    "inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <nav aria-label={t("list.pagination")} className={cn("mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2", className)}>
       <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
@@ -9,6 +9,7 @@ import { GrowChart } from "@/components/financing/grow-chart";
 import { JiniusShopButton } from "@/components/jinius/shop-draft";
 import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
+import { MoreDetails } from "@/components/ui/decision";
 import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import { formatRate } from "@/lib/financing-api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -32,9 +33,9 @@ import { cn } from "@/lib/utils";
 import { FundingNudge } from "@/components/funding/funding-nudge";
 
 const btnPrimary =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
 const btnSecondary =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
 const card = "min-w-0 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5";
 
 /** Debounce a value so dragging the slider doesn't fire a request per pixel. */
@@ -82,7 +83,7 @@ export function Grow({ compact = false }: { compact?: boolean }) {
     if (compact) window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
   };
   return (
-    <Section title={t("financing.grow.title")} subtitle={compact ? undefined : t("financing.grow.subtitle")}>
+    <Section title={t("financing.grow.title")}>
       {!compact && <div id="grow" className="scroll-mt-40" />}
       {plan.error && !data && <LoadError error={plan.error} onRetry={plan.refresh} />}
       {!data && !plan.error && (
@@ -96,20 +97,26 @@ export function Grow({ compact = false }: { compact?: boolean }) {
         <div className={cn("flex min-w-0 flex-col gap-6 transition-opacity", plan.loading && "opacity-80")} aria-busy={plan.loading}>
           <Headline plan={data} compact={compact} />
           <Levers plan={data} inputs={inputs} onChange={setInputs} compact={compact} />
-          {!compact && (
-            <div className={card}>
-              <h3 className="text-base font-semibold text-ink">{t("financing.grow.chartTitle")}</h3>
-              <p className="mb-3 mt-0.5 text-sm text-muted-foreground">{t("financing.grow.chartSubtitle")}</p>
-              <GrowChart plan={data} />
-            </div>
-          )}
-          {!compact && <WinWinPanel plan={data} />}
           <LoanTerms plan={data} compact={compact} />
           <Apply inputs={inputs} application={application.data ?? null} onSent={onSent} />
+          {!compact && (
+            <MoreDetails summary={t("financing.grow.chartMore")}>
+              <div className={card}>
+                <h3 className="text-base font-semibold text-ink">{t("financing.grow.chartTitle")}</h3>
+                <p className="mb-3 mt-0.5 text-sm text-muted-foreground">{t("financing.grow.chartSubtitle")}</p>
+                <GrowChart plan={data} />
+              </div>
+            </MoreDetails>
+          )}
+          {!compact && (
+            <MoreDetails summary={t("financing.grow.winwinMore")}>
+              <WinWinPanel plan={data} />
+            </MoreDetails>
+          )}
           {compact && (
             <Link
               href="/financing#grow"
-              className="inline-flex min-h-8 items-center self-start rounded font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
+              className="inline-flex min-h-11 items-center self-start rounded font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
             >
               {t("growth.card.fullPlan")} →
             </Link>
@@ -129,10 +136,6 @@ function Headline({ plan, compact = false }: { plan: GrowthPlan; compact?: boole
     { label: t("financing.grow.kpi.gain"), value: money(s.gain_year_cents) },
     { label: t("financing.grow.kpi.repay"), value: s.repayments_year_cents ? money(-s.repayments_year_cents) : t("financing.grow.kpi.noLoan") },
     { label: t("financing.grow.kpi.net"), value: formatMoney(s.net_year_cents, locale, { sign: true }), tone: s.net_year_cents >= 0 ? "good" : "bad" },
-    {
-      label: t("financing.grow.kpi.coverage"),
-      value: s.coverage != null ? t("financing.grow.kpi.coverageValue", { x: s.coverage.toLocaleString(locale, { maximumFractionDigits: 1 }) }) : "–",
-    },
     { label: t("financing.grow.kpi.payback"), value: s.payback_months != null ? t("financing.grow.kpi.months", { count: s.payback_months }) : "–" },
   ];
   const b = plan.baseline;
@@ -141,7 +144,11 @@ function Headline({ plan, compact = false }: { plan: GrowthPlan; compact?: boole
       <p className={cn("font-semibold leading-snug break-words sm:text-2xl", compact ? "text-lg" : "text-xl")} data-testid="growth-headline">
         {lang === "el" ? plan.headline_el : plan.headline}
       </p>
-      <dl className={cn("grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-5", compact ? "mt-3 gap-y-2" : "mt-5 gap-y-4")}>
+      <details className="mt-4 text-sm text-white/90">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded font-semibold text-white underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-sea">
+          {t("financing.grow.how")}
+        </summary>
+        <dl className={cn("grid grid-cols-2 gap-x-4 sm:grid-cols-4", "mt-3 gap-y-3")}>
         {kpis.map((k) => (
           <div key={k.label} className="min-w-0">
             <dt className="text-sm break-words text-white/80">{k.label}</dt>
@@ -149,11 +156,7 @@ function Headline({ plan, compact = false }: { plan: GrowthPlan; compact?: boole
           </div>
         ))}
       </dl>
-      <details className="mt-4 text-sm text-white/90">
-        <summary className="inline-flex min-h-8 cursor-pointer items-center rounded font-semibold text-white underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-sea">
-          {t("financing.grow.how")}
-        </summary>
-        <p className="mt-2 max-w-3xl">
+        <p className="mt-3 max-w-3xl">
           {t("financing.grow.howText", {
             net: money(b.avg_net_month_cents),
             sales: money(b.avg_sales_month_cents),
@@ -161,6 +164,11 @@ function Headline({ plan, compact = false }: { plan: GrowthPlan; compact?: boole
             margin: Math.round(b.margin_pct),
           })}
         </p>
+        {s.coverage != null && (
+          <p className="mt-2 max-w-3xl">
+            {t("financing.grow.coverageText", { x: s.coverage.toLocaleString(locale, { maximumFractionDigits: 1 }) })}
+          </p>
+        )}
       </details>
     </div>
   );
@@ -188,7 +196,11 @@ function Levers({
         ))}
       </ul>
       {/* The optional second counter and the shop draft live on the full plan (/financing#grow). */}
-      {!compact && <CounterCard plan={plan} inputs={inputs} onChange={onChange} />}
+      {!compact && (
+        <MoreDetails summary={t("financing.grow.counter.more")} className="mt-4">
+          <CounterCard plan={plan} inputs={inputs} onChange={onChange} />
+        </MoreDetails>
+      )}
     </div>
   );
 }
@@ -206,7 +218,7 @@ function CounterCard({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: Gro
   // Follow the owner's pick at once (the plan refetches after a short debounce).
   const selected = locations.find((l) => l.id === inputs.counterLocation) ?? locations.find((l) => l.selected) ?? locations[0];
   return (
-    <div className={cn(card, "mt-4", on && "ring-verdigris/40")} data-testid="lever-counter">
+    <div className={cn(card, on && "ring-verdigris/40")} data-testid="lever-counter">
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="min-w-0 text-base font-semibold break-words text-ink">{el ? lever.title_el : lever.title}</h4>
         <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-verdigris-deep">
@@ -216,7 +228,7 @@ function CounterCard({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: Gro
         <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("financing.grow.counter.optional")}</span>
       </div>
       <p className="mt-1 self-start rounded-md bg-carob-soft px-2 py-1 text-xs font-medium break-words text-carob-deep">{el ? lever.product_el : lever.product}</p>
-      <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+      <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
         <input type="checkbox" className="size-5 accent-[#1b6a60]" checked={on} onChange={(e) => onChange({ ...inputs, counter: e.target.checked })} />
         {t("financing.grow.include")}
       </label>
@@ -302,8 +314,7 @@ function LeverCard({
       <div className="flex items-start justify-between gap-3">
         <h4 className="min-w-0 text-base font-semibold break-words text-ink">{el ? lever.title_el : lever.title}</h4>
       </div>
-      <p className="mt-1 self-start rounded-md bg-carob-soft px-2 py-1 text-xs font-medium break-words text-carob-deep">{el ? lever.product_el : lever.product}</p>
-      <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2 self-start text-sm font-medium text-ink">
+      <label className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 self-start text-sm font-medium text-ink">
         <input
           type="checkbox"
           className="size-5 accent-[#1b6a60]"
@@ -312,20 +323,9 @@ function LeverCard({
         />
         {t("financing.grow.include")}
       </label>
-      {compact ? (
-        <details className="group mt-2">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-verdigris [&::-webkit-details-marker]:hidden">
-            <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-open:rotate-180" />
-            {t("financing.grow.details")}
-          </summary>
-          <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
-        </details>
-      ) : (
-        <MobileDisclosure summary={t("financing.grow.details")} className="mt-2">
-          <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
-        </MobileDisclosure>
-      )}
-
+      <MoreDetails summary={t("financing.grow.details")} className="mt-1">
+      <p className="self-start rounded-md bg-carob-soft px-2 py-1 text-sm font-medium break-words text-carob-deep">{el ? lever.product_el : lever.product}</p>
+      <p className="mt-2 text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
       {lever.id === "oven" && <FundingNudge context="growth" compact className="mt-2" />}
       {lever.id === "oven" && (
         <div className="mt-3">
@@ -349,7 +349,7 @@ function LeverCard({
             className="mt-1 w-full accent-[#1b6a60]"
             aria-describedby={`${uid}-uplift-hint`}
           />
-          <p id={`${uid}-uplift-hint`} className={cn("mt-1 text-xs text-muted-foreground", compact && "sr-only sm:not-sr-only sm:block")}>
+          <p id={`${uid}-uplift-hint`} className="mt-1 text-xs text-muted-foreground">
             {t("financing.grow.upliftHint", { share: Math.round(peakShare) })}
           </p>
         </div>
@@ -374,18 +374,19 @@ function LeverCard({
               const n = Number(e.target.value);
               if (Number.isFinite(n) && n >= 0 && n <= 10000) onChange({ ...inputs, marketplaceMonthCents: Math.round(n) * 100 });
             }}
-            className="mt-1 min-h-10 w-full max-w-40 rounded-xl border border-input bg-card px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris"
+            className="mt-1 min-h-11 w-full max-w-40 rounded-xl border border-input bg-card px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris"
             aria-describedby={`${uid}-mkt-hint`}
           />
-          <p id={`${uid}-mkt-hint`} className={cn("mt-1 text-xs text-muted-foreground", compact && "sr-only sm:not-sr-only sm:block")}>
+          <p id={`${uid}-mkt-hint`} className="mt-1 text-xs text-muted-foreground">
             {t("financing.grow.marketplaceHint")}
           </p>
-          {!compact && <JiniusShopButton className="mt-3" />}
         </div>
       )}
+      </MoreDetails>
+      {lever.id === "marketplace" && !compact && <JiniusShopButton className="mt-3" />}
 
       {lever.id === "suppliers" && (
-        <Link href="/offers" className="mt-3 inline-flex min-h-8 items-center gap-1 self-start rounded text-sm font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris">
+        <Link href="/offers" className="mt-3 inline-flex min-h-11 items-center gap-1 self-start rounded text-sm font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris">
           {t("financing.grow.seeOffers")}
         </Link>
       )}
@@ -437,7 +438,7 @@ function WinWinPanel({ plan }: { plan: GrowthPlan }) {
   );
 }
 
-function LoanTerms({ plan, compact = false }: { plan: GrowthPlan; compact?: boolean }) {
+function LoanTerms({ plan }: { plan: GrowthPlan; compact?: boolean }) {
   const { t, lang, locale } = useI18n();
   const l = plan.loan;
   const money = (c: number) => formatMoney(c, locale);
@@ -451,22 +452,20 @@ function LoanTerms({ plan, compact = false }: { plan: GrowthPlan; compact?: bool
   }
   const rows: [string, string][] = [
     [t("financing.grow.loan.amount"), money(l.amount_cents)],
-    [t("financing.grow.loan.rate"), t("financing.aprValue", { apr: formatRate(l.apr, locale) })],
     [t("financing.grow.loan.term"), t("financing.months", { count: l.term_months })],
     [t("financing.grow.loan.monthly"), money(l.monthly_cents)],
-    // The compact view (the Grow tab on /cashflow) keeps the four terms that decide; the full plan has all six.
-    ...(compact
-      ? []
-      : ([
-          [t("financing.grow.loan.interest"), money(l.total_interest_cents)],
-          [t("financing.grow.loan.first"), l.first_repayment_date ? formatDate(l.first_repayment_date, locale, "long") : "–"],
-        ] as [string, string][])),
+  ];
+  // Interest rate, total interest and the first repayment sit behind "Details".
+  const more: [string, string][] = [
+    [t("financing.grow.loan.rate"), t("financing.aprValue", { apr: formatRate(l.apr, locale) })],
+    [t("financing.grow.loan.interest"), money(l.total_interest_cents)],
+    [t("financing.grow.loan.first"), l.first_repayment_date ? formatDate(l.first_repayment_date, locale, "long") : "–"],
   ];
   return (
     <div className={card}>
       <h3 className="text-base font-semibold text-ink">{t("financing.grow.loan")}</h3>
       <p className="mt-0.5 text-sm text-muted-foreground">{lang === "el" ? l.product_el : l.product}</p>
-      <dl className={cn("mt-3 grid grid-cols-2 gap-x-4 gap-y-3", compact ? "sm:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-6")}>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {rows.map(([k, v]) => (
           <div key={k} className="min-w-0">
             <dt className="text-sm break-words text-muted-foreground">{k}</dt>
@@ -474,6 +473,16 @@ function LoanTerms({ plan, compact = false }: { plan: GrowthPlan; compact?: bool
           </div>
         ))}
       </dl>
+      <MoreDetails summary={t("ui.details")} className="mt-2">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+          {more.map(([k, v]) => (
+            <div key={k} className="min-w-0">
+              <dt className="text-sm break-words text-muted-foreground">{k}</dt>
+              <dd className="text-base font-semibold tabular-nums text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </MoreDetails>
       {plan.levers.some((lv) => lv.id === "oven" && lv.included) && (
         <Link href={loansHref("business", { purpose: t("loans.entry.oven"), amount_cents: l.amount_cents })} className={cn(btnSecondary, "mt-4")}>
           {t("loans.entry.preapprove")}
@@ -543,6 +552,12 @@ function Apply({ inputs, application, onSent }: { inputs: GrowthInputs; applicat
 }
 
 function Disclaimer({ plan, compact = false }: { plan: GrowthPlan; compact?: boolean }) {
-  const { lang } = useI18n();
-  return <p className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>{lang === "el" ? plan.disclaimer_el : plan.disclaimer}</p>;
+  const { t, lang } = useI18n();
+  const text = lang === "el" ? plan.disclaimer_el : plan.disclaimer;
+  if (compact) return <p className="text-xs text-muted-foreground">{text}</p>;
+  return (
+    <MoreDetails summary={t("financing.grow.disclaimerTitle")}>
+      <p className="text-sm text-muted-foreground">{text}</p>
+    </MoreDetails>
+  );
 }

@@ -54,7 +54,7 @@ test("owner sees an opportunity, consents, Jinius assesses in its portal, owner 
   const consent = card.getByTestId("opportunity-consent");
   for (const s of opp.shared) await expect(consent.getByText(s.label)).toBeVisible();
   await shot(page, "opps-consent", info.project.name);
-  await consent.getByRole("button", { name: "Yes, send it" }).click();
+  await card.getByRole("dialog").getByRole("button", { name: "Yes, do it" }).click();
   await expect(card).toHaveAttribute("data-status", /submitted|in_review/);
   expect(await lowest(request)).toBe(before);
 
@@ -78,6 +78,7 @@ test("owner sees an opportunity, consents, Jinius assesses in its portal, owner 
   await expect(card).toHaveAttribute("data-status", "approved", { timeout: 15_000 });
   await expect(card.getByText("Repeat buyer, good record")).toBeVisible();
   await card.getByRole("button", { name: "Take the order" }).click();
+  await card.getByRole("dialog").getByRole("button", { name: "Yes, do it" }).click();
   await expect(card).toHaveAttribute("data-status", "won");
   const won = await (await request.get(`${API}/opportunities/opp-hotel-credit`)).json();
   const after = await lowest(request);
@@ -141,7 +142,7 @@ for (const lang of ["en", "el"] as const) {
     await page.addInitScript((l) => localStorage.setItem("pyxis.lang", l), lang);
     await page.goto("/jinius");
     await expect(page.getByTestId("opportunity-opp-xmas-catering")).toBeVisible({ timeout: 20_000 });
-    await page.getByTestId("opportunity-opp-xmas-catering").locator("summary").click();
+    await page.getByTestId("opportunity-opp-xmas-catering").locator("summary").first().click();
     await axe(page);
     await noOverflow(page);
 

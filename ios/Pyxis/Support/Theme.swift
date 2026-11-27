@@ -12,11 +12,25 @@ extension Color {
         )
     }
 
+    /// A colour that switches to a darker shade when the user turns on Increase Contrast.
+    init(hex: UInt32, highContrast: UInt32) {
+        func ui(_ h: UInt32) -> UIColor {
+            UIColor(red: CGFloat((h >> 16) & 0xFF) / 255, green: CGFloat((h >> 8) & 0xFF) / 255,
+                    blue: CGFloat(h & 0xFF) / 255, alpha: 1)
+        }
+        self.init(uiColor: Self.contrastAware(ui(hex), ui(highContrast)))
+    }
+
+    /// SwiftUI resolves colours on its render thread, so the provider must not be main-actor isolated.
+    nonisolated private static func contrastAware(_ normal: UIColor, _ high: UIColor) -> UIColor {
+        UIColor { @Sendable traits in traits.accessibilityContrast == .high ? high : normal }
+    }
+
     static let ink = Color(hex: 0x0B2A30)
     static let inkRaised = Color(hex: 0x163C43)
     static let limestone = Color(hex: 0xF2F4F3)
     static let limestoneDeep = Color(hex: 0xE4EAE8)
-    static let verdigris = Color(hex: 0x2B8A7E)
+    static let verdigris = Color(hex: 0x2B8A7E, highContrast: 0x1B6A60)
     static let verdigrisDeep = Color(hex: 0x1B6A60)
     static let sea = Color(hex: 0x86D8C7)
     static let copper = Color(hex: 0xA95A26)
@@ -27,8 +41,10 @@ extension Color {
     static let carob = Color(hex: 0xC98A1B)
     static let carobSoft = Color(hex: 0xFBF1DE)
     static let carobDeep = Color(hex: 0x7A520C)
-    static let mutedInk = Color(hex: 0x4B6166)
-    static let hairline = Color(hex: 0xD5DEDC)
+    /// Secondary text; darker under Increase Contrast.
+    static let mutedInk = Color(hex: 0x4B6166, highContrast: 0x2E4044)
+    /// Card borders; much darker under Increase Contrast so cards keep their edges.
+    static let hairline = Color(hex: 0xD5DEDC, highContrast: 0x7D8E8B)
     static let accentSoft = Color(hex: 0xE3F0EC)
     static let warnText = Color(hex: 0x8A5A00)
     static let baselineGrey = Color(hex: 0x7D93A8)
@@ -217,7 +233,7 @@ struct SectionHeader: View {
     }
 }
 
-/// A small pill label.
+/// A small pill label (for a status, prefer `StatusPill`: icon + colour + word).
 struct Pill: View {
     let text: String
     var fill: Color = .accentSoft
@@ -225,7 +241,7 @@ struct Pill: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(foreground)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)

@@ -206,7 +206,7 @@ export function MonthlyChart({ months }: { months: ReportMonth[] }) {
           <button
             type="button"
             onClick={() => downloadCsv(months)}
-            className="inline-flex min-h-8 items-center rounded-md border border-border px-3 text-sm font-medium text-ink hover:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm font-medium text-ink hover:bg-muted"
           >
             {t("reports.monthly.csv")}
           </button>

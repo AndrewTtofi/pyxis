@@ -39,7 +39,14 @@ final class LoansUITests: XCTestCase {
         preapprove.tap()
 
         XCTAssertTrue(app.staticTexts["loanCashHeadline"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.descendants(matching: .any)["loanStep1"].exists)
         shot("51-loans-quote")
+        // One step per screen: cash first → choose → grade → what is shared → the bank's answer.
+        nextStep()
+        XCTAssertTrue(app.descendants(matching: .any)["loanStep2"].waitForExistence(timeout: 5))
+        shot("51b-loans-choose")
+        tapScrolled(app.buttons["loanNext"])
+        XCTAssertTrue(app.descendants(matching: .any)["loanStep3"].waitForExistence(timeout: 5))
         let send = app.buttons["loanSend"]
         scrollTo(send)
         shot("52-loans-grade")
@@ -47,12 +54,14 @@ final class LoansUITests: XCTestCase {
 
         let yes = app.buttons["loanConsentYes"]
         XCTAssertTrue(yes.waitForExistence(timeout: 10))
+        scrollTo(yes)
         shot("53-loans-consent")
         yes.tap()
 
         let accept = app.buttons["loanAccept"]
         XCTAssertTrue(accept.waitForExistence(timeout: 40), "the bank's answer did not arrive")
         shot("54-loans-decision")
+        scrollTo(accept)
         accept.tap()
         let confirm = app.buttons["loanAcceptYes"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
@@ -81,11 +90,24 @@ final class LoansUITests: XCTestCase {
         scrollTo(options, timeout: 30)
         options.tap()
         XCTAssertTrue(app.staticTexts["loanCashHeadline"].waitForExistence(timeout: 30))
+        nextStep()
         XCTAssertTrue(app.buttons["loanOption.equipment_48"].waitForExistence(timeout: 5))
         shot("56-loans-business-quote")
     }
 
     // MARK: Helpers
+
+    /// Step 1 → 2: "Next", or "I'd still like to spread the cost" when Pyxis says cash is fine.
+    private func nextStep() {
+        let next = app.buttons["loanNext"], spread = app.buttons["loanSpread"]
+        _ = next.waitForExistence(timeout: 3)
+        tapScrolled(next.exists ? next : spread)
+    }
+
+    private func tapScrolled(_ el: XCUIElement) {
+        scrollTo(el)
+        el.tap()
+    }
 
     @discardableResult
     private func request(_ method: String, _ path: String, _ body: [String: Any]? = nil) -> [String: Any] {

@@ -158,10 +158,13 @@ function ListingCard({ x, instalments = false }: { x: Listing; instalments?: boo
 }
 
 /** The customer's Jinius Marketplace orders and where each one is (the merchant updates it on Jinius). */
-export function MarketplaceOrders({ className }: { className?: string }) {
+export function MarketplaceOrders({ className, empty }: { className?: string; empty?: string }) {
   const { t, lang, locale } = useI18n();
   const money = useMoney();
   const { data } = useApi<{ items: MarketplaceOrder[] }>(marketplacePaths.orders);
+  if (data && data.items.length === 0 && empty) {
+    return <p className="rounded-2xl border border-dashed border-border p-5 text-base text-muted-foreground">{empty}</p>;
+  }
   if (!data || data.items.length === 0) return null;
   const el = lang === "el";
   return (

@@ -62,6 +62,9 @@ final class OpportunitiesUITests: XCTestCase {
         scrollTo(take)
         shot("52-opportunity-approved")
         take.tap()
+        let yes = app.buttons["confirmTake"].firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 5))
+        yes.tap()
         XCTAssertTrue(app.descendants(matching: .any)["opportunityWon.opp-hotel-credit"].waitForExistence(timeout: 20))
         shot("53-opportunity-won")
         XCTAssertNotEqual(lowest(), before)

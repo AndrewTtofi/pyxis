@@ -46,7 +46,11 @@ test("The oven: Pyxis's cash-or-loan advice, a guided plan and the pre-approval"
   await nudge.click();
 
   await expect(page).toHaveURL(/\/funding$/);
-  await expect(page.getByTestId("funding-headline")).toHaveText(c.headline, { timeout: 20_000 });
+  const advice = page.getByTestId("funding-advice");
+  await expect(advice.getByRole("heading", { level: 3 })).toHaveText(c.headline, { timeout: 20_000 });
+  // One decision on screen; the side-by-side comparison sits behind "More details".
+  await expect(page.getByTestId("funding-option-cash")).toBeHidden();
+  await advice.getByText("More details", { exact: true }).click();
   await expect(page.getByTestId("funding-option-cash")).toBeVisible();
   await expect(page.getByTestId("funding-option-loan")).toBeVisible();
   await page.waitForLoadState("networkidle");
@@ -55,7 +59,7 @@ test("The oven: Pyxis's cash-or-loan advice, a guided plan and the pre-approval"
   await noOverflow(page);
 
   // The details (chart with a table alternative) stay behind a disclosure.
-  await page.getByText("Details and assumptions").click();
+  await page.getByText("The numbers behind it").click();
   await page.getByRole("button", { name: "Show as a table" }).click();
   await expect(page.getByRole("table")).toBeVisible();
   await axe(page);
@@ -64,7 +68,7 @@ test("The oven: Pyxis's cash-or-loan advice, a guided plan and the pre-approval"
     await expect(page.getByRole("link", { name: "Pay from cash" })).toBeVisible();
     return;
   }
-  await page.getByTestId("funding-accept").click();
+  await advice.getByRole("button", { name: "Yes, make me a plan" }).click();
   const plan = page.getByTestId("guided-plan");
   await expect(plan).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("step-preapprove")).toHaveAttribute("data-status", "ready");
@@ -106,7 +110,7 @@ test("Cash or loan in Greek: advice, hiring planner and the plans page are acces
   const c: Comparison = await (await request.get(`${API}/funding/compare`)).json();
   const h: Hire = await (await request.get(`${API}/funding/hire`)).json();
   await page.goto("/funding");
-  await expect(page.getByTestId("funding-headline")).toHaveText(c.headline_el, { timeout: 20_000 });
+  await expect(page.getByTestId("funding-advice").getByRole("heading", { level: 3 })).toHaveText(c.headline_el, { timeout: 20_000 });
   await page.waitForLoadState("networkidle");
   await shot(page, "funding-compare-el", info.project.name);
   await axe(page);

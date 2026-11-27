@@ -150,22 +150,13 @@ struct InventoryView: View {
 }
 
 /// OK / Soon / Now: icon + colour + word.
-struct StatusPill: View {
+/// An inventory level ("Act now" / "Soon" / "OK") as a status pill: icon + colour + word.
+struct LevelPill: View {
     @Environment(AppModel.self) private var app
     let level: String
 
     var body: some View {
-        let (icon, fill, fg): (String, Color, Color) = switch level {
-        case "now": ("exclamationmark.triangle.fill", .shortfall, .white)
-        case "soon": ("clock.fill", .copperSoft, .copper)
-        default: ("checkmark.circle.fill", .accentSoft, .verdigrisDeep)
-        }
-        Label(app.t("inv.level.\(level)"), systemImage: icon)
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(fg)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(fill, in: Capsule())
+        StatusPill(text: app.t("inv.level.\(level)"), tone: level == "now" ? .bad : level == "soon" ? .warn : .good)
     }
 }
 
@@ -198,13 +189,16 @@ private struct NeedCard: View {
     let reload: () async -> Void
     @State private var busy = false
     @State private var message: String?
-    @State private var confirmCash: InvOption?
+    /// The action waiting for "Yes, do it": what to call and what to say.
+    @State private var pendingRun: PendingRun?
+
+    struct PendingRun { let path: String?; let body: JSONValue?; let message: String }
 
     var body: some View {
         let primary = need.options.first { $0.kind == need.primary }
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                StatusPill(level: need.level)
+                LevelPill(level: need.level)
                 Text(app.date(need.date)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                 Spacer()
                 Text(need.costCents > 0 ? app.money(need.costCents) : app.t("inv.need.free"))
@@ -227,7 +221,7 @@ private struct NeedCard: View {
             if let message {
                 Text(message).font(.subheadline).foregroundStyle(Color.verdigrisDeep)
             }
-            DisclosureGroup(app.t("inv.more")) {
+            DetailsDisclosure(title: app.t("inv.more"), identifier: "need.\(need.id).more") {
                 VStack(alignment: .leading, spacing: 10) {
                     if let c = need.cash {
                         Text(app.t("inv.need.check")).font(.subheadline.weight(.semibold))
@@ -239,22 +233,20 @@ private struct NeedCard: View {
                         if o.kind != need.primary { optionButton(o, main: false) }
                     }
                 }
-                .padding(.top, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.subheadline)
+                .foregroundStyle(Color.ink)
             }
-            .font(.subheadline.weight(.semibold))
-            .tint(Color.verdigrisDeep)
-            .accessibilityIdentifier("need.\(need.id).more")
         }
         .pyxisCard()
-        .alert(app.t("inv.opt.cash"), isPresented: Binding(get: { confirmCash != nil }, set: { if !$0 { confirmCash = nil } })) {
-            Button(app.t("inv.opt.confirm")) { if let o = confirmCash { run(o.path, o.body) } }
-            Button(app.t("inv.opt.cancel"), role: .cancel) {}
-        } message: {
-            if let o = confirmCash, case .object(let b)? = o.body, case .string(let d)? = b["date"] {
-                Text(app.t("inv.opt.cashConfirm", app.money(o.amountCents ?? need.costCents), app.date(d)))
-            }
+        .confirmDecision(item: $pendingRun, yesID: "confirmNeed", message: { $0.message }) { r in run(r.path, r.body) }
+    }
+
+    private func ask(_ o: InvOption, _ label: String, body: JSONValue? = nil) {
+        var text = "\(label): \(app.t.pick(need.title, need.titleEl))"
+        if o.kind == "cash", case .object(let b)? = o.body, case .string(let d)? = b["date"] {
+            text = app.t("inv.opt.cashConfirm", app.money(o.amountCents ?? need.costCents), app.date(d))
         }
+        pendingRun = PendingRun(path: o.path, body: body ?? (o.kind == "cash" ? o.body : nil), message: text)
     }
 
     private var statusText: String? {
@@ -270,14 +262,16 @@ private struct NeedCard: View {
     private func optionButton(_ o: InvOption, main: Bool) -> some View {
         switch o.kind {
         case "free_fix":
-            styled(Button(app.t("inv.opt.freeFix")) { run(o.path, nil) }.disabled(!o.enabled || busy), main: main)
+            styled(Button(app.t("inv.opt.freeFix")) { ask(o, app.t("inv.opt.freeFix")) }.disabled(!o.enabled || busy), main: main)
+                .accessibilityHint(app.t("decision.hint"))
                 .accessibilityIdentifier("need.\(need.id).free_fix")
         case "cash":
             if o.inPlan == true {
                 Label(app.t("inv.opt.cashPlan"), systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
             } else {
-                styled(Button(app.t("inv.opt.cash")) { confirmCash = o }.disabled(!o.enabled || busy), main: main)
+                styled(Button(app.t("inv.opt.cash")) { ask(o, app.t("inv.opt.cash")) }.disabled(!o.enabled || busy), main: main)
+                    .accessibilityHint(app.t("decision.hint"))
                     .accessibilityIdentifier("need.\(need.id).cash")
             }
         case "loan":
@@ -300,7 +294,8 @@ private struct NeedCard: View {
                     .accessibilityIdentifier("need.\(need.id).tenderDone")
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    styled(Button(app.t("inv.opt.tender")) { run(o.path, nil) }.disabled(!o.enabled || busy), main: main)
+                    styled(Button(app.t("inv.opt.tender")) { ask(o, app.t("inv.opt.tender")) }.disabled(!o.enabled || busy), main: main)
+                        .accessibilityHint(app.t("decision.hint"))
                         .accessibilityIdentifier("need.\(need.id).tender")
                     if let s = o.savingYearCents, let sup = o.supplier, s > 0 {
                         Text(app.t("inv.opt.tenderSaving", sup, app.money(s))).font(.footnote).foregroundStyle(Color.mutedInk)
@@ -323,7 +318,7 @@ private struct NeedCard: View {
                             Label(app.t("inv.opt.buyDone"), systemImage: "checkmark.circle.fill")
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
                         } else {
-                            Button(app.t("inv.opt.buy")) { run(o.path, .object(["listing_id": .string(l.id)])) }
+                            Button(app.t("inv.opt.buy")) { ask(o, "\(app.t("inv.opt.buy")) \(app.t.pick(l.product, l.productEl))", body: .object(["listing_id": .string(l.id)])) }
                                 .buttonStyle(SecondaryButtonStyle())
                                 .disabled(!o.enabled || busy)
                         }
@@ -385,7 +380,7 @@ private struct EquipmentList: View {
             ShowMoreList(assets, step: 4, name: "equipment", spacing: 14) { a in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
-                        StatusPill(level: level(a))
+                        LevelPill(level: level(a))
                         Text(app.t.pick(a.name, a.nameEl)).font(.headline).foregroundStyle(Color.ink)
                     }
                     Text(line(a)).font(.body)
@@ -434,7 +429,7 @@ private struct StockList: View {
             ShowMoreList(items, step: 4, name: "stock", spacing: 14) { s in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
-                        StatusPill(level: levels[s.status] ?? "ok")
+                        LevelPill(level: levels[s.status] ?? "ok")
                         Text(app.t.pick(s.name, s.nameEl)).font(.headline).foregroundStyle(Color.ink)
                     }
                     let next = s.nextDelivery.map { app.t("inv.st.lineNext", app.date($0)) } ?? app.t("inv.st.lineNoNext")

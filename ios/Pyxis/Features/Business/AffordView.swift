@@ -217,7 +217,7 @@ struct AffordView: View {
 struct BulletLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            configuration.icon.font(.system(size: 5)).foregroundStyle(Color.mutedInk).accessibilityHidden(true)
+            configuration.icon.font(.caption2).imageScale(.small).foregroundStyle(Color.mutedInk).accessibilityHidden(true)
             configuration.title
         }
     }

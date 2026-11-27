@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, ChefHat, CircleAlert, Clock, Handshake, Loader2, Send, ShieldCheck, Wallet, X } from "lucide-react";
+import { ChefHat, CircleAlert, Clock, Handshake, ShieldCheck, Wallet } from "lucide-react";
 import { useState } from "react";
 
-import { btn, useMoney } from "@/components/personal/ui";
+import { useMoney } from "@/components/personal/ui";
+import { DecisionCard, type StatusLevel } from "@/components/ui/decision";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
@@ -11,18 +12,6 @@ import { type Opportunity, opportunitiesApi } from "@/lib/opportunities-api";
 import { cn } from "@/lib/utils";
 
 import { LoanFlow } from "./loan-flow";
-
-const STATUS_TONE: Record<Opportunity["status"], string> = {
-  open: "bg-accent text-verdigris-deep",
-  submitted: "bg-copper-soft text-copper-deep",
-  in_review: "bg-copper-soft text-copper-deep",
-  approved: "bg-accent text-verdigris-deep",
-  needs_info: "bg-copper-soft text-copper-deep",
-  declined: "bg-shortfall-soft text-shortfall",
-  won: "bg-accent text-verdigris-deep",
-  dismissed: "bg-muted text-muted-foreground",
-  expired: "bg-muted text-muted-foreground",
-};
 
 const GRADE_TONE: Record<string, string> = {
   A: "bg-accent text-verdigris-deep",
@@ -39,7 +28,6 @@ export function OpportunityCard({ o, onChanged, compact = false }: { o: Opportun
   const money = useMoney();
   const el = lang === "el";
   const [busy, setBusy] = useState(false);
-  const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -47,7 +35,6 @@ export function OpportunityCard({ o, onChanged, compact = false }: { o: Opportun
     setError("");
     try {
       await fn();
-      setConsent(false);
       await onChanged();
     } catch (e) {
       setError((e as Error).message);
@@ -61,150 +48,135 @@ export function OpportunityCard({ o, onChanged, compact = false }: { o: Opportun
   const waiting = o.status === "submitted" || o.status === "in_review";
   const fits = o.capacity.ok && !o.financing.needed;
 
+  const level: StatusLevel =
+    o.status === "declined" || o.status === "expired"
+      ? "now"
+      : o.status === "open" || o.status === "approved" || o.status === "won"
+        ? "ok"
+        : "soon";
+  const dismiss = { onClick: () => run(() => opportunitiesApi.dismiss(o.id)), disabled: busy };
+
   return (
-    <li className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-5" data-testid={`opportunity-${o.id}`} data-status={o.status}>
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <h3 className="min-w-0 text-base font-semibold break-words text-ink">{title}</h3>
-        <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_TONE[o.status])}>
-          {t(`opps.status.${o.status}` as keyof Messages)}
-        </span>
-      </div>
-
-      {/* The whole story in three plain lines, each with an icon. */}
-      <ul className="mt-3 grid gap-2 text-[0.95rem] text-ink">
-        <li className="flex gap-2">
-          <Handshake aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
-          <span>{t("opps.plain.ask", { buyer: o.buyer.name, value: money(o.value_cents), margin: money(o.margin_cents) })}</span>
-        </li>
-        <li className="flex gap-2">
-          {fits ? (
-            <ChefHat aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
-          ) : (
-            <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-copper-deep" />
-          )}
-          <span>
-            {!o.capacity.ok
-              ? t("opps.plain.noTime")
-              : o.financing.needed
-                ? t("opps.plain.needsLoan", { amount: money(o.financing.amount_cents) })
-                : t("opps.plain.fits")}
-          </span>
-        </li>
-        <li className="flex gap-2">
-          <Wallet aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
-          <span>{t("opps.plain.when", { cost: date(o.cash.first_cost_date), paid: date(o.cash.first_payment_date) })}</span>
-        </li>
-      </ul>
-
-      {/* Jinius's answer */}
-      {o.assessment && o.status !== "won" && (
-        <div
-          role="status"
-          className={cn(
-            "mt-3 rounded-xl p-3 text-sm",
-            o.assessment.decision === "approved" ? "bg-accent text-ink" : o.assessment.decision === "declined" ? "bg-shortfall-soft text-ink" : "bg-copper-soft text-ink",
-          )}
-        >
-          <p className="font-semibold">
-            {t(`opps.answer.${o.assessment.decision}` as keyof Messages, { by: t(o.assessment.by === "auto" ? "opps.by.auto" : "opps.by.portal") })}
-          </p>
-          {o.assessment.reason && <p className="mt-0.5">{o.assessment.reason}</p>}
-          {o.assessment.terms.payment_days !== undefined && (
-            <p className="mt-0.5 text-ink/80">
-              {t("opps.terms", { days: o.assessment.terms.payment_days })}
-              {o.assessment.terms.credit_limit_cents ? `, ${t("opps.termsLimit", { amount: money(o.assessment.terms.credit_limit_cents) })}` : ""}
+    <li className="min-w-0" data-testid={`opportunity-${o.id}`} data-status={o.status}>
+      <DecisionCard
+        as="div"
+        status={{ level, label: t(`opps.status.${o.status}` as keyof Messages) }}
+        source="Jinius"
+        title={title}
+        why={
+          <div className="space-y-2">
+            <p className="flex gap-2">
+              <Handshake aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
+              <span>{t("opps.plain.ask", { buyer: o.buyer.name, value: money(o.value_cents), margin: money(o.margin_cents) })}</span>
             </p>
-          )}
-        </div>
-      )}
-      {o.status === "won" && o.won && (
-        <p role="status" className="mt-3 flex gap-2 rounded-xl bg-accent p-3 text-sm text-ink">
-          <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-verdigris-deep" />
-          {t("opps.wonNote", { lowest: money(o.won.cash.lowest_with_cents) })}
-        </p>
-      )}
-
-      {/* One main action, by status */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {o.status === "open" && !consent && (
-          <>
-            <p className="w-full text-sm font-medium text-ink">{t("opps.plain.question")}</p>
-            <button type="button" className={btn.primary} disabled={busy} onClick={() => setConsent(true)}>
-              <Send aria-hidden className="size-4" />
-              {t("opps.accept")}
-            </button>
-            <button type="button" className={btn.ghost} disabled={busy} onClick={() => void run(() => opportunitiesApi.dismiss(o.id))}>
-              <X aria-hidden className="size-4" />
-              {t("opps.dismiss")}
-            </button>
-          </>
-        )}
-        {o.status === "open" && consent && (
-          <div className="w-full rounded-xl border border-border bg-limestone p-3" role="group" aria-labelledby={`consent-${o.id}`} data-testid="opportunity-consent">
-            <p id={`consent-${o.id}`} className="font-semibold text-ink">
-              {t("opps.consent.title")}
+            <p className="flex gap-2">
+              {fits ? (
+                <ChefHat aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
+              ) : (
+                <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-copper-deep" />
+              )}
+              <span>
+                {!o.capacity.ok
+                  ? t("opps.plain.noTime")
+                  : o.financing.needed
+                    ? t("opps.plain.needsLoan", { amount: money(o.financing.amount_cents) })
+                    : t("opps.plain.fits")}
+              </span>
             </p>
-            <p className="mt-1 text-sm text-ink/80">{t("opps.consent.body")}</p>
-            <ul className="mt-2 grid gap-1 text-sm text-ink">
-              {o.shared.map((s) => (
-                <li key={s.key} className="flex gap-2">
-                  <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-verdigris-deep" />
-                  {el ? s.label_el : s.label}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-xs text-muted-foreground">{el ? o.not_shared_el : o.not_shared}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" className={btn.primary} disabled={busy} onClick={() => void run(() => opportunitiesApi.accept(o.id))}>
-                {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Send aria-hidden className="size-4" />}
-                {t("opps.consent.yes")}
-              </button>
-              <button type="button" className={btn.ghost} disabled={busy} onClick={() => setConsent(false)}>
-                {t("opps.consent.cancel")}
-              </button>
-            </div>
+            {/* Jinius's answer */}
+            {o.assessment && o.status !== "won" && (
+              <div
+                role="status"
+                className={cn(
+                  "rounded-xl p-3",
+                  o.assessment.decision === "approved" ? "bg-accent" : o.assessment.decision === "declined" ? "bg-shortfall-soft" : "bg-copper-soft",
+                )}
+              >
+                <p className="font-semibold">
+                  {t(`opps.answer.${o.assessment.decision}` as keyof Messages, { by: t(o.assessment.by === "auto" ? "opps.by.auto" : "opps.by.portal") })}
+                </p>
+                {o.assessment.reason && <p className="mt-0.5">{o.assessment.reason}</p>}
+                {o.assessment.terms.payment_days !== undefined && (
+                  <p className="mt-0.5 text-ink/80">
+                    {t("opps.terms", { days: o.assessment.terms.payment_days })}
+                    {o.assessment.terms.credit_limit_cents ? `, ${t("opps.termsLimit", { amount: money(o.assessment.terms.credit_limit_cents) })}` : ""}
+                  </p>
+                )}
+              </div>
+            )}
+            {waiting && (
+              <p role="status" className="flex items-center gap-2 font-medium">
+                <Clock aria-hidden className="size-5 shrink-0 text-copper-deep" />
+                {t("opps.plain.wait")} {o.partner_ref && <span className="text-muted-foreground">({o.partner_ref})</span>}
+              </p>
+            )}
+            {o.status === "open" && <p className="font-semibold">{t("opps.plain.question")}</p>}
+            {o.status === "approved" && <p className="font-semibold">{t("opps.plain.yes")}</p>}
+            {error && (
+              <p role="alert" className="text-shortfall">
+                {t("opps.failed", { reason: error })}
+              </p>
+            )}
           </div>
-        )}
-        {waiting && (
-          <p role="status" className="flex items-center gap-2 text-sm text-ink">
-            <Clock aria-hidden className="size-4 shrink-0 text-copper-deep" />
-            {t("opps.plain.wait")} {o.partner_ref && <span className="text-muted-foreground">({o.partner_ref})</span>}
-          </p>
-        )}
-        {o.status === "approved" && (
-          <>
-            <p className="w-full text-sm font-medium text-ink">{t("opps.plain.yes")}</p>
-            <button type="button" className={btn.primary} disabled={busy} onClick={() => void run(() => opportunitiesApi.confirm(o.id))}>
-              <Check aria-hidden className="size-4" />
-              {t("opps.confirm")}
-            </button>
-            <span className="text-sm text-muted-foreground">{t("opps.confirmHint")}</span>
-          </>
-        )}
-        {(o.status === "needs_info" || o.status === "declined") && (
-          <button type="button" className={btn.ghost} disabled={busy} onClick={() => void run(() => opportunitiesApi.dismiss(o.id))}>
-            {t("opps.dismiss")}
-          </button>
-        )}
-        {error && (
-          <p role="alert" className="w-full text-sm text-shortfall">
-            {t("opps.failed", { reason: error })}
-          </p>
-        )}
-      </div>
-
-      {o.financing.needed && (o.status === "open" || o.status === "approved") && !compact && (
-        <LoanFlow
-          className="mt-3"
-          workspace="business"
-          purpose={title}
-          amountCents={o.financing.amount_cents}
-          merchant={o.financing.quote.merchant}
-          offerId={o.id}
-        />
-      )}
-
-      {!compact && <Details o={o} />}
+        }
+        primary={
+          o.status === "open"
+            ? {
+                label: t("opps.accept"),
+                disabled: busy,
+                onClick: () => run(() => opportunitiesApi.accept(o.id)),
+                confirm: (
+                  <span className="block" data-testid="opportunity-consent">
+                    <span className="block">{t("opps.consent.body")}</span>
+                    <span className="mt-2 grid gap-1 text-base">
+                      {o.shared.map((x) => (
+                        <span key={x.key} className="flex gap-2">
+                          <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
+                          {el ? x.label_el : x.label}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="mt-2 block text-base text-muted-foreground">{el ? o.not_shared_el : o.not_shared}</span>
+                  </span>
+                ),
+              }
+            : o.status === "approved"
+              ? {
+                  label: t("opps.confirm"),
+                  disabled: busy,
+                  onClick: () => run(() => opportunitiesApi.confirm(o.id)),
+                  confirm: (
+                    <>
+                      <span className="block font-semibold">{title}</span>
+                      <span className="mt-2 block text-base text-muted-foreground">{t("opps.confirmHint")}</span>
+                    </>
+                  ),
+                }
+              : undefined
+        }
+        secondary={o.status === "open" || o.status === "needs_info" || o.status === "declined" ? dismiss : undefined}
+        done={o.status === "won" && o.won ? t("opps.wonNote", { lowest: money(o.won.cash.lowest_with_cents) }) : undefined}
+        details={
+          compact ? undefined : (
+            <div className="space-y-4">
+              <p className="flex gap-2 text-base text-ink">
+                <Wallet aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
+                <span>{t("opps.plain.when", { cost: date(o.cash.first_cost_date), paid: date(o.cash.first_payment_date) })}</span>
+              </p>
+              {o.financing.needed && (o.status === "open" || o.status === "approved") && (
+                <LoanFlow
+                  workspace="business"
+                  purpose={title}
+                  amountCents={o.financing.amount_cents}
+                  merchant={o.financing.quote.merchant}
+                  offerId={o.id}
+                />
+              )}
+              <Details o={o} />
+            </div>
+          )
+        }
+      />
     </li>
   );
 }
@@ -215,9 +187,7 @@ function Details({ o }: { o: Opportunity }) {
   const el = lang === "el";
   const pct = o.margin_pct.toLocaleString(el ? "el-GR" : "en-GB");
   return (
-    <details className="group mt-4 border-t border-border pt-3">
-      <summary className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-semibold text-verdigris-deep">{t("opps.details")}</summary>
-      <div className="mt-3 grid gap-4 text-sm">
+    <div className="grid gap-4 text-base">
         <p className="text-ink/80">{el ? o.summary_el : o.summary}</p>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Fact label={t("opps.value")} value={money(o.value_cents)} />
@@ -282,8 +252,7 @@ function Details({ o }: { o: Opportunity }) {
             ))}
           </ul>
         </div>
-      </div>
-    </details>
+    </div>
   );
 }
 

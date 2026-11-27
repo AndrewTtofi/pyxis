@@ -1,9 +1,13 @@
 "use client";
 
-import { Check, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { NextMoves } from "@/components/actions/next-moves";
 import { PageHeader } from "@/components/app-shell";
+import { DecisionCard, MoreDetails } from "@/components/ui/decision";
+import { PageTabs } from "@/components/ui/page-tabs";
+import { ShowMore } from "@/components/ui/show-more";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
 import { api } from "@/lib/api";
@@ -15,6 +19,7 @@ import { pick, type Goal, type Savings, type Suggestion } from "@/lib/personal-a
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
+import { MobilityNudge } from "./mobility-nudge";
 import { Meter, Panel, btn, input, useMoney } from "./ui";
 
 function SafetyNet({ ef }: { ef: Savings["emergency_fund"] }) {
@@ -49,7 +54,8 @@ function SafetyNet({ ef }: { ef: Savings["emergency_fund"] }) {
   );
 }
 
-function SuggestionCard({
+/** One savings suggestion in the shared decision pattern: headline, yearly saving, one button, "Not now". */
+export function SuggestionCard({
   s,
   busy,
   onDecide,
@@ -60,48 +66,18 @@ function SuggestionCard({
 }) {
   const { t, lang } = useI18n();
   const money = useMoney();
-  const decided = s.status !== "proposed";
+  const title = pick(s, "title", lang);
+  const action = pick(s, "action_label", lang);
   return (
-    <li
-      className={cn(
-        "rounded-2xl border p-4 sm:p-5",
-        s.status === "approved" ? "border-verdigris/30 bg-accent" : "border-border bg-card",
-        s.status === "dismissed" && "opacity-70",
-      )}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <h3 className="min-w-0 flex-1 basis-52 text-sm font-semibold break-words text-ink">{pick(s, "title", lang)}</h3>
-        {s.yearly_saving_cents > 0 && (
-          <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-verdigris-deep">
-            {t("p.sugg.perYear", { amount: money(s.yearly_saving_cents) })}
-          </span>
-        )}
-      </div>
-      <p className="mt-1.5 text-sm text-muted-foreground">{pick(s, "body", lang)}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {decided ? (
-          <span
-            role="status"
-            className={cn(
-              "inline-flex items-center gap-1.5 text-sm font-semibold",
-              s.status === "approved" ? "text-verdigris-deep" : "text-muted-foreground",
-            )}
-          >
-            {s.status === "approved" && <Check aria-hidden className="size-4" />}
-            {t(s.status === "approved" ? "p.sugg.approved" : "p.sugg.dismissed")}
-          </span>
-        ) : (
-          <>
-            <button type="button" className={btn.primary} disabled={busy} onClick={() => onDecide(s.id, "approve")}>
-              {pick(s, "action_label", lang)}
-            </button>
-            <button type="button" className={btn.ghost} disabled={busy} onClick={() => onDecide(s.id, "dismiss")}>
-              {t("p.sugg.dismiss")}
-            </button>
-          </>
-        )}
-      </div>
-    </li>
+    <DecisionCard
+      title={title}
+      figure={s.yearly_saving_cents > 0 ? t("p.sugg.perYear", { amount: money(s.yearly_saving_cents) }) : undefined}
+      className={cn(s.status === "approved" && "border-verdigris/30 bg-accent", s.status === "dismissed" && "opacity-80")}
+      primary={{ label: action, ariaLabel: `${action}: ${title}`, busy, onClick: () => onDecide(s.id, "approve") }}
+      secondary={{ label: t("p.sugg.dismiss"), disabled: busy, onClick: () => onDecide(s.id, "dismiss") }}
+      done={s.status === "proposed" ? undefined : t(s.status === "approved" ? "p.sugg.approved" : "p.sugg.dismissed")}
+      details={<p className="text-base leading-relaxed text-ink">{pick(s, "body", lang)}</p>}
+    />
   );
 }
 
@@ -131,11 +107,11 @@ function GoalItem({ goal, onChange, onError }: { goal: Goal; onChange: () => Pro
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-ink">{goal.name}</h3>
-          <p className="text-xs text-muted-foreground">{t("p.goals.by", { date: formatDate(goal.target_date, locale, "long") })}</p>
+          <p className="text-sm text-muted-foreground">{t("p.goals.by", { date: formatDate(goal.target_date, locale, "long") })}</p>
         </div>
         <span
           className={cn(
-            "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+            "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold",
             goal.on_track ? "bg-accent text-verdigris-deep" : "bg-carob-soft text-carob-deep",
           )}
         >
@@ -144,13 +120,13 @@ function GoalItem({ goal, onChange, onError }: { goal: Goal; onChange: () => Pro
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <span className="text-lg font-semibold text-ink tabular-nums">{pct}%</span>
-        <span className="text-xs text-muted-foreground tabular-nums">
+        <span className="text-sm text-muted-foreground tabular-nums">
           {t("p.goals.progress", { saved: money(goal.saved_cents), target: money(goal.target_cents) })}
         </span>
       </div>
       <Meter className="mt-1.5" value={goal.saved_cents} max={goal.target_cents} tone={goal.on_track ? "good" : "warn"} label={goal.name} />
       {goal.monthly_needed_cents > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">{t("p.goals.monthly", { amount: money(goal.monthly_needed_cents) })}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("p.goals.monthly", { amount: money(goal.monthly_needed_cents) })}</p>
       )}
       <GoalStandingOrder goal={goal} onDone={() => void onChange()} />
       {open ? (
@@ -162,7 +138,7 @@ function GoalItem({ goal, onChange, onError }: { goal: Goal; onChange: () => Pro
             if (cents > 0) void run(() => api.post(`/personal/goals/${goal.id}/contribute`, { amount_cents: cents }));
           }}
         >
-          <label className="min-w-0 flex-1 text-xs font-medium text-ink">
+          <label className="min-w-0 flex-1 text-sm font-medium text-ink">
             {t("p.goals.amount")}
             <input
               className={cn(input, "mt-1")}
@@ -225,11 +201,11 @@ function NewGoalForm({ onDone, onError }: { onDone: () => Promise<void>; onError
         setBusy(false);
       }}
     >
-      <label className="text-xs font-medium text-ink sm:col-span-2">
+      <label className="text-sm font-medium text-ink sm:col-span-2">
         {t("p.goals.name")}
         <input className={cn(input, "mt-1")} required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      <label className="text-xs font-medium text-ink">
+      <label className="text-sm font-medium text-ink">
         {t("p.goals.target")}
         <input
           className={cn(input, "mt-1")}
@@ -241,7 +217,7 @@ function NewGoalForm({ onDone, onError }: { onDone: () => Promise<void>; onError
           onChange={(e) => setTarget(e.target.value)}
         />
       </label>
-      <label className="text-xs font-medium text-ink">
+      <label className="text-sm font-medium text-ink">
         {t("p.goals.date")}
         <input className={cn(input, "mt-1")} type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
       </label>
@@ -277,7 +253,15 @@ export function SaveView() {
 
   const subsTotal = data?.subscriptions.reduce((s, x) => s + x.monthly_cents, 0) ?? 0;
   const open = data?.suggestions.filter((s) => s.status === "proposed") ?? [];
-  const decided = data?.suggestions.filter((s) => s.status !== "proposed") ?? [];
+  // Keep each card where it was when the page opened, so a card you just decided stays in view.
+  const [order, setOrder] = useState<string[]>([]);
+  const ids = data?.suggestions.map((s) => s.id) ?? [];
+  if (ids.some((id) => !order.includes(id))) {
+    const fresh = [...(data?.suggestions ?? [])].sort((a, b) => Number(a.status !== "proposed") - Number(b.status !== "proposed")).map((s) => s.id);
+    setOrder([...order, ...fresh.filter((id) => !order.includes(id))]);
+  }
+  const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+  const ordered = [...(data?.suggestions ?? [])].sort((a, b) => rank(a.id) - rank(b.id));
 
   return (
     <>
@@ -292,82 +276,134 @@ export function SaveView() {
       ) : !data ? (
         <Skeleton className="h-96 rounded-2xl" />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-6">
-            <Panel title={t("p.sugg.title")} subtitle={t("p.sugg.subtitle")}>
-              {data.round_up.enabled && (
-                <p className="mb-4 rounded-xl bg-accent px-3 py-2 text-sm text-ink">
-                  {t("p.roundup.on", { amount: money(data.round_up.monthly_estimate_cents) })}
-                </p>
-              )}
-              {data.suggestions.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("p.sugg.empty")}</p>
-              ) : (
-                <ul className="flex flex-col gap-3">
-                  {[...open, ...decided].map((s) => (
-                    <SuggestionCard key={s.id} s={s} busy={busy === s.id} onDecide={decide} />
-                  ))}
-                </ul>
-              )}
-            </Panel>
-            <Panel title={t("p.subs.title")} subtitle={t("p.subs.subtitle")} action={<span className="text-sm font-semibold text-ink">{t("p.subs.total", { amount: money(subsTotal, { precise: true }) })}</span>}>
-              <ul className="divide-y divide-border">
-                {data.subscriptions.map((s, i) => (
-                  <li key={`${s.merchant}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                    <span className="min-w-0 flex-1 basis-40 text-sm font-medium break-words text-ink">{s.merchant}</span>
-                    {s.flag && (
-                      <span className="rounded-full bg-carob-soft px-2 py-0.5 text-xs font-medium text-carob-deep">
-                        {t(`p.subs.flag.${s.flag}` as keyof Messages)}
-                      </span>
+        <PageTabs
+          label={t("p.tabs.label")}
+          tabs={[
+            {
+              id: "suggest",
+              label: t("p.save.tab.suggest"),
+              count: open.length,
+              content: (
+                <div className="flex flex-col gap-8">
+                  <section aria-labelledby="p-sugg-title">
+                    <h2 id="p-sugg-title" className="sr-only">
+                      {t("p.sugg.title")}
+                    </h2>
+                    <p className="text-base text-muted-foreground">{t("p.sugg.subtitle")}</p>
+                    {data.round_up.enabled && (
+                      <p className="mt-3 rounded-xl bg-accent px-3 py-2 text-base text-ink">
+                        {t("p.roundup.on", { amount: money(data.round_up.monthly_estimate_cents) })}
+                      </p>
                     )}
-                    {s.last_used_days_ago !== null && s.last_used_days_ago > 14 && (
-                      <span className="text-xs text-muted-foreground">{t("p.subs.lastUsed", { days: s.last_used_days_ago })}</span>
+                    {data.suggestions.length === 0 ? (
+                      <p className="mt-3 text-base text-muted-foreground">{t("p.sugg.empty")}</p>
+                    ) : (
+                      <ShowMore
+                        items={ordered}
+                        pageSize={2}
+                        getKey={(s) => s.id}
+                        className="mt-4 flex flex-col gap-3"
+                        render={(s) => <SuggestionCard s={s} busy={busy === s.id} onDecide={decide} />}
+                      />
                     )}
-                    <span className="w-24 shrink-0 text-right text-sm font-semibold text-ink tabular-nums">
-                      {money(s.monthly_cents, { precise: true })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          </div>
-          <div className="flex min-w-0 flex-col gap-6">
-            <SafetyNet ef={data.emergency_fund} />
-            <Panel
-              title={t("p.goals.title")}
-              subtitle={t("p.goals.subtitle")}
-              action={
-                !adding && (
-                  <button type="button" className={btn.secondary} onClick={() => setAdding(true)}>
-                    <Plus aria-hidden className="size-4" />
-                    {t("p.goals.add")}
-                  </button>
-                )
-              }
-            >
-              <div className="flex flex-col gap-3">
-                {adding && (
-                  <NewGoalForm
-                    onError={setError}
-                    onDone={async () => {
-                      setAdding(false);
-                      await savings.refresh();
-                    }}
+                  </section>
+                  <NextMoves
+                    workspace="personal"
+                    filter={(a) => a.kind === "standing_order"}
+                    title={t("moves.here")}
+                    subtitle=""
+                    shown={1}
+                    hideWhenEmpty
+                    testId="save-next-moves"
                   />
-                )}
-                {data.goals.length === 0 && !adding ? (
-                  <p className="text-sm text-muted-foreground">{t("p.goals.empty")}</p>
-                ) : (
-                  <ul className="flex flex-col gap-3">
-                    {data.goals.map((g) => (
-                      <GoalItem key={g.id} goal={g} onChange={savings.refresh} onError={setError} />
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </Panel>
-          </div>
-        </div>
+                  <MoreDetails summary={t("p.save.travel")}>
+                    <MobilityNudge />
+                  </MoreDetails>
+                </div>
+              ),
+            },
+            {
+              id: "cushion",
+              label: t("p.save.tab.cushion"),
+              anchors: ["goals"],
+              content: (
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <SafetyNet ef={data.emergency_fund} />
+                  <Panel
+                    id="goals"
+                    title={t("p.goals.title")}
+                    subtitle={t("p.goals.subtitle")}
+                    action={
+                      !adding && (
+                        <button type="button" className={btn.secondary} onClick={() => setAdding(true)}>
+                          <Plus aria-hidden className="size-4" />
+                          {t("p.goals.add")}
+                        </button>
+                      )
+                    }
+                  >
+                    <div className="flex flex-col gap-3">
+                      {adding && (
+                        <NewGoalForm
+                          onError={setError}
+                          onDone={async () => {
+                            setAdding(false);
+                            await savings.refresh();
+                          }}
+                        />
+                      )}
+                      {data.goals.length === 0 && !adding ? (
+                        <p className="text-sm text-muted-foreground">{t("p.goals.empty")}</p>
+                      ) : (
+                        <ShowMore
+                          items={data.goals}
+                          pageSize={2}
+                          getKey={(g) => g.id}
+                          className="flex flex-col gap-3"
+                          render={(g) => <GoalItem goal={g} onChange={savings.refresh} onError={setError} />}
+                        />
+                      )}
+                    </div>
+                  </Panel>
+                </div>
+              ),
+            },
+            {
+              id: "subs",
+              label: t("p.save.tab.subs"),
+              content: (
+                <Panel
+                  title={t("p.subs.title")}
+                  subtitle={t("p.subs.subtitle")}
+                  action={<span className="text-base font-semibold text-ink">{t("p.subs.total", { amount: money(subsTotal, { precise: true }) })}</span>}
+                >
+                  <ShowMore
+                    items={data.subscriptions}
+                    pageSize={6}
+                    getKey={(s, i) => `${s.merchant}-${i}`}
+                    className="divide-y divide-border"
+                    render={(s) => (
+                      <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+                        <span className="min-w-0 flex-1 basis-40 text-base font-medium break-words text-ink">{s.merchant}</span>
+                        {s.flag && (
+                          <span className="rounded-full bg-carob-soft px-2.5 py-0.5 text-sm font-medium text-carob-deep">
+                            {t(`p.subs.flag.${s.flag}` as keyof Messages)}
+                          </span>
+                        )}
+                        {s.last_used_days_ago !== null && s.last_used_days_ago > 14 && (
+                          <span className="text-sm text-muted-foreground">{t("p.subs.lastUsed", { days: s.last_used_days_ago })}</span>
+                        )}
+                        <span className="w-24 shrink-0 text-right text-base font-semibold text-ink tabular-nums">
+                          {money(s.monthly_cents, { precise: true })}
+                        </span>
+                      </li>
+                    )}
+                  />
+                </Panel>
+              ),
+            },
+          ]}
+        />
       )}
     </>
   );

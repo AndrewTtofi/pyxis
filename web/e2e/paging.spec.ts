@@ -17,7 +17,7 @@ test.beforeEach(async ({ request }) => {
 
 test("offers show a few swaps, then load more and move focus to the first new one", async ({ page }) => {
   await page.goto("/offers");
-  const group = page.locator("section", { has: page.getByRole("heading", { name: /Ready to request/ }) });
+  const group = page.locator("section", { has: page.getByRole("heading", { name: /Ready to ask/ }) });
   const cards = group.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3 }) });
   await expect(cards).toHaveCount(3, { timeout: 15_000 });
   await expect(group.getByText(/Showing 3 of \d+/)).toBeVisible();
@@ -37,8 +37,8 @@ test("cash-flow events are paginated", async ({ page }, info) => {
   await expect(nav.getByRole("button", { name: "Previous page" })).toBeDisabled();
   await nav.getByRole("button", { name: "Page 2", exact: true }).click();
   await expect(nav.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "page");
-  // 10 rows a page on a desktop, 5 on a phone.
-  await expect(nav).toContainText(info.project.name === "mobile" ? /6–10 of \d+/ : /11–20 of \d+/);
+  // 6 rows a page on a desktop, 3 on a phone.
+  await expect(nav).toContainText(info.project.name === "mobile" ? /4–6 of \d+/ : /7–12 of \d+/);
   await axe(page);
 });
 

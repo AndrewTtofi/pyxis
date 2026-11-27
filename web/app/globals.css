@@ -4,6 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  /* Readable for owners who rarely use computers: "small" text is 16px, the base is 17px.
+     Partner portals (.dense) keep the compact scale. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -124,6 +135,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
   }
   html {
     @apply font-sans;
@@ -132,6 +145,18 @@
     scroll-padding-bottom: 5.5rem;
     font-feature-settings: "tnum" 1;
   }
+}
+
+/* Partner portals and the pitch stay dense and professional. */
+.dense {
+  display: contents;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.33;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.43;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  font-size: var(--text-base);
 }
 
 /* The one expressive element: the headline sentence above the forecast. */

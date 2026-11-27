@@ -4,7 +4,6 @@ import {
   BellRing,
   CalendarClock,
   ChartLine,
-  Check,
   Coins,
   FileCheck,
   Landmark,
@@ -20,8 +19,9 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
+
+import { DecisionCard } from "@/components/ui/decision";
 
 import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { btn } from "@/components/personal/ui";
@@ -174,14 +174,14 @@ export function NextMoves({
       ) : actions.length === 0 ? (
         <p className="rounded-2xl border border-border bg-card p-5 text-base leading-relaxed text-muted-foreground">{t("moves.none")}</p>
       ) : (
-        <div className="rounded-2xl border border-border bg-card">
-          <ol aria-label={t("moves.listLabel")} className="divide-y divide-border">
+        <div>
+          <ol aria-label={t("moves.listLabel")} className="flex flex-col gap-3">
             {visible.map((a) => (
               <MoveRow key={a.id} action={a} onDone={setDoneNote} onNotNow={() => hide(a.id)} />
             ))}
           </ol>
           {more > 0 && (
-            <p className="border-t border-border px-4 py-1 sm:px-5">
+            <p className="mt-2">
               <button type="button" className={cn(btn.link, "min-h-11 text-base")} aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
                 {expanded ? t("moves.less") : t("moves.more", { count: more })}
               </button>
@@ -198,103 +198,73 @@ export function NextMoves({
 
 function MoveRow({ action: a, onDone, onNotNow }: { action: NextAction; onDone: (note: string) => void; onNotNow: () => void }) {
   const { t, locale } = useI18n();
-  const [state, setState] = useState<"idle" | "confirm" | "busy" | "done" | "error">("idle");
+  const [done, setDone] = useState(false);
   const [error, setError] = useState("");
-  const confirmId = useId();
   const style = PARTNER_STYLE[a.partner];
 
   const run = async () => {
     if (!a.path) return;
-    setState("busy");
+    setError("");
     try {
       if (a.method === "PUT") await api.put(a.path, a.body ?? {});
       else if (a.method === "DELETE") await api.delete(a.path);
       else await api.post(a.path, a.body ?? undefined);
-      setState("done");
+      setDone(true);
       onDone(a.done);
       // Every number can move after an action; the list refetches and this move leaves it.
       window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
       window.dispatchEvent(new Event(ALERTS_REFRESH_EVENT));
     } catch (e) {
       setError((e as Error).message);
-      setState("error");
     }
   };
 
-  return (
-    <li className="p-4 sm:px-5" data-testid="next-move" data-action-id={a.id}>
-      <div className="flex gap-3 sm:gap-4">
-        <span aria-hidden className={cn("mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl", style.tile)}>
-          <MoveIcon action={a} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-            <span className={cn("font-semibold", style.text)}>{t(`moves.partner.${a.partner}` as keyof Messages)}</span>
-            {a.due_date && <span className="text-muted-foreground">{t("moves.due", { date: formatDate(a.due_date, locale) })}</span>}
-          </p>
-          <h3 className="mt-0.5 text-base leading-snug font-semibold text-ink">{a.title}</h3>
-          {a.benefit_label && (
-            <p className="mt-1 text-base font-semibold text-verdigris-deep tabular-nums" data-testid="next-move-benefit">
-              {a.benefit_label}
-            </p>
-          )}
-          <details className="mt-1 text-base">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center rounded text-muted-foreground underline-offset-2 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-verdigris">
-              {t("moves.why")}
-            </summary>
-            <p className="mb-1 max-w-prose leading-relaxed text-ink">{a.why}</p>
-          </details>
+  const source = [t(`moves.partner.${a.partner}` as keyof Messages), a.due_date ? t("moves.due", { date: formatDate(a.due_date, locale) }) : null]
+    .filter(Boolean)
+    .join(", ");
 
-          {state === "done" ? (
-            <p className="mt-2 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-verdigris-deep">
-              <Check aria-hidden className="size-5" />
-              {a.done}
-            </p>
-          ) : state === "idle" ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {a.href ? (
-                <Link href={a.href} className={cn(btn.primary, "min-h-11 px-4 text-base")}>
-                  {a.cta}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  aria-expanded={false}
-                  aria-controls={confirmId}
-                  onClick={() => setState("confirm")}
-                  className={cn(btn.primary, "min-h-11 px-4 text-base")}
-                >
-                  {a.cta}
-                </button>
-              )}
-              <button type="button" onClick={onNotNow} className={cn(btn.ghost, "min-h-11 text-base")} aria-label={t("moves.notNowLabel", { title: a.title })}>
-                {t("moves.notNow")}
-              </button>
-            </div>
-          ) : (
-            <div id={confirmId} className="mt-2 rounded-xl border border-border bg-muted p-3">
-              <p className="text-base font-semibold text-ink">{t("moves.confirm", { title: a.title })}</p>
-              {a.amount_cents != null && (
-                <p className="mt-0.5 text-base text-ink">{t("moves.amount", { amount: formatMoney(a.amount_cents, locale) })}</p>
-              )}
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("moves.confirmNote")}</p>
-              {state === "error" && (
-                <p role="alert" className="mt-1 text-base text-destructive">
-                  {t("moves.failed", { reason: error })}
-                </p>
-              )}
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" disabled={state === "busy"} onClick={() => void run()} className={cn(btn.primary, "min-h-11 px-4 text-base")}>
-                  {state === "busy" ? t("moves.working") : t("moves.yes")}
-                </button>
-                <button type="button" disabled={state === "busy"} onClick={() => setState("idle")} className={cn(btn.secondary, "min-h-11 px-4 text-base")}>
-                  {t("moves.cancel")}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+  return (
+    <li data-testid="next-move" data-action-id={a.id} className="min-w-0">
+      <DecisionCard
+        as="div"
+        source={source}
+        title={a.title}
+        why={
+          <>
+            {a.benefit_label && (
+              <span className={cn("flex items-center gap-2 font-semibold tabular-nums", style.text)} data-testid="next-move-benefit">
+                <span aria-hidden className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-lg", style.tile)}>
+                  <MoveIcon action={a} />
+                </span>
+                {a.benefit_label}
+              </span>
+            )}
+            {error && (
+              <span role="alert" className="mt-1 block text-shortfall">
+                {t("moves.failed", { reason: error })}
+              </span>
+            )}
+          </>
+        }
+        primary={
+          a.href
+            ? { label: a.cta, href: a.href }
+            : {
+                label: a.cta,
+                onClick: run,
+                confirm: (
+                  <>
+                    <span className="block font-semibold">{a.title}</span>
+                    {a.amount_cents != null && <span className="block">{t("moves.amount", { amount: formatMoney(a.amount_cents, locale) })}</span>}
+                    <span className="mt-2 block text-base text-muted-foreground">{t("moves.confirmNote")}</span>
+                  </>
+                ),
+              }
+        }
+        secondary={{ onClick: onNotNow, ariaLabel: t("moves.notNowLabel", { title: a.title }) }}
+        details={<p className="max-w-prose text-base leading-relaxed text-ink">{a.why}</p>}
+        done={done ? a.done : undefined}
+      />
     </li>
   );
 }

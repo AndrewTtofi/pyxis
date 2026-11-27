@@ -33,8 +33,11 @@ async function card(page: Page, title: string) {
 }
 
 async function tapOption(page: Page, item: ReturnType<Page["locator"]>, need: Need, kind: string, name: RegExp | string) {
-  if (need.primary !== kind) await item.getByText("More options and details").click();
+  if (need.primary !== kind) await item.getByText("More details", { exact: true }).click();
   await item.getByRole("button", { name }).first().click();
+  // Anything that contacts someone or moves money asks "Do this now?" first.
+  const dialog = item.getByRole("dialog");
+  if (await dialog.waitFor({ timeout: 1500 }).then(() => true, () => false)) await dialog.getByRole("button", { name: "Yes, do it" }).click();
 }
 
 test("tabs show equipment, stock and upcoming needs", async ({ page, request }) => {

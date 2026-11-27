@@ -3,13 +3,14 @@
 // Smart loans, customer side: cash first, then the Bank of Cyprus options, the grade in one
 // sentence, a short consent screen, the bank's answer and "Accept". Plain words, big buttons,
 // the numbers a banker cares about (APR, total interest) behind "Details".
-import { Check, ChevronDown, Download, FileText, Send } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, Send } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
+import { MoreDetails } from "@/components/ui/decision";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -58,14 +59,38 @@ export function GradeBadge({ grade, size = "lg" }: { grade: Grade; size?: "lg" |
   );
 }
 
-function StepTitle({ n, children, id }: { n: number; children: React.ReactNode; id?: string }) {
+const TOTAL_STEPS = 4;
+
+/** "Step 2 of 4" with a four-part progress bar, above the step's heading. */
+function StepHeader({ n }: { n: number }) {
+  const { t } = useI18n();
   return (
-    <h2 id={id} className="flex items-center gap-3 text-xl font-semibold text-ink sm:text-2xl">
-      <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-limestone-deep text-base font-bold text-ink">
-        {n}
-      </span>
-      {children}
-    </h2>
+    <div className="mb-4">
+      <p className="text-base font-semibold text-verdigris-deep">{t("ui.step", { n, total: TOTAL_STEPS })}</p>
+      <div aria-hidden className="mt-2 grid max-w-sm grid-cols-4 gap-1.5">
+        {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+          <span key={i} className={cn("h-2 rounded-full", i < n ? "bg-verdigris-deep" : "bg-limestone-deep")} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Back on the left, the step's main button on the right; both big. */
+function StepNav({ onBack, next }: { onBack?: () => void; next?: React.ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+      {onBack ? (
+        <button type="button" className={btnSecondary} onClick={onBack}>
+          <ChevronLeft aria-hidden className="size-5" />
+          {t("ui.back")}
+        </button>
+      ) : (
+        <span />
+      )}
+      {next}
+    </div>
   );
 }
 
@@ -82,6 +107,7 @@ export function LoansView({ workspace }: { workspace: Workspace }) {
   const [justSent, setJustSent] = useState<number | null>(null);
 
   const showApp = justSent ?? (appId > 0 ? appId : null);
+  const inQuote = !showApp && !!purpose && amount > 0;
   const start = useCallback(
     (p: string, cents: number) => router.push(`${base}?${new URLSearchParams({ purpose: p, amount: String(cents) })}`),
     [base, router],
@@ -102,6 +128,7 @@ export function LoansView({ workspace }: { workspace: Workspace }) {
             offerId={params.get("offer")}
             kind={(params.get("kind") as LoanKind | null) ?? undefined}
             goalId={Number(params.get("goal") ?? "") || undefined}
+            onBack={() => router.push(`${base}?${new URLSearchParams({ draft: purpose, draftAmount: String(amount) })}`)}
             onSent={(a) => {
               setJustSent(a.id);
               void list.refresh();
@@ -109,23 +136,39 @@ export function LoansView({ workspace }: { workspace: Workspace }) {
             }}
           />
         ) : (
-          <QuoteForm workspace={workspace} onSubmit={start} />
+          <QuoteForm
+            workspace={workspace}
+            onSubmit={start}
+            initialWhat={params.get("draft") ?? ""}
+            initialAmount={Number(params.get("draftAmount") ?? "") > 0 ? String(Number(params.get("draftAmount")) / 100) : ""}
+          />
         )}
-        {(showApp || purpose) && (
+        {showApp && (
           <Link href={base} onClick={() => setJustSent(null)} className={btnSecondary}>
             {t("loans.form.another")}
           </Link>
         )}
       </div>
-      <ApplicationsList apps={list.data?.applications} base={base} current={showApp} />
+      {/* One step per screen on phones: the list of applications waits until the flow is done. */}
+      <ApplicationsList apps={list.data?.applications} base={base} current={showApp} className={inQuote ? "hidden lg:block" : undefined} />
     </div>
   );
 }
 
-function QuoteForm({ workspace, onSubmit }: { workspace: Workspace; onSubmit: (purpose: string, cents: number) => void }) {
+function QuoteForm({
+  workspace,
+  onSubmit,
+  initialWhat = "",
+  initialAmount = "",
+}: {
+  workspace: Workspace;
+  onSubmit: (purpose: string, cents: number) => void;
+  initialWhat?: string;
+  initialAmount?: string;
+}) {
   const { t } = useI18n();
-  const [what, setWhat] = useState("");
-  const [amount, setAmount] = useState("");
+  const [what, setWhat] = useState(initialWhat);
+  const [amount, setAmount] = useState(initialAmount);
   const [error, setError] = useState("");
   const ids = useId();
   return (
@@ -141,6 +184,7 @@ function QuoteForm({ workspace, onSubmit }: { workspace: Workspace; onSubmit: (p
         onSubmit(what.trim(), cents);
       }}
     >
+      <StepHeader n={1} />
       <h2 className="text-xl font-semibold text-ink sm:text-2xl">{t("loans.form.title")}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1.5 text-base font-medium text-ink" htmlFor={`${ids}-what`}>
@@ -171,9 +215,12 @@ function QuoteForm({ workspace, onSubmit }: { workspace: Workspace; onSubmit: (p
           {error}
         </p>
       )}
-      <button type="submit" className={btnPrimary}>
-        {t("loans.form.submit")}
-      </button>
+      <div className="flex justify-end">
+        <button type="submit" className={btnPrimary}>
+          {t("loans.form.submit")}
+          <ChevronRight aria-hidden className="size-5" />
+        </button>
+      </div>
     </form>
   );
 }
@@ -187,20 +234,27 @@ function QuoteFlow(props: {
   offerId: string | null;
   kind?: LoanKind;
   goalId?: number;
+  onBack: () => void;
   onSent: (a: Application) => void;
 }) {
-  const { workspace, purpose, amountCents, merchant, offerId, kind, goalId, onSent } = props;
+  const { workspace, purpose, amountCents, merchant, offerId, kind, goalId, onBack, onSent } = props;
   const { t, lang, locale } = useI18n();
   const el = lang === "el";
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [spread, setSpread] = useState(false);
+  const [step, setStep] = useState<2 | 3 | 4>(2);
   const [keptCash, setKeptCash] = useState(false);
   const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const money = (c: number) => formatMoney(c, locale);
+
+  const focusHeading = () =>
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.closest("section")?.scrollIntoView({ block: "nearest" });
+    });
 
   const load = useCallback(async () => {
     setError(null);
@@ -224,7 +278,10 @@ function QuoteFlow(props: {
 
   const a = quote.affordability;
   const option = quote.options.find((o) => o.id === chosen) ?? quote.options[0];
-  const showOptions = a.recommend !== "cash" || spread;
+  const go = (n: 2 | 3 | 4) => {
+    setStep(n);
+    focusHeading();
+  };
   const tone =
     a.cash_verdict === "yes"
       ? "border-verdigris/40 bg-verdigris/5"
@@ -243,110 +300,146 @@ function QuoteFlow(props: {
     }
   };
 
+  const what = (
+    <p className="mt-1 text-base text-muted-foreground">
+      {purpose} · {money(amountCents)}
+      {merchant ? ` · ${merchant}` : ""}
+    </p>
+  );
+
   return (
-    <div className="space-y-8">
-      <section aria-labelledby="loan-cash" className={cn("rounded-2xl border p-5 sm:p-6", tone)}>
-        <StepTitle n={1} id="loan-cash">
-          {t("loans.step.cash")}
-        </StepTitle>
-        <p className="mt-2 text-base text-muted-foreground">
-          {purpose} · {money(amountCents)}
-          {merchant ? ` · ${merchant}` : ""}
-        </p>
-        <h3 ref={heading} tabIndex={-1} className="mt-4 text-2xl leading-snug font-bold text-ink outline-none sm:text-3xl">
-          {el ? a.headline_el : a.headline_en}
-        </h3>
-        <p className="mt-2 max-w-2xl text-lg leading-relaxed text-ink">{el ? a.detail_el : a.detail_en}</p>
-        {a.free_fixes.length > 0 && (
-          <div className="mt-5">
-            <h4 className="text-lg font-semibold text-ink">{t("loans.fixes.title")}</h4>
-            <ul className="mt-2 space-y-2">
-              {a.free_fixes.map((f) => (
-                <li key={f.title_en} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3 ring-1 ring-foreground/10">
-                  <span className="min-w-0 flex-1 text-base text-ink">{el ? f.title_el : f.title_en}</span>
-                  <Link href={f.href} className="inline-flex min-h-10 items-center rounded-xl border border-border px-4 text-base font-semibold text-ink hover:bg-muted">
-                    {t("loans.fixes.open")}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {a.recommend === "cash" && !spread && (
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" className={btnPrimary} onClick={() => setKeptCash(true)} disabled={keptCash}>
-              <Check aria-hidden />
-              {t("loans.cash.keep")}
-            </button>
-            <button type="button" className={btnSecondary} onClick={() => setSpread(true)}>
-              {t("loans.cash.spread")}
-            </button>
-          </div>
-        )}
-        {keptCash && !spread && (
-          <p role="status" className="mt-3 text-base font-medium text-verdigris-deep">
-            {t("loans.cash.kept")}
-          </p>
-        )}
-      </section>
+    <div>
+      {step === 2 && (
+        <section aria-labelledby="loan-cash" className={cn("rounded-2xl border p-5 sm:p-6", tone)}>
+          <StepHeader n={2} />
+          <h2 id="loan-cash" className="text-xl font-semibold text-ink sm:text-2xl">
+            {t("loans.step.cash")}
+          </h2>
+          {what}
+          <h3 ref={heading} tabIndex={-1} className="mt-4 text-2xl leading-snug font-bold text-ink outline-none sm:text-3xl">
+            {el ? a.headline_el : a.headline_en}
+          </h3>
+          <p className="mt-2 max-w-2xl text-lg leading-relaxed text-ink">{el ? a.detail_el : a.detail_en}</p>
+          {a.free_fixes.length > 0 && (
+            <MoreDetails className="mt-4" summary={t("loans.fixes.title")}>
+              <ul className="space-y-2">
+                {a.free_fixes.map((f) => (
+                  <li key={f.title_en} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+                    <span className="min-w-0 flex-1 text-base text-ink">{el ? f.title_el : f.title_en}</span>
+                    <Link href={f.href} className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-base font-semibold text-ink hover:bg-muted">
+                      {t("loans.fixes.open")}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </MoreDetails>
+          )}
+          {keptCash && (
+            <p role="status" className="mt-4 text-base font-medium text-verdigris-deep">
+              {t("loans.cash.kept")}
+            </p>
+          )}
+          <StepNav
+            onBack={onBack}
+            next={
+              a.recommend === "cash" ? (
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" className={btnSecondary} onClick={() => go(3)}>
+                    {t("loans.cash.spread")}
+                  </button>
+                  <button type="button" className={btnPrimary} onClick={() => setKeptCash(true)} disabled={keptCash}>
+                    <Check aria-hidden />
+                    {t("loans.cash.keep")}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className={btnPrimary} onClick={() => go(3)}>
+                  {t("loans.next.options")}
+                  <ChevronRight aria-hidden className="size-5" />
+                </button>
+              )
+            }
+          />
+        </section>
+      )}
 
-      {showOptions && (
-        <>
-          <section aria-labelledby="loan-options" className="space-y-4">
-            <StepTitle n={2} id="loan-options">
-              {t("loans.step.options")}
-            </StepTitle>
-            <div role="radiogroup" aria-labelledby="loan-options" className="grid gap-3">
-              {quote.options.map((o) => (
-                <OptionCard
-                  key={o.id}
-                  option={o}
-                  workspace={workspace}
-                  selected={o.id === option.id}
-                  recommended={o.id === quote.recommended_option_id}
-                  onSelect={() => setChosen(o.id)}
-                />
-              ))}
+      {step === 3 && (
+        <section aria-labelledby="loan-options" className={card}>
+          <StepHeader n={3} />
+          <h2 id="loan-options" ref={heading} tabIndex={-1} className="text-xl font-semibold text-ink outline-none sm:text-2xl">
+            {t("loans.step.options")}
+          </h2>
+          {what}
+          <div role="radiogroup" aria-labelledby="loan-options" className="mt-4 grid gap-3">
+            {quote.options.map((o) => (
+              <OptionCard
+                key={o.id}
+                option={o}
+                workspace={workspace}
+                selected={o.id === option.id}
+                recommended={o.id === quote.recommended_option_id}
+                onSelect={() => setChosen(o.id)}
+              />
+            ))}
+          </div>
+          <StepNav
+            onBack={() => go(2)}
+            next={
+              <button type="button" className={btnPrimary} onClick={() => go(4)}>
+                {t("ui.next")}
+                <ChevronRight aria-hidden className="size-5" />
+              </button>
+            }
+          />
+        </section>
+      )}
+
+      {step === 4 && (
+        <section aria-labelledby="loan-risk" className={card}>
+          <StepHeader n={4} />
+          <h2 id="loan-risk" ref={heading} tabIndex={-1} className="text-xl font-semibold text-ink outline-none sm:text-2xl">
+            {t("loans.step.risk")}
+          </h2>
+          <p className="mt-1 text-base text-muted-foreground">{kindLabel(t, option)}</p>
+          <RiskSummary risk={option.risk} summary={firstSentence(el ? option.summary_el : option.summary_en)} />
+          {!option.risk.submittable && (
+            <div className="mt-5 rounded-xl bg-shortfall-soft p-4">
+              <h3 className="text-lg font-semibold text-ink">{t("loans.e.title")}</h3>
+              <p className="mt-1 text-base text-ink">{t("loans.e.body")}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-base text-ink">
+                {(el ? option.risk.improve_el : option.risk.improve_en).map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
             </div>
-          </section>
-
-          <section aria-labelledby="loan-risk" className={card}>
-            <StepTitle n={3} id="loan-risk">
-              {t("loans.step.risk")}
-            </StepTitle>
-            <RiskSummary risk={option.risk} summary={el ? option.summary_el : option.summary_en} />
-            {option.risk.submittable ? (
-              <div className="mt-6">
+          )}
+          <StepNav
+            onBack={() => go(3)}
+            next={
+              option.risk.submittable ? (
                 <button type="button" className={btnPrimary} onClick={() => setConsent(true)}>
                   <Send aria-hidden />
                   {t("loans.send")}
                 </button>
-              </div>
-            ) : (
-              <div className="mt-5 rounded-xl bg-shortfall-soft p-4">
-                <h3 className="text-lg font-semibold text-ink">{t("loans.e.title")}</h3>
-                <p className="mt-1 text-base text-ink">{t("loans.e.body")}</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-base text-ink">
-                  {(el ? option.risk.improve_el : option.risk.improve_en).map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </section>
-        </>
+              ) : undefined
+            }
+          />
+        </section>
       )}
 
-      {consent && (
-        <ConsentDialog
-          quote={quote}
-          sending={sending}
-          onCancel={() => setConsent(false)}
-          onConfirm={send}
-        />
-      )}
+      {consent && <ConsentDialog quote={quote} sending={sending} onCancel={() => setConsent(false)} onConfirm={send} />}
     </div>
   );
+}
+
+/** The plain first sentence ("You pay €155 a month for 4 years."); the bank's reasoning goes behind Details. */
+function firstSentence(text: string): string {
+  const i = text.indexOf(". ");
+  return i < 0 ? text : text.slice(0, i + 1);
+}
+function restOf(text: string): string {
+  const i = text.indexOf(". ");
+  return i < 0 ? "" : text.slice(i + 2);
 }
 
 function kindLabel(t: ReturnType<typeof useI18n>["t"], o: Pick<LoanOption, "kind" | "term_months">) {
@@ -386,7 +479,7 @@ function OptionCard({
               <span className="rounded-full bg-verdigris/10 px-2.5 py-0.5 text-sm font-semibold text-verdigris-deep">{t("loans.option.recommended")}</span>
             )}
           </span>
-          <span className="mt-1 block text-base leading-relaxed text-ink">{el ? o.summary_el : o.summary_en}</span>
+          <span className="mt-1 block text-base leading-relaxed text-ink">{firstSentence(el ? o.summary_el : o.summary_en)}</span>
         </span>
         <span
           aria-hidden
@@ -399,10 +492,13 @@ function OptionCard({
         </span>
       </button>
       <details className="group mt-3 pl-12">
-        <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-base font-semibold text-verdigris-deep">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-base font-semibold text-verdigris-deep">
           {t("loans.option.details")}
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
         </summary>
+        {restOf(el ? o.summary_el : o.summary_en) && (
+          <p className="mt-2 text-base leading-relaxed text-ink">{restOf(el ? o.summary_el : o.summary_en)}</p>
+        )}
         <dl className="mt-2 grid gap-x-6 gap-y-2 text-base sm:grid-cols-2">
           <Row label={t("loans.option.product")} value={el ? o.product_el : o.product_en} />
           <Row label={t("loans.option.apr")} value={`${(o.apr * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`} />
@@ -446,7 +542,7 @@ export function RiskSummary({ risk, summary }: { risk: Risk; summary?: string })
         </div>
       </div>
       <details className="group mt-4">
-        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1 text-base font-semibold text-verdigris-deep">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-base font-semibold text-verdigris-deep">
           {t("loans.grade.why")}
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
         </summary>
@@ -647,11 +743,21 @@ export function ApplicationCard({ id, workspace, onChange }: { id: number; works
   );
 }
 
-function ApplicationsList({ apps, base, current }: { apps?: Application[]; base: string; current: number | null }) {
+function ApplicationsList({
+  apps,
+  base,
+  current,
+  className,
+}: {
+  apps?: Application[];
+  base: string;
+  current: number | null;
+  className?: string;
+}) {
   const { t, lang, locale } = useI18n();
   const el = lang === "el";
   return (
-    <aside aria-labelledby="apps-title" className="min-w-0">
+    <aside aria-labelledby="apps-title" className={cn("min-w-0", className)}>
       <h2 id="apps-title" className="text-lg font-semibold text-ink">
         {t("loans.list.title")}
       </h2>

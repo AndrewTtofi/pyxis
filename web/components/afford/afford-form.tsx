@@ -17,7 +17,7 @@ export type Draft = {
 };
 
 const field =
-  "mt-1 block min-h-10 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-verdigris sm:text-sm";
+  "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-verdigris sm:text-sm";
 const labelCls = "block text-sm font-medium text-ink";
 
 export function draftFromQuery(q: AffordQuery, locale: string): Draft {
@@ -139,7 +139,7 @@ export function AffordForm({
             autoComplete="off"
             aria-describedby={askNote ? `${id}-qnote` : undefined}
           />
-          <Button type="submit" size="lg" className="min-h-10 bg-verdigris-deep px-4 text-white hover:bg-ink" disabled={busy}>
+          <Button type="submit" size="lg" className="min-h-11 bg-verdigris-deep px-4 text-white hover:bg-ink" disabled={busy}>
             {t("afford.ask.submit")}
           </Button>
         </div>
@@ -198,7 +198,7 @@ export function AffordForm({
                 <label
                   key={m}
                   className={cn(
-                    "flex min-h-9 cursor-pointer items-center justify-center rounded-md px-2 text-center text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-verdigris",
+                    "flex min-h-11 cursor-pointer items-center justify-center rounded-md px-2 text-center text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-verdigris",
                     draft.mode === m ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink",
                   )}
                 >

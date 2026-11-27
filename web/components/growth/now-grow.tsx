@@ -76,7 +76,7 @@ export function NowGrow({ data, chartId }: { data: GrowthTrajectory; chartId: st
         {stats.map((st) => (
           <div key={st.label} className="min-w-0 bg-verdigris/8 px-2.5 py-2 sm:px-4 sm:py-3">
             <dd className="text-base font-bold text-ink tabular-nums sm:text-3xl sm:text-verdigris-deep">{st.value}</dd>
-            <dt className="text-xs text-ink sm:text-sm">{st.label}</dt>
+            <dt className="text-xs break-words hyphens-auto text-ink sm:text-sm">{st.label}</dt>
           </div>
         ))}
       </dl>
@@ -90,7 +90,7 @@ export function NowGrow({ data, chartId }: { data: GrowthTrajectory; chartId: st
             <button
               type="button"
               onClick={showChart}
-              className="mt-1 inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline"
             >
               {t("growth.card.seeChart")} ↑
             </button>
@@ -117,11 +117,11 @@ export function NowGrow({ data, chartId }: { data: GrowthTrajectory; chartId: st
             {t("growth.card.apply")}
           </Button>
         )}
-        <Link href="/financing#grow" className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline">
+        <Link href="/financing#grow" className="inline-flex min-h-11 items-center font-medium text-verdigris-deep underline-offset-2 hover:underline">
           {t("growth.card.fullPlan")} →
         </Link>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">{t("growth.card.indicative")}</p>
+      <p className="mt-3 text-sm text-muted-foreground">{t("growth.card.indicative")}</p>
     </section>
   );
 }

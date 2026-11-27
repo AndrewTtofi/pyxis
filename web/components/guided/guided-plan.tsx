@@ -1,10 +1,10 @@
 "use client";
 
-import { Building2, Check, ChevronDown, Copy, Lock, Sparkles, Store, User } from "lucide-react";
-import Link from "next/link";
+import { Building2, Check, Copy, Lock, Sparkles, Store, User } from "lucide-react";
 import { useState } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { DecisionCard } from "@/components/ui/decision";
 import { ApiError } from "@/lib/api";
 import { fundingApi, type GuidedPlan as Plan, type GuidedStep } from "@/lib/funding-api";
 import { formatDate } from "@/lib/format";
@@ -70,7 +70,7 @@ export function GuidedPlan({ plan, onChange }: { plan: Plan; onChange?: (p: Plan
 
       <ol className="mt-4 space-y-2">
         {plan.steps.map((s) => (
-          <StepRow key={s.id} step={s} busy={busy === s.id} onDone={() => complete(s)} active={plan.status === "active"} />
+          <StepRow key={s.id} step={s} total={plan.total} busy={busy === s.id} onDone={() => complete(s)} active={plan.status === "active"} />
         ))}
       </ol>
       {error && (
@@ -79,7 +79,7 @@ export function GuidedPlan({ plan, onChange }: { plan: Plan; onChange?: (p: Plan
         </p>
       )}
       {plan.status === "active" && (
-        <button type="button" onClick={stop} disabled={busy === "stop"} className="mt-4 min-h-10 text-sm text-muted-foreground underline underline-offset-4">
+        <button type="button" onClick={stop} disabled={busy === "stop"} className="mt-4 min-h-11 text-base text-muted-foreground underline underline-offset-4">
           {t("guided.stop")}
         </button>
       )}
@@ -87,64 +87,49 @@ export function GuidedPlan({ plan, onChange }: { plan: Plan; onChange?: (p: Plan
   );
 }
 
-function StepRow({ step, busy, onDone, active }: { step: GuidedStep; busy: boolean; onDone: () => void; active: boolean }) {
+function StepRow({ step, total, busy, onDone, active }: { step: GuidedStep; total: number; busy: boolean; onDone: () => void; active: boolean }) {
   const { t, lang, locale } = useI18n();
   const L = (en: string, el: string) => (lang === "el" ? el : en);
   const Who = WHO_ICON[step.who];
   const ready = step.status === "ready" && active;
   const [copied, setCopied] = useState(false);
   const draft = lang === "el" ? step.draft_el : step.draft;
+  const who = (
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span className="inline-flex items-center gap-1.5">
+        <Who aria-hidden className="size-5" />
+        {L(step.who_label, step.who_label_el)}
+      </span>
+      {step.due && <span>{t("guided.by", { date: formatDate(step.due, locale, "long") })}</span>}
+    </span>
+  );
 
-  return (
-    <li
-      data-testid={`step-${step.id}`}
-      data-status={step.status}
-      className={cn(
-        "rounded-lg border p-3 sm:p-4",
-        step.status === "done" ? "border-border bg-background" : ready ? "border-verdigris bg-accent/40" : "border-border bg-card",
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full text-base font-semibold",
-            step.status === "done" ? "bg-verdigris-deep text-white" : ready ? "bg-ink text-white" : "bg-muted text-muted-foreground",
-          )}
-        >
-          {step.status === "done" ? <Check className="size-5" /> : step.status === "locked" ? <Lock className="size-4" /> : step.n}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-muted-foreground">
-            {t("guided.step", { n: step.n })} ·{" "}
-            {step.status === "done" ? t("guided.done") : ready ? t("guided.next") : t("guided.locked")}
-          </p>
-          <h3 className={cn("text-lg leading-snug font-semibold", step.status === "done" ? "text-muted-foreground line-through" : "text-ink")}>
-            {L(step.title, step.title_el)}
-          </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink">
-            <span className="inline-flex items-center gap-1.5">
-              <Who aria-hidden className="size-4" />
-              {L(step.who_label, step.who_label_el)}
-            </span>
-            {step.due && <span>{t("guided.by", { date: formatDate(step.due, locale, "long") })}</span>}
-          </p>
-
-          {/* Only the open step explains itself: later steps stay one line each (no long scrolling). */}
-          {ready && (
-            <details className="group mt-2" open>
-              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
-                {t("guided.how")}
-              </summary>
+  // The open step is the one decision on the screen; the others stay one line each (no long scrolling).
+  if (ready) {
+    return (
+      <li data-testid={`step-${step.id}`} data-status={step.status} className="min-w-0">
+        <DecisionCard
+          as="div"
+          className="border-2 border-verdigris"
+          source={t("ui.step", { n: step.n, total })}
+          title={L(step.title, step.title_el)}
+          why={who}
+          primary={
+            step.action?.href
+              ? { label: L(step.action.label, step.action.label_el), href: step.action.href }
+              : { label: t("guided.markDone"), onClick: onDone, busy }
+          }
+          secondary={step.action?.href ? { label: t("guided.markDone"), onClick: onDone, disabled: busy } : undefined}
+          details={
+            <div className="space-y-3">
               <p className="text-base leading-relaxed text-ink">{L(step.how, step.how_el)}</p>
               {draft && (
-                <div className="mt-2 rounded-md border border-border bg-background p-3">
-                  <p className="text-sm font-semibold text-ink">{t("guided.draft")}</p>
-                  <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-ink">{draft}</p>
+                <div className="rounded-xl border border-border bg-background p-3">
+                  <p className="text-base font-semibold text-ink">{t("guided.draft")}</p>
+                  <p className="mt-1 text-base leading-relaxed whitespace-pre-line text-ink">{draft}</p>
                   <Button
                     variant="outline"
-                    className="mt-2 h-10 px-4 text-base"
+                    className="mt-2 min-h-11 px-4 text-base"
                     onClick={() => {
                       void navigator.clipboard?.writeText(draft);
                       setCopied(true);
@@ -154,23 +139,36 @@ function StepRow({ step, busy, onDone, active }: { step: GuidedStep; busy: boole
                   </Button>
                 </div>
               )}
-            </details>
-          )}
-
-          {ready && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {step.action?.href && (
-                <Link href={step.action.href} className={cn(buttonVariants(), "h-auto min-h-11 px-5 py-2 text-base whitespace-normal max-w-full shrink")}>
-                  {L(step.action.label, step.action.label_el)}
-                </Link>
-              )}
-              <Button variant={step.action?.href ? "outline" : "default"} className="h-auto min-h-11 px-5 py-2 text-base whitespace-normal max-w-full shrink" disabled={busy} onClick={onDone}>
-                <Check aria-hidden /> {t("guided.markDone")}
-              </Button>
             </div>
-          )}
-        </div>
-      </div>
+          }
+        />
+      </li>
+    );
+  }
+
+  return (
+    <li
+      data-testid={`step-${step.id}`}
+      data-status={step.status}
+      className={cn("flex items-center gap-3 rounded-xl border border-border p-3", step.status === "done" ? "bg-background" : "bg-card")}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center rounded-full text-base font-semibold",
+          step.status === "done" ? "bg-verdigris-deep text-white" : "bg-muted text-muted-foreground",
+        )}
+      >
+        {step.status === "done" ? <Check className="size-5" /> : step.status === "locked" ? <Lock className="size-4" /> : step.n}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm text-muted-foreground">
+          {t("ui.step", { n: step.n, total })}, {step.status === "done" ? t("guided.done") : t("guided.locked")}
+        </span>
+        <span className={cn("block text-base leading-snug font-semibold", step.status === "done" ? "text-muted-foreground line-through" : "text-ink")}>
+          {L(step.title, step.title_el)}
+        </span>
+      </span>
     </li>
   );
 }
