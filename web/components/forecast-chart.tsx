@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useId, useMemo, useSyncExternalStore } from "react";
 import {
   Area,
   ComposedChart,
@@ -20,6 +20,9 @@ import { useI18n } from "@/lib/i18n";
 const INK = "#0f2a44";
 const SHORTFALL = "#d23f3f";
 const BASELINE = "#7d93a8";
+// Carob marks the owner's safety buffer (never red: red means below zero).
+const CAROB = "#c98a1b";
+const CAROB_DEEP = "#7a520c";
 
 type Row = { date: string; balance: number; baseline: number; events: ForecastEvent[] };
 
@@ -28,11 +31,14 @@ export function ForecastChart({
   events,
   lowestDate,
   showBaseline,
+  bufferCents = 0,
 }: {
   points: ForecastPoint[];
   events: ForecastEvent[];
   lowestDate: string;
   showBaseline: boolean;
+  /** The owner's cash safety buffer; drawn as a dashed carob line when above zero. */
+  bufferCents?: number;
 }) {
   const { t, locale } = useI18n();
   const gid = useId().replace(/:/g, "");
@@ -48,7 +54,11 @@ export function ForecastChart({
     }));
   }, [points, events]);
 
+  const buffer = bufferCents > 0 ? bufferCents / 100 : null;
+  // The in-chart buffer label would collide with the line on phones; the legend names it there.
+  const wide = useSyncExternalStore(subscribeWide, isWide, () => false);
   const values = rows.flatMap((r) => (showBaseline ? [r.balance, r.baseline] : [r.balance]));
+  if (buffer !== null) values.push(buffer);
   const { domain, ticks } = niceScale(Math.min(...values, 0), Math.max(...values, 0));
   // SVG gradients use the shape's own bounding box (data range incl. the 0 baseline), not the axis domain.
   const balances = rows.map((r) => r.balance);
@@ -96,6 +106,22 @@ export function ForecastChart({
             tickFormatter={(v: number) => formatMoney(v * 100, locale)}
           />
           <ReferenceLine y={0} stroke={INK} strokeOpacity={0.35} />
+          {buffer !== null && (
+            <ReferenceLine
+              y={buffer}
+              stroke={CAROB}
+              strokeWidth={1.5}
+              strokeDasharray="6 4"
+              ifOverflow="extendDomain"
+              label={!wide ? undefined : {
+                value: t("alerts.buffer.chartLabel", { amount: formatMoney(bufferCents, locale) }),
+                position: "insideTopRight",
+                fill: CAROB_DEEP,
+                fontSize: 12,
+                fontWeight: 600,
+              }}
+            />
+          )}
           {showBaseline && (
             <Line
               dataKey="baseline"
@@ -148,6 +174,9 @@ export function ForecastChart({
                   <p className={row.balance < 0 ? "font-semibold text-shortfall" : "font-semibold text-ink"}>
                     {formatMoney(row.balance * 100, locale)}
                   </p>
+                  {buffer !== null && row.balance >= 0 && row.balance < buffer && (
+                    <p className="text-xs font-medium text-carob-deep">{t("alerts.buffer.tooltip")}</p>
+                  )}
                   {showBaseline && row.baseline !== row.balance && (
                     <p className="text-xs text-muted-foreground">
                       {t("forecast.withoutPlan")}: {formatMoney(row.baseline * 100, locale)}
@@ -167,6 +196,16 @@ export function ForecastChart({
       </ResponsiveContainer>
     </div>
   );
+}
+
+const WIDE = "(min-width: 640px)";
+function subscribeWide(onChange: () => void) {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+function isWide() {
+  return window.matchMedia(WIDE).matches;
 }
 
 /** Round axis bounds to a "nice" step (1/2/2.5/5 x 10^n) with about five ticks, always including 0. */

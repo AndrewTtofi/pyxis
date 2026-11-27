@@ -1,13 +1,12 @@
 "use client";
 
-import { AppShell, PageHeader } from "@/components/app-shell";
-import { useI18n } from "@/lib/i18n";
+import { AppShell } from "@/components/app-shell";
+import { FinancingView } from "@/components/financing/financing-view";
 
 export default function Page() {
-  const { t } = useI18n();
   return (
     <AppShell>
-      <PageHeader title={t("financing.title")} />
+      <FinancingView />
     </AppShell>
   );
 }

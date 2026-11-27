@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { AccountsPanel } from "@/components/accounts-panel";
+import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { useShell } from "@/components/app-shell";
 import { AuditPanel } from "@/components/audit-panel";
 import { ConnectPanel } from "@/components/connect-panel";
@@ -46,6 +47,7 @@ export function Dashboard() {
       setPlanError(e as Error);
     }
     setAuditKey((k) => k + 1);
+    window.dispatchEvent(new Event(ALERTS_REFRESH_EVENT));
   }, [forecast]);
 
   const approve = useCallback(

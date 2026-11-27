@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useState } from "react";
 
 import { AppFooter } from "@/components/app-footer";
+import { AlertsBell } from "@/components/alerts/alerts-bell";
 import { AppHeader } from "@/components/app-header";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
@@ -126,6 +127,7 @@ export function AppShell({
     <ShellContext.Provider value={shell}>
       <AppHeader
         mockMode={conn?.mock_mode}
+        alerts={connected ? <AlertsBell /> : undefined}
         menu={
           connected ? (
             <button

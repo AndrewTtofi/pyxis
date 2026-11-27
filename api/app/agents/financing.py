@@ -3,8 +3,9 @@ loan sized to cover it. The loan decision is mocked (canned approval) for the ha
 
 from __future__ import annotations
 
+import calendar
 import math
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
@@ -17,6 +18,27 @@ TERM_MONTHS = 12
 def monthly_instalment(principal_cents: int) -> int:
     r = APR / 12
     return round(principal_cents * r / (1 - (1 + r) ** -TERM_MONTHS))
+
+
+def add_months(d: date, n: int) -> date:
+    y, m = divmod(d.month - 1 + n, 12)
+    year, month = d.year + y, m + 1
+    return date(year, month, min(d.day, calendar.monthrange(year, month)[1]))
+
+
+def repayment_specs(amount_cents: int, payout: date) -> list[AdjustmentSpec]:
+    """Monthly repayments from one month after payout, so the forecast includes the loan's cost."""
+    monthly = monthly_instalment(amount_cents)
+    return [
+        AdjustmentSpec(
+            "financing_repayment",
+            f"boc-loan-{n}",
+            add_months(payout, n),
+            -monthly,
+            f"Bank of Cyprus loan repayment {n}/{TERM_MONTHS}",
+        )
+        for n in range(1, TERM_MONTHS + 1)
+    ]
 
 
 class FinancingAgent(Agent):
@@ -68,7 +90,8 @@ class FinancingAgent(Agent):
                         payout,
                         amount,
                         "Bank of Cyprus working-capital loan",
-                    )
+                    ),
+                    *repayment_specs(amount, payout),
                 ],
             )
         ]

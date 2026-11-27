@@ -40,7 +40,7 @@ export class ValidationFailed extends ApiError {
   }
 }
 
-export async function saveProfile(body: ProfileInput): Promise<Profile> {
+async function putProfile(body: ProfileInput): Promise<Profile> {
   const res = await fetch(`${API_URL}/profile`, {
     method: "PUT",
     cache: "no-store",
@@ -63,6 +63,12 @@ export async function saveProfile(body: ProfileInput): Promise<Profile> {
     throw new ValidationFailed(fields);
   }
   throw new ApiError(res.status, typeof data?.detail === "string" ? data.detail : `Save failed (${res.status})`);
+}
+
+export async function saveProfile(body: ProfileInput): Promise<Profile> {
+  const saved = await putProfile(body);
+  window.dispatchEvent(new Event("tameio:alerts-refresh"));
+  return saved;
 }
 
 /** Fetch the export and hand it to the browser as a file download. */

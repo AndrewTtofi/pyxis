@@ -95,6 +95,9 @@ export type ForecastSummary = {
   baseline_gap_cents: number;
   at_risk_cents: number;
   vat: { period: string; due: string; amount_cents: number; effective_rate: number } | null;
+  /** The owner's cash safety buffer (0 = none) and the first forecast day below it. */
+  buffer_cents: number;
+  first_below_buffer_date: string | null;
 };
 export type Signal = { id: string; name: string; name_el: string; start: string; end: string; footfall_index: number; uplift: number };
 export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[]; signals: Signal[] };

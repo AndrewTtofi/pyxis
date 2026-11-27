@@ -100,6 +100,8 @@ def apply_adjustment(
         adj.extra.append(
             (on_date, amount, label or "Bank of Cyprus working-capital loan", "financing")
         )
+    elif kind == "financing_repayment" and on_date:
+        adj.extra.append((on_date, amount, label or "Bank of Cyprus loan repayment", "financing"))
     elif kind == "bill_paid" and ref_id:
         adj.paid_bills.add(ref_id)
     elif kind == "one_off" and on_date and amount:

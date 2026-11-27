@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { axe, noOverflow } from "./helpers";
 
 const API = process.env.E2E_API_URL ?? "http://localhost:8000";
-const ROUTES = ["/cashflow", "/invoices", "/agents", "/brief", "/settings"];
+const ROUTES = ["/cashflow", "/invoices", "/agents", "/afford", "/reports", "/financing", "/brief", "/settings"];
 
 // Every page of the app: reachable from the navigation, accessible, no overflow, in both languages,
 // before and after the plan is approved.
@@ -34,6 +34,9 @@ test("navigation reaches every page", async ({ page, request }, info) => {
     ["Invoices & bills", "/invoices"],
     ["Agents", "/agents"],
     ["Weekly brief", "/brief"],
+    ["Can I afford it?", "/afford"],
+    ["Reports", "/reports"],
+    ["Financing", "/financing"],
     ["Settings", "/settings"],
     ["Overview", "/"],
   ];

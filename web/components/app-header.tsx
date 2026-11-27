@@ -8,10 +8,13 @@ import { useI18n } from "@/lib/i18n";
 export function AppHeader({
   businessName,
   mockMode,
+  alerts,
   menu,
 }: {
   businessName?: string;
   mockMode?: boolean;
+  /** The alerts bell (only passed once a bank is connected). */
+  alerts?: React.ReactNode;
   menu?: React.ReactNode;
 }) {
   const { t, lang, setLang } = useI18n();
@@ -36,6 +39,7 @@ export function AppHeader({
               {mockMode ? t("mode.sandbox") : t("mode.live")}
             </span>
           )}
+          {alerts}
           <Button
             variant="ghost"
             size="sm"

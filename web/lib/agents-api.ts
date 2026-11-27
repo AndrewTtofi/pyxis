@@ -47,6 +47,10 @@ export const agentsApi = {
   history: () => api.get<Proposal[]>("/agents/history"),
   messages: () => api.get<AgentMessage[]>("/agents/messages"),
   run: () => api.post<Proposal[]>("/agents/run"),
-  approve: (id: number) => api.post<Proposal>(`/proposals/${id}/approve`),
-  reject: (id: number) => api.post<Proposal>(`/proposals/${id}/reject`),
+  approve: (id: number) => api.post<Proposal>(`/proposals/${id}/approve`).finally(refreshAlerts),
+  reject: (id: number) => api.post<Proposal>(`/proposals/${id}/reject`).finally(refreshAlerts),
 };
+
+function refreshAlerts() {
+  window.dispatchEvent(new Event("tameio:alerts-refresh"));
+}

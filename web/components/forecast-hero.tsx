@@ -29,6 +29,8 @@ export function ForecastHero({
   const s = forecast.summary;
   const short = s.gap_cents > 0;
   const planHelped = s.baseline_gap_cents > s.gap_cents;
+  const buffer = s.buffer_cents ?? 0;
+  const belowBuffer = s.first_below_buffer_date ?? null;
   const money = (c: number) => formatMoney(c, locale);
   const longDate = (d: string) => formatDate(d, locale, "long").replace(/ \d{4}$/, "");
 
@@ -60,6 +62,24 @@ export function ForecastHero({
             ? t("forecast.closedSub", { amount: money(s.baseline_gap_cents) })
             : t("forecast.okLow", { amount: money(s.lowest_balance_cents), date: longDate(s.lowest_date) })}
       </p>
+      {buffer > 0 && (
+        <p
+          data-testid="buffer-summary"
+          className={cn(
+            "mt-3 flex max-w-2xl items-start gap-2 text-base font-medium",
+            belowBuffer ? "text-carob-deep" : "text-verdigris-deep",
+          )}
+        >
+          <span aria-hidden className="mt-2.5 w-4 shrink-0 border-t-2 border-dashed border-carob" />
+          <span>
+            {!belowBuffer
+              ? t("alerts.buffer.above", { amount: money(buffer) })
+              : belowBuffer === s.today
+                ? t("alerts.buffer.belowToday", { amount: money(buffer) })
+                : t("alerts.buffer.below", { amount: money(buffer), date: longDate(belowBuffer) })}
+          </span>
+        </p>
+      )}
 
       <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
         <Stat label={t("forecast.cashToday")} value={money(s.opening_balance_cents)} />
@@ -78,6 +98,7 @@ export function ForecastHero({
           events={forecast.events}
           lowestDate={s.lowest_date}
           showBaseline={planHelped}
+          bufferCents={buffer}
         />
         <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1 text-sm text-muted-foreground">
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -89,6 +110,12 @@ export function ForecastHero({
               <li className="flex items-center gap-2">
                 <span aria-hidden className="h-3 w-5 rounded-sm bg-shortfall/40" />
                 {t("forecast.shortfall")}
+              </li>
+            )}
+            {buffer > 0 && (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="w-5 border-t-2 border-dashed border-carob" />
+                {t("alerts.buffer.legend")} ({money(buffer)})
               </li>
             )}
             {planHelped && (
