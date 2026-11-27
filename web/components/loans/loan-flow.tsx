@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n";
 import {
   type Application,
   type Grade,
+  type LoanKind,
   type LoanOption,
   loansApi,
   packUrl,
@@ -99,6 +100,8 @@ export function LoansView({ workspace }: { workspace: Workspace }) {
             amountCents={amount}
             merchant={params.get("merchant")}
             offerId={params.get("offer")}
+            kind={(params.get("kind") as LoanKind | null) ?? undefined}
+            goalId={Number(params.get("goal") ?? "") || undefined}
             onSent={(a) => {
               setJustSent(a.id);
               void list.refresh();
@@ -182,9 +185,11 @@ function QuoteFlow(props: {
   amountCents: number;
   merchant: string | null;
   offerId: string | null;
+  kind?: LoanKind;
+  goalId?: number;
   onSent: (a: Application) => void;
 }) {
-  const { workspace, purpose, amountCents, merchant, offerId, onSent } = props;
+  const { workspace, purpose, amountCents, merchant, offerId, kind, goalId, onSent } = props;
   const { t, lang, locale } = useI18n();
   const el = lang === "el";
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -200,14 +205,14 @@ function QuoteFlow(props: {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const q = await loansApi.quote({ workspace, purpose, amount_cents: amountCents, merchant, offer_id: offerId });
+      const q = await loansApi.quote({ workspace, purpose, amount_cents: amountCents, merchant, offer_id: offerId, kind, goal_id: goalId });
       setQuote(q);
       setChosen(q.recommended_option_id);
       requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
     } catch (e) {
       setError(e as Error);
     }
-  }, [workspace, purpose, amountCents, merchant, offerId]);
+  }, [workspace, purpose, amountCents, merchant, offerId, kind, goalId]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch the quote once per purchase

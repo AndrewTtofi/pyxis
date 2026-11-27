@@ -6,7 +6,13 @@ import pytest
 
 from app.data import load_data
 from app.demo.scenario import CURRENT, build_scenario, vat_due_date
-from app.forecast.engine import Adjustments, build_forecast, categorise, detect_recurring
+from app.forecast.engine import (
+    Adjustments,
+    build_forecast,
+    categorise,
+    customer_delays,
+    detect_recurring,
+)
 from app.signals.smart_nicosia import daily_uplift, signals_for
 
 TODAY = date(2026, 11, 27)
@@ -51,15 +57,31 @@ def test_vat_due_date_rule():
 def test_baseline_shows_a_february_gap_and_no_earlier_one(scenario):
     f = run(scenario)
     assert len(f.points) == 90
-    assert f.lowest_date.month == 2 and f.lowest_date.year == 2027
-    assert f.gap_cents > 500_000  # several thousand euros short
+    # The pitch number: EUR 4,607 short on Friday 12 February (a timing squeeze, not a loss).
+    assert (f.lowest_date, f.gap_cents) == (date(2027, 2, 12), 460_713)
+    assert 400_000 <= f.gap_cents <= 500_000
     assert f.first_negative_date is not None and f.first_negative_date >= date(2027, 2, 1)
     assert f.vat and f.vat["due"] == "2027-02-10" and f.vat["amount_cents"] > 0
+
+
+def test_the_gap_is_timing_vat_bulk_order_13th_salary_and_two_late_payers(scenario):
+    f = run(scenario)
+    bulk = next(b for b in scenario.bills if b.bill_id == "BILL-0201")
+    assert bulk.due_date == f.lowest_date  # the quarterly bulk order lands on the low point...
+    assert date.fromisoformat(f.vat["due"]) == f.lowest_date - timedelta(days=2)  # ...after VAT
+    assert any(e.category == "payroll_13th" and e.date.month == 12 for e in f.events)
+    overdue = {i.customer_id for i in scenario.invoices if i.status == "overdue"}
+    assert overdue == {"CUS-HOTEL", "CUS-CAFE"} and f.at_risk_cents == 278_000
+    # Without those four, February would stay well above zero.
+    lumps = bulk.amount_cents + f.vat["amount_cents"] + f.at_risk_cents
+    assert f.lowest_balance_cents + lumps > 1_000_000
 
 
 def test_agent_actions_shrink_but_do_not_close_the_gap(scenario):
     before, after = run(scenario), run(scenario, demo_actions(scenario))
     assert 0 < after.gap_cents < before.gap_cents
+    assert 50_000 <= after.gap_cents <= 100_000  # EUR 500 to 1,000 left for the bridge
+    assert after.lowest_date == date(2027, 2, 17)
     assert after.at_risk_cents == 0
 
 
@@ -104,6 +126,43 @@ def test_forecast_endpoint(client):
     assert s["gap_cents"] == s["baseline_gap_cents"] > 0
     assert len(body["points"]) == 90
     assert all(e["category"] not in ("card_sales", "cash_deposit") for e in body["events"])
+
+
+def test_the_bakery_is_profitable(scenario):
+    """About EUR 23k a year before owner drawings on about EUR 300k of sales (~8%)."""
+    start = TODAY - timedelta(days=182)
+    by_cat: dict[str, int] = {}
+    for t in scenario.transactions:
+        if t.account_id == CURRENT and start <= t.posting_date < TODAY:
+            by_cat[categorise(t)] = by_cat.get(categorise(t), 0) + t.amount_cents
+    sales = sum(by_cat.get(c, 0) for c in ("card_sales", "cash_deposit", "customer_receipt"))
+    vat = -by_cat["vat"]
+    running = -sum(v for c, v in by_cat.items() if v < 0 and c not in ("vat", "drawings"))
+    profit = sales - vat - running
+    assert 28_000_000 <= 2 * sales <= 32_000_000
+    assert 2_000_000 <= 2 * profit <= 2_500_000
+    assert 0.07 <= profit / (sales - vat) <= 0.09
+    assert profit > -by_cat["drawings"]  # the owner draws less than the business makes
+
+
+def test_most_customers_pay_on_time(scenario):
+    delays = customer_delays(scenario.invoices)
+    late = {c for c, d in delays.items() if d > 14}
+    assert late == {"CUS-HOTEL", "CUS-CAFE"}
+    on_time = [c for c, d in delays.items() if d == 0]
+    assert len(on_time) > len(delays) / 2
+    paid = [i for i in scenario.invoices if i.status == "paid"]
+    assert sum(i.paid_date <= i.due_date for i in paid) > len(paid) / 2
+
+
+def test_cash_grows_over_the_year_apart_from_february(client):
+    client.post("/bank/connect")
+    client.post("/bank/callback", json={"code": "x"})
+    points = client.get("/financing/growth/path").json()["points"]
+    start, end = points[0]["as_is_cents"], points[-1]["as_is_cents"]
+    assert end > start + 300_000
+    negative = [p["date"] for p in points if p["as_is_cents"] < 0]
+    assert negative and all(d.startswith("2027-02") for d in negative)
 
 
 def test_smart_nicosia_signal():

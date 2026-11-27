@@ -102,6 +102,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [res, setRes] = useState<SearchResponse | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>({ key: "price", dir: "asc" });
   const seq = useRef(0);
 
@@ -129,9 +130,12 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
   const first = CATEGORIES[side][0].q;
   useEffect(() => {
     // A link can ask for a search (e.g. the assistant's "Compare prices": ?q=laptop).
-    const asked = new URLSearchParams(window.location.search).get("q")?.trim().slice(0, 100);
+    const link = new URLSearchParams(window.location.search);
+    const asked = link.get("q")?.trim().slice(0, 100);
     const chip = asked ? (CATEGORIES[side].find((c) => c.q === asked)?.q ?? null) : first;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- load the first category once per side
+    // ...and open one Jinius listing with the Bank of Cyprus instalments (&checkout=<listing id>).
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the link once per side
+    setFocus(link.get("checkout"));
     void run(asked || first, chip);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per side, not on every render of run
   }, [side]);
@@ -220,7 +224,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
         {!busy && !res && !error && <p className="text-sm text-muted-foreground">{t("offers.search.start")}</p>}
         {res && (
           <div className={busy ? "opacity-60 transition-opacity" : undefined}>
-            {side === "personal" && <MarketplaceOffers query={res.query} className="mb-5" />}
+            {side === "personal" && <MarketplaceOffers query={res.query} focus={focus} className="mb-5" />}
             <p className="text-sm font-medium text-ink">
               {rows.length > 0
                 ? t("offers.search.results", { count: rows.length, query: res.query })

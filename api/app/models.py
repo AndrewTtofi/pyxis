@@ -313,6 +313,39 @@ class InventoryState(Base):
     )
 
 
+class StaffState(Base):
+    """Staff get Pyxis free (single row), as one JSON document: the owner's consent, each staff
+    member's invitation (name and the phone or email the owner typed; never salaries) and, once
+    they join, whether they opened a Bank of Cyprus salary account (app/staff)."""
+
+    __tablename__ = "staff_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class GuidedPlan(Base):
+    """A guided plan (app/plans_guided): a short numbered checklist Pyxis made after the owner
+    accepted a recommendation (e.g. "finance the oven and hire a baker"). Steps live in `data`
+    (JSON) and unlock in order; completing one is audited."""
+
+    __tablename__ = "guided_plans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(40))  # e.g. "funding.finance_and_hire"
+    workspace: Mapped[str] = mapped_column(String(16), default="business", index=True)
+    status: Mapped[str] = mapped_column(String(16), default="active", index=True)
+    dedupe_key: Mapped[str] = mapped_column(String(128), index=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
 # The audit log is append-only at the database level. Only the demo reset may delete, by setting
 # the session flag `pyxis.allow_audit_delete = 'on'` inside its transaction.
 AUDIT_APPEND_ONLY_SQL = """

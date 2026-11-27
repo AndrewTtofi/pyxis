@@ -134,6 +134,11 @@ struct RouteView: View {
         case .transactions: TransactionsView()
         case .loans: LoansView(workspace: "business")
         case .personalLoans: LoansView(workspace: "personal")
+        case .staff: StaffView()
+        case .funding: FundingView()
+        case .hire: FundingView(hire: true)
+        case .plans: PlansView()
+        case .bigGoals: BigGoalsView()
         }
     }
 }

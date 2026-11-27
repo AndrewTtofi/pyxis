@@ -358,6 +358,8 @@ def goal_out(today: date, g: dict, monthly_capacity: int) -> dict:
         "on_track": needed <= monthly_capacity,
         # B1: the monthly standing order towards this goal, once the owner set one up
         "standing_order": g.get("standing_order"),
+        # Big goals (app/personal/big_goals.py): a home or a car, with the price and the loan
+        **({"big": g["big"], "name_el": g.get("name_el", g["name"])} if g.get("big") else {}),
     }
 
 

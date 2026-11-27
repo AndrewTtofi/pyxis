@@ -55,6 +55,9 @@ W: dict[str, dict[str, str]] = {
         "expires": "Valid until", "conditions": "Conditions", "reason": "Reason",
         "aff": "Affordability", "cash": "Paying cash",
         "full": "The business report and lender pack follow.",
+        "savings": "Savings history for this goal", "saved": "Saved so far",
+        "target": "Deposit target", "so": "Standing order a month", "since": "Since",
+        "price": "Price",
     },
     "el": {
         "title": "Φάκελος αίτησης δανείου",
@@ -80,6 +83,9 @@ W: dict[str, dict[str, str]] = {
         "expires": "Ισχύει έως", "conditions": "Όροι", "reason": "Αιτιολογία",
         "aff": "Οικονομική δυνατότητα", "cash": "Πληρωμή μετρητοίς",
         "full": "Ακολουθούν η αναφορά της επιχείρησης και ο φάκελος για την τράπεζα.",
+        "savings": "Ιστορικό αποταμίευσης για τον στόχο", "saved": "Αποταμιεύσεις μέχρι τώρα",
+        "target": "Στόχος προκαταβολής", "so": "Πάγια εντολή τον μήνα", "since": "Από",
+        "price": "Τιμή",
     },
 }  # fmt: skip
 
@@ -136,6 +142,19 @@ def application_pages(item: PartnerItem, lang: Lang, s: dict, h: dict) -> list:
             [_w(lang, "essentials"), money(cust.get("essentials_monthly_cents", 0), lang)],
             [_w(lang, "commitments"), money(cust.get("existing_monthly_cents", 0), lang)],
         ], [cw * 0.6, cw * 0.4]))  # fmt: skip
+
+    sv = d.get("savings") or {}
+    if sv:
+        out += section(_w(lang, "savings"), plain(sv.get("goal", "")), s)
+        rows = [[_w(lang, "savings"), ""]]
+        if sv.get("price_cents"):
+            rows.append([_w(lang, "price"), money(sv["price_cents"], lang)])
+        rows += [[_w(lang, "target"), money(sv.get("target_cents") or 0, lang)],
+                 [_w(lang, "saved"), money(sv.get("saved_cents") or 0, lang)]]  # fmt: skip
+        if sv.get("standing_order_monthly_cents"):
+            rows += [[_w(lang, "so"), money(sv["standing_order_monthly_cents"], lang)],
+                     [_w(lang, "since"), str(sv.get("standing_order_since") or "")]]  # fmt: skip
+        out.append(table(rows, [cw * 0.6, cw * 0.4]))
 
     # Affordability and risk
     aff = d["affordability"]

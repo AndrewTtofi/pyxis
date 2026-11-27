@@ -347,12 +347,12 @@ BUSINESS_INTENTS = (
     "payment_status",
     "jinius_invite", "jinius_tenders", "jinius_shop",
     "einvoice", "utility_bills", "payroll",
-    "opportunities", "inventory",
+    "opportunities", "inventory", "staff_pyxis",
 )  # fmt: skip
 PERSONAL_INTENTS = (
     "p_overview", "p_spending", "p_category", "p_subscriptions", "p_savings", "p_safety_net",
     "p_goals", "p_invest", "p_goal_create", "p_afford", "p_bills",
-    "marketplace",
+    "marketplace", "checkout", "big_goal",
 )  # fmt: skip
 # Both sides: cost cuts (cheaper same-quality suppliers) and price comparison.
 OFFERS_INTENTS = ("offers_savings", "offers_search")
@@ -384,6 +384,22 @@ P = {
     "loan_quote": r"\bpre-?approv|\b(get|take|need|want)( out)? (a )?loan (for|to buy)\b|"
     r"\b(loan|borrow\w*) for (a|an|the|my)\b|\bcan i (get|borrow|take)( out)? (a )?loan\b|"
     r"\bπροεγκρι|\bδανει\w* για\b|\b(παρω|παρουμε|παρει) δανειο\b",
+    # Funding advisor (app/funding): "should I pay cash for the oven?", "cash or loan?",
+    # «να πληρώσω τον φούρνο μετρητά;», «μετρητά ή δάνειο;»
+    "funding": r"\b(pay|paying|buy|buying)\b.*\b(in |with |by )?cash\b|\bcash or (a |take a |get a )?loan\b|"
+    r"\bloan or (pay )?cash\b|\bshould i (borrow|finance|take a loan)\b|\bkeep (my|the) cash\b|"
+    r"\bμετρητ\w*.*\b(η|ή) (με )?δανει|\bδανει\w*.*\b(η|ή) (με )?μετρητ|\bπληρωσω\b.*\bμετρητ|"
+    r"\bμετρητ\w*.*\bπληρωσω\b|\bνα (παρω|παρουμε) δανειο (η|ή)\b",
+    # Hiring planner: "can I hire someone?", "should I hire a baker?", «μπορώ να προσλάβω κάποιον;»
+    "hire": r"\b(hire|hiring|recruit\w*|take on)\b.*\b(someone|somebody|a |an |baker|staff|employee|person|people)|"
+    r"\b(can|could|should) (i|we) (hire|recruit)\b|\b(new|second|extra) (baker|employee|member of staff)\b|"
+    r"\bπροσλαβ\w*|\bπροσληψ\w*|\b(νεο|δευτερο) (υπαλληλο|αρτοποιο|ατομο)",
+    # "How do I grow without running out of cash?", «πώς να μεγαλώσω χωρίς να μείνω από μετρητά;»
+    "grow_cash": r"\bgrow\w*\b.*\b(without|not)\b.*\b(cash|money)\b|\b(run|running) out of (cash|money)\b.*\bgrow|"
+    r"\b(αναπτυ\w*|μεγαλωσ\w*)\b.*\bχωρισ\b.*\b(μετρητ|λεφτ|χρηματ)",
+    # The active guided plan (app/plans_guided): "what's next?", «ποιο είναι το επόμενο βήμα;»
+    "plan_next": r"^what'?s next\b|^what is next\b|\bnext step\b|\bwhat do i do next on (my|the) plan\b|"
+    r"\bποιο (ειναι )?το επομενο βημα\b|^(και )?μετα τι\b|\bεπομενο βημα\b",
     # Next best actions (app/actions): "what should I do next?", "τι να κάνω τώρα;"
     "next_actions": r"\b(do|doing) next\b|\bnext (best )?(moves?|steps?|actions?)\b|\bwhat now\b|"
     r"\bbest moves?\b|\bτι (να |πρεπει να |θα πρεπε να )?κανω τωρα\b|\bεπομεν\w* (βημα|κινησ)|"
@@ -544,8 +560,21 @@ def detect(raw: str, workspace: str, today: date, lang: str = "en") -> Intent:
         return it("approve_all")
     if _has(P["run_agents"], text):
         return it("run_agents")
+    if not personal and _has(P["grow_cash"], text):
+        return it("grow_cash")
+    if not personal and _has(P["funding"], text) and not _has(P["what_if"], text):
+        return it("funding", oven=_has(r"\bovens?\b|φουρν", text))
+    if not personal and _has(P["hire"], text):
+        return it("hire")
+    if _has(P["plan_next"], text):
+        return it("plan_next")
     if _has(P["next_actions"], text):
         return it("next_actions")
+    from app.assistant import b2c_answers  # lazy: it imports this module
+
+    b2c = b2c_answers.detect(text, workspace)
+    if b2c is not None:
+        return it(b2c.name, **b2c.slots)
     if _has(P["loan_status"], text) and not s["amount_cents"]:
         return it("loan_status")
     if _has(P["loan_quote"], text) and (s["amount_cents"] or _has(r"pre-?approv|προεγκρι", text)):

@@ -1,7 +1,7 @@
 """Rules engine: intent → tools → a short plain-text reply in the user's language.
 
 Free, offline and deterministic: the default engine, and the fallback for the Claude engine.
-Every reply quotes the numbers the tools returned; money is formatted per locale (€8,897 / 8.897 €).
+Every reply quotes the numbers the tools returned; money is formatted per locale (€4,607 / 4.607 €).
 """
 
 from __future__ import annotations
@@ -604,6 +604,11 @@ async def _afford(ctx: Ctx, it: Intent) -> Answer:
         chip_keys = ["oven_split", *chip_keys[:2]]
     _add_cheaper_hint(ctx, it, amount, parts, r)
     await _add_growth_hint(ctx, it, d, parts, r)
+    if amount >= 100_000:  # a big purchase: Pyxis's cash-or-loan comparison is one tap away
+        from urllib.parse import urlencode
+
+        r.actions.append(tools.nav(ctx.t("Cash or loan?", "Μετρητά ή δάνειο;"), "/funding?" + urlencode(
+            {"purchase": "custom", "label": label, "amount": amount})))  # fmt: skip
     return _ans("afford", " ".join(parts), r, chip_keys, ctx.lang)
 
 
@@ -1428,3 +1433,13 @@ opportunity_answers.install(HANDLERS)
 from app.assistant import inventory_answers  # noqa: E402
 
 HANDLERS.update(inventory_answers.HANDLERS)
+
+# Funding advisor (app/funding) and guided plans (app/plans_guided)
+from app.assistant import funding_answers  # noqa: E402
+
+HANDLERS.update(funding_answers.HANDLERS)
+
+# Personal side (B2C): staff get Pyxis free, checkout instalments, home and car goals
+from app.assistant import b2c_answers  # noqa: E402
+
+HANDLERS.update(b2c_answers.HANDLERS)

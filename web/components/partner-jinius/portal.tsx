@@ -614,7 +614,18 @@ function Orders({ partnerKey, orders, onChanged }: { partnerKey: string; orders:
                 <td className="px-2.5 py-1.5">{el ? o.listing.title_el : o.listing.title}</td>
                 <td className="px-2.5 py-1.5">{o.listing.merchant}</td>
                 <td className="px-2.5 py-1.5 text-right tabular-nums">{formatMoney(o.amount_cents, locale)}</td>
-                <td className="px-2.5 py-1.5">{o.pay_with === "cash" ? t("market.paidCash") : t("market.paidLoan", { ref: o.application_id ?? "" })}</td>
+                <td className="px-2.5 py-1.5">
+                  {o.merchant_payment?.by === "boc" ? (
+                    <span className="font-semibold text-[#1d6b4f]" data-testid={`paid-boc-${o.ref}`}>
+                      {el ? o.merchant_payment.label_el : o.merchant_payment.label_en}
+                      {o.pay_with === "instalments" && o.instalments ? ` · ${o.instalments.count}×` : ""}
+                    </span>
+                  ) : o.pay_with === "cash" ? (
+                    t("market.paidCash")
+                  ) : (
+                    t("market.paidLoan", { ref: o.application_id ?? "" })
+                  )}
+                </td>
                 <td className="px-2.5 py-1.5 whitespace-nowrap tabular-nums">{formatDate(o.delivery_by, locale)}</td>
                 <td className="px-2.5 py-1.5">
                   <span className={cn("rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", STATUS_CHIP[o.status])}>{t(`market.order.${o.status}` as keyof Messages)}</span>

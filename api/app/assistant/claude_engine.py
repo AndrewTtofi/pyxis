@@ -17,7 +17,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from app.assistant import jcc_tool, rules_engine, tools
+from app.assistant import b2c_answers, jcc_tool, rules_engine, tools
 from app.assistant.rules_engine import Answer
 from app.assistant.tools import Ctx, ToolResult
 from app.config import get_settings
@@ -57,11 +57,14 @@ TOOL_INTENT = {
     "next_actions": "next_actions",
     "loan_quote": "loan_quote",
     "loan_status": "loan_status",
+    "funding_compare": "funding",
+    "hire_plan": "hire",
+    "guided_plan_next": "plan_next",
 }
 BUSINESS_TOOLS = {
     "forecast_summary", "receivables", "payment_status", "bills_due", "vat", "gap_plan", "run_agents_button",
     "afford_check", "what_if_preview", "financing", "weekly_brief", "growth_plan", "city_weather",
-    "inventory_needs",
+    "inventory_needs", "funding_compare", "hire_plan",
 }  # fmt: skip
 PERSONAL_TOOLS = {
     "personal_overview", "personal_spending", "personal_subscriptions", "personal_savings",
@@ -74,6 +77,70 @@ _AMOUNT = {"type": "integer", "description": "Amount in euro cents (€3,000 = 3
 _DATE = {"type": "string", "description": "ISO date YYYY-MM-DD."}
 
 TOOL_SPECS: list[dict[str, Any]] = [
+    {
+        "name": "funding_compare",
+        "description": (
+            "Cash or loan? For a big purchase (the deck oven from the growth plan by default, or any "
+            "purchase of EUR 1,000+), compares over 12 months: paying cash (lowest balance, what it "
+            "blocks, e.g. hiring a second baker until a later month, cash at year end) against a Bank "
+            "of Cyprus equipment loan that keeps the cash working (monthly payment, total interest, the "
+            "best use of the kept cash: hire, keep the February buffer, a Jinius order, or a BoC "
+            "deposit). Returns the engine's honest recommendation (loan only when the kept cash earns "
+            "more than the loan costs), the net result vs cash, one line for the business and one for "
+            "the bank, and buttons (make a step-by-step plan / get pre-approved / pay from cash)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "purchase": {
+                    "type": "string",
+                    "enum": ["oven", "custom"],
+                    "description": "oven = the growth plan's deck oven; custom = anything else.",
+                },
+                "label": {
+                    "type": "string",
+                    "description": "What it is (custom only), e.g. 'Delivery van'.",
+                },
+                "amount_cents": _AMOUNT,
+                "date": _DATE,
+            },
+            "required": ["purchase"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "hire_plan",
+        "description": (
+            "Can I hire someone? A second baker: gross salary (default: the team's entry pay from the "
+            "payroll), Cyprus employer contributions and the 13th salary (indicative), the extra sales "
+            "the hire makes possible (25% more on Fridays and Saturdays with the new oven), the earliest "
+            "month it fits the cash, payback month and cash needed until it pays for itself, and how it "
+            "combines with paying for the oven (cash or loan)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "role": {
+                    "type": "string",
+                    "description": "The role, e.g. 'baker' (informational).",
+                },
+                "salary_cents": {
+                    "type": "integer",
+                    "description": "Gross monthly salary in euro cents.",
+                },
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "guided_plan_next",
+        "description": (
+            "The owner's active guided plan (a numbered checklist Pyxis made after a recommendation was "
+            "accepted, e.g. 'Finance the oven and hire a baker'): the next step, how to do it, who does "
+            "it, by when, and its button. Use for 'what's next?' / 'ποιο είναι το επόμενο βήμα;'."
+        ),
+        "input_schema": _NONE,
+    },
     {
         "name": "inventory_needs",
         "description": (
@@ -346,6 +413,13 @@ TOOL_SPECS: list[dict[str, Any]] = [
 ]
 
 
+# Personal side (B2C): staff_invite_status, checkout_quote, goal_readiness
+TOOL_SPECS += b2c_answers.CLAUDE_SPECS
+TOOL_INTENT.update(b2c_answers.CLAUDE_INTENT)
+BUSINESS_TOOLS |= b2c_answers.CLAUDE_BUSINESS
+PERSONAL_TOOLS |= b2c_answers.CLAUDE_PERSONAL
+
+
 def tool_specs(ctx: Ctx) -> list[dict[str, Any]]:
     """Only the tools for the side(s) this user has."""
     hidden = (
@@ -380,6 +454,8 @@ async def run_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
     """Dispatch one tool call with validated arguments."""
     if name not in {t["name"] for t in tool_specs(ctx)}:
         raise ValueError(f"{name} is not available for this account")
+    if name in b2c_answers.CLAUDE_INTENT:
+        return await b2c_answers.run_claude_tool(ctx, name, args)
     if name == "forecast_summary":
         focus = args.get("focus", "overview")
         return await tools.forecast_summary(
@@ -420,6 +496,26 @@ async def run_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
         return await loan_answers.loan_quote_tool(
             ctx, str(args.get("purpose", ""))[:120] or "Purchase", amount
         )
+    if name in ("funding_compare", "hire_plan", "guided_plan_next"):
+        from app.assistant import funding_answers
+
+        if name == "guided_plan_next":
+            return funding_answers.plan_next_tool(ctx)
+        if name == "hire_plan":
+            salary = args.get("salary_cents")
+            return await funding_answers.hire_tool(
+                ctx, max(50_000, min(1_000_000, int(salary))) if salary else None
+            )
+        purchase = "custom" if args.get("purchase") == "custom" else "oven"
+        amount = args.get("amount_cents")
+        if purchase == "custom":
+            amount = abs(_amount(amount))
+            if amount < 100_000:
+                raise ValueError("cash or loan is for purchases of EUR 1,000 and up")
+        return await funding_answers.funding_tool(
+            ctx, purchase, str(args.get("label") or "Purchase")[:120] if purchase == "custom" else None,
+            amount if purchase == "custom" else None, _date(args.get("date")),
+        )  # fmt: skip
     if name == "afford_check":
         return await tools.afford(
             ctx,
@@ -498,7 +594,7 @@ def system_prompt(ctx: Ctx, page: str | None) -> str:
         "- Answer from the tools' data only; quote the real numbers. Never invent figures.\n"
         "- Reply in plain text, no Markdown, 1 to 4 short sentences.\n"
         "- Money is in euro cents in the tools; write it as euros "
-        + ("like 8.897 €." if ctx.lang == "el" else "like €8,897.")
+        + ("like 4.607 €." if ctx.lang == "el" else "like €4,607.")
         + "\n"
         "- You cannot execute anything. Tools may prepare buttons (approve, create a goal, add a "
         "what-if); say the user can tap them. Never say something was done.\n"
@@ -509,9 +605,16 @@ def system_prompt(ctx: Ctx, page: str | None) -> str:
             if ctx.account_type != "both"
             else ""
         )
+        + "- Big purchases and hiring: use funding_compare / hire_plan and give Pyxis's own advice in "
+        "the first person (\"I'd finance the oven: ...\"), with the tool's numbers only. Be honest: free "
+        "fixes first; recommend paying cash when the kept cash has no better use than the loan's cost; "
+        "say what the bank earns in one short line, never as a sales pitch. Offer the tool's buttons "
+        "(make a step-by-step plan, get pre-approved, pay from cash).\n"
+        '- "What\'s next?": use guided_plan_next and say the next step, who does it and by when.\n'
         + "- Supplier offers come from a demo catalogue presented as the Jinius marketplace; a "
         "switch is a quote request via Jinius Tenders, never an order or a payment.\n"
-        "- Investing answers are guidance, not investment advice."
+        + b2c_answers.PROMPT_NOTE
+        + "- Investing answers are guidance, not investment advice."
     )
 
 

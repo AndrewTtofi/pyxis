@@ -61,6 +61,8 @@ struct MarketplaceSection: View {
     @State private var error: String?
     @State private var loan: [String: LoanState] = [:]
     @State private var quoteFor: MarketListing?
+    @State private var checkoutFor: MarketListing?
+    @State private var nudges: [String: InstalmentSuggest] = [:]
 
     enum LoanState { case quoting, quote(LoanQuoteOut), waiting(LoanApplicationOut), decided(LoanApplicationOut), unavailable }
 
@@ -105,6 +107,9 @@ struct MarketplaceSection: View {
             if let x = buying { Text(app.t("market.confirmBody", app.t.pick(x.title, x.titleEl), x.merchant, app.money(x.totalCents))) }
         }
         .sheet(item: $quoteFor) { x in quoteSheet(x) }
+        .sheet(item: $checkoutFor) { x in
+            CheckoutSheet(x: x) { note in done[x.id] = note }.environment(app)
+        }
     }
 
     @ViewBuilder
@@ -117,6 +122,12 @@ struct MarketplaceSection: View {
                     Text(app.t("market.short", app.money(x.totalCents), String(x.deliveryDays), String(format: "%.1f", x.rating)))
                         .font(.subheadline).monospacedDigit().foregroundStyle(Color.ink)
                     Text(app.t.pick(x.label, x.labelEl)).font(.footnote).foregroundStyle(Color.mutedInk)
+                    if done[x.id] == nil, let n = nudges[x.id], n.available {
+                        (Text(app.t("suggests.label") + ": ").bold()
+                            + Text(app.t("checkout.suggest", String(n.instalments), app.money(n.monthlyCents))))
+                            .font(.footnote).foregroundStyle(Color.verdigrisDeep)
+                            .accessibilityIdentifier("instalmentNudge.\(x.id)")
+                    }
                 }
             } icon: {
                 Image(systemName: "bag.fill").foregroundStyle(Color.verdigrisDeep)
@@ -147,6 +158,10 @@ struct MarketplaceSection: View {
                 } else {
                     Text(app.t("market.cashNo")).font(.subheadline).foregroundStyle(Color.ink)
                 }
+                Button { checkoutFor = x } label: { Text(app.t("checkout.cta")).frame(maxWidth: .infinity) }
+                    .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                    .disabled(busy != nil)
+                    .accessibilityIdentifier("instalments.\(x.id)")
                 Button(app.t("market.spread")) { Task { await quote(x) } }
                     .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
                     .disabled(busy != nil)
@@ -156,6 +171,11 @@ struct MarketplaceSection: View {
         .pyxisCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("listing.\(x.id)")
+        .task(id: x.id) {
+            if nudges[x.id] == nil, let n: InstalmentSuggest = try? await app.api.get("/marketplace/listings/\(x.id)/instalments") {
+                nudges[x.id] = n
+            }
+        }
     }
 
     @ViewBuilder
@@ -254,5 +274,100 @@ struct MarketplaceSection: View {
     private func payWithLoan(_ x: MarketListing, _ a: LoanApplicationOut) async {
         if a.canAccept { _ = try? await app.api.post("/loans/applications/\(a.id)/accept", as: JSONValue.self) }
         await order(x, payWith: "loan", applicationId: a.ref)
+    }
+}
+
+
+/// "Pay in 3, 6 or 12 instalments with Bank of Cyprus" (POST /loans/quote kind "checkout", then
+/// POST /marketplace/checkout): instant pre-approval, the shop paid in full upfront, instalments in
+/// the upcoming payments. Never offered when the person can't afford it.
+struct CheckoutSheet: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    let x: MarketListing
+    let ordered: (String) -> Void
+    @State private var q: KindQuote?
+    @State private var chosen = ""
+    @State private var busy = false
+    @State private var result: CheckoutResult.Order?
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(app.t.pick(x.title, x.titleEl)).font(.title3.weight(.bold)).foregroundStyle(Color.ink)
+                    if let r = result, let i = r.instalments {
+                        Label(app.t("checkout.done", x.merchant, app.money(i.monthlyCents), String(i.count)), systemImage: "checkmark.seal.fill")
+                            .font(.body.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
+                            .accessibilityIdentifier("checkoutDone")
+                        if let mp = r.merchantPayment { Text(app.t.pick(mp.labelEn, mp.labelEl)).font(.subheadline) }
+                    } else if let q, let co = q.checkout {
+                        if co.available {
+                            Text(app.t("checkout.choose")).font(.headline)
+                            ForEach(q.options) { o in
+                                Button { chosen = o.id } label: {
+                                    HStack {
+                                        Text(app.t("checkout.option", String(o.termMonths), app.money(o.monthlyCents)))
+                                            .font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(Color.ink)
+                                        Spacer()
+                                        if o.apr == 0 { Pill(text: app.t("checkout.free")) }
+                                    }
+                                    .frame(minHeight: 52)
+                                    .pyxisCard(padding: 12, fill: o.id == chosen ? .accentSoft : .white, stroke: o.id == chosen ? .verdigris : .hairline)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(o.id == chosen ? .isSelected : [])
+                                .accessibilityIdentifier("checkoutOption.\(o.termMonths)")
+                            }
+                            Text("\(app.t.pick(co.sentenceEn, co.sentenceEl)) \(app.t.pick(co.merchantPaidEn, co.merchantPaidEl))")
+                                .font(.body).foregroundStyle(Color.ink)
+                            let n = q.options.first { $0.id == chosen }?.termMonths ?? 0
+                            Button { Task { await buy(q) } } label: {
+                                if busy { ProgressView().tint(.white) } else { Text(app.t("checkout.yes", String(n))).frame(maxWidth: .infinity) }
+                            }
+                            .buttonStyle(PrimaryButtonStyle()).disabled(busy)
+                            .accessibilityIdentifier("checkoutYes")
+                        } else {
+                            Text(app.t("checkout.no")).font(.headline)
+                            Text(app.t.pick(co.sentenceEn, co.sentenceEl)).font(.body)
+                            if let alt = app.lang == .el ? co.alternativeEl : co.alternativeEn { Text(alt).font(.body) }
+                        }
+                    } else {
+                        LoadingCard(text: app.t("checkout.checking"))
+                    }
+                    if let error { Text(error).font(.footnote).foregroundStyle(Color.shortfall) }
+                }
+                .padding(Metrics.gutter)
+            }
+            .navigationTitle(app.t("checkout.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(app.t("checkout.notNow")) { dismiss() } } }
+            .task { await load() }
+        }
+    }
+
+    private func load() async {
+        do {
+            let out: KindQuote = try await app.api.post("/loans/quote", KindQuoteBody(
+                purpose: app.t.pick(x.title, x.titleEl), amountCents: x.totalCents, merchant: x.merchant, offerId: x.id, kind: "checkout"))
+            q = out
+            chosen = out.recommendedOptionId
+        } catch { self.error = error.localizedDescription }
+    }
+
+    private func buy(_ q: KindQuote) async {
+        busy = true
+        defer { busy = false }
+        do {
+            let r: CheckoutResult = try await app.api.post("/marketplace/checkout", CheckoutBody(listingId: x.id, quoteId: q.id, optionId: chosen, lang: app.lang.rawValue))
+            result = r.order
+            if let o = r.order, let i = o.instalments {
+                ordered(app.t("checkout.done", x.merchant, app.money(i.monthlyCents), String(i.count)))
+            }
+            app.dataChanged()
+        } catch {
+            self.error = (error as? APIError)?.message(app.lang) ?? error.localizedDescription
+        }
     }
 }

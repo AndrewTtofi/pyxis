@@ -190,7 +190,10 @@ All three use the app token, `subscriptionId: <id>` and the four user-present he
 
 ### Pyxis end to end on the sandbox (2026-11-27)
 
-API run locally with `MOCK_MODE=false BOC_STORY=overlay` and its own database:
+API run locally with `MOCK_MODE=false BOC_STORY=overlay` and its own database. (Recorded before the demo story
+was retuned to a profitable bakery with a timing-only dip. The story figures the overlay now shows are a balance
+of EUR 11,000, the lowest point −EUR 4,607.13 on 2027-02-12, a batch of 3 supplier bills of EUR 2,155 and an
+EUR 8,000 payroll; the bank calls and responses below are unchanged.)
 
 1. `POST /bank/connect` → authorize URL (shape above) → sandbox login + consent (all 6 accounts ticked)
    → `POST /bank/callback {code, state}` → `{"connected": true, "status": "active", "account_count": 6, "story": "overlay"}`.

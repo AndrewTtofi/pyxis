@@ -71,7 +71,7 @@ const slides: Slide[] = [
     body: (
       <>
         <Big>Live demo</Big>
-        <Lead>Maria&rsquo;s bakery on Onasagorou Street. A February squeeze caused by growth, closed in two taps, then a growth package the bank funds: +€20,448 in year 1.</Lead>
+        <Lead>Maria&rsquo;s bakery on Onasagorou Street. A profitable bakery with a February timing squeeze, closed in two taps, then a growth package the bank funds: +€19,087 in year 1.</Lead>
         <Link href="/" className="mt-10 inline-flex h-14 items-center rounded-md bg-white px-8 text-lg font-semibold text-ink">
           Open Pyxis
         </Link>
@@ -88,7 +88,7 @@ const slides: Slide[] = [
         <H>Ask it out loud. In Greek.</H>
         <p className="mt-8 max-w-4xl text-2xl leading-snug text-sea sm:text-3xl">&ldquo;Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;&rdquo;</p>
         <Lead className="text-lg sm:text-xl">
-          &ldquo;Not yet: the flour bill on 18 February would leave you €2,435 short. Up to €500 is safe now, or €3,500 more financing makes it comfortable.&rdquo; With the chart, and a button for the next step.
+          &ldquo;Not yet: the flour bill on 17 February would leave you €2,668 short. Buying on 24 February instead works, and the growth package funds an oven that pays for itself in 9 months.&rdquo; With the chart, and a button for the next step.
         </Lead>
         <div className="mt-10 grid max-w-5xl gap-6 text-lg sm:grid-cols-3">
           <Tile t="Grounded" d="Every number comes from the same forecast as the pages. No made-up figures." />
@@ -177,7 +177,7 @@ const slides: Slide[] = [
       <>
         <H>Pyxis turns a cash squeeze into growth the bank funds</H>
         <div className="mt-10 grid max-w-5xl gap-8 sm:grid-cols-3">
-          <Fact dark n="13×" label="Repayments covered by the extra cash: a €6,500 oven loan that pays for itself in 9 months (+€20,448 for Maria in year 1)" source="Demo bakery, estimated from her own account history" />
+          <Fact dark n="12.2×" label="Repayments covered by the extra cash: a €6,500 oven loan that pays for itself in 9 months (+€19,087 for Maria in year 1)" source="Demo bakery, estimated from her own account history" />
           <Fact dark n="Lending" label="Bridge first, then growth: working-capital and equipment loans sized to the customer's own cash flow" source="" />
           <Fact dark n="Payments" label="Supplier runs on B2B mass payments; customer collections through JCC" source="" />
           <Fact dark n="Jinius" label="A reason for every SME to put invoices and bills on Jinius" source="" />
@@ -188,7 +188,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "This is the slide that wins over the bank. Judges from BoC should see a sales channel, not just an app: the free fixes come first, so the bank lends less at lower risk, then funds growth with repayments covered 13 times, and keeps the extra cash in deposits. Jinius gains a merchant (€9,900 of marketplace payments in year 1).",
+      "This is the slide that wins over the bank. Judges from BoC should see a sales channel, not just an app: the free fixes come first, so the bank lends less at lower risk, then funds growth with repayments covered more than 12 times, and keeps the extra cash in deposits. Jinius gains a merchant (€9,900 of marketplace payments in year 1).",
   },
   {
     id: "disciplines",

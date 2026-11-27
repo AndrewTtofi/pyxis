@@ -11,7 +11,7 @@ Three levers, each with editable assumptions, each tied to a Bank of Cyprus or J
 | Lever | What | Product | Default assumption (editable) |
 | --- | --- | --- | --- |
 | New oven | Energy-efficient deck oven, €6,500 | BoC equipment loan, 48 months, 6.9% APR (indicative) | +8% sales on Fri/Sat and in December (peak days are capacity-bound), −€85/month electricity, no more oven-service bills (Kition Oven Services, €640/quarter in the scenario) |
-| Sell on Jinius Marketplace | Office catering trays and Christmas boxes for offices and hotels | Jinius Marketplace shop, paid through Jinius/JCC | +€900/month from month 2 (her B2B customers already buy: office, school, hotel, café) |
+| Sell on Jinius Marketplace | Office catering trays and Christmas boxes for offices and hotels | Jinius Marketplace shop, paid through Jinius/JCC | +€900/month from month 2 (her B2B customers already buy: office, school, hotel, café, mini market, nursery, deli) |
 | Buy smarter | Same-quality cheaper suppliers through Jinius Tenders | Jinius Tenders | The yearly saving from `/offers/savings?workspace=business` (0 if that endpoint isn't there yet) |
 
 The bridge (existing working-capital offer) stays exactly as it is and still closes the February gap.

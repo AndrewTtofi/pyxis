@@ -48,7 +48,7 @@ On a physical device, set your own team under Signing and point Settings → Pyx
 | `-PyxisLang en\|el` | Language for this launch (otherwise the saved choice, then the device language) |
 | `-PyxisBaseURL <url>` | API base URL for this launch |
 | `-PyxisTab business\|personal\|settings` | Start tab |
-| `-PyxisRoute ledger\|offers\|city\|reports\|cashflow\|agents\|brief\|alerts\|afford\|inventory\|activity\|import\|save\|invest\|deals\|transactions` | Open a screen |
+| `-PyxisRoute ledger\|offers\|city\|reports\|cashflow\|agents\|brief\|alerts\|afford\|inventory\|activity\|import\|save\|invest\|deals\|transactions\|funding\|hire\|plans` | Open a screen (`funding` = Cash or loan?, `hire` = Can I hire?, `plans` = guided plans) |
 | `-PyxisScrollTo top\|chart\|offer\|grow\|plan` | Scroll the business overview to a section |
 | `-PyxisAsk "<question>"` | Open Ask Pyxis and send the question |
 | `-PyxisWebConsent YES` | Use the consent page (browser sheet) even in demo mode, to try the hand-back below |
@@ -85,7 +85,7 @@ xcrun simctl launch booted org.pyxis.app -PyxisLang el -PyxisAsk "Μπορώ ν�
 | Area | Screens | API |
 | --- | --- | --- |
 | Onboarding | "What do you want to manage?" (business / personal / both, default both), Connect Bank of Cyprus, Jinius status, consent note | `GET /bank/status`, `/integrations`, `/profile`; `PUT /profile` (only if the choice changed); `POST /bank/connect` → `POST /bank/callback` |
-| Business overview | Headline "You'll be €8,897 short on 12 February." with the growth-not-decline line, key stats, forecast chart with **Next 90 days / Next 12 months**, the bridge offer "Apply in one tap", "Now grow" growth package with inline confirm, win-win (you / Bank of Cyprus / Jinius), Pyxis's plan with Approve / Dismiss / **Approve all** and the done list | `POST /agents/run` (once per visit, like the web), `GET /proposals`, `/forecast`, `/financing/growth/path`; `POST /proposals/{id}/approve\|reject`; `POST /financing/growth/apply` |
+| Business overview | Headline "You'll be €4,607 short on 12 February." with the growth-not-decline line, key stats, forecast chart with **Next 90 days / Next 12 months**, the bridge offer "Apply in one tap", "Now grow" growth package with inline confirm, win-win (you / Bank of Cyprus / Jinius), Pyxis's plan with Approve / Dismiss / **Approve all** and the done list | `POST /agents/run` (once per visit, like the web), `GET /proposals`, `/forecast`, `/financing/growth/path`; `POST /proposals/{id}/approve\|reject`; `POST /financing/growth/apply` |
 | Jinius opportunities (business overview) | Order requests in plain words (who wants what, what you'd keep, whether you have the kitchen time and cash, when you pay and get paid), **Send to Jinius** behind a confirmation that lists what is shared, "Jinius is checking it" (polls), Jinius's answer, **Take the order** (adds its cash flows to the forecast), Not now | `GET /opportunities`, `POST /opportunities/{id}/accept {"consent":true}\|dismiss\|confirm` |
 | Invoices & bills | Invoices / bills segmented, overdue and reminder badges | `GET /ledger` |
 | Suppliers & offers | Yearly saving, today vs same-quality candidate, reasons, **Request a quote via Jinius** (confirm) / Not now | `GET /offers/savings?workspace=business`, `POST /offers/savings/{id}/switch\|dismiss` |
@@ -127,7 +127,7 @@ All UI strings live in `ios/Pyxis/Resources/Localizable.xcstrings` (String Catal
 the web's message keys, e.g. `forecast.short`, `growth.card.title`). The app switches language in place: it
 reads the chosen language's compiled `.lproj` bundle (`Support/Strings.swift`), so no restart is needed. API text
 uses the `_el` twin fields, and `lang=` is sent where the API takes it. Money is formatted with `en-CY` / `el-CY`
-(`€8,897` / `8.897 €`), dates as "12 February" / "12 Φεβρουαρίου"; chart axes use the same formatters.
+(`€4,607` / `4.607 €`), dates as "12 February" / "12 Φεβρουαρίου"; chart axes use the same formatters.
 
 ### Networking
 
@@ -200,3 +200,15 @@ activity, personal transactions, coming up). Both in `Support/Paging.swift`, str
 The full Financing page with lever sliders (the overview has the bridge offer and "Now grow"), "Add to my cash
 flow" from Can I afford it?, column remapping for non-1bank CSVs, brief delivery settings, and the business
 profile form (Settings has language, account type and the cash buffer).
+
+## Cash or loan? and guided plans
+
+- `FundingView` (route `funding`, web `/funding`): Pyxis's advice for the oven in plain words, one main button
+  ("Yes, make me a plan" → `POST /funding/accept`), the two options side by side (stacked when narrow) and the
+  details (Swift Charts line per option, the numbers as a list, what the kept cash can do) behind a disclosure.
+  The "Can I hire?" segment (route `hire`) is the hiring planner (`GET /funding/hire`).
+- `GuidedPlanView` renders any guided plan (`docs/guided-plans.md`); `PlansView` (route `plans`) lists them; the
+  business overview shows the running plan's next step first (`GuidedNextStepRow`); Inventory shows Pyxis's
+  one-line cash-or-loan suggestion (`FundingNudgeRow`).
+- UI test: `PyxisUITests/FundingUITests.swift` (advice headline equals the API's, accept → plan → pre-approval
+  screen; hiring planner), in English or Greek with `PYXIS_LANG`.

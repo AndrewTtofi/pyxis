@@ -87,7 +87,7 @@ def test_bridge_only_for_the_gap_left_after_the_fixes(client):
     assert not by_kind(d, "free_fix")
     bridge = by_kind(d, "bridge")[0]
     offer = client.get("/financing").json()["offer"]
-    assert bridge["amount_cents"] == offer["amount_cents"] == 150_000  # €1,500, as in the demo
+    assert bridge["amount_cents"] == offer["amount_cents"] == 100_000  # €1,000, as in the demo
     assert bridge["benefit_cents"] == offer["gap_cents"] < 100_000
     assert bridge["path"] == f"/proposals/{offer['proposal_id']}/approve"
     # Once accepted there is no gap left, so no loan is offered for it.
@@ -157,7 +157,7 @@ def test_ranking_and_jinius_and_boc_services(client):
     kinds = {a["kind"] for a in d["actions"]}
     assert {"payroll", "utility", "einvoice", "invite", "shop", "tender"} <= kinds
     flour = next(a for a in d["actions"] if a["id"] == "tender:sw-flour-t55")
-    assert flour["benefit_cents"] == 380_800 and "€3,808" in flour["title"]
+    assert flour["benefit_cents"] == 266_400 and "€2,664" in flour["title"]
     # The new oven ends the service visits: no tender for them while the oven is in the plan.
     assert "tender:sw-oven-service" not in {a["id"] for a in d["actions"]}
     shop = by_kind(d, "shop")[0]

@@ -58,5 +58,6 @@ once the API contract is shared, see `docs/ROADMAP.md`.
 ## Guard rails
 - `web/e2e/demo.spec.ts` is the 3-minute demo in a browser; it runs in CI and must stay green.
 - `web/e2e/pages.spec.ts` audits every page (axe + overflow, EN/EL, before/after the plan). New pages go in its ROUTES.
-- `api/tests/test_forecast.py` locks the demo story (February gap, actions shrink it, financing closes it).
+- `api/tests/test_forecast.py` locks the demo story (a profitable bakery, ~8% margin; a timing-only February gap of
+  about €4,600 that the actions shrink to under €1,000 and financing closes; cash grows over the year).
   If you change `scenario.py` or the engine, keep those tests passing.

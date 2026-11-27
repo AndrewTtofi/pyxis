@@ -25,6 +25,8 @@ import {
   Waypoints,
   X,
   type LucideIcon,
+  Target,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -81,6 +83,7 @@ const BUSINESS: NavGroup[] = [
       { href: "/agents", label: "nav.agents", icon: Bot },
       { href: "/jinius", label: "nav.jinius", icon: Waypoints },
       { href: "/inventory", label: "nav.inventory", icon: Package },
+      { href: "/staff", label: "nav.staff", icon: UsersRound },
     ],
   },
   {
@@ -103,6 +106,7 @@ const PERSONAL: NavGroup[] = [
       { href: "/personal", label: "nav.p.overview", icon: House },
       { href: "/personal/spending", label: "nav.p.spending", icon: Receipt },
       { href: "/personal/save", label: "nav.p.save", icon: PiggyBank },
+      { href: "/personal/goals", label: "nav.p.goals", icon: Target },
       { href: "/personal/invest", label: "nav.p.invest", icon: TrendingUp },
       { href: "/personal/offers", label: "nav.p.offers", icon: BadgePercent },
     ],

@@ -6581,6 +6581,227 @@
         }
       }
     },
+    "checkout.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking with your cash flow…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έλεγχος με τις ταμειακές σας ροές…"
+          }
+        }
+      }
+    },
+    "checkout.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many instalments?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σε πόσες δόσεις;"
+          }
+        }
+      }
+    },
+    "checkout.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay in 3, 6 or 12 instalments with Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρωμή σε 3, 6 ή 12 δόσεις με την Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "checkout.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordered. Bank of Cyprus paid %1$@ in full. You pay %2$@ a month for %3$@ months."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η παραγγελία έγινε. Η Τράπεζα Κύπρου πλήρωσε ολόκληρο το ποσό στο %1$@. Εσείς πληρώνετε %2$@ τον μήνα για %3$@ μήνες."
+          }
+        }
+      }
+    },
+    "checkout.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "interest-free"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "άτοκα"
+          }
+        }
+      }
+    },
+    "checkout.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in instalments right now."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι σε δόσεις αυτή τη στιγμή."
+          }
+        }
+      }
+    },
+    "checkout.notNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι τώρα"
+          }
+        }
+      }
+    },
+    "checkout.option": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ × %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ × %2$@"
+          }
+        }
+      }
+    },
+    "checkout.paidBoc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid in full by Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εξοφλήθηκε πλήρως από την Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "checkout.shared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Bank of Cyprus sees"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι βλέπει η Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "checkout.suggest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread it over %1$@ months for %2$@ a month: you can afford it."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σε %1$@ δόσεις των %2$@ τον μήνα: σας βγαίνει άνετα."
+          }
+        }
+      }
+    },
+    "checkout.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay in instalments"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρωμή σε δόσεις"
+          }
+        }
+      }
+    },
+    "checkout.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, buy it in %1$@ instalments"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, αγορά σε %1$@ δόσεις"
+          }
+        }
+      }
+    },
     "city.effect": {
       "extractionState": "manual",
       "localizations": {
@@ -7618,6 +7839,1264 @@
         }
       }
     },
+    "funding.accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, make me a plan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, φτιάξε μου πλάνο"
+          }
+        }
+      }
+    },
+    "funding.chart.cash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay cash"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετρητά"
+          }
+        }
+      }
+    },
+    "funding.chart.loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrow"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δάνειο"
+          }
+        }
+      }
+    },
+    "funding.chart.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your cash, month by month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα μετρητά σας, μήνα με μήνα"
+          }
+        }
+      }
+    },
+    "funding.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details and assumptions"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Λεπτομέρειες και παραδοχές"
+          }
+        }
+      }
+    },
+    "funding.for.bank": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για την Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "funding.for.you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For you"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για εσάς"
+          }
+        }
+      }
+    },
+    "funding.hire.cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costs a month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κοστίζει τον μήνα"
+          }
+        }
+      }
+    },
+    "funding.hire.employer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Employer contributions"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εργοδοτικές εισφορές"
+          }
+        }
+      }
+    },
+    "funding.hire.gain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brings in a month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φέρνει τον μήνα"
+          }
+        }
+      }
+    },
+    "funding.hire.invite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite the new baker to Pyxis + free salary account"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρόσκληση στην Pyxis + δωρεάν λογαριασμός μισθοδοσίας"
+          }
+        }
+      }
+    },
+    "funding.hire.needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash needed until it pays"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετρητά μέχρι να αποδώσει"
+          }
+        }
+      }
+    },
+    "funding.hire.never": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not in 2 years"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "όχι μέσα σε 2 χρόνια"
+          }
+        }
+      }
+    },
+    "funding.hire.openPayroll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open payroll"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μισθοδοσία"
+          }
+        }
+      }
+    },
+    "funding.hire.payback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pays for itself"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βγάζει το κόστος του"
+          }
+        }
+      }
+    },
+    "funding.hire.paybackValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %1$@ months (%2$@)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "σε %1$@ μήνες (%2$@)"
+          }
+        }
+      }
+    },
+    "funding.hire.payroll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Bank of Cyprus payroll: %1$@ → %2$@ a month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η μισθοδοσία σας στην Τράπεζα Κύπρου: %1$@ → %2$@ τον μήνα"
+          }
+        }
+      }
+    },
+    "funding.hire.product": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus can help"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Τράπεζα Κύπρου μπορεί να βοηθήσει"
+          }
+        }
+      }
+    },
+    "funding.hire.salary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gross salary"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μικτός μισθός"
+          }
+        }
+      }
+    },
+    "funding.hire.thirteenth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13th salary (December)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13ος μισθός (Δεκέμβριος)"
+          }
+        }
+      }
+    },
+    "funding.hire.withOven": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the new oven"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με τον νέο φούρνο"
+          }
+        }
+      }
+    },
+    "funding.hire.withoutOven": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without it"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίς αυτόν"
+          }
+        }
+      }
+    },
+    "funding.hire.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A full year"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ολόκληρος χρόνος"
+          }
+        }
+      }
+    },
+    "funding.hire.yearNet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First year: gain minus cost"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρώτος χρόνος: κέρδος μείον κόστος"
+          }
+        }
+      }
+    },
+    "funding.hireFrom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hire a baker from"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρόσληψη αρτοποιού από"
+          }
+        }
+      }
+    },
+    "funding.hireNever": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not this year"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι φέτος"
+          }
+        }
+      }
+    },
+    "funding.lowest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest point"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χαμηλότερο σημείο"
+          }
+        }
+      }
+    },
+    "funding.monthly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τον μήνα"
+          }
+        }
+      }
+    },
+    "funding.net": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more by year end, after the loan's interest"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ περισσότερα ως το τέλος του χρόνου, μετά τους τόκους"
+          }
+        }
+      }
+    },
+    "funding.netCash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying cash saves %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με μετρητά γλιτώνετε %@"
+          }
+        }
+      }
+    },
+    "funding.payCash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay from cash"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρωμή με μετρητά"
+          }
+        }
+      }
+    },
+    "funding.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis picks this"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό προτείνει η Pyxis"
+          }
+        }
+      }
+    },
+    "funding.planReady": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan is ready"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το πλάνο σας είναι έτοιμο"
+          }
+        }
+      }
+    },
+    "funding.preapprove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get pre-approved"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προέγκριση"
+          }
+        }
+      }
+    },
+    "funding.pyxis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis advises"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis προτείνει"
+          }
+        }
+      }
+    },
+    "funding.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis compares paying cash with a Bank of Cyprus loan over 12 months and tells you which leaves you better off."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis συγκρίνει τα μετρητά με ένα δάνειο της Τράπεζας Κύπρου για 12 μήνες και σας λέει τι σας αφήνει καλύτερα."
+          }
+        }
+      }
+    },
+    "funding.tab.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash or loan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετρητά ή δάνειο"
+          }
+        }
+      }
+    },
+    "funding.tab.hire": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can I hire?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μπορώ να προσλάβω;"
+          }
+        }
+      }
+    },
+    "funding.table": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the numbers (pay cash · borrow)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα νούμερα (μετρητά · δάνειο)"
+          }
+        }
+      }
+    },
+    "funding.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash or loan?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετρητά ή δάνειο;"
+          }
+        }
+      }
+    },
+    "funding.uses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the kept cash can do"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι μπορούν να κάνουν τα μετρητά σας"
+          }
+        }
+      }
+    },
+    "funding.yearEnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash in 12 months"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετρητά σε 12 μήνες"
+          }
+        }
+      }
+    },
+    "goals.applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus: %1$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τράπεζα Κύπρου: %1$@"
+          }
+        }
+      }
+    },
+    "goals.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι τώρα"
+          }
+        }
+      }
+    },
+    "goals.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check now"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έλεγχος τώρα"
+          }
+        }
+      }
+    },
+    "goals.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How Pyxis works it out"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πώς το υπολογίζει η Pyxis"
+          }
+        }
+      }
+    },
+    "goals.loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loan %1$@ over %2$@ years: about %3$@ a month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δάνειο %1$@ σε %2$@ χρόνια: περίπου %3$@ τον μήνα"
+          }
+        }
+      }
+    },
+    "goals.nudge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a month saves a %2$@ home deposit. Start a big goal?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με %1$@ τον μήνα μαζεύετε προκαταβολή %2$@ για σπίτι. Να ξεκινήσουμε;"
+          }
+        }
+      }
+    },
+    "goals.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something smaller? Add a holiday or a safety net on Save."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάτι μικρότερο; Προσθέστε διακοπές ή αποθεματικό στην Αποταμίευση."
+          }
+        }
+      }
+    },
+    "goals.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you saving for?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για τι μαζεύετε;"
+          }
+        }
+      }
+    },
+    "goals.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where? (optional)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πού; (προαιρετικό)"
+          }
+        }
+      }
+    },
+    "goals.preapprove.car": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get pre-approved for your car loan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προέγκριση για δάνειο αυτοκινήτου"
+          }
+        }
+      }
+    },
+    "goals.preapprove.mortgage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get pre-approved for your mortgage"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προέγκριση για στεγαστικό"
+          }
+        }
+      }
+    },
+    "goals.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deposit {deposit} · {monthly} a month · ready around {date}"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προκαταβολή {deposit} · {monthly} τον μήνα · έτοιμο γύρω στις {date}"
+          }
+        }
+      }
+    },
+    "goals.previewShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deposit %1$@ · %2$@ a month by standing order"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προκαταβολή %1$@ · %2$@ τον μήνα με πάγια εντολή"
+          }
+        }
+      }
+    },
+    "goals.price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much does it cost? (€)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πόσο κοστίζει; (€)"
+          }
+        }
+      }
+    },
+    "goals.rent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It replaces your rent of about {rent} a month."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αντικαθιστά το ενοίκιο των περίπου {rent} τον μήνα."
+          }
+        }
+      }
+    },
+    "goals.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, save %1$@ every month"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, %1$@ κάθε μήνα"
+          }
+        }
+      }
+    },
+    "goals.score": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readiness %1$@/100"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ετοιμότητα %1$@/100"
+          }
+        }
+      }
+    },
+    "goals.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, send it to Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, στείλτε το στην Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "goals.set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, set this goal"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, βάλτε τον στόχο"
+          }
+        }
+      }
+    },
+    "goals.step.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έγινε"
+          }
+        }
+      }
+    },
+    "goals.step.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επόμενο"
+          }
+        }
+      }
+    },
+    "goals.step.todo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αργότερα"
+          }
+        }
+      }
+    },
+    "goals.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το πλάνο"
+          }
+        }
+      }
+    },
+    "goals.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A home or a car: Pyxis saves the deposit with you, then Bank of Cyprus lends the rest."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σπίτι ή αυτοκίνητο: η Pyxis μαζεύει μαζί σας την προκαταβολή και μετά η Τράπεζα Κύπρου δανείζει τα υπόλοιπα."
+          }
+        }
+      }
+    },
+    "goals.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Big goals"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μεγάλοι στόχοι"
+          }
+        }
+      }
+    },
+    "goals.who.bank": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "goals.who.boc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "goals.who.employer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your employer"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο εργοδότης σας"
+          }
+        }
+      }
+    },
+    "goals.who.jinius": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius"
+          }
+        }
+      }
+    },
+    "goals.who.pyxis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis"
+          }
+        }
+      }
+    },
+    "goals.who.staff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your staff"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το προσωπικό σας"
+          }
+        }
+      }
+    },
+    "goals.who.you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εσείς"
+          }
+        }
+      }
+    },
     "growth.card.apply": {
       "extractionState": "manual",
       "localizations": {
@@ -8396,6 +9875,227 @@
           "stringUnit": {
             "state": "translated",
             "value": "Για εσάς"
+          }
+        }
+      }
+    },
+    "guided.by": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έως %@"
+          }
+        }
+      }
+    },
+    "guided.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κοινοποίηση"
+          }
+        }
+      }
+    },
+    "guided.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έγινε"
+          }
+        }
+      }
+    },
+    "guided.draft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The text Pyxis wrote"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κείμενο που έγραψε η Pyxis"
+          }
+        }
+      }
+    },
+    "guided.home.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επόμενο βήμα: %@"
+          }
+        }
+      }
+    },
+    "guided.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αργότερα"
+          }
+        }
+      }
+    },
+    "guided.markDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as done"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έγινε"
+          }
+        }
+      }
+    },
+    "guided.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επόμενο"
+          }
+        }
+      }
+    },
+    "guided.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plans yet. When you accept one of Pyxis's suggestions, the steps appear here."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχουν πλάνα ακόμα. Όταν αποδεχτείτε μια πρόταση της Pyxis, τα βήματα εμφανίζονται εδώ."
+          }
+        }
+      }
+    },
+    "guided.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@ done"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ από %2$@ έγιναν"
+          }
+        }
+      }
+    },
+    "guided.step": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βήμα %@"
+          }
+        }
+      }
+    },
+    "guided.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step by step: what to do, how, and who does it."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βήμα βήμα: τι να κάνετε, πώς και ποιος το κάνει."
+          }
+        }
+      }
+    },
+    "guided.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plans"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα πλάνα σας"
           }
         }
       }
@@ -14095,6 +15795,23 @@
         }
       }
     },
+    "nav.p.goals": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Big goals"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μεγάλοι στόχοι"
+          }
+        }
+      }
+    },
     "nav.p.invest": {
       "extractionState": "manual",
       "localizations": {
@@ -14244,6 +15961,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Συντομεύσεις"
+          }
+        }
+      }
+    },
+    "nav.staff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your staff"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το προσωπικό σας"
           }
         }
       }
@@ -17848,6 +19582,533 @@
           "stringUnit": {
             "state": "translated",
             "value": "Η επιχείρησή σας"
+          }
+        }
+      }
+    },
+    "staff.bank.boc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already banks with Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έχει ήδη λογαριασμό στην Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "staff.bank.switched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next salary goes to the new account"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο επόμενος μισθός πάει στον νέο λογαριασμό"
+          }
+        }
+      }
+    },
+    "staff.consent.contact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobile or email for %1$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κινητό ή email για %1$@"
+          }
+        }
+      }
+    },
+    "staff.consent.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a mobile number or an email for each person. Leave it empty to skip someone."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψτε ένα κινητό ή email για τον καθένα. Αφήστε το κενό για να παραλείψετε κάποιον."
+          }
+        }
+      }
+    },
+    "staff.consent.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type at least one mobile number or email."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψτε τουλάχιστον ένα κινητό ή email."
+          }
+        }
+      }
+    },
+    "staff.consent.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, make the invitations"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, ετοίμασε τις προσκλήσεις"
+          }
+        }
+      }
+    },
+    "staff.consent.shared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι κοινοποιείται"
+          }
+        }
+      }
+    },
+    "staff.consent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who should get an invitation?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ποιοι να πάρουν πρόσκληση;"
+          }
+        }
+      }
+    },
+    "staff.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@ bank with Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ από %2$@ έχουν λογαριασμό στην Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "staff.demoJoins": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show staff joining (demo)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείξε το προσωπικό να μπαίνει (επίδειξη)"
+          }
+        }
+      }
+    },
+    "staff.invite.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite the others"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσκαλέστε τους υπόλοιπους"
+          }
+        }
+      }
+    },
+    "staff.list.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who's in"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ποιοι μπήκαν"
+          }
+        }
+      }
+    },
+    "staff.nudge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %1$@ staff could bank with Bank of Cyprus for free. Invite them?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι %1$@ συνεργάτες σας μπορούν να έχουν δωρεάν λογαριασμό στην Τράπεζα Κύπρου. Να τους προσκαλέσουμε;"
+          }
+        }
+      }
+    },
+    "staff.nudge.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite my staff"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρόσκληση προσωπικού"
+          }
+        }
+      }
+    },
+    "staff.offer.notNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι τώρα"
+          }
+        }
+      }
+    },
+    "staff.offer.paid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your payroll already goes out as one Bank of Cyprus payment."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η μισθοδοσία σας ήδη φεύγει ως μία πληρωμή της Τράπεζας Κύπρου."
+          }
+        }
+      }
+    },
+    "staff.offer.unpaid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your staff are on your Bank of Cyprus payroll."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το προσωπικό σας είναι στη μισθοδοσία σας στην Τράπεζα Κύπρου."
+          }
+        }
+      }
+    },
+    "staff.offer.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, invite them"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ναι, να τους προσκαλέσω"
+          }
+        }
+      }
+    },
+    "staff.owner.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you get"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι κερδίζετε εσείς"
+          }
+        }
+      }
+    },
+    "staff.package.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What each person gets"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι παίρνει ο καθένας"
+          }
+        }
+      }
+    },
+    "staff.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the invitation"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στείλτε την πρόσκληση"
+          }
+        }
+      }
+    },
+    "staff.sendHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send it from your phone. Pyxis sends nothing by itself."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στείλτε την από το κινητό σας. Η Pyxis δεν στέλνει τίποτα μόνη της."
+          }
+        }
+      }
+    },
+    "staff.status.account_opened": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus account opened"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιξε λογαριασμό στην Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "staff.status.invited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invited"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσκλήθηκε"
+          }
+        }
+      }
+    },
+    "staff.status.joined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined Pyxis"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μπήκε στην Pyxis"
+          }
+        }
+      }
+    },
+    "staff.status.not_invited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not invited"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίς πρόσκληση"
+          }
+        }
+      }
+    },
+    "staff.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next steps"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επόμενα βήματα"
+          }
+        }
+      }
+    },
+    "staff.subject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis, free from %1$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δωρεάν Pyxis από %1$@"
+          }
+        }
+      }
+    },
+    "staff.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every small business brings its staff. Give yours a free Pyxis and a free Bank of Cyprus salary account."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάθε μικρή επιχείρηση φέρνει και το προσωπικό της. Δώστε στους δικούς σας δωρεάν Pyxis και δωρεάν λογαριασμό μισθοδοσίας στην Τράπεζα Κύπρου."
+          }
+        }
+      }
+    },
+    "staff.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your staff"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το προσωπικό σας"
+          }
+        }
+      }
+    },
+    "suggests.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis suggests"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis προτείνει"
           }
         }
       }

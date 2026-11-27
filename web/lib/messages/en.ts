@@ -23,6 +23,8 @@ import * as actions from "./pages/actions";
 import * as inventory from "./pages/inventory";
 import * as opportunities from "./pages/opportunities";
 import * as loans from "./pages/loans";
+import * as b2c from "./pages/b2c";
+import * as funding from "./pages/funding";
 
 export const en = {
   ...shell.en,
@@ -50,6 +52,8 @@ export const en = {
   ...inventory.en,
   ...opportunities.en,
   ...loans.en,
+  ...b2c.en,
+  ...funding.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",

@@ -22,6 +22,8 @@ import {
 import { DATA_CHANGED_EVENT } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
+import { FundingNudge } from "@/components/funding/funding-nudge";
+
 import { LoanPanel } from "./loan-panel";
 import { Details, StatusBadge, bigBtn } from "./parts";
 
@@ -97,6 +99,10 @@ function NeedCard({ need, onChanged }: { need: Need; onChanged: Changed }) {
         {tr(need.title, need.title_el, lang)}
       </h3>
       <p className="mt-1 max-w-2xl text-base break-words text-ink">{tr(need.plain, need.plain_el, lang)}</p>
+      {/* Replacing the oven: Pyxis's cash-or-loan advice in one line (app/funding). */}
+      {need.kind === "replace" && need.item_id === "asset-oven" && need.status !== "paid" && (
+        <FundingNudge context="inventory" className="mt-3" />
+      )}
 
       {statusText && (
         <p role="status" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-verdigris-deep">

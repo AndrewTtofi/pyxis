@@ -60,6 +60,8 @@ const ALLOWED_ACTIONS: [string, RegExp][] = [
   ["POST", /^\/agents\/run$/],
   ["POST", /^\/personal\/suggestions\/[\w-]+\/approve$/],
   ["POST", /^\/personal\/goals$/],
+  // Big goals: a home or a car (the person sets it on the tap; the plan and readiness follow)
+  ["POST", /^\/personal\/goals\/(big|\d+\/check)$/],
   ["POST", /^\/cashflow\/what-ifs$/],
   ["POST", /^\/offers\/savings\/[\w-]+\/(switch|dismiss)$/],
   ["POST", /^\/financing\/growth\/apply$/],
@@ -76,6 +78,10 @@ const ALLOWED_ACTIONS: [string, RegExp][] = [
   ["POST", /^\/marketplace\/orders$/],
   // Inventory: pay a need from cash (timed by the Payments agent), claim a warranty repair, Jinius quote or order
   ["POST", /^\/inventory\/needs\/[\w-]+\/(pay|claim|tender|order)$/],
+  // Funding advisor: accept Pyxis's advice (the Funding agent's proposal, audited) -> a guided plan
+  ["POST", /^\/funding\/accept$/],
+  // Guided plans: tick the ready step off (audited)
+  ["POST", /^\/plans\/\d+\/steps\/[a-z0-9_]+\/complete$/],
 ];
 
 function isAllowed(method: string, path: string): boolean {

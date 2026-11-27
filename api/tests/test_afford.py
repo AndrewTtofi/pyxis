@@ -156,7 +156,7 @@ def test_a_comfortable_purchase_is_a_yes(client):
     assert d["verdict"] == "yes" and d["alternatives"] == []
     assert d["headline_en"] == "Yes, you can afford it."
     assert d["reasons_en"][-1].endswith("including Pyxis's approved plan and your what-ifs.")
-    assert d["earliest_comfortable_date"] == d["today"]
+    assert d["earliest_comfortable_date"] == "2026-12-01"  # once the grant is in (payroll first)
 
 
 def test_buffer_raises_the_bar_and_split_can_help(client):

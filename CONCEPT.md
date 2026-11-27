@@ -28,7 +28,7 @@ Five features tell one story: see the cash gap early, then close it.
    - *Collections agent:* chases overdue Jinius invoices with a polite Greek or English reminder and a JCC pay link.
    - *Payments agent:* schedules supplier payments as a B2B bulk payment run, timed so the account never goes negative. Runs live in the sandbox, signing step included.
    - *Compliance agent:* flags VAT return deadlines and estimates the amount due (RegTech theme).
-4. **Just-in-time financing.** When a gap can't be avoided: "You'll be €4,200 short on 14 Feb. Bank of Cyprus can cover it: tap to apply." This is the slide that wins over the bank.
+4. **Just-in-time financing.** When a gap can't be avoided: "You'll be €668 short on 17 Feb. Bank of Cyprus can cover it: tap to apply." This is the slide that wins over the bank.
 5. **Smart Nicosia signal.** For retail and hospitality, Nicosia footfall and parking data adjusts the revenue forecast, e.g. "Christmas market week means +18% expected sales." The hook for the €1,000 Smart Cities prize.
 
 **Trust layer (runs through all five):** nothing moves without the owner's approval, every agent action goes into an audit log, tokens are stored safely, and consent can be revoked. Give security its own slide.
@@ -50,10 +50,12 @@ Pyxis covers all 11 criteria in the organisers' Terms (Section 9), which carry n
 
 ## The 3-minute demo
 
-The persona is *Maria, who owns a bakery in Nicosia.*
+The persona is *Maria, who owns a bakery in Nicosia.* The bakery is profitable (about €23k a year before her
+drawings on about €300k of sales, roughly 8%); its February problem is timing, not losses.
 
 1. Maria connects her BoC account and Jinius. Her dashboard fills in live.
-2. The forecast shows a red dip in February: VAT plus a supplier bill, while two customers haven't paid.
+2. The forecast shows a red dip in February (€4,607 short on 12 February): the 13th salary has taken the top off
+   December's peak, then the Q4 VAT and the quarterly flour order land together, while two customers haven't paid.
 3. Pyxis's agents propose: chase the two invoices, move one supplier payment by 5 days, set aside VAT. Maria taps approve.
 4. The red dip shrinks but doesn't disappear. The financing offer appears, and she applies in one tap.
 5. Close with: *"Maria found out in December, not February. Multiply that by Cyprus's tens of thousands of SMEs."*

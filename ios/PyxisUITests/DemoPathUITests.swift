@@ -1,5 +1,5 @@
 // Drives the 3-minute demo on the simulator: connect → approve all → apply bridge → apply growth →
-// Ask Pyxis "Who owes me money?". Needs the API on localhost:8000 after `POST /demo/reset`.
+// Ask Pyxis "Who owes me money?". Needs the API on localhost:8000 (or $PYXIS_API_URL) after `POST /demo/reset`.
 // Screenshots go to $PYXIS_SHOTS_DIR (pass TEST_RUNNER_PYXIS_SHOTS_DIR=… to xcodebuild) and into the result bundle.
 // CC BY-SA 4.0.
 import XCTest
@@ -10,9 +10,11 @@ final class DemoPathUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        lang = ProcessInfo.processInfo.environment["PYXIS_LANG"] ?? "en"
+        let env = ProcessInfo.processInfo.environment
+        lang = env["PYXIS_LANG"] ?? "en"
         app = XCUIApplication()
         app.launchArguments = ["-PyxisLang", lang]
+        if let api = env["PYXIS_API_URL"] { app.launchArguments += ["-PyxisBaseURL", api] }
         app.launch()
     }
 

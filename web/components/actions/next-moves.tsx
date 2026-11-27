@@ -167,7 +167,7 @@ export function NextMoves({
         {subtitle !== "" && <p className="mt-0.5 text-base text-muted-foreground">{subtitle ?? t("moves.subtitle")}</p>}
       </div>
       {!data ? (
-        <div aria-busy="true" aria-label={t("moves.loading")} className="flex flex-col gap-2">
+        <div role="status" aria-busy="true" aria-label={t("moves.loading")} className="flex flex-col gap-2">
           <Skeleton className="h-24 rounded-2xl" />
           <Skeleton className="h-24 rounded-2xl" />
         </div>

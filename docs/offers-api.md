@@ -132,7 +132,7 @@ New intents (EN + EL), business and personal:
 3. **Current purchases live in the same file, apart from the market.** `api/data/offers_catalogue.json` has
    `offers` (63 market offers, all fictional) and `current` (11 "what you buy today" entries with `units_per_year`,
    `label`/`label_el`, `basis`/`basis_el`). Search and `catalogue()` never return current entries. Business:
-   flour T55 80 sacks × €24.00 = the €1,920 bi-weekly bill; the €8,400 quarterly bulk order = 75 flour + 120 semolina
+   flour T55 about 52 sacks × €24.00 = the €1,260 bi-weekly bill; the €8,400 quarterly bulk order = 75 flour + 120 semolina
    × €27.50 + 150 sugar × €22.00; dairy ≈ €485/week = 30 kg butter × €9.00 + 50 trays eggs × €4.30; boxes
    10 × €35.00/month; oven service €640 × 4/year.
    Personal: the mobile plan (Epic, price from the personal statement) and the weekly groceries basket (average of

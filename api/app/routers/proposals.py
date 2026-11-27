@@ -23,6 +23,7 @@ from app.models import (
     BankConnection,
     BusinessProfile,
     GrowthState,
+    GuidedPlan,
     InventoryState,
     JccOrder,
     JccState,
@@ -33,6 +34,7 @@ from app.models import (
     PersonalState,
     PlanAdjustment,
     Proposal,
+    StaffState,
 )
 from app.routers.bank import _bank_error, active_connection
 
@@ -124,6 +126,8 @@ def reset_demo(db: DbDep) -> dict[str, str]:
         OffersState,
         GrowthState,
         InventoryState,
+        GuidedPlan,  # guided plans (app/plans_guided)
+        StaffState,
         JccOrder,
         JccState,
         JiniusState,

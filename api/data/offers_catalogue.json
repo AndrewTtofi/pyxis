@@ -1501,11 +1501,11 @@
    "rating": 4.5,
    "workspace": "business",
    "source": "demo",
-   "units_per_year": 2380,
+   "units_per_year": 1665,
    "label": "flour T55",
    "label_el": "αλεύρι τύπου 55",
-   "basis": "80 sacks every two weeks (bill €1,920) + 75 in each quarterly bulk order",
-   "basis_el": "80 σακιά κάθε δύο εβδομάδες (λογαριασμός 1.920 €) + 75 σε κάθε τριμηνιαία παραγγελία",
+   "basis": "about 52 sacks every two weeks (bill €1,260) + 75 in each quarterly bulk order",
+   "basis_el": "περίπου 52 σακιά κάθε δύο εβδομάδες (λογαριασμός 1.260 €) + 75 σε κάθε τριμηνιαία παραγγελία",
    "current": true
   },
   {

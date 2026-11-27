@@ -24,6 +24,8 @@ import * as actions from "./pages/actions";
 import * as inventory from "./pages/inventory";
 import * as opportunities from "./pages/opportunities";
 import * as loans from "./pages/loans";
+import * as b2c from "./pages/b2c";
+import * as funding from "./pages/funding";
 
 
 export const el: Messages = {
@@ -52,6 +54,8 @@ export const el: Messages = {
   ...inventory.el,
   ...opportunities.el,
   ...loans.el,
+  ...b2c.el,
+  ...funding.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { NextMoves } from "@/components/actions/next-moves";
+import { GoalNudge } from "@/components/b2c/nudges";
 import { btn } from "@/components/personal/ui";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -156,6 +157,7 @@ export function PersonalBriefing({ data }: { data: PersonalOverview }) {
         status={`${first} ${second}`}
         primary={{ href: "/personal/spending", label: t("home.p.cta.spending") }}
       />
+      <GoalNudge className="mt-6" />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
         <BriefingSection

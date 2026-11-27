@@ -11,15 +11,15 @@ import { cn } from "@/lib/utils";
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 // Maria's next 90 days from 27 Nov, in € thousands (shape of the demo forecast: busy December, the
-// flour order and VAT together on 10 Feb, back above zero by 24 Feb).
+// 13th salary, VAT on 10 Feb and the quarterly flour order on 12 Feb, back above zero by 23 Feb).
 const KEYS: [number, number][] = [
-  [0, 15.3], [8, 17.2], [20, 22.4], [28, 19.5], [36, 14.6], [46, 11.2], [56, 7.6],
-  [65, 4.1], [71, 1.6], [75, 0], [77, -8.9], [82, -7.2], [86, -3.1], [89, 0.8],
+  [0, 11.0], [8, 6.5], [20, 12.5], [28, 11.5], [36, 8.5], [46, 9.0], [56, 12.5],
+  [65, 9.3], [71, 8.8], [75, 3.1], [77, -4.6], [82, -3.4], [86, -1.4], [89, 0.5],
 ];
 const W = 320;
 const H = 112;
 const X = (d: number) => 6 + (d * (W - 12)) / 89;
-const Y = (v: number) => 8 + ((24 - v) * (H - 16)) / 34;
+const Y = (v: number) => 8 + ((15 - v) * (H - 16)) / 21;
 const ZERO = Y(0);
 
 function value(d: number) {
@@ -72,11 +72,11 @@ function MiniForecast() {
           className="landing-draw"
           style={delay(2600)}
         />
-        <circle cx={X(0)} cy={Y(15.3)} r={3.5} fill="var(--verdigris-deep)" />
+        <circle cx={X(0)} cy={Y(11.0)} r={3.5} fill="var(--verdigris-deep)" />
       </svg>
       <div aria-hidden className="relative mt-1 h-4 text-xs font-medium text-muted-foreground">
         <span className="absolute left-0">{t("landing.chat.today")}</span>
-        <span className="absolute -translate-x-1/2 text-shortfall" style={{ left: `${(X(75) / W) * 100}%` }}>
+        <span className="absolute -translate-x-1/2 text-shortfall" style={{ left: `${(X(77) / W) * 100}%` }}>
           {t("landing.chat.gap")}
         </span>
       </div>

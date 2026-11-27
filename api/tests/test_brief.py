@@ -44,8 +44,8 @@ def test_before_any_plan_the_brief_flags_the_february_gap(client):
     assert h["gap_cents"] == forecast["gap_cents"] > 0
     assert h["first_negative_date"].startswith("2027-02")
     assert h["pending_count"] == 0
-    assert "February" in b["subject"] and "€8,897" in b["subject"]
-    assert "€8,897 short" in b["intro"][0]
+    assert "February" in b["subject"] and "€4,607" in b["subject"]
+    assert "€4,607 short" in b["intro"][0]
     assert "Open your plan" in b["intro"][1]
 
     s = sections(b)
@@ -53,7 +53,7 @@ def test_before_any_plan_the_brief_flags_the_february_gap(client):
     assert list(s) == ["week", "late", "coming", "good"]
     week = s["week"]["items"]
     assert week[0]["text"].startswith("Card and cash sales")
-    assert any(i["text"] == "Salaries" and i["amount_cents"] == -860_000 for i in week)
+    assert any(i["text"] == "Salaries" and i["amount_cents"] == -800_000 for i in week)
     assert all(
         b["week"]["start"] <= (i["date"] or b["week"]["start"]) <= "2026-12-06" for i in week
     )
@@ -133,7 +133,7 @@ def test_greek_brief_reads_in_greek(client):
     assert b["lang"] == "el"
     assert b["greeting"] == "Καλημέρα Μαρία,"
     assert b["business_name"] == "Φούρνος της Μαρίας"
-    assert "8.897 €" in b["intro"][0] and "Φεβρουαρίου" in b["intro"][0]
+    assert "4.607 €" in b["intro"][0] and "Φεβρουαρίου" in b["intro"][0]
     titles = [s["title"] for s in b["sections"]]
     assert titles[0] == "Χρειάζεται η απόφασή σας"
     text = str(b)

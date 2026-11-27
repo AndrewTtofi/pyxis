@@ -35,7 +35,7 @@ test("a reminder's pay link takes a test card payment and the invoice shows paid
   await page.goto(new URL(href!).pathname + new URL(href!).search);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pay Maria's Bakery");
   await expect(page.getByText("Test payment — mock gateway, no real money")).toBeVisible();
-  await expect(page.getByTestId("pay-amount")).toContainText("3,180.00");
+  await expect(page.getByTestId("pay-amount")).toContainText("1,920.00");
   await axe(page);
   await noOverflow(page);
 

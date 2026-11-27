@@ -10,6 +10,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { loansHref } from "@/lib/loans-api";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { FundingNudge } from "@/components/funding/funding-nudge";
 
 const TONE: Record<Verdict, { box: string; head: string; chip: string }> = {
   yes: {
@@ -78,6 +79,10 @@ export const AffordAnswer = forwardRef<HTMLHeadingElement, { result: AffordResul
           </dl>
 
           <AddToCashflow key={`${r.label}-${r.amount_cents}-${r.payments[0]?.date}-${r.instalments}`} result={r} />
+          {/* €1,000 and up: Pyxis compares cash with a loan (app/funding). */}
+          {r.amount_cents >= 100_000 && (
+            <FundingNudge context="afford" label={r.label} amountCents={r.amount_cents} date={r.payments[0]?.date} className="mt-3" />
+          )}
           {r.verdict !== "yes" && (
             <Link
               href={loansHref("business", { purpose: r.label, amount_cents: r.amount_cents })}

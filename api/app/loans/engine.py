@@ -73,7 +73,7 @@ class Risk(BaseModel):
 
 class LoanOption(BaseModel):
     id: str
-    kind: Literal["equipment", "working_capital", "consumer", "instalments"]
+    kind: Literal["equipment", "working_capital", "consumer", "instalments", "mortgage", "car"]
     product_en: str
     product_el: str
     amount_cents: int
@@ -222,6 +222,122 @@ def personal_options(f: PersonalFacts, amount: int, start: date) -> list[LoanOpt
                 f"{pct(PERSONAL_LOAN_APR, 'el')} ΣΕΠΕ (ενδεικτικά)"),
                 amount, term, PERSONAL_LOAN_APR, start, risk_fn, effect)
         )  # fmt: skip
+    return out
+
+
+# ---- Purpose kinds: checkout instalments, mortgage, car (indicative products) ----------------
+LoanKind = Literal["general", "checkout", "mortgage", "car"]
+# "Pay in 3, 6 or 12 instalments with Bank of Cyprus" at a Jinius Marketplace checkout.
+CHECKOUT_OPTIONS: list[tuple[int, float]] = [(3, 0.0), (6, 0.0), (12, 0.079)]
+CHECKOUT_MAX_CENTS = 500_000  # €5,000: bigger purchases go through a consumer loan
+# Mortgage and car loans: indicative rates and terms, labelled as such everywhere.
+MORTGAGE_APR = 0.042
+MORTGAGE_TERMS = (300, 360, 240)  # 25, 30, 20 years
+MORTGAGE_LTV = 0.80  # so the deposit is 20% of the price
+CAR_APR = 0.065
+CAR_TERMS = (60, 84, 36)  # 5, 7, 3 years
+CAR_LTV = 0.80
+NOT_FOR_INSTALMENTS: tuple[Grade, ...] = ("D", "E")
+INDICATIVE = ("Indicative: Bank of Cyprus rules, rates and terms may differ.",
+              "Ενδεικτικά: οι κανόνες, τα επιτόκια και οι όροι της Τράπεζας Κύπρου μπορεί να "
+              "διαφέρουν.")  # fmt: skip
+
+
+def facts_for(f: PersonalFacts, kind: str, rent_cents: int) -> PersonalFacts:
+    """A home loan replaces the rent: its repayment is judged against free cash plus the rent."""
+    if kind == "mortgage" and rent_cents > 0:
+        from dataclasses import replace
+
+        return replace(f, free_monthly_cents=f.free_monthly_cents + rent_cents)
+    return f
+
+
+def kind_options(f: PersonalFacts, kind: str, amount: int, start: date) -> list[LoanOption]:
+    """Checkout instalments (3/6/12), a mortgage (25/30/20 years) or a car loan (5/7/3 years)."""
+
+    def risk_fn(a: int, monthly: int) -> Risk:
+        return personal_risk(f, a, monthly)
+
+    def effect(monthly: int, payments: list[tuple[date, int]]) -> dict:
+        return {"free_monthly_after_cents": f.free_monthly_cents - monthly}
+
+    out: list[LoanOption] = []
+    if kind == "checkout":
+        for n, apr in CHECKOUT_OPTIONS:
+            m = monthly_payment(amount, apr, n)
+            free = "interest-free" if apr == 0 else f"{pct(apr)} APR (indicative)"
+            free_el = "άτοκα" if apr == 0 else f"{pct(apr, 'el')} ΣΕΠΕ (ενδεικτικά)"
+            out.append(_option(f"checkout_{n}", "instalments", (
+                f"Bank of Cyprus instalments: {n} payments of {eur(m)}, {free}",
+                f"Δόσεις Τράπεζας Κύπρου: {n} δόσεις των {eur(m, 'el')}, {free_el}"),
+                amount, n, apr, start, risk_fn, effect))  # fmt: skip
+        return out
+    terms, apr, en, el = (
+        (MORTGAGE_TERMS, MORTGAGE_APR, "home loan", "Στεγαστικό δάνειο")
+        if kind == "mortgage" else (CAR_TERMS, CAR_APR, "car loan", "Δάνειο αυτοκινήτου")
+    )  # fmt: skip
+    for term in terms:
+        years = term // 12
+        out.append(_option(f"{kind}_{term}", kind, (
+            f"Bank of Cyprus {en}, {years} years, {pct(apr)} APR (indicative)",
+            f"{el} Τράπεζας Κύπρου, {years} χρόνια, {pct(apr, 'el')} ΣΕΠΕ (ενδεικτικά)"),
+            amount, term, apr, start, risk_fn, effect))  # fmt: skip
+    return out
+
+
+GRADE_SENTENCE: dict[str, tuple[str, str]] = {
+    "A": ("Grade A: the instalments fit easily in what you keep each month.",
+          "Βαθμός A: οι δόσεις χωρούν άνετα σε όσα σας μένουν κάθε μήνα."),
+    "B": ("Grade B: the instalments fit in what you keep each month.",
+          "Βαθμός B: οι δόσεις χωρούν σε όσα σας μένουν κάθε μήνα."),
+    "C": ("Grade C: it fits, but only just.", "Βαθμός C: χωράει, αλλά οριακά."),
+    "D": ("Grade D: the instalments would be hard to keep up.",
+          "Βαθμός D: οι δόσεις θα ήταν δύσκολο να βγαίνουν."),
+    "E": ("Grade E: you can't afford these instalments right now.",
+          "Βαθμός E: αυτές οι δόσεις δεν σας βγαίνουν αυτή τη στιγμή."),
+}  # fmt: skip
+
+
+def checkout_verdict(f: PersonalFacts, amount: int, best: LoanOption, today: date) -> dict:
+    """Instalments only when they fit (grade A-C). Otherwise: save and pay cash later, or a
+    smaller item that does fit."""
+    g = best.risk.grade
+    available = g not in NOT_FOR_INSTALMENTS and amount <= CHECKOUT_MAX_CENTS
+    out: dict = {"available": available, "grade": g,
+                 "sentence_en": GRADE_SENTENCE[g][0], "sentence_el": GRADE_SENTENCE[g][1],
+                 "merchant_paid_en": "The shop is paid in full today by Bank of Cyprus. You pay "
+                 "Bank of Cyprus in instalments.",
+                 "merchant_paid_el": "Το κατάστημα πληρώνεται ολόκληρο σήμερα από την Τράπεζα "
+                 "Κύπρου. Εσείς πληρώνετε την Τράπεζα Κύπρου σε δόσεις."}  # fmt: skip
+    if available:
+        return out
+    save = max(STEP_CENTS // 2, (max(0, f.free_monthly_cents) // 2) // 1000 * 1000)
+    months = max(1, math.ceil(max(0, amount - max(0, f.spare_cents)) / save)) if save else 0
+    smaller = 0
+    a = (amount // STEP_CENTS) * STEP_CENTS
+    while a >= STEP_CENTS:
+        m = monthly_payment(a, CHECKOUT_OPTIONS[-1][1], CHECKOUT_OPTIONS[-1][0])
+        if personal_risk(f, a, m).grade not in NOT_FOR_INSTALMENTS and a < amount:
+            smaller = a
+            break
+        a -= STEP_CENTS
+    later = add_months(today, months) if months else None
+    en = []
+    el = []
+    if later:
+        from app.agents.text import MONTHS_EL, MONTHS_EN
+
+        en.append(
+            f"Save {eur(save)} a month and pay cash around {MONTHS_EN[later.month - 1]} "
+            f"{later.year}."
+        )
+        el.append(f"Βάλτε στην άκρη {eur(save, 'el')} τον μήνα και πληρώστε μετρητά γύρω στα "
+                  f"μέσα {MONTHS_EL[later.month - 1]} {later.year}.")  # fmt: skip
+    if smaller:
+        en.append(f"Or choose something up to {eur(smaller)}: that fits in instalments.")
+        el.append(f"Ή διαλέξτε κάτι έως {eur(smaller, 'el')}: αυτό χωράει σε δόσεις.")
+    out |= {"alternative_en": " ".join(en), "alternative_el": " ".join(el),
+            "save_monthly_cents": save, "cash_later_date": later, "max_price_cents": smaller}  # fmt: skip
     return out
 
 

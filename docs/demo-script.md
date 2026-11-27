@@ -4,10 +4,10 @@
 
 | Time | Beat | What's on screen | Say (short) |
 | --- | --- | --- | --- |
-| 0:00–0:25 | Problem | Deck: title, then problem | "Maria's bakery is busy. In February VAT, a big flour order and two late customers land in the same week. She finds out when a payment bounces, and so does the bank." |
+| 0:00–0:25 | Problem | Deck: title, then problem | "Maria's bakery is busy and profitable: about €23,000 a year on €300,000 of sales. But in February VAT, the quarterly flour order and two late customers land in the same week, right after the 13th salary. She finds out when a payment bounces, and so does the bank." |
 | 0:25–0:35 | What Pyxis is | Landing page | "Pyxis is the AI CFO that runs on Bank of Cyprus and Jinius." |
 | 0:35–2:40 | **Live demo** | The app (script below, about 2 minutes) | Connect → CFO briefing → Cash flow: the dip → approve the plan → bridge → **Now grow** → 12-month line rises → ask in Greek by voice |
-| 2:40–3:25 | Why Bank of Cyprus and Jinius win | Deck: "Why Bank of Cyprus and Jinius need Pyxis" | Early warning, right-sized lending at 13× cover, payments on BoC's paid APIs, deposits; Jinius e-invoicing, tenders, marketplace, suppliers invited. Next best moves turn that into actions customers take. |
+| 2:40–3:25 | Why Bank of Cyprus and Jinius win | Deck: "Why Bank of Cyprus and Jinius need Pyxis" | Early warning, right-sized lending at more than 12× cover, payments on BoC's paid APIs, deposits; Jinius e-invoicing, tenders, marketplace, suppliers invited. Next best moves turn that into actions customers take. |
 | 3:25–3:45 | Smart Nicosia + trust | Deck: city slide, trust slide | "City data moves money: roadworks, events, fees. And nothing moves without the owner's tap; every action is audited." |
 | 3:45–4:00 | Close | Deck: close | "Maria found out in December, not February. Pyxis shows the way; she decides." |
 
@@ -37,15 +37,15 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 | --- | --- | --- |
 | 0:00 | (landing page) | "This is Maria. She runs a bakery on Onasagorou Street. Like most Cypriot small businesses, she finds out about a cash problem when a payment bounces." |
 | 0:12 | **Connect Bank of Cyprus** | "She connects her Bank of Cyprus account through Open Banking: revocable consent, and no payment without her tap. Jinius brings in her invoices and supplier bills." |
-| 0:20 | (Home opens: the CFO's briefing) | "Welcome, Maria: here's your day. Good evening, Maria, here's your CFO briefing: cash is safe until 9 February, then it runs short; her finance team has a plan and 5 decisions are waiting for her. Collections has reminders ready, Compliance has the VAT, Procurement found cheaper flour. Every line comes from Bank of Cyprus, Jinius and Nicosia data." |
+| 0:20 | (Home opens: the CFO's briefing) | "Welcome, Maria: here's your day. Good evening, Maria, here's your CFO briefing: cash is safe until 11 February, then it runs short; her finance team has a plan and 5 decisions are waiting for her. Collections has reminders ready, Compliance has the VAT, Procurement found cheaper flour. Every line comes from Bank of Cyprus, Jinius and Nicosia data." |
 | 0:30 | **See your cash flow** (or the **Lowest point** line) | Cash flow opens with the forecast on top. |
-| 0:35 | Point at the headline, the line under it and the red dip | "It's November, and Pyxis already sees February: **€8,900 short on 12 February.** And why: this is growth, not decline. December is her best month, Fridays and Saturdays are a third of her sales and her oven can't keep up, and the quarterly flour order and VAT fall due before customers pay." |
+| 0:35 | Point at the headline, the line under it and the red dip | "It's November, and Pyxis already sees February: **€4,607 short on 12 February.** The bakery makes money; this is timing, and growth, not decline. December is her best month, Fridays and Saturdays are a third of her sales and her oven can't keep up. The 13th salary takes the top off December, then the VAT and the quarterly flour order fall due before the hotel and the café pay." |
 | 0:45 | Scroll to **Pyxis's plan** | "Her agents propose moves, each with its effect on the gap: chase the hotel and the café with a polite reminder and a JCC pay link, pay the flour mill later within terms, pay suppliers as one Bank of Cyprus batch, set aside VAT." |
 | 1:05 | **Approve all** | "Nothing moves without Maria. One tap." (With demo data: "In sandbox mode this batch goes to Bank of Cyprus as a B2B mass payment.") |
-| 1:15 | Point at the chart (dashed line) | "The dip shrinks from €8,900 to under €1,000, but it doesn't disappear." |
-| 1:25 | **Apply in one tap** on the Bank of Cyprus card | "So Bank of Cyprus covers the rest, sized to the gap and paid out just before it." Headline turns green; the chart switches to **Next 12 months**. |
-| 1:35 | Point at the 12-month chart, then the **Now grow** card | "But this dip isn't decline, it's growth: her weekends and December are limited by the oven. So Pyxis doesn't stop at the bridge. The **Bank of Cyprus growth package**: a €6,500 equipment loan for a new oven, a Jinius Marketplace shop, cheaper suppliers through Jinius Tenders. **+€20,448 in year 1 after repayments. The oven pays for itself in 9 months. Repayments covered 13 times.**" |
-| 1:55 | **Apply for the growth package** → **Send the application** | "One tap, a banker calls her within two days." The card scrolls back to the chart: the green line turns solid and rises to about €26,000. Point at **Everyone wins**: "For her, +€20,448. For Bank of Cyprus, new lending covered 13 times, interest income and deposits that stay. For Jinius, a new merchant." |
+| 1:15 | Point at the chart (dashed line) | "The dip shrinks from €4,607 to €668, but it doesn't disappear." |
+| 1:25 | **Apply in one tap** on the Bank of Cyprus card | "So Bank of Cyprus covers the rest: €1,000, sized to the gap and paid out just before it." Headline turns green; the chart switches to **Next 12 months**. |
+| 1:35 | Point at the 12-month chart, then the **Now grow** card | "But this dip isn't decline, it's growth: her weekends and December are limited by the oven. So Pyxis doesn't stop at the bridge. The **Bank of Cyprus growth package**: a €6,500 equipment loan for a new oven, a Jinius Marketplace shop, cheaper suppliers through Jinius Tenders. **+€19,087 in year 1 after repayments. The oven pays for itself in 9 months. Repayments covered more than 12 times.**" |
+| 1:55 | **Apply for the growth package** → **Send the application** | "One tap, a banker calls her within two days." The card scrolls back to the chart: the green line turns solid and rises to about €39,000. Point at **Everyone wins**: "For her, +€19,087. For Bank of Cyprus, new lending covered more than 12 times, interest income and deposits that stay. For Jinius, a new merchant." |
 | 2:15 | **Ask Pyxis** → microphone, in Greek | Say: **"Πώς μπορώ να αναπτυχθώ;"** Pyxis answers with the same numbers and the apply button. (Or "Μπορώ να αγοράσω φούρνο 6.500 ευρώ τον Ιανουάριο;": "not yet" from cash, but the growth package funds it.) "In Greek, out loud. Every number comes from the same forecast." |
 | 2:35 | Business → **Agents** → Activity | "Every action, by Maria, an agent or the assistant, is in the audit log, including her growth application." |
 | 2:45 | | "Pyxis turns a cash squeeze into growth the bank funds. **Maria found out in December, not February.** Multiply that by Cyprus's tens of thousands of small businesses." |
@@ -69,7 +69,7 @@ Each of these takes 15–20 seconds and answers a question judges tend to ask.
 | "What does Bank of Cyprus get?" | **Financing**: the offer's repayment schedule, the products compared, and what a lender looks at |
 | "Does she have to log in every day?" | **Weekly brief**: the Monday note. **Alerts** bell: what needs her attention now |
 | "Is the data safe?" | **Settings**: consent scope and expiry, disconnect, what Pyxis never keeps, download my data |
-| "Is this a real business?" | **Reports**: six months of her actual pattern, such as Saturdays bringing in 78% more than Tuesdays |
+| "Is this a real business?" | **Reports**: six months of her actual pattern, such as Saturdays bringing in 77% more than Tuesdays, and a profit of about 8% |
 
 ## If something breaks
 
@@ -100,7 +100,7 @@ Then restart the API (`docker compose up -d --build api`). The mode badge then r
 - **What's the story:** the balance figure, the 6-month history, invoices and bills of Maria's
   bakery, layered on the real account. The sandbox account itself holds a flat €50,000 and
   eleven test credits from 2020, so it can't show a cash gap. The forecast stays the pitch's:
-  **€8,897 short on 12 February.**
+  **€4,607 short on 12 February.**
 - **Connect on stage:** **Connect Bank of Cyprus** opens the BoC sandbox login. Enter username
   **999999** and passcode **112233** (the portal's public test user, "How to test our APIs",
   section 3). On the Consent page, tick account **351012345671** (ticking more is fine; Pyxis

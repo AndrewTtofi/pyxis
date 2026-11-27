@@ -2,11 +2,18 @@
 
 Every mock integration reads from here, so the demo story stays consistent on any day:
 - ~6 months of current-account history (card settlements, cash deposits, B2B receipts,
-  suppliers, rent, payroll incl. the Cypriot 13th salary in December, social insurance,
-  electricity, quarterly VAT).
-- Customer invoices (Jinius) with a payment history per customer; two are overdue.
-- Supplier bills to pay, including a quarterly bulk flour order due mid-February,
+  suppliers incl. the quarterly bulk order, rent, payroll incl. the Cypriot 13th salary in
+  December, social insurance, electricity, quarterly VAT).
+- Customer invoices (Jinius) with a payment history per customer: most pay within terms, the
+  hotel and the café pay late and have one overdue invoice each, the public school is a few
+  days slow (the Jinius e-invoicing suggestion).
+- Supplier bills to pay, including the quarterly bulk flour order due mid-February,
   right after the Q4 VAT payment (due on the 10th of the second month after the quarter).
+
+The business is profitable (about €23k a year before owner drawings on about €300k of sales,
+roughly 8%). The February shortfall is timing only: the 13th salary takes the top off the
+December peak, then the Q4 VAT, the quarterly bulk order and two late customers land together.
+`tests/test_forecast.py` locks that story.
 
 All names are fictional. Amounts are integer cents.
 """
@@ -23,13 +30,15 @@ from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus, Sale
 
 CURRENT = "357012345601"
 SAVINGS = "357012345602"
-TARGET_BALANCE_TODAY = 1_534_000  # €15,340 in the current account today
+TARGET_BALANCE_TODAY = 1_100_000  # €11,000 in the current account today
 SAVINGS_BALANCE = 300_000
 
 # Monthly demand factor for a Nicosia bakery (summer exodus, Christmas peak, January lull).
 SEASON = {1: 0.86, 2: 0.93, 3: 0.97, 4: 1.05, 5: 1.0, 6: 0.95, 7: 0.9, 8: 0.82,
           9: 1.0, 10: 1.0, 11: 1.04, 12: 1.32}  # fmt: skip
-WEEKDAY_BASE = [50_000, 48_000, 50_000, 52_000, 59_000, 84_000, 66_000]  # Mon..Sun card sales
+# Quarterly bulk order of flour, semolina and sugar from Pentadaktylos (paid on the 12th).
+BULK_ORDER_CENTS = {2: 840_000, 5: 755_000, 8: 760_000, 11: 770_000}
+WEEKDAY_BASE = [52_000, 50_000, 52_000, 54_000, 61_500, 87_000, 69_000]  # Mon..Sun card sales
 
 
 @dataclass(frozen=True)
@@ -86,8 +95,11 @@ PRODUCTS = [
 CUSTOMERS = [
     Customer("CUS-HOTEL", "Ledra Avenue Hotel", "accounts@ledra-hotel.example", 34),
     Customer("CUS-CAFE", "Plátanos Café", "hello@platanos.example", 21),
-    Customer("CUS-OFFICE", "Engomi Business Centre", "finance@engomi-bc.example", 4),
-    Customer("CUS-SCHOOL", "Strovolos Primary Canteen", "canteen@strovolos.example", 9, "public"),
+    Customer("CUS-OFFICE", "Engomi Business Centre", "finance@engomi-bc.example", -5),
+    Customer("CUS-SCHOOL", "Strovolos Primary Canteen", "canteen@strovolos.example", 4, "public"),
+    Customer("CUS-MARKET", "Aglantzia Mini Market", "orders@aglantzia-market.example", -6),
+    Customer("CUS-NURSERY", "Little Olive Nursery", "office@little-olive.example", -6),
+    Customer("CUS-DELI", "Kaimakli Deli", "orders@kaimakli-deli.example", -4),
 ]
 CUSTOMER_BY_ID = {c.customer_id: c for c in CUSTOMERS}
 
@@ -163,20 +175,20 @@ def build_scenario(today: date) -> Scenario:
         add(_working(date(y, m, 1)), -240_000, "Rent, Onasagorou St premises", "STANDING_ORDER")
         add(
             _working(date(y, m, 10)),
-            -232_000,
+            -200_000,
             "Social insurance & GHS contributions",
             "DIRECT_DEBIT",
         )
         add(
-            _working(date(y, m, 22)),
-            -int(rng.uniform(98_000, 118_000)),
+            _working(date(y, m, 16)),
+            -int(rng.uniform(82_000, 98_000)),
             "EAC electricity",
             "DIRECT_DEBIT",
         )
         add(_working(date(y, m, 15)), -9_200, "Water Board of Nicosia", "DIRECT_DEBIT")
-        add(_working(date(y, m, 3)), -26_000, "JCC terminal fees", "DIRECT_DEBIT")
-        add(_last_working_day(y, m), -860_000, "Payroll, 6 employees", "SALARY")
-        add(_working(date(y, m, 28)) if m != 2 else _working(date(y, m, 26)), -150_000,
+        add(_working(date(y, m, 3)), -23_000, "JCC terminal fees", "DIRECT_DEBIT")
+        add(_last_working_day(y, m), -800_000, "Payroll, 6 employees", "SALARY")
+        add(_working(date(y, m, 28)) if m != 2 else _working(date(y, m, 26)), -85_000,
             "Owner drawings", "INTERNAL_TRANSFER")  # fmt: skip
         add(
             _working(date(y, m, 6)),
@@ -185,15 +197,18 @@ def build_scenario(today: date) -> Scenario:
             "DEBIT_TRANSFER",
         )
         if m == 12:
-            add(_working(date(y, 12, 18)), -860_000, "13th salary, 6 employees", "SALARY")
+            add(_working(date(y, 12, 18)), -800_000, "13th salary, 6 employees", "SALARY")
+        if m % 3 == 2:  # quarterly bulk order (Feb, May, Aug, Nov); the next one is BILL-0201
+            add(_working(date(y, m, 12)), -BULK_ORDER_CENTS[m],
+                "Pentadaktylos Flour Mills Ltd, quarterly bulk order", "DEBIT_TRANSFER")  # fmt: skip
 
     # --- Suppliers on terms -----------------------------------------------------------
     d = start
     while d < today:
-        if d.weekday() == 1 and (d - start).days % 14 < 7:
+        if d.weekday() == 1 and (d - start).days % 14 >= 7:
             add(
                 d,
-                -int(rng.uniform(178_000, 202_000)),
+                -int(rng.uniform(118_000, 134_000)),
                 "Pentadaktylos Flour Mills Ltd",
                 "DEBIT_TRANSFER",
             )
@@ -202,20 +217,21 @@ def build_scenario(today: date) -> Scenario:
         d += timedelta(days=1)
 
     # --- Quarterly VAT payments already made -------------------------------------
-    for q_end, amount in ((date(today.year, 3, 31), 298_000), (date(today.year, 6, 30), 312_000),
-                          (date(today.year, 9, 30), 331_000)):  # fmt: skip
+    for q_end, amount in ((date(today.year, 3, 31), 470_000), (date(today.year, 6, 30), 490_000),
+                          (date(today.year, 9, 30), 520_000)):  # fmt: skip
         add(vat_due_date(q_end), -amount, f"VAT payment, Q{(q_end.month - 1) // 3 + 1}", "TAX")
 
     # --- Customer invoices (Jinius) and their receipts --------------------------------
     invoices: list[Invoice] = []
     n = 1
     for y, m in _months(start, today - timedelta(days=40)):
-        for cust, amount in (("CUS-HOTEL", 310_000), ("CUS-CAFE", 145_000), ("CUS-OFFICE", 62_000),
-                             ("CUS-SCHOOL", 88_000)):  # fmt: skip
+        for cust, amount in (("CUS-HOTEL", 185_000), ("CUS-CAFE", 82_000), ("CUS-OFFICE", 115_000),
+                             ("CUS-SCHOOL", 107_000), ("CUS-MARKET", 60_000),
+                             ("CUS-NURSERY", 45_000), ("CUS-DELI", 40_000)):  # fmt: skip
             issue = date(y, m, 1) + timedelta(days=rng.randint(0, 5))
             due = issue + timedelta(days=30)
             c = CUSTOMER_BY_ID[cust]
-            paid = due + timedelta(days=max(0, c.avg_days_late + rng.randint(-4, 4)))
+            paid = due + timedelta(days=c.avg_days_late + rng.randint(-4, 4))
             amt = int(amount * rng.uniform(0.9, 1.1))
             if paid < today:
                 invoices.append(_inv(n, c, issue, due, amt, InvoiceStatus.PAID, paid))
@@ -223,13 +239,15 @@ def build_scenario(today: date) -> Scenario:
                 n += 1
     # Two overdue (the demo's "two customers haven't paid") and recent open ones.
     hotel, cafe = CUSTOMER_BY_ID["CUS-HOTEL"], CUSTOMER_BY_ID["CUS-CAFE"]
-    invoices.append(_inv(n, hotel, today - timedelta(days=58), today - timedelta(days=28), 318_000,
+    invoices.append(_inv(n, hotel, today - timedelta(days=58), today - timedelta(days=28), 192_000,
                          InvoiceStatus.OVERDUE))  # fmt: skip
-    invoices.append(_inv(n + 1, cafe, today - timedelta(days=46), today - timedelta(days=16), 146_500,
+    invoices.append(_inv(n + 1, cafe, today - timedelta(days=46), today - timedelta(days=16), 86_000,
                          InvoiceStatus.OVERDUE))  # fmt: skip
     n += 2
-    for cust, days_ago, amount in (("CUS-OFFICE", 20, 64_000), ("CUS-SCHOOL", 12, 91_000),
-                                   ("CUS-HOTEL", 8, 296_000), ("CUS-CAFE", 5, 139_000)):  # fmt: skip
+    for cust, days_ago, amount in (("CUS-OFFICE", 20, 120_000), ("CUS-NURSERY", 17, 46_000),
+                                   ("CUS-DELI", 14, 41_000), ("CUS-SCHOOL", 12, 111_000),
+                                   ("CUS-MARKET", 10, 61_000),
+                                   ("CUS-HOTEL", 8, 178_000), ("CUS-CAFE", 5, 80_000)):  # fmt: skip
         issue = today - timedelta(days=days_ago)
         invoices.append(_inv(n, CUSTOMER_BY_ID[cust], issue, issue + timedelta(days=30), amount,
                              InvoiceStatus.OPEN))  # fmt: skip
@@ -238,15 +256,22 @@ def build_scenario(today: date) -> Scenario:
     # --- Bills to pay (upcoming supplier invoices) --------------------------------------
     feb = date(today.year + (1 if today.month > 2 else 0), 2, 1)
     bills = [
-        _bill("BILL-0101", "SUP-FLOUR", today + timedelta(days=4), 192_000, "Bi-weekly flour"),
+        _bill("BILL-0101", "SUP-FLOUR", today + timedelta(days=4), 126_000, "Bi-weekly flour"),
         _bill("BILL-0102", "SUP-DAIRY", today + timedelta(days=6), 48_500, "Weekly dairy"),
         _bill("BILL-0103", "SUP-OVEN", today + timedelta(days=21), 64_000, "Oven deck service"),
         _bill("BILL-0104", "SUP-PACK", today + timedelta(days=9), 41_000, "Christmas boxes"),
         _bill(
+            "BILL-0105",
+            "SUP-DAIRY",
+            today + timedelta(days=42),
+            160_000,
+            "Christmas butter and cream (December deliveries)",
+        ),  # fmt: skip
+        _bill(
             "BILL-0201",
             "SUP-FLOUR",
             date(feb.year, 2, 12),
-            840_000,
+            BULK_ORDER_CENTS[2],
             "Quarterly bulk order: flour, semolina, sugar",
             terms_days=10,
         ),  # fmt: skip

@@ -136,7 +136,24 @@ def order_out(item: PartnerItem) -> dict[str, Any]:
         "placed_at": created.isoformat(),
         "label": MOCK_LABEL[0].format(m=d.get("listing", {}).get("merchant", "")),
         "label_el": MOCK_LABEL[1].format(m=d.get("listing", {}).get("merchant", "")),
+        "merchant_payment": merchant_payment(d),
+        "instalments": d.get("instalments"),
     }
+
+
+def merchant_payment(d: dict[str, Any]) -> dict[str, Any]:
+    """How the merchant on Jinius got paid: by the customer (cash) or in full, upfront, by Bank of
+    Cyprus (a smart loan or checkout instalments)."""
+    boc = d.get("pay_with") in ("loan", "instalments")
+    amount = int(d.get("amount_cents") or 0)
+    return {
+        "by": "boc" if boc else "customer",
+        "status": "paid_in_full",
+        "amount_cents": amount,
+        "label_en": "Paid in full by Bank of Cyprus" if boc else "Paid in full by the customer",
+        "label_el": "Εξοφλήθηκε πλήρως από την Τράπεζα Κύπρου" if boc
+        else "Εξοφλήθηκε πλήρως από τον πελάτη",
+    }  # fmt: skip
 
 
 def _loan(db: Session, application_id: str, total: int) -> dict[str, Any]:
@@ -212,17 +229,27 @@ def place(db: Session, listing_id: str, pay_with: str, application_id: str | Non
                 f"Ο τρεχούμενος λογαριασμός σας δεν καλύπτει {eur(total, 'el')} "
                 f"(διαθέσιμα: {eur(have, 'el')})",
             )  # fmt: skip
-    elif pay_with == "loan":
+    elif pay_with in ("loan", "instalments"):
         if not application_id:
             raise OpportunityError(
                 409, "Get a Bank of Cyprus pre-approval first", "Χρειάζεται πρώτα προέγκριση από την Τράπεζα Κύπρου"
             )  # fmt: skip
         loan = _loan(db, application_id, total)
     else:
-        raise OpportunityError(422, "pay_with must be cash or loan")
+        raise OpportunityError(422, "pay_with must be cash, loan or instalments")
     today = get_settings().today("personal")
     delivery_by = (today + timedelta(days=int(x["delivery_days"]))).isoformat()
     owner = business(db)["owner"] or "Customer"
+    instalments = None
+    if pay_with == "instalments" and loan:
+        app_row = store.get_item(db, "boc", "loan_application", int(loan["id"]))
+        dec = app_row.decision or {}
+        instalments = {"count": int(dec.get("term_months") or 0),
+                       "monthly_cents": int(dec.get("monthly_cents") or 0),
+                       "apr": dec.get("apr"),
+                       "first_date": next((ln["first_date"] for ln in state.get("loans", [])
+                                           if ln.get("ref") == app_row.ref), None),
+                       "merchant_paid_at": datetime.now(UTC).isoformat()}  # fmt: skip
     item = store.create_item(
         db,
         partner=PARTNER,
@@ -256,6 +283,7 @@ def place(db: Session, listing_id: str, pay_with: str, application_id: str | Non
                 "at": datetime.now(UTC).isoformat(),
                 "shared": ["order", "first_name", "delivery_city", "payment_method"],
             },  # fmt: skip
+            "instalments": instalments,
         },
     )
     item.decision = {
@@ -265,16 +293,15 @@ def place(db: Session, listing_id: str, pay_with: str, application_id: str | Non
         state["moves"]["cur"] = state["moves"].get("cur", 0) - total
         row.data = state
         flag_modified(row, "data")
-    how = (
-        "in cash"
-        if pay_with == "cash"
-        else f"with Bank of Cyprus loan {loan['ref'] if loan else ''}"
-    )
-    how_el = (
-        "με μετρητά"
-        if pay_with == "cash"
-        else f"με δάνειο Τράπεζας Κύπρου {loan['ref'] if loan else ''}"
-    )
+    ref = loan["ref"] if loan else ""
+    how, how_el = {
+        "cash": ("in cash", "με μετρητά"),
+        "loan": (f"with Bank of Cyprus loan {ref}", f"με δάνειο Τράπεζας Κύπρου {ref}"),
+        "instalments": (f"in {instalments['count'] if instalments else ''} Bank of Cyprus "
+                        f"instalments ({ref}); the merchant is paid in full by Bank of Cyprus",
+                        f"σε {instalments['count'] if instalments else ''} δόσεις Τράπεζας Κύπρου "
+                        f"({ref})· ο έμπορος εξοφλείται από την Τράπεζα Κύπρου"),
+    }[pay_with]  # fmt: skip
     audit.record(
         db,
         actor="user",

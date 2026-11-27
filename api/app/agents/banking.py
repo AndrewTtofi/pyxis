@@ -171,8 +171,12 @@ def _split(total: int) -> list[tuple[str, str, int]]:
 def payroll_drafts(ctx: Context) -> list[Draft]:
     if not ctx.settings.demo_story:
         return []  # the staff list comes from the demo; real payroll data is a later step
+    from app.staff.service import hires, payroll_switches  # salary accounts; new hires (funding)
+
     today = ctx.inputs.today
     existing = _existing(ctx)
+    switched = payroll_switches(ctx.db)
+    new_staff = hires(ctx.db)
     drafts = []
     for e in ctx.forecast.events:
         if e.category not in ("payroll", "payroll_13th") or e.amount_cents >= 0:
@@ -184,6 +188,12 @@ def payroll_drafts(ctx: Context) -> list[Draft]:
             continue
         total = -e.amount_cents
         thirteenth = e.category == "payroll_13th"
+        # Staff hired through Pyxis (app/funding guided plan) join the monthly payroll from their start.
+        joining = [h for h in new_staff if not thirteenth and h["start"] <= e.date.isoformat()]
+        team = _split(total)
+        hire_lines = [(h["name"], h["iban"], int(h["salary_cents"])) for h in joining]
+        total += sum(c for _, _, c in hire_lines)
+        people = len(EMPLOYEES) + len(hire_lines)
         what = "13th salary" if thirteenth else "salaries"
         what_el = "13ο μισθό" if thirteenth else "μισθούς"
         drafts.append(
@@ -192,11 +202,11 @@ def payroll_drafts(ctx: Context) -> list[Draft]:
                 kind="payments.payroll",
                 dedupe_key=key,
                 title=(
-                    f"Pay the {what} ({eur(total)}, {len(EMPLOYEES)} people) on {day(e.date)} "
+                    f"Pay the {what} ({eur(total)}, {people} people) on {day(e.date)} "
                     f"as one Bank of Cyprus payroll payment"
                 ),
                 title_el=(
-                    f"Πληρωμή μισθοδοσίας ({what_el}, {eur(total, 'el')}, {len(EMPLOYEES)} "
+                    f"Πληρωμή μισθοδοσίας ({what_el}, {eur(total, 'el')}, {people} "
                     f"άτομα) στις {day(e.date, 'el')} με μία πληρωμή Τράπεζας Κύπρου"
                 ),
                 rationale=(
@@ -215,8 +225,14 @@ def payroll_drafts(ctx: Context) -> list[Draft]:
                     "total_cents": total,
                     "kind": "13th" if thirteenth else "monthly",
                     "lines": [
-                        {"name": n, "iban": iban, "amount_cents": c} for n, iban, c in _split(total)
-                    ],
+                        {
+                            "name": n,
+                            "iban": switched.get(n, iban),
+                            "amount_cents": c,
+                            **({"new_boc_account": True} if n in switched else {}),
+                        }
+                        for n, iban, c in team + hire_lines
+                    ],  # fmt: skip
                 },
             )
         )

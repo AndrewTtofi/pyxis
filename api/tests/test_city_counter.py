@@ -12,7 +12,7 @@ def test_default_plan_is_unchanged(client):
     d = client.get("/financing/growth").json()
     assert [lv["id"] for lv in d["levers"]] == ["oven", "marketplace", "suppliers"]
     s = d["summary"]
-    assert s["net_year_cents"] == 2_044_758 and s["coverage"] == 13.0 and s["payback_months"] == 9
+    assert s["net_year_cents"] == 1_908_658 and s["coverage"] == 12.2 and s["payback_months"] == 9
     assert d["loan"]["amount_cents"] == 650_000
     # The counter is offered, switched off
     assert [lv["id"] for lv in d["optional_levers"]] == ["counter"]

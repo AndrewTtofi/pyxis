@@ -11,8 +11,8 @@ final class ScreenDecodingTests: XCTestCase {
 
     func testCashflow() throws {
         let c: Cashflow = try load("cashflow")
-        XCTAssertEqual(c.summary.gapCents, 889_722)
-        XCTAssertEqual(c.summary.firstNegativeDate, "2027-02-10")
+        XCTAssertEqual(c.summary.gapCents, 460_713)
+        XCTAssertEqual(c.summary.firstNegativeDate, "2027-02-12")
         XCTAssertGreaterThan(c.events.count, 10)  // enough for paging
         XCTAssertEqual(c.weeks.count, 14)
         XCTAssertFalse(c.invoices.isEmpty)

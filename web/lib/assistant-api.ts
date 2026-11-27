@@ -7,7 +7,7 @@ export type Tone = "bad" | "good" | "warn" | null;
 
 export type AssistantCard =
   | { type: "metric"; label: string; value_cents: number; date?: string | null; tone?: Tone }
-  | { type: "forecast"; points: { date: string; balance_cents: number; with_change_cents?: number | null }[] }
+  | { type: "forecast"; points: { date: string; balance_cents: number; with_change_cents?: number | null }[]; labels?: [string, string] }
   | { type: "list"; title: string; items: { label: string; detail?: string | null; amount_cents?: number | null }[] }
   | {
       type: "afford";

@@ -13,10 +13,12 @@ enum Route: String, Hashable, Identifiable {
     case importer = "import"
     case save, invest, deals, transactions
     case loans, personalLoans = "personal-loans"
+    case staff, bigGoals = "goals"
+    case funding, hire, plans  // cash or loan?, can I hire?, guided plans
     var id: String { rawValue }
 
     /// Screens that live under the Personal tab.
-    var isPersonal: Bool { [.save, .invest, .deals, .transactions, .personalLoans].contains(self) }
+    var isPersonal: Bool { [.save, .invest, .deals, .transactions, .personalLoans, .bigGoals].contains(self) }
 }
 
 @Observable
@@ -220,6 +222,10 @@ final class AppModel {
         case "/afford": go(.business, [.afford])
         case "/alerts": go(.business, [.alerts])
         case "/inventory": go(.business, [.inventory])
+        case "/staff": go(.business, [.staff])
+        case "/funding": go(.business, [href.contains("view=hire") ? .hire : .funding])
+        case "/plans": go(.business, [.plans])
+        case "/personal/goals": go(.personal, [.bigGoals])
         case "/import": goAnywhere(.importer)
         case "/audit", "/activity", "/settings/activity": goAnywhere(.activity)
         case "/financing":

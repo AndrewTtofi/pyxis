@@ -38,10 +38,11 @@ whether the demo must be live.
 
 ## Demo (3 minutes): Pyxis turns a cash squeeze into growth the bank funds
 
-Connect BoC → "You'll be €8,897 short on 12 February", **and why: growth, not decline** (best month December
-+32%, Fri/Sat 35% of sales and oven-bound, flour order + VAT before customers pay) → approve the plan → the
+Connect BoC → "You'll be €4,607 short on 12 February", **and why: a profitable bakery's timing squeeze, growth not
+decline** (≈ €23k a year profit, 8%; best month December +32%, Fri/Sat 35% of sales and oven-bound; the 13th salary,
+then the quarterly flour order + VAT before the hotel and the café pay) → approve the plan → the
 bridge closes the gap → **Now grow**: the chart switches to 12 months, "Bank of Cyprus growth package"
-(€6,500 oven loan + Jinius Marketplace + Jinius Tenders: +€20,448 in year 1, oven pays for itself in 9 months,
-repayments covered 13×) → apply in one tap → the growth line turns solid and rises; win-win for her, the bank
+(€6,500 oven loan + Jinius Marketplace + Jinius Tenders: +€19,087 in year 1, oven pays for itself in 9 months,
+repayments covered 12.2×) → apply in one tap → the growth line turns solid and rises; win-win for her, the bank
 and Jinius → **ask out loud, in Greek: "Πώς μπορώ να αναπτυχθώ;"** → audit trail →
 "Maria found out in December, not February."

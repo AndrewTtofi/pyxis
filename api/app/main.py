@@ -14,11 +14,13 @@ from app.routers import (
     audit,
     bank,
     banking,
+    big_goals,
     brief,
     cashflow,
     city,
     financing,
     forecast,
+    funding,
     growth,
     importer,
     inbox,
@@ -32,9 +34,11 @@ from app.routers import (
     partner_boc,
     partner_jinius,
     personal,
+    plans,
     profile,
     proposals,
     reports,
+    staff,
 )
 
 settings = get_settings()
@@ -156,3 +160,7 @@ app.include_router(opportunities.market)
 app.include_router(partner_jinius.router)
 app.include_router(loans.router)
 app.include_router(partner_boc.router)
+app.include_router(funding.router)
+app.include_router(plans.router)
+app.include_router(staff.router)
+app.include_router(big_goals.router)

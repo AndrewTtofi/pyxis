@@ -136,7 +136,7 @@ def test_suppliers_not_on_jinius_get_an_invitation_proposal(client):
     assert body["to_invite"] == 2 and body["on_jinius"] == 2 and body["invited"] == 0
     dairy = by["SUP-DAIRY"]
     assert dairy["title"] == "Invite Troodos Dairy Co-op to Jinius"
-    assert dairy["open_cents"] == 48_500
+    assert dairy["open_cents"] == 48_500 + 160_000  # weekly dairy + the Christmas butter and cream
     assert "Maria's Bakery" in dairy["message"] and "Jinius" in dairy["message"]
     assert "Φούρνος της Μαρίας" in dairy["message_el"] and "Jinius" in dairy["message_el"]
     assert dairy["subject_el"] and dairy["rationale_el"]
@@ -208,7 +208,7 @@ def test_quote_request_opens_a_tender_and_the_winner_is_awarded(client):
     assert not by["Mesaoria Grain Co"]["same_quality"]
     assert cmp["winner_reply_id"] == by["Akamas Mills"]["reply_id"]
     assert cmp["cheapest_reply_id"] == by["Mesaoria Grain Co"]["reply_id"]
-    assert cmp["saving_year_cents"] == 380_800  # same as the cost cut: 2,380 sacks x €1.60
+    assert cmp["saving_year_cents"] == 266_400  # same as the cost cut: 1,665 sacks x €1.60
     assert cmp["recommendation"].startswith("Award Akamas Mills: €22.40/sack, the same quality")
     assert (
         "Mesaoria Grain Co quoted less (€20.50/sack) but isn't the same quality"
@@ -226,11 +226,11 @@ def test_quote_request_opens_a_tender_and_the_winner_is_awarded(client):
     assert "Nothing is paid" in t["message"]
     (row,) = audit("jinius.tender.awarded")
     assert row.actor == "user" and row.details["supplier"] == "Akamas Mills"
-    assert row.details["recommended"] is True and row.details["saving_year_cents"] == 380_800
+    assert row.details["recommended"] is True and row.details["saving_year_cents"] == 266_400
     assert client.post("/jinius/tenders/TND-0001/award").status_code == 409
     assert client.post("/jinius/tenders/TND-9999/award").status_code == 404
     body = client.get("/jinius/tenders").json()
-    assert body["awarded"] == 1 and body["awarded_year_cents"] == 380_800
+    assert body["awarded"] == 1 and body["awarded_year_cents"] == 266_400
 
     assert counts() == before
     assert client.get("/forecast").json()["summary"]["lowest_balance_cents"] == lowest

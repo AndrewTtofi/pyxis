@@ -51,7 +51,7 @@ def test_greek_renders(client):
     assert "Σελίδα 1 από" in text
     assert b"DejaVuSans" in content  # the Unicode font is embedded
     key = client.get("/reports").json()["key"]
-    assert money(key["avg_sales_cents"], "el") in text  # "8.897 €" style
+    assert money(key["avg_sales_cents"], "el") in text  # "4.607 €" style
 
 
 def test_export_is_audited(client):
@@ -65,7 +65,7 @@ def test_export_is_audited(client):
 
 
 def test_money_format():
-    assert money(889_700, "en") == "€8,897"
-    assert money(889_700, "el") == "8.897 €"
+    assert money(460_700, "en") == "€4,607"
+    assert money(460_700, "el") == "4.607 €"
     assert money(-123_456, "en") == "−€1,235"
     assert money(50_000, "el", sign=True) == "+500 €"

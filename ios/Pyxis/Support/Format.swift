@@ -1,5 +1,5 @@
 // Money and date formatting. Money is integer cents in EUR everywhere; format only at the edge.
-// Mirrors web/lib/format.ts (locales en-CY / el-CY): €8,897 / 8.897 €. CC BY-SA 4.0.
+// Mirrors web/lib/format.ts (locales en-CY / el-CY): €4,607 / 4.607 €. CC BY-SA 4.0.
 import Foundation
 
 nonisolated enum Lang: String, CaseIterable, Codable, Sendable {
@@ -17,7 +17,7 @@ nonisolated enum Lang: String, CaseIterable, Codable, Sendable {
 }
 
 nonisolated enum Fmt {
-    /// `cents` → "€8,897" (en) / "8.897 €" (el). `sign` shows "+" for positive amounts; `precise` keeps cents.
+    /// `cents` → "€4,607" (en) / "4.607 €" (el). `sign` shows "+" for positive amounts; `precise` keeps cents.
     static func money(_ cents: Int, _ lang: Lang, sign: Bool = false, precise: Bool = false) -> String {
         let f = NumberFormatter()
         f.numberStyle = .currency

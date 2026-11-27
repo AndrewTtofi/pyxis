@@ -16,6 +16,7 @@ from app.agents.base import AdjustmentSpec, Agent, Context, Draft
 from app.agents.collections import CollectionsAgent, language_for, reminder_targets
 from app.agents.compliance import ComplianceAgent
 from app.agents.financing import FinancingAgent
+from app.agents.funding import FundingAgent
 from app.agents.payments import PaymentsAgent
 from app.agents.procurement import ProcurementAgent
 from app.config import get_settings
@@ -35,6 +36,7 @@ AGENTS: dict[str, Agent] = {
         ComplianceAgent(),
         FinancingAgent(),
         ProcurementAgent(),
+        FundingAgent(),  # off-plan: proposals come from app/funding on request
     )
 }
 ACTION_AGENTS = ("collections", "payments", "compliance")
@@ -46,6 +48,7 @@ OFF_PLAN_KINDS = (
     "payments.payroll",
     "payments.utility",
     "payments.hold_batch",
+    "funding.finance_and_hire",  # app/agents/funding.py: no plan adjustments, never in /agents/run
 )
 
 

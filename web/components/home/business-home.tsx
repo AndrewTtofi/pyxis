@@ -20,6 +20,7 @@ import type { Messages } from "@/lib/messages/en";
 import { offersApi, type SavingsResponse } from "@/lib/offers-api";
 import type { Reports } from "@/lib/reports-api";
 import type { Profile } from "@/lib/settings-api";
+import { GuidedNextStep } from "@/components/guided/next-step";
 import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,7 @@ const AGENT_VIA: Record<Proposal["agent"], Via> = {
   compliance: "home.via.tax",
   financing: "home.via.boc",
   procurement: "home.via.jinius",
+  funding: "home.via.boc",
 };
 
 function addDays(iso: string, days: number): string {
@@ -375,6 +377,9 @@ export function BusinessHome() {
         status={`${first} ${second}`}
         primary={{ href: "/cashflow", label: t("home.cta.cashflow") }}
       />
+
+      {/* A guided plan is running (app/plans_guided): its next step comes first. */}
+      <GuidedNextStep />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
         {/* Decisions and next best moves share one place (tabs), so Home stays about one screen. */}

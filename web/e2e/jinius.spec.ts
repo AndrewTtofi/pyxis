@@ -113,7 +113,7 @@ test("the assistant invites a supplier after a tap", async ({ page, request }, i
   const panel = page.getByRole("dialog", { name: "Pyxis assistant" });
   await panel.getByRole("textbox").fill("Invite my suppliers to Jinius");
   await panel.getByRole("button", { name: "Send" }).click();
-  await expect(panel.getByText(/not on Jinius yet: Kition Oven Services, Troodos Dairy Co-op/)).toBeVisible({ timeout: 15_000 });
+  await expect(panel.getByText(/not on Jinius yet: Troodos Dairy Co-op, Kition Oven Services/)).toBeVisible({ timeout: 15_000 });
   await panel.getByRole("button", { name: "Invite Kition Oven Services to Jinius" }).click();
   await panel.getByRole("button", { name: "Yes, approve" }).click();
   await expect(panel.getByRole("status").filter({ hasText: "Invitation sent" })).toBeVisible();

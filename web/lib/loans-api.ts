@@ -30,7 +30,7 @@ export type Risk = {
 
 export type LoanOption = {
   id: string;
-  kind: "equipment" | "working_capital" | "consumer" | "instalments";
+  kind: "equipment" | "working_capital" | "consumer" | "instalments" | "mortgage" | "car";
   product_en: string;
   product_el: string;
   amount_cents: number;
@@ -130,8 +130,11 @@ export type PartnerApplication = Application & {
   lang: "en" | "el";
 };
 
+/** Personal only: Jinius checkout instalments, or a mortgage / car loan for a big goal. */
+export type LoanKind = "general" | "checkout" | "mortgage" | "car";
+
 export const loansApi = {
-  quote: (body: { workspace: Workspace; purpose: string; amount_cents: number; merchant?: string | null; offer_id?: string | null }) =>
+  quote: (body: { workspace: Workspace; purpose: string; amount_cents: number; merchant?: string | null; offer_id?: string | null; kind?: LoanKind; goal_id?: number }) =>
     api.post<Quote>("/loans/quote", body),
   apply: (body: { workspace: Workspace; quote_id: number; option_id: string; consent: boolean; lang: "en" | "el" }) =>
     api.post<Application>("/loans/applications", body),

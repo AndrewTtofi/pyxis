@@ -138,9 +138,12 @@ test("the optional second counter from city data: off by default, adds to the pl
   const counter = grow.getByTestId("lever-counter");
   await expect(counter).toContainText("From Nicosia city data", { timeout: 15_000 });
   await expect(counter.getByLabel("Include in the plan")).not.toBeChecked();
-  await expect(grow.getByTestId("growth-headline")).toContainText("€20,448");
+  // The default plan's figure, read from the API (the engine computes it from the history).
+  const plan = await (await request.get(`${API}/financing/growth`)).json();
+  const net = `€${Math.round(plan.summary.net_year_cents / 100).toLocaleString("en-US")}`;
+  await expect(grow.getByTestId("growth-headline")).toContainText(net);
   await counter.getByLabel("Include in the plan").check();
-  await expect(grow.getByTestId("growth-headline")).not.toContainText("€20,448", { timeout: 10_000 });
+  await expect(grow.getByTestId("growth-headline")).not.toContainText(net, { timeout: 10_000 });
   await expect(counter).toContainText("Fit-out €4,500");
   await counter.getByLabel(/OXI open-air market/).check();
   await expect(counter).toContainText("Stall at the OXI open-air market (every Wednesday)", { timeout: 10_000 });

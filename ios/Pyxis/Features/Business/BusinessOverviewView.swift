@@ -16,6 +16,8 @@ struct BusinessOverviewView: View {
                     if let f = model.forecast {
                         HeadlineBlock(forecast: f, path: model.path)
                             .id("top")
+                        // A guided plan is running (app/plans_guided): its next step comes first.
+                        GuidedNextStepRow()
                         StatsGrid(summary: f.summary)
                         chartCard(f).id("chart")
                     } else if let err = model.loadError {
@@ -57,6 +59,7 @@ struct BusinessOverviewView: View {
                         .id("opportunities")
 
                     // Bank of Cyprus and Jinius services beyond the plan, the bridge offer and "Now grow".
+                    StaffNudge()
                     NextMovesSection(workspace: "business", exclude: { [showGrowth = model.showGrowth] a in
                         a.isPlan || (showGrowth && a.kind == "growth_loan")
                     })
@@ -257,6 +260,8 @@ private struct BusinessMoreLinks: View {
                 link(.ledger, "nav.ledger", "doc.text")
                 Divider().padding(.leading, 52)
                 link(.inventory, "nav.inventory", "shippingbox")
+                Divider().padding(.leading, 52)
+                link(.staff, "nav.staff", "person.2.badge.plus")
                 Divider().padding(.leading, 52)
                 link(.agents, "nav.agents", "person.3")
                 Divider().padding(.leading, 52)

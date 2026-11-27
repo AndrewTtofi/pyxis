@@ -111,7 +111,7 @@ export type Integrations = { mock_mode: boolean; story?: "demo" | "overlay" | "s
 
 export type Proposal = {
   id: number;
-  agent: "collections" | "payments" | "compliance" | "financing" | "procurement";
+  agent: "collections" | "payments" | "compliance" | "financing" | "procurement" | "funding";
   kind: string;
   status: "proposed" | "approved" | "executed" | "rejected" | "failed";
   title: string;

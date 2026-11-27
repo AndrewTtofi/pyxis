@@ -122,8 +122,10 @@ export type MarketplaceOrder = {
   status: OrderStatus;
   listing: Pick<Listing, "id" | "title" | "title_el" | "category" | "merchant" | "merchant_city" | "price_cents" | "delivery_fee_cents" | "delivery_days" | "rating">;
   amount_cents: number;
-  pay_with: "cash" | "loan";
+  pay_with: "cash" | "loan" | "instalments";
   application_id: string | null;
+  merchant_payment?: { by: "boc" | "customer"; status: string; amount_cents: number; label_en: string; label_el: string };
+  instalments?: { count: number; monthly_cents: number; apr: number; first_date: string | null } | null;
   delivery_by: string;
   buyer: { name: string; city: string };
   history: { status: OrderStatus; at: string; by: string; note?: string }[];

@@ -301,9 +301,9 @@ def test_overlay_mode_keeps_the_demo_story_on_live_bank_calls(client, overlay):
     assert [a["account"]["account_id"] for a in accounts] == [ACCOUNT]
 
     s = client.get("/forecast").json()["summary"]
-    # The pitch numbers (tests/test_forecast.py): EUR 8,897 short on 12 February.
+    # The pitch numbers (tests/test_forecast.py): EUR 4,607 short on 12 February.
     assert s["today"] == "2026-11-27"
-    assert (s["lowest_date"], s["gap_cents"]) == ("2027-02-12", 889_722)
+    assert (s["lowest_date"], s["gap_cents"]) == ("2027-02-12", 460_713)
 
     # The supplier run goes to the sandbox: signed, posted, status read back.
     proposals = client.post("/agents/run").json()
@@ -389,9 +389,9 @@ def test_funds_check_uses_the_banks_answer():
 def test_overlay_funds_check_also_respects_the_story_balance():
     fake = LiveBoc()
     bank = OverlayBankClient(client_for(fake), MockBankClient(today=date(2026, 11, 27)))
-    # EUR 20,000: the sandbox account (EUR 50,000) covers it, the story's EUR 15,340 doesn't
+    # EUR 20,000: the sandbox account (EUR 50,000) covers it, the story's EUR 11,000 doesn't
     r = run(bank.check_funds(SUB, ACCOUNT, 2_000_000))
-    assert not r.available and r.available_cents == 1_534_000
+    assert not r.available and r.available_cents == 1_100_000
     assert fake.find("POST", "/v1/payments/fundAvailability")  # the real call was made
     assert run(bank.check_funds(SUB, ACCOUNT, 100_000)).available
 

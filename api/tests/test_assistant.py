@@ -277,12 +277,12 @@ def test_oven_in_january_en_and_el(client):
     en = ask(client, "Can I afford a €3,000 oven in January?")
     el = ask(client, "Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;", lang="el")
     assert en["engine"] == el["engine"] == "rules"
-    # Same numbers as the afford page: already €8,897 short; the oven makes it €11,897.
-    assert "Not yet." in en["reply"] and "€8,897" in en["reply"] and "€11,897" in en["reply"]
-    assert "Όχι ακόμα." in el["reply"] and "8.897 €" in el["reply"] and "11.897 €" in el["reply"]
+    # Same numbers as the afford page: already €4,607 short; the oven makes it €7,607.
+    assert "Not yet." in en["reply"] and "€4,607" in en["reply"] and "€7,607" in en["reply"]
+    assert "Όχι ακόμα." in el["reply"] and "4.607 €" in el["reply"] and "7.607 €" in el["reply"]
     (card,) = cards(el, "afford")
     assert card["verdict"] == "no" and card["label"] == "Φούρνος"
-    assert card["amount_cents"] == 300_000 and card["lowest_cents"] == -1_189_722
+    assert card["amount_cents"] == 300_000 and card["lowest_cents"] == -760_713
     (chart,) = cards(el, "forecast")
     assert 0 < len(chart["points"]) <= 100
     assert chart["points"][0]["date"] == "2026-11-27"
@@ -328,10 +328,10 @@ def test_oven_after_the_plan_but_before_the_loan_offers_the_loan(client):
             assert client.post(f"/proposals/{p['id']}/approve").status_code == 200
     offer = next(p for p in client.post("/agents/run").json() if p["agent"] == "financing")
     body = ask(client, "Can I afford a €3,000 oven in January?")
-    assert "already approved" in body["reply"]
+    assert "already heading for a shortfall" in body["reply"]
     assert any(a.get("path") == f"/proposals/{offer['id']}/approve" for a in body["actions"])
     el = ask(client, "Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;", lang="el")
-    assert "έχει ήδη εγκριθεί" in el["reply"]
+    assert "Ήδη οδεύετε προς έλλειμμα" in el["reply"]
 
 
 def test_who_owes_me_en_and_el_with_real_reminder_actions(client):
@@ -339,11 +339,11 @@ def test_who_owes_me_en_and_el_with_real_reminder_actions(client):
     proposals = {p["id"]: p for p in client.post("/agents/run").json()}
     en = ask(client, "Who owes me money?")
     el = ask(client, "Ποιος μου χρωστάει;", lang="el")
-    assert "€4,645" in en["reply"] and "Ledra Avenue Hotel" in en["reply"]
-    assert "4.645 €" in el["reply"] and "28 μέρες" in el["reply"]
+    assert "€2,780" in en["reply"] and "Ledra Avenue Hotel" in en["reply"]
+    assert "2.780 €" in el["reply"] and "28 μέρες" in el["reply"]
     (lst,) = cards(el, "list")
     assert lst["title"] == "Ληξιπρόθεσμα τιμολόγια"
-    assert [i["amount_cents"] for i in lst["items"]] == [318_000, 146_500]
+    assert [i["amount_cents"] for i in lst["items"]] == [192_000, 86_000]
     approve = [a for a in en["actions"] if a.get("path", "").startswith("/proposals/")]
     assert len(approve) == 2
     for a in approve:
@@ -359,9 +359,9 @@ def test_close_the_gap_en_and_el(client):
     open_ids = {p["id"] for p in client.post("/agents/run").json() if p["status"] == "proposed"}
     en = ask(client, "How do I close the gap?")
     el = ask(client, "Πώς κλείνω το κενό;", lang="el")
-    assert "€8,897" in en["reply"] and "12 February" in en["reply"] and "€935" in en["reply"]
-    assert "8.897 €" in el["reply"] and "12 Φεβρουαρίου" in el["reply"] and "935 €" in el["reply"]
-    assert cards(el, "metric")[0]["value_cents"] == -889_722
+    assert "€4,607" in en["reply"] and "12 February" in en["reply"] and "€668" in en["reply"]
+    assert "4.607 €" in el["reply"] and "12 Φεβρουαρίου" in el["reply"] and "668 €" in el["reply"]
+    assert cards(el, "metric")[0]["value_cents"] == -460_713
     ids = {int(p.split("/")[2]) for p in paths(en) if p.startswith("/proposals/")}
     assert ids == open_ids
     assert all(p.endswith("/approve") for p in paths(en))
@@ -418,7 +418,7 @@ def test_save_for_a_car_en_and_el_creates_goal_on_tap(client):
 def test_what_if_preview_and_tap(client):
     connect(client)
     body = ask(client, "What if I lose a €2,000 order in December?")
-    assert "-€10,897" in body["reply"]
+    assert "-€6,607" in body["reply"]
     (add,) = [a for a in body["actions"] if a.get("path") == "/cashflow/what-ifs"]
     assert add["body"]["amount_cents"] == -200_000 and add["body"]["on_date"] == "2026-12-01"
     assert client.post(add["path"], json=add["body"]).status_code == 201
@@ -427,13 +427,13 @@ def test_what_if_preview_and_tap(client):
 @pytest.mark.parametrize(
     "text,workspace,lang,needle",
     [
-        ("How am I doing?", "business", "en", "€15,340"),
-        ("Ποιο είναι το χαμηλότερο σημείο μου;", "business", "el", "-8.897 €"),
-        ("How much cash do I have?", "business", "en", "€15,340"),
-        ("What bills are due soon?", "business", "en", "€2,815"),
-        ("Πότε πληρώνω ΦΠΑ;", "business", "el", "3.665 €"),
-        ("Tell me about financing", "business", "en", "€8,897"),
-        ("Show my weekly brief", "business", "en", "€8,897"),
+        ("How am I doing?", "business", "en", "€11,000"),
+        ("Ποιο είναι το χαμηλότερο σημείο μου;", "business", "el", "-4.607 €"),
+        ("How much cash do I have?", "business", "en", "€11,000"),
+        ("What bills are due soon?", "business", "en", "€2,155"),
+        ("Πότε πληρώνω ΦΠΑ;", "business", "el", "5.707 €"),
+        ("Tell me about financing", "business", "en", "€4,607"),
+        ("Show my weekly brief", "business", "en", "€4,607"),
         ("What's my net worth?", "personal", "en", "€9,128"),
         ("Πόσα ξόδεψα αυτόν τον μήνα;", "personal", "el", "1.888 €"),
         ("Ποιες συνδρομές έχω;", "personal", "el", "96,95 €"),
@@ -551,8 +551,8 @@ def test_cheaper_flour_en_and_el_with_quote_action(client):
     en = ask(client, "Find cheaper flour")
     el = ask(client, "Βρες φθηνότερο αλεύρι", lang="el")
     assert "Akamas Mills" in en["reply"] and "€22.40/sack" in en["reply"]
-    assert "€3,808 a year" in en["reply"]
-    assert "22,40 €/σακί" in el["reply"] and "3.808 €" in el["reply"]
+    assert "€2,664 a year" in en["reply"]
+    assert "22,40 €/σακί" in el["reply"] and "2.664 €" in el["reply"]
     (action,) = [a for a in en["actions"] if a.get("path")]
     assert action["path"] == "/offers/savings/sw-flour-t55/switch"
     assert action["label"] == "Request a quote via Jinius: Akamas Mills" and action["confirm"]
@@ -560,7 +560,7 @@ def test_cheaper_flour_en_and_el_with_quote_action(client):
     assert el_action["label"].startswith("Αίτημα προσφοράς μέσω Jinius")
     assert {a.get("href") for a in en["actions"]} >= {"/offers"}
     (card,) = cards(el, "list")
-    assert card["items"][0]["amount_cents"] == 380_800
+    assert card["items"][0]["amount_cents"] == 266_400
     # Tapping the button is the switch endpoint (audited there); the assistant wrote nothing.
     assert client.post(action["path"]).json()["status"] == "switched"
     again = ask(client, "Find cheaper flour")
@@ -570,7 +570,7 @@ def test_cheaper_flour_en_and_el_with_quote_action(client):
 def test_cut_costs_business_and_personal(client):
     connect(client)
     biz = ask(client, "Where can I cut costs?")
-    assert "6 cheaper suppliers" in biz["reply"] and "€6,718 a year" in biz["reply"]
+    assert "6 cheaper suppliers" in biz["reply"] and "€5,574 a year" in biz["reply"]
     assert len([a for a in biz["actions"] if a.get("path")]) == 6
     el = ask(client, "Πού μπορώ να μειώσω κόστη;", "personal", "el")
     assert "4 φθηνότερους προμηθευτές" in el["reply"]
@@ -625,7 +625,7 @@ def test_claude_failure_and_timeout_fall_back_to_rules(client, monkeypatch):
 
     monkeypatch.setattr(claude_engine, "answer", fails)
     body = ask(client, "Who owes me money?")
-    assert body["engine"] == "rules" and "€4,645" in body["reply"]
+    assert body["engine"] == "rules" and "€2,780" in body["reply"]
 
     async def slow(*a, **k):
         await asyncio.sleep(5)
@@ -655,7 +655,7 @@ class _FakeMessages:
             )
         return _Block(
             stop_reason="end_turn",
-            content=[_Block(type="text", text="Two customers owe you €4,645.")],
+            content=[_Block(type="text", text="Two customers owe you €2,780.")],
         )
 
 
@@ -678,7 +678,7 @@ def test_claude_engine_tool_loop_with_fake_sdk(client, monkeypatch):
 
     body = ask(client, "Who owes me money?")
     assert body["engine"] == "claude"
-    assert body["reply"] == "Two customers owe you €4,645."
+    assert body["reply"] == "Two customers owe you €2,780."
     assert cards(body, "list") and any(p.startswith("/proposals/") for p in paths(body))
     first = log[0]
     assert first["model"] == s.assistant_model
@@ -719,8 +719,9 @@ def test_how_can_i_grow_en_and_el(client):
     el = ask(client, "πώς μπορώ να αναπτυχθώ;", lang="el")
     s = plan["summary"]
     assert "€6,500" in en["reply"] and "48 months" in en["reply"] and "€155" in en["reply"]
-    assert f"{s['payback_months']} months" in en["reply"] and "13×" in en["reply"]
-    assert "6.500 €" in el["reply"] and "13 φορές" in el["reply"]
+    cover = f"{s['coverage']:g}"
+    assert f"{s['payback_months']} months" in en["reply"] and f"{cover}×" in en["reply"]
+    assert "6.500 €" in el["reply"] and f"{cover.replace('.', ',')} φορές" in el["reply"]
     (m,) = cards(en, "metric")
     assert m["value_cents"] == s["net_year_cents"] and m["tone"] == "good"
     apply = next(a for a in en["actions"] if a.get("path") == "/financing/growth/apply")

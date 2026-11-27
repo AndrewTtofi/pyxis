@@ -10,7 +10,7 @@ final class DecodingTests: XCTestCase {
 
     func testForecastDemoStory() throws {
         let f: Forecast = try load("forecast")
-        XCTAssertEqual(f.summary.gapCents, 889_722)
+        XCTAssertEqual(f.summary.gapCents, 460_713)
         XCTAssertEqual(f.summary.lowestDate, "2027-02-12")
         XCTAssertEqual(f.points.count, 90)
         XCTAssertNotNil(f.summary.vat)
@@ -29,7 +29,7 @@ final class DecodingTests: XCTestCase {
 
         let after: [Proposal] = try load("proposals_after_plan")
         let offer = try XCTUnwrap(after.first { $0.agent == "financing" })
-        XCTAssertEqual(offer.payload.int("amount_cents"), 150_000)
+        XCTAssertEqual(offer.payload.int("amount_cents"), 100_000)
         XCTAssertEqual(offer.payload.double("apr"), 0.069)
         let executedBatch = try XCTUnwrap(after.first { $0.kind == "payments.batch" })
         XCTAssertEqual(executedBatch.result.string("raw_status"), "SUBMITTED")
@@ -40,7 +40,7 @@ final class DecodingTests: XCTestCase {
         XCTAssertNil(p.application)
         XCTAssertEqual(p.loan.amountCents, 650_000)
         XCTAssertEqual(p.summary.paybackMonths, 9)
-        XCTAssertEqual(p.summary.coverage, 13.0)
+        XCTAssertEqual(p.summary.coverage, 12.2)
         XCTAssertEqual(p.why.busiestMonth, 12)
         let applied: GrowthTrajectory = try load("growth_path_applied")
         XCTAssertTrue(applied.bridgeApplied)
@@ -79,8 +79,10 @@ final class DecodingTests: XCTestCase {
         let owes: ChatResponse = try load("chat_who_owes")
         guard case let .list(_, items) = owes.cards.first else { return XCTFail("expected a list card") }
         XCTAssertEqual(items.count, 2)
-        XCTAssertEqual(owes.actions.first?.href, "/invoices")
-        XCTAssertFalse(owes.actions.first?.isCall ?? true)
+        let nav = owes.actions.first { $0.href == "/invoices" }
+        XCTAssertNotNil(nav)
+        XCTAssertFalse(nav?.isCall ?? true)
+        XCTAssertTrue(owes.actions.contains { $0.isCall })  // reminders / e-invoice, confirm first
 
         let afford: ChatResponse = try load("chat_afford_el")
         guard case let .afford(verdict, _, amount, _, alts) = afford.cards.first else { return XCTFail("expected afford") }

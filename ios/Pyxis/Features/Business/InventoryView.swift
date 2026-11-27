@@ -130,6 +130,8 @@ struct InventoryView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("inventory.tabs")
+            // The oven replacement: Pyxis's cash-or-loan advice in one line (app/funding).
+            FundingNudgeRow(context: "inventory")
 
             Loaded({ api async throws -> (InventoryOut, InvNeedsOut) in
                 async let inv = api.get("/inventory", as: InventoryOut.self)

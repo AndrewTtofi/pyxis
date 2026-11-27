@@ -51,10 +51,11 @@ def test_months_cover_the_history_and_add_up(client):
         assert m["out_cents"] <= m["running_costs_cents"] < 0
         if not m["partial"]:
             assert m["expected_in_cents"] == m["expected_out_cents"] == 0
-    # November so far looks great, but payroll is still to come: the forecast says so.
+    # November so far has paid the quarterly bulk order, and payroll is still to come: the
+    # forecast says so.
     nov = months[-1]
-    assert nov["net_cents"] > 0
-    assert nov["expected_out_cents"] <= -860_000
+    assert nov["in_cents"] > -nov["running_costs_cents"] - 770_000  # trading is in the black
+    assert nov["expected_out_cents"] <= -800_000
     assert nov["net_cents"] + nov["expected_in_cents"] + nov["expected_out_cents"] < 0
 
 
@@ -95,7 +96,7 @@ def test_customers_suppliers_and_key_figures(client):
     data = reports(client)
     customers = data["customers"]
     assert customers[0]["name"] == "Ledra Avenue Hotel"
-    assert customers[0]["overdue_cents"] == 318_000
+    assert customers[0]["overdue_cents"] == 192_000
     assert customers[0]["avg_days_late"] > 25
     assert abs(sum(c["share"] for c in customers) - 1) < 1e-9
 
@@ -105,13 +106,13 @@ def test_customers_suppliers_and_key_figures(client):
 
     k = data["key"]
     assert k["full_months"] == 5
-    assert k["balance_cents"] == 1_534_000
+    assert k["balance_cents"] == 1_100_000
     assert k["runway_days"] == k["balance_cents"] // k["avg_daily_out_cents"]
     assert k["avg_left_cents"] == k["avg_sales_cents"] - k["avg_running_costs_cents"]
     assert 0 < k["supplier_share"] < 1
     assert k["payment_terms_days"] == 30
-    assert k["avg_days_to_pay"] > 30  # customers pay late on average
-    assert k["overdue_cents"] == 318_000 + 146_500
+    assert k["avg_days_to_pay"] > 30  # the hotel and the café pull the average past terms
+    assert k["overdue_cents"] == 192_000 + 86_000
 
 
 def test_months_skip_a_half_month_at_the_start():

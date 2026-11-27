@@ -2,6 +2,7 @@
 
 import { Landmark, PauseCircle, Users, Zap } from "lucide-react";
 
+import { StaffNudge } from "@/components/b2c/nudges";
 import { ConfirmAction } from "@/components/banking/confirm-action";
 import { Section } from "@/components/section";
 import { BANKING_SUGGESTIONS_PATH, type BankingSuggestion, type BankingSuggestions } from "@/lib/banking-api";
@@ -80,6 +81,9 @@ export function LedgerActions({ onDone }: Props) {
             </Card>
           );
         })}
+
+        {/* After payroll: staff could bank with Bank of Cyprus for free (app/staff) */}
+        <StaffNudge className="lg:col-span-2" />
 
         {dueBills.length > 0 && (
           <div className="min-w-0 rounded-lg border border-border bg-card p-4">

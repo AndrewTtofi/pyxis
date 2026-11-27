@@ -186,8 +186,8 @@ open-air market (Wednesdays) or the Agios Antonios Municipal Market (Mon–Sat).
 the Municipality's open data; footfall on event days uses the city footfall index; passers-by, capture rate,
 ticket, pitch fee, staffing and fit-out are samples. Extra sales count at the margin, after pitch fee and staffing,
 from month 2. The fit-out goes on the same BoC equipment loan as the oven (or its own loan with the same terms).
-**Off by default** (it appears in `optional_levers`), so the demo stays at +€20,448, 13×, 9 months; with the
-Eleftheria kiosk: +€6,151 cash in year 1, net +€25,416, coverage 9.8×, the oven's payback still 9 months.
+**Off by default** (it appears in `optional_levers`), so the demo stays at +€19,087, 12.2×, 9 months; with the
+Eleftheria kiosk: +€5,583 cash in year 1, net +€23,486, coverage 9.1×, the oven's payback still 9 months.
 
 Tests: `api/tests/test_city_fees.py`, `test_city_roadworks.py`, `test_city_counter.py`, `test_city_extras.py`;
 `web/e2e/city.spec.ts`, `web/e2e/growth.spec.ts`.

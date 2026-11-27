@@ -20,7 +20,7 @@ Built for **BoC Fintech Hackathon 7.0** (Nicosia, 27–29 Nov 2026).
 | 1 | **Connect in 60 seconds** | BoC PSD2 consent (OAuth → subscription → accounts, balances, statements) + Jinius invoices and bills |
 | 2 | **Cash-flow crystal ball** | 90-day forecast: Holt-Winters revenue model, recurring costs, receivables by customer behaviour, bills, VAT calendar, 13th salary. The gap is marked in red |
 | 3 | **Autopilot agents** | *Collections* (bilingual reminders + JCC pay link), *Payments* (reschedule within terms + B2B bulk payment run), *Compliance* (VAT reserve) |
-| 4 | **Just-in-time financing** | When a gap remains: "Bank of Cyprus can cover €1,500 before 17 February. Apply in one tap" |
+| 4 | **Just-in-time financing** | When a gap remains: "Bank of Cyprus can cover €1,000 before 17 February. Apply in one tap" |
 | 5 | **Smart Nicosia signal** | City footfall (e.g. Christmas market week) adjusts expected sales |
 | | **Trust layer** | Proposals need approval; append-only audit log (enforced in Postgres); revocable, capped consent; no bank tokens stored |
 
@@ -32,7 +32,7 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 
 | Page | What the owner does there |
 | --- | --- |
-| **Overview** `/` | The headline ("You'll be €8,897 short on 12 February"), the forecast chart, Pyxis's plan to approve, financing offer, accounts, activity |
+| **Overview** `/` | The headline ("You'll be €4,607 short on 12 February"), the forecast chart, Pyxis's plan to approve, financing offer, accounts, activity |
 | **Cash flow** `/cashflow` | The 90-day plan week by week, every expected payment with its source, and what-ifs ("this invoice will be paid on…", "new oven in January") that flow into every page |
 | **Invoices & bills** `/invoices` | Who owes Maria and whom she owes (Jinius), late-payment ageing, how each customer usually pays, each item's status in the plan |
 | **Agents** `/agents` | What each agent watches and may never do, the full history of suggestions and outcomes, the reminders it wrote |

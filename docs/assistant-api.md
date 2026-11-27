@@ -31,7 +31,7 @@ Response:
   "cards": [
     // zero or more, rendered under the reply
     { "type": "metric", "label": "Lowest point", "value_cents": -889700, "date": "2026-02-12", "tone": "bad" | "good" | "warn" | null },
-    { "type": "forecast", "points": [ { "date": "2026-11-27", "balance_cents": 1534000, "with_change_cents": 1534000 } ] },  // ≤ 100 points
+    { "type": "forecast", "points": [ { "date": "2026-11-27", "balance_cents": 1100000, "with_change_cents": 1100000 } ] },  // ≤ 100 points
     { "type": "list", "title": "Overdue invoices", "items": [ { "label": "Kafeneio Ledra", "detail": "38 days late", "amount_cents": 182000 } ] },
     { "type": "afford", "verdict": "yes" | "tight" | "no", "label": "Oven", "amount_cents": 300000, "lowest_cents": 0, "alternatives": [ { "kind": "split", "label": "3 × €1,000 from January", "verdict": "yes" } ] }
   ],
@@ -61,7 +61,20 @@ Both: greeting, help ("what can you do"), switch workspace (navigate action), un
 that yet" + 3 suggestions.
 
 Every answer quotes real numbers from the data. Money is integer cents; format in the reply with the
-locale (`€8,897` / `8.897 €`).
+locale (`€4,607` / `4.607 €`).
+
+### Funding advisor and guided plans (`app/assistant/funding_answers.py`)
+
+| Intent | EN | EL | Answer |
+| --- | --- | --- | --- |
+| funding | "Should I pay cash for the oven?", "Cash or loan for a €2,500 laptop?" | «Να πληρώσω τον φούρνο μετρητά;», «Μετρητά ή δάνειο;» | Pyxis's recommendation (`GET /funding/compare`), lowest point each way, a 12-month card with both lines, what the kept cash can do; buttons "Yes, make me a plan" (`POST /funding/accept`), "Get pre-approved", or "Pay from cash" |
+| hire | "Can I hire someone?", "Should I hire a second baker?" | «Μπορώ να προσλάβω κάποιον;» | The hiring planner (`GET /funding/hire`): cost with Cyprus employer contributions, what the hire brings, payback, combined with the oven advice |
+| grow_cash | "How do I grow without running out of cash?" | «Πώς να μεγαλώσω χωρίς να μείνω από μετρητά;» | The oven comparison, framed as growth with the bank's money |
+| plan_next | "What's next?", "next step" | «Ποιο είναι το επόμενο βήμα;» | The running guided plan's next step and its button, plus "Mark step N done" (`POST /plans/{id}/steps/{step}/complete`); without a plan, the next best moves |
+
+The Claude engine has the same three tools (`funding_compare`, `hire_plan`, `guided_plan_next`); the system prompt
+asks it to give Pyxis's own advice in the first person with the tools' numbers only, free fixes first, and to
+recommend paying cash when the kept cash has no better use than the loan's cost.
 
 ## `GET /assistant/suggestions?workspace=&lang=`
 

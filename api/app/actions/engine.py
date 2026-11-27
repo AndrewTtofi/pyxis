@@ -24,6 +24,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.actions import b2c
 from app.agents import banking, orchestrator
 from app.agents.orchestrator import ACTION_AGENTS, AGENTS, OFF_PLAN_KINDS
 from app.agents.text import MONTHS_EL, MONTHS_EN, day, eur
@@ -54,6 +55,7 @@ FIT = {
     "plan": 40.0,
     "bridge": 35.0,  # closes what's left of the shortfall, after the free fixes
     "growth_loan": 20.0,
+    "funding": 18.0,  # the Funding agent: finance a big purchase and keep the cash working
     "idle_cash": 20.0,
     "batch": 15.0,
     "payroll": 15.0,
@@ -67,6 +69,7 @@ FIT = {
     "bill": 6.0,
     "invest": 5.0,
     "inventory": 12.0,  # equipment and stock needs (app/inventory): free fixes and timed payments
+    **b2c.FIT,  # staff get Pyxis free; home and car goals (app/actions/b2c.py)
 }
 LOANS_AFTER_FIXES = 25.0  # a loan ranks below any free fix still waiting
 MIN_COVERAGE = 1.5  # the growth loan must be well covered by the extra cash
@@ -196,6 +199,28 @@ MONTHS_EL_ACC = [
 def _month(d: date) -> Pair:
     """(English, Greek genitive): "of February" / "του Φεβρουαρίου"."""
     return MONTHS_EN[d.month - 1], MONTHS_EL[d.month - 1]
+
+
+MONTHS_EL_NOM = [
+    "Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος",
+    "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος",
+]  # fmt: skip
+
+
+def _nom(d: date) -> str:
+    """Greek nominative: "ο Φεβρουάριος"."""
+    return MONTHS_EL_NOM[d.month - 1]
+
+
+MONTHS_EL_NOM = [
+    "Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος",
+    "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος",
+]  # fmt: skip
+
+
+def _nom(d: date) -> str:
+    """Greek nominative: "ο Φεβρουάριος"."""
+    return MONTHS_EL_NOM[d.month - 1]
 
 
 MONTHS_EL_NOM = [
@@ -427,6 +452,56 @@ def _growth(plan: GrowthPlan | None, fixes_waiting: bool) -> list[Candidate]:
             path="/financing/growth/apply",
             body={"levers": levers},
             amount_cents=loan.amount_cents,
+        )
+    ]
+
+
+async def _funding(
+    db: Session, bank: BankClient, jinius: JiniusClient, fixes_waiting: bool, ctx, plan
+) -> list[Candidate]:
+    """The Funding agent (app/agents/funding.py): "Keep your cash working: finance the oven and
+    hire a baker", only when the engine recommends borrowing and no funding plan is running."""
+    from app.agents.funding import KIND, draft_for
+    from app.funding import service as funding
+    from app.plans_guided import service as guided
+
+    plan = guided.active(db, "business")
+    if plan is not None and plan.kind == KIND:
+        return []
+    try:
+        # Reuse the inputs and the growth plan this request already has (fast, same numbers).
+        c = await funding.compare(db, bank, jinius, purchase="oven", inputs=ctx.inputs, plan=plan)
+    except Exception:  # noqa: BLE001 - no comparison means no move, not an error
+        return []
+    d = draft_for(c)
+    if d is None:
+        return []
+    hire = bool(c.loan.hire_month and c.hire and c.hire.pays_for_itself)
+    return [
+        Candidate(
+            id="funding:oven",
+            partner="boc",
+            kind="funding",
+            title=(
+                "Keep your cash working: finance the oven and hire a baker"
+                if hire
+                else "Keep your cash working: finance the oven",
+                "Τα μετρητά σας να δουλεύουν: δάνειο για τον φούρνο και πρόσληψη αρτοποιού"
+                if hire
+                else "Τα μετρητά σας να δουλεύουν: δάνειο για τον φούρνο",
+            ),
+            why=(c.reason, c.reason_el),
+            cta=("Cash or loan?", "Μετρητά ή δάνειο;"),
+            done=("Plan started", "Το πλάνο ξεκίνησε"),
+            benefit_cents=c.net_vs_cash_cents,
+            benefit_kind="year",
+            benefit_label=(
+                f"+{eur(c.net_vs_cash_cents)} by year end",
+                f"+{eur(c.net_vs_cash_cents, 'el')} ως το τέλος του χρόνου",
+            ),
+            fit_adjust=-LOANS_AFTER_FIXES if fixes_waiting else 0.0,
+            method=None,
+            href="/funding",
         )
     ]
 
@@ -704,6 +779,10 @@ async def business(
         + _tenders(db, plan)
         + _loan_offers(db, "business")
         + _inventory(db, ctx)
+        # The Funding agent (app/agents/funding.py) before anything that writes, so no row lock is
+        # held while it works the comparison out.
+        + await _funding(db, bank, jinius, waiting, ctx, plan)
+        + b2c.staff_candidates(db)
     )
     return ctx.inputs.today, cands
 
@@ -801,6 +880,8 @@ def personal_actions(db: Session) -> tuple[date, list[Candidate]]:
             )
         )
     for g in sav["goals"]:
+        if g.get("big"):
+            continue  # home and car goals: app/actions/b2c.py
         if g.get("standing_order") or g["saved_cents"] >= g["target_cents"]:
             continue
         monthly = min(1_000_000, max(1_000, int(g["monthly_needed_cents"])))
@@ -882,7 +963,7 @@ def personal_actions(db: Session) -> tuple[date, list[Candidate]]:
                 href="/personal/invest",
             )
         )
-    return today, out + _loan_offers(db, "personal")
+    return today, out + _loan_offers(db, "personal") + b2c.big_goal_candidates(db)
 
 
 def _loan_offers(db: Session, workspace: str) -> list[Candidate]:

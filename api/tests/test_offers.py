@@ -14,7 +14,7 @@ from app.models import AuditLog, OffersState, PlanAdjustment, Proposal
 from app.offers import engine
 
 TODAY = date(2026, 11, 27)
-BUSINESS_TOTAL = 671_800  # €6,718 a year
+BUSINESS_TOTAL = 557_400  # €5,574 a year
 PROFILE = {"name": "Maria's Bakery", "sector": "bakery", "city": "Nicosia"}
 
 
@@ -155,7 +155,7 @@ def test_business_savings_totals(client):
     flour = items["sw-flour-t55"]
     assert flour["current"]["supplier"] == "Pentadaktylos Flour Mills Ltd"
     assert flour["candidate"]["supplier"] == "Akamas Mills"
-    assert flour["units_per_year"] == 2380 and flour["saving_year_cents"] == 380_800
+    assert flour["units_per_year"] == 1665 and flour["saving_year_cents"] == 266_400
     assert flour["saving_pct"] == 6.7 and flour["status"] == "open"
     assert flour["title"] == "Switch flour T55 to Akamas Mills" and flour["title_el"]
     # Every item is same quality and saves at least 3%; sugar (2.3% at best) is left out.
@@ -205,7 +205,7 @@ def test_switch_and_dismiss_are_audited_and_change_nothing_else(client):
     assert row.details["channel"] == "jinius_tenders"
     assert row.details["from_supplier"] == "Pentadaktylos Flour Mills Ltd"
     assert row.details["to_supplier"] == "Akamas Mills"
-    assert row.details["saving_year_cents"] == 380_800
+    assert row.details["saving_year_cents"] == 266_400
     # A second decision on the same item is refused; unknown ids are 404.
     assert client.post("/offers/savings/sw-flour-t55/switch").status_code == 409
     assert client.post("/offers/savings/sw-flour-t55/dismiss").status_code == 409
@@ -218,8 +218,8 @@ def test_switch_and_dismiss_are_audited_and_change_nothing_else(client):
     savings = client.get("/offers/savings?workspace=business").json()
     flour = next(i for i in savings["items"] if i["id"] == "sw-flour-t55")
     assert flour["status"] == "switched"
-    assert savings["switched_year_cents"] == 380_800
-    assert savings["open_year_cents"] == BUSINESS_TOTAL - 380_800
+    assert savings["switched_year_cents"] == 266_400
+    assert savings["open_year_cents"] == BUSINESS_TOTAL - 266_400
     personal = client.get("/offers/savings?workspace=personal").json()
     mobile = next(i for i in personal["items"] if i["id"] == "sw-mobile")
     assert mobile["status"] == "dismissed"

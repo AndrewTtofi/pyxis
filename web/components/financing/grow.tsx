@@ -29,6 +29,7 @@ import { useI18n } from "@/lib/i18n";
 import { loansHref } from "@/lib/loans-api";
 import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
+import { FundingNudge } from "@/components/funding/funding-nudge";
 
 const btnPrimary =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris disabled:opacity-50";
@@ -325,6 +326,7 @@ function LeverCard({
         </MobileDisclosure>
       )}
 
+      {lever.id === "oven" && <FundingNudge context="growth" compact className="mt-2" />}
       {lever.id === "oven" && (
         <div className="mt-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

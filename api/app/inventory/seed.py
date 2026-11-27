@@ -171,7 +171,7 @@ def assets(today: date) -> list[dict[str, Any]]:
 def stock() -> list[dict[str, Any]]:
     """Levels are what's on the shelf today. Usage comes from the purchase history: `usage.supplier`
     (a share of that supplier's payments on the statement) or `usage.units_per_year` (bought only in
-    the quarterly bulk order, so not on the six-month statement)."""
+    the quarterly bulk order, whose payment on the statement also carries flour)."""
     return [
         {
             "id": "stock-flour",
@@ -185,7 +185,8 @@ def stock() -> list[dict[str, Any]]:
             "safety_days": 2,
             "supplier": "Pentadaktylos Flour Mills Ltd",
             "unit_price_cents": 2_400,
-            "usage": {"supplier": "Pentadaktylos Flour Mills Ltd", "share": 1.0},
+            # The rest of the Pentadaktylos payments is the semolina and sugar in the bulk order.
+            "usage": {"supplier": "Pentadaktylos Flour Mills Ltd", "share": 0.58},
             "delivery_keywords": ["flour"],
         },
         {

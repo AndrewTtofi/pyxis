@@ -22,6 +22,7 @@ def test_summary_is_empty_before_any_run(client):
         "compliance",
         "financing",
         "procurement",  # listed, never proposes (its output is /offers/savings)
+        "funding",  # off-plan: proposes on request (app/funding), never in /agents/run
     ]
     assert summary["added_cents"] == 0
     assert summary["last_activity_at"] is None

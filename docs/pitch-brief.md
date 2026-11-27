@@ -44,15 +44,15 @@ screen):
 
 | Lever | Product | Extra cash in year 1 |
 | --- | --- | --- |
-| A new energy-efficient oven (€6,500) | Bank of Cyprus equipment loan: 48 months, €155 a month | €9,179 |
-| A Jinius Marketplace shop (catering trays, Christmas boxes) | Jinius Marketplace | €7,021 |
-| Same-quality cheaper suppliers | Jinius Tenders | €5,957 |
-| **After loan repayments** | | **+€20,448 in year 1; the oven pays for itself in 9 months** |
+| A new energy-efficient oven (€6,500) | Bank of Cyprus equipment loan: 48 months, €155 a month | €9,190 |
+| A Jinius Marketplace shop (catering trays, Christmas boxes) | Jinius Marketplace | €6,697 |
+| Same-quality cheaper suppliers | Jinius Tenders | €4,908 |
+| **After loan repayments** | | **+€19,087 in year 1; the oven pays for itself in 9 months** |
 
-For the bank, in the demo (after the plan and the €1,500 bridge): €8,000 of new lending (the €6,500
-equipment loan plus the bridge), with repayments covered 13 times over by the extra cash, €1,013 of interest
+For the bank, in the demo (after the plan and the €1,000 bridge): €7,500 of new lending (the €6,500
+equipment loan plus the bridge), with repayments covered 12.2 times over by the extra cash, €995 of interest
 income, the extra cash kept in deposits, and €9,900 of payments through the Jinius Marketplace. (Before the
-agents' plan, the bridge would have to be €10,500: €17,000 of lending and €1,353 of interest. The free fixes
+agents' plan, the bridge would have to be €5,500: €12,000 of lending and €1,164 of interest. The free fixes
 come first, so the bank lends less, at lower risk.)
 
 **The same compass works at home.** One switch takes the owner to their personal money: spending, money
@@ -108,14 +108,16 @@ Pyxis found to save, a safety net, goals and an investing plan.
 **The story: Pyxis turns a cash squeeze into growth the bank funds.**
 
 1. Maria connects her Bank of Cyprus account.
-2. Pyxis shows it in November: **"You'll be €8,897 short on 12 February."** And why: it's growth, not
-   decline. December is her best month (+32%), Fridays and Saturdays bring 35% of the week's sales and are
-   limited by her oven, and the quarterly flour order and VAT fall due before her customers pay.
-3. Her agents propose a plan. She approves it in one tap, and the gap shrinks to under €1,000.
-4. Bank of Cyprus covers the rest. Cash stays above zero.
+2. Pyxis shows it in November: **"You'll be €4,607 short on 12 February."** And why: the bakery is profitable
+   (about €23,000 a year on €300,000 of sales, 8%), so it's timing and growth, not decline. December is her best
+   month (+32%), Fridays and Saturdays bring 35% of the week's sales and are limited by her oven; the 13th salary
+   takes the top off December, then the quarterly flour order (€8,400) and VAT (€5,707) fall due before the hotel
+   and the café pay (€2,780 overdue).
+3. Her agents propose a plan. She approves it in one tap, and the gap shrinks to €668.
+4. Bank of Cyprus covers the rest with a €1,000 bridge. Cash stays above zero.
 5. **Now grow.** The chart switches to the next 12 months, and Pyxis offers the Bank of Cyprus growth package:
    a €6,500 equipment loan for a new oven, a Jinius Marketplace shop and Jinius Tenders suppliers.
-   +€20,448 in year 1 after repayments; the oven pays for itself in 9 months; repayments covered 13×.
+   +€19,087 in year 1 after repayments; the oven pays for itself in 9 months; repayments covered 12.2×.
    She applies in one tap, the growth line turns solid and rises, and the win-win shows who gains:
    her, Bank of Cyprus and Jinius.
 6. She asks out loud, in Greek: *"Πώς μπορώ να αναπτυχθώ;"* (or about the oven) and Pyxis answers from the

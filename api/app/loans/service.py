@@ -206,6 +206,12 @@ class QuoteOut(BaseModel):
     recommended_option_id: str
     risk: E.Risk
     shared: Shared
+    kind: E.LoanKind = "general"
+    goal_id: int | None = None
+    # kind "checkout": instalments only when they fit (grade A-C), else cash later / smaller.
+    checkout: dict | None = None
+    indicative_en: str | None = None
+    indicative_el: str | None = None
 
 
 SHARED: dict[str, Shared] = {
@@ -345,6 +351,26 @@ def _affordability_personal(f: E.PersonalFacts, amount: int, purpose: str) -> Af
                          floor_cents=0, free_fixes=fixes)  # fmt: skip
 
 
+def rent_cents(db: Session) -> int:
+    """Average monthly rent (housing) over the last full months: a home loan replaces it."""
+    from app.personal import engine as pe
+
+    _, sc, state = _personal_state(db)
+    spend = pe._spend_by_month(pe.transactions(sc, state))
+    return pe._avg(spend, pe._months(sc), ("housing",))
+
+
+def _shared(workspace: str, kind: str) -> Shared:
+    base = SHARED[workspace]
+    if kind not in ("mortgage", "car"):
+        return base
+    return base.model_copy(update={
+        "en": base.en[:3] + ["Your savings for this goal: how much, how regularly, since when"]
+        + base.en[3:],
+        "el": base.el[:3] + ["Οι αποταμιεύσεις σας για τον στόχο: πόσα, πόσο τακτικά, από πότε"]
+        + base.el[3:]})  # fmt: skip
+
+
 async def make_quote(
     db: Session,
     bank: BankClient,
@@ -356,8 +382,14 @@ async def make_quote(
     merchant: str | None = None,
     offer_id: str | None = None,
     save: bool = True,
+    kind: E.LoanKind = "general",
+    goal_id: int | None = None,
 ) -> QuoteOut:
-    """`save=False` (the assistant) works it out without storing or auditing anything."""
+    """`save=False` (the assistant) works it out without storing or auditing anything.
+    `kind` (personal only): "checkout" (3/6/12 instalments at a Jinius Marketplace checkout),
+    "mortgage" or "car" (longer terms; the bank also sees the savings history of `goal_id`)."""
+    if workspace == "business" and kind != "general":
+        raise HTTPException(status_code=422, detail="This kind of loan is for the personal side")
     if workspace == "business":
         bf, _ = await business_facts(db, bank, jinius)
         today = bf.today
@@ -369,10 +401,12 @@ async def make_quote(
             m = monthly_payment(a, apr, term)
             return E.business_risk(bf, a, m, E._biz_lowest(bf, today, a, m)[0])
     else:
-        pf = personal_facts(db)
+        pf0 = personal_facts(db)
+        pf = E.facts_for(pf0, kind, rent_cents(db))
         today = pf.today
-        aff = _affordability_personal(pf, amount_cents, purpose)
-        options = E.personal_options(pf, amount_cents, today)
+        aff = _affordability_personal(pf0, amount_cents, purpose)
+        options = (E.personal_options(pf, amount_cents, today) if kind == "general"
+                   else E.kind_options(pf, kind, amount_cents, today))  # fmt: skip
         fixes = pf.free_fixes
 
         def risk_at(a: int, term: int, apr: float) -> E.Risk:
@@ -387,6 +421,15 @@ async def make_quote(
     ]  # fmt: skip
     options = [E.with_summary(o, workspace) for o in options]
     best = E.recommended(options)
+    if kind == "checkout":
+        # The interest-free option the person can afford comes first.
+        fits = [o for o in options if o.risk.grade not in E.NOT_FOR_INSTALMENTS]
+        best = min(fits, key=lambda o: (o.total_interest_cents, -o.term_months)) if fits else best
+    extra: dict[str, Any] = {"kind": kind, "goal_id": goal_id}
+    if kind == "checkout":
+        extra["checkout"] = E.checkout_verdict(pf, amount_cents, best, today)
+    if kind != "general":
+        extra["indicative_en"], extra["indicative_el"] = E.INDICATIVE
     row = LoanQuote(workspace=workspace, data={})
     if save:
         db.add(row)
@@ -394,7 +437,7 @@ async def make_quote(
     out = QuoteOut(
         id=row.id or 0, workspace=workspace, purpose=purpose, amount_cents=amount_cents,
         merchant=merchant, offer_id=offer_id, today=today, affordability=aff, options=options,
-        recommended_option_id=best.id, risk=best.risk, shared=SHARED[workspace],
+        recommended_option_id=best.id, risk=best.risk, shared=_shared(workspace, kind), **extra,
     )  # fmt: skip
     if not save:
         return out
@@ -403,7 +446,7 @@ async def make_quote(
                  summary=f"Checked loan options for {purpose} ({eur(amount_cents)})",
                  summary_el=f"Έλεγχος επιλογών δανείου για {purpose} ({eur(amount_cents, 'el')})",
                  entity_type="loan_quote", entity_id=str(row.id),
-                 details={"workspace": workspace, "amount_cents": amount_cents,
+                 details={"workspace": workspace, "amount_cents": amount_cents, "kind": kind,
                           "grade": best.risk.grade, "cash_verdict": aff.cash_verdict})  # fmt: skip
     db.commit()
     return out
@@ -472,6 +515,16 @@ async def apply(
             "Η Pyxis δεν στέλνει αίτηση με βαθμό E: " + "; ".join(risk["improve_el"][:2]),
             "grade_e",
         )
+    kind = q.get("kind") or "general"
+    if kind == "checkout" and risk["grade"] in E.NOT_FOR_INSTALMENTS:
+        raise LocalizedError(
+            422,
+            "Pyxis won't offer instalments you can't keep up: " + (
+                (q.get("checkout") or {}).get("alternative_en") or ""),
+            "Η Pyxis δεν προτείνει δόσεις που δεν θα σας βγαίνουν: " + (
+                (q.get("checkout") or {}).get("alternative_el") or ""),
+            "checkout_unaffordable",
+        )  # fmt: skip
     if workspace == "business":
         from app.routers.profile import _current, _out
 
@@ -500,7 +553,11 @@ async def apply(
                     "shared": q["shared"]["en"], "shared_el": q["shared"]["el"]},
         "today": q["today"],
         "lang": lang,
+        "kind": kind,
+        "goal_id": q.get("goal_id"),
     }  # fmt: skip
+    if kind in ("mortgage", "car") and q.get("goal_id"):
+        data["savings"] = goal_savings(db, int(q["goal_id"]))
     item = store.create_item(
         db, partner=PARTNER, kind=KIND, data=data, workspace=workspace, actor="user",
         summary=f"Sent a pre-approval application to Bank of Cyprus: {q['purpose']}, "
@@ -516,8 +573,26 @@ async def apply(
     db.commit()
     webhooks.schedule(tasks, PARTNER, "application.submitted", {
         "id": item.id, "ref": item.ref, "workspace": workspace, "purpose": q["purpose"],
-        "amount_cents": q["amount_cents"], "risk_grade": risk["grade"]})  # fmt: skip
+        "amount_cents": q["amount_cents"], "risk_grade": risk["grade"], "kind": kind})  # fmt: skip
+    if kind == "checkout" and get_settings().demo_story:
+        # Checkout pre-approval is instant: the mock bank's rules decide at once (grade A-C).
+        _auto_decide(db, item)
+        db.commit()
     return item
+
+
+def goal_savings(db: Session, goal_id: int) -> dict[str, Any]:
+    """The savings history the bank sees for a mortgage or car application (no statements)."""
+    _, _, state = _personal_state(db)
+    g = next((x for x in state.get("goals", []) if x["id"] == goal_id), None)
+    if g is None:
+        return {}
+    so = g.get("standing_order") or {}
+    big = g.get("big") or {}
+    return {"goal": g["name"], "saved_cents": g["saved_cents"], "target_cents": g["target_cents"],
+            "standing_order_monthly_cents": so.get("amount_cents"),
+            "standing_order_since": so.get("start_date"), "price_cents": big.get("price_cents"),
+            "deposit_pct": big.get("deposit_pct"), "created_on": big.get("created_on")}  # fmt: skip
 
 
 def get_app(db: Session, app_id: int, workspace: str | None = None) -> PartnerItem:
@@ -572,18 +647,22 @@ def settle_due(db: Session) -> int:
     for item in store.list_items(db, PARTNER, KIND, status=store.SUBMITTED):
         if not store.auto_decision_due(item):
             continue
-        opt = item.data["option"]
-        today = date.fromisoformat(item.data.get("today") or get_settings().today().isoformat())
-        r = E.auto_decision(item.data["risk"]["grade"], int(item.data["amount_cents"]),
-                            int(opt["term_months"]), float(opt["apr"]), today, item.workspace)  # fmt: skip
-        decide(db, item, decision=r.decision, amount_cents=r.amount_cents,
-               term_months=r.term_months, apr=r.apr, conditions=r.conditions,
-               conditions_el=r.conditions_el, expires_at=r.expires_at, reason=r.reason,
-               reason_el=r.reason_el, actor=f"partner:{PARTNER}", auto=True)  # fmt: skip
+        _auto_decide(db, item)
         n += 1
     if n:
         db.commit()
     return n
+
+
+def _auto_decide(db: Session, item: PartnerItem) -> None:
+    opt = item.data["option"]
+    today = date.fromisoformat(item.data.get("today") or get_settings().today().isoformat())
+    r = E.auto_decision(item.data["risk"]["grade"], int(item.data["amount_cents"]),
+                        int(opt["term_months"]), float(opt["apr"]), today, item.workspace)  # fmt: skip
+    decide(db, item, decision=r.decision, amount_cents=r.amount_cents,
+           term_months=r.term_months, apr=r.apr, conditions=r.conditions,
+           conditions_el=r.conditions_el, expires_at=r.expires_at, reason=r.reason,
+           reason_el=r.reason_el, actor=f"partner:{PARTNER}", auto=True)  # fmt: skip
 
 
 def _accepted(db: Session, workspace: str) -> list[PartnerItem]:
@@ -633,8 +712,12 @@ def accept(db: Session, item: PartnerItem, tasks: BackgroundTasks) -> PartnerIte
     else:
         row, _, state = _personal_state(db)
         loans = list(state.get("loans", []))
-        loans.append({"ref": item.ref, "label": f"Bank of Cyprus loan: {purpose}",
-                      "label_el": f"Δάνειο Τράπεζας Κύπρου: {purpose}",
+        checkout = item.data.get("kind") == "checkout"
+        loans.append({"ref": item.ref,
+                      "label": (f"Bank of Cyprus instalments: {purpose}" if checkout
+                                else f"Bank of Cyprus loan: {purpose}"),
+                      "label_el": (f"Δόσεις Τράπεζας Κύπρου: {purpose}" if checkout
+                                   else f"Δάνειο Τράπεζας Κύπρου: {purpose}"),
                       "monthly_cents": rows[0].payment_cents, "first_date": rows[0].date.isoformat(),
                       "term_months": term, "amount_cents": amount})  # fmt: skip
         state["loans"] = loans
@@ -706,6 +789,8 @@ def app_out(item: PartnerItem, *, partner: bool = False) -> dict[str, Any]:
         and (item.decision or {}).get("decision") in ("preapproved", "conditional"),
         "shared_en": data["consent"]["shared"],
         "shared_el": data["consent"]["shared_el"],
+        "kind": data.get("kind", "general"),
+        "goal_id": data.get("goal_id"),
     }
     if partner:
         out |= {
@@ -716,6 +801,7 @@ def app_out(item: PartnerItem, *, partner: bool = False) -> dict[str, Any]:
             "affordability": data["affordability"],
             "projection": data["projection"],
             "lang": data.get("lang", "en"),
+            "savings": data.get("savings"),
         }
     else:
         out |= {"pack_url": f"/loans/applications/{item.id}/pack.pdf", "risk": data["risk"]}

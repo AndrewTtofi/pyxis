@@ -97,9 +97,11 @@ test("the moves are in Greek, accessible and fit a phone", async ({ page, reques
   await noOverflow(page);
   await shot(page, "moves-home-el", info.project.name);
 
+  // The personal list's order comes from the API (big goals may now rank first); check its top move is shown in Greek.
+  const personalMoves = (await actions(request, "personal", "el")).filter((a) => !a.id.startsWith("suggestion:"));
   await page.goto("/personal");
   const personal = page.getByTestId("p-home-next-moves");
-  await expect(personal.getByText(/τον μήνα για .*αυτόματα/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(personal.getByText(personalMoves[0].title, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
   await page.waitForLoadState("networkidle");
   await axe(page);
   await noOverflow(page);
@@ -115,7 +117,7 @@ test("contextual moves sit next to invoices, offers and saving", async ({ page, 
   await shot(page, "moves-invoices", info.project.name);
 
   await page.goto("/offers");
-  await expect(page.getByTestId("offers-next-moves").getByText(/through Jinius: save €3,808 a year/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("offers-next-moves").getByText(/through Jinius: save €2,664 a year/)).toBeVisible({ timeout: 15_000 });
 
   await page.goto("/personal/save");
   const save = page.getByTestId("save-next-moves");

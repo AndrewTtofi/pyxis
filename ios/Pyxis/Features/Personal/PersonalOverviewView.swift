@@ -12,6 +12,7 @@ struct PersonalOverviewView: View {
                     accounts(o)
                     month(o)
                     insights(o)
+                    GoalNudge()
                     NextMovesSection(workspace: "personal")
                     links
                     upcoming(o)
@@ -175,6 +176,10 @@ struct PersonalOverviewView: View {
             GridRow {
                 linkTile(.deals, "nav.p.offers", "tag")
                 linkTile(.transactions, "p.tx.title", "list.bullet.rectangle")
+            }
+            GridRow {
+                linkTile(.bigGoals, "nav.p.goals", "house")
+                    .gridCellColumns(2)
             }
         }
     }

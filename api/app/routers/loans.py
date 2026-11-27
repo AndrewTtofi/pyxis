@@ -38,6 +38,9 @@ class QuoteIn(BaseModel):
     amount_cents: int = Field(gt=0, le=MAX_AMOUNT_CENTS)
     merchant: str | None = Field(default=None, max_length=120)
     offer_id: str | None = Field(default=None, max_length=64)
+    # Personal only: "checkout" (Jinius Marketplace instalments), "mortgage" or "car".
+    kind: Literal["general", "checkout", "mortgage", "car"] = "general"
+    goal_id: int | None = Field(default=None, ge=1)
 
     @field_validator("purpose")
     @classmethod
@@ -63,6 +66,7 @@ async def quote(body: QuoteIn, db: DbDep, bank: BankDep, jinius: JiniusDep) -> s
     return await service.make_quote(
         db, bank, jinius, workspace=body.workspace, purpose=body.purpose,
         amount_cents=body.amount_cents, merchant=body.merchant, offer_id=body.offer_id,
+        kind=body.kind, goal_id=body.goal_id,
     )  # fmt: skip
 
 

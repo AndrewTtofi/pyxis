@@ -19,8 +19,17 @@ const VERDICT: Record<string, { box: string; key: "assistant.verdict.yes" | "ass
   no: { box: "border-shortfall/30 bg-shortfall-soft", key: "assistant.verdict.no" },
 };
 
-function MiniForecast({ points }: { points: { date: string; balance_cents: number; with_change_cents?: number | null }[] }) {
+function MiniForecast({
+  points,
+  labels,
+}: {
+  points: { date: string; balance_cents: number; with_change_cents?: number | null }[];
+  labels?: [string, string];
+}) {
   const { t, locale } = useI18n();
+  // Two named lines (e.g. "Pay cash" / "Borrow") when the card says so; else the plan and the change.
+  const baseLabel = labels?.[0] ?? t("assistant.chart");
+  const changeLabel = labels?.[1] ?? t("assistant.withChange");
   const hasChange = points.some((p) => p.with_change_cents != null);
   const rows = points.map((p) => ({ date: p.date, base: p.balance_cents / 100, change: p.with_change_cents != null ? p.with_change_cents / 100 : null }));
   const low = points.reduce((m, p) => Math.min(m, p.balance_cents, p.with_change_cents ?? Infinity), Infinity);
@@ -29,12 +38,12 @@ function MiniForecast({ points }: { points: { date: string; balance_cents: numbe
       <figcaption className="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span aria-hidden className="h-0.5 w-4 bg-ink" />
-          {t("assistant.chart")}
+          {baseLabel}
         </span>
         {hasChange && (
           <span className="flex items-center gap-1.5">
             <span aria-hidden className="w-4 border-t-2 border-dashed border-carob" />
-            {t("assistant.withChange")}
+            {changeLabel}
           </span>
         )}
         <span className="ml-auto">{t("assistant.lowest", { amount: formatMoney(low, locale) })}</span>
@@ -47,7 +56,7 @@ function MiniForecast({ points }: { points: { date: string; balance_cents: numbe
             <ReferenceLine y={0} stroke="#c93a3a" strokeOpacity={0.5} />
             <Tooltip
               labelFormatter={(d) => formatDate(String(d), locale)}
-              formatter={(v, n) => [formatMoney(Number(v) * 100, locale), n === "base" ? t("assistant.chart") : t("assistant.withChange")]}
+              formatter={(v, n) => [formatMoney(Number(v) * 100, locale), n === "base" ? baseLabel : changeLabel]}
               contentStyle={{ borderRadius: 10, borderColor: "#d5dedc", fontSize: 12 }}
             />
             <Line type="monotone" dataKey="base" stroke="#0b2a30" strokeWidth={2} dot={false} />
@@ -80,7 +89,7 @@ export function AssistantCards({ cards }: { cards: AssistantCard[] }) {
         </dl>
       )}
       {cards.map((c, i) => {
-        if (c.type === "forecast") return <MiniForecast key={i} points={c.points} />;
+        if (c.type === "forecast") return <MiniForecast key={i} points={c.points} labels={c.labels} />;
         if (c.type === "list")
           return (
             <div key={i} className="rounded-xl border border-border px-3 py-2">

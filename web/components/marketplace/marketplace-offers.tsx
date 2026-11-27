@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Loader2, PackageCheck, ShoppingBag, Store, Truck } from "lucide-react";
+import { Check, CreditCard, Loader2, PackageCheck, ShoppingBag, Store, Truck } from "lucide-react";
 import { useState } from "react";
 
+import { CheckoutFlow, InstalmentNudge } from "@/components/marketplace/checkout-flow";
 import { LoanFlow } from "@/components/opportunities/loan-flow";
 import { btn, useMoney } from "@/components/personal/ui";
 import { api } from "@/lib/api";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 /** Jinius Marketplace offers for a personal purchase, shown first wherever the customer wants to buy
  * something (Better deals, "Can I afford it?"). One main button per offer: buy in cash when the
  * current account covers it, otherwise spread the cost with a Bank of Cyprus smart loan. */
-export function MarketplaceOffers({ query, max = 3, className }: { query: string; max?: number; className?: string }) {
+export function MarketplaceOffers({ query, max = 3, className, focus }: { query: string; max?: number; className?: string; focus?: string | null }) {
   const { t } = useI18n();
   const { data } = useApi<MarketplaceSearch>(query.trim() ? marketplacePaths.search(query.trim()) : null);
   if (!data || data.items.length === 0) return null; // nothing on Jinius for this: say nothing
@@ -28,19 +29,22 @@ export function MarketplaceOffers({ query, max = 3, className }: { query: string
       </h3>
       <p className="mt-0.5 text-sm text-muted-foreground">{t("market.subtitle")}</p>
       <ul className="mt-3 grid gap-3">
-        {data.items.slice(0, max).map((x) => (
-          <ListingCard key={x.id} x={x} />
-        ))}
+        {[...data.items]
+          .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
+          .slice(0, max)
+          .map((x) => (
+            <ListingCard key={x.id} x={x} instalments={x.id === focus} />
+          ))}
       </ul>
     </section>
   );
 }
 
-function ListingCard({ x }: { x: Listing }) {
+function ListingCard({ x, instalments = false }: { x: Listing; instalments?: boolean }) {
   const { t, lang, locale } = useI18n();
   const money = useMoney();
   const el = lang === "el";
-  const [step, setStep] = useState<"idle" | "confirm" | "loan">("idle");
+  const [step, setStep] = useState<"idle" | "confirm" | "loan" | "instalments">(instalments ? "instalments" : "idle");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<MarketplaceOrder | null>(null);
@@ -72,10 +76,15 @@ function ListingCard({ x }: { x: Listing }) {
             {t("market.short", { amount: money(x.total_cents), days: x.delivery_days, rating: x.rating.toLocaleString(locale) })}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{el ? x.label_el : x.label}</p>
+          {!order && step !== "instalments" && <InstalmentNudge listingId={x.id} className="mt-1" />}
         </div>
       </div>
 
-      {order ? (
+      {step === "instalments" ? (
+        <div className="mt-3">
+          <CheckoutFlow x={x} onDone={(o) => setOrder(o)} onCancel={() => setStep("idle")} />
+        </div>
+      ) : order ? (
         <p role="status" className="mt-3 flex gap-2 rounded-lg bg-accent p-2.5 text-sm text-ink" data-testid="marketplace-ordered">
           <PackageCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-verdigris-deep" />
           {t("market.ordered", { ref: order.ref, merchant: order.listing.merchant, date: formatDate(order.delivery_by, locale, "long") })}
@@ -100,6 +109,10 @@ function ListingCard({ x }: { x: Listing }) {
               <button type="button" className={btn.primary} onClick={() => setStep("confirm")}>
                 {t("market.buyFor", { amount: money(x.total_cents) })}
               </button>
+              <button type="button" className={btn.secondary} onClick={() => setStep("instalments")}>
+                <CreditCard aria-hidden className="size-4" />
+                {t("checkout.cta")}
+              </button>
               {step !== "loan" && (
                 <button type="button" className={btn.link} onClick={() => setStep("loan")}>
                   {t("market.spread")}
@@ -107,7 +120,13 @@ function ListingCard({ x }: { x: Listing }) {
               )}
             </>
           ) : (
-            <p className="w-full text-sm text-ink/80">{t("market.cashNo")}</p>
+            <>
+              <p className="w-full text-sm text-ink/80">{t("market.cashNo")}</p>
+              <button type="button" className={btn.secondary} onClick={() => setStep("instalments")}>
+                <CreditCard aria-hidden className="size-4" />
+                {t("checkout.cta")}
+              </button>
+            </>
           )}
           {(!canCash || step === "loan") && (
             <LoanFlow
@@ -157,7 +176,13 @@ export function MarketplaceOrders({ className }: { className?: string }) {
             <div className="min-w-0">
               <p className="font-medium text-ink">{el ? o.listing.title_el : o.listing.title}</p>
               <p className="text-sm text-muted-foreground">
-                {el ? o.label_el : o.label} · {o.pay_with === "cash" ? t("market.paidCash") : t("market.paidLoan", { ref: o.application_id ?? "" })} ·{" "}
+                {el ? o.label_el : o.label} ·{" "}
+                {o.pay_with === "cash"
+                  ? t("market.paidCash")
+                  : o.pay_with === "instalments" && o.instalments
+                    ? `${t("checkout.option", { n: o.instalments.count, monthly: money(o.instalments.monthly_cents) })} · ${t("checkout.paidBoc")}`
+                    : t("market.paidLoan", { ref: o.application_id ?? "" })}{" "}
+                ·{" "}
                 {formatDate(o.delivery_by, locale)}
               </p>
             </div>

@@ -87,18 +87,18 @@ sequenceDiagram
   P->>B: Accounts, balances, 6 months of transactions
   P->>J: Invoices, supplier bills, sales
   P->>N: City events and footfall
-  P-->>M: "€8,897 short on 12 February": growth, not decline<br/>(busy December, flour order and VAT before customers pay)
+  P-->>M: "€4,607 short on 12 February": timing, not losses<br/>(13th salary, then VAT and the quarterly flour order before two late customers pay)
   P-->>M: Plan: chase invoices, time payments, set VAT aside
   M->>P: Approve all (audited)
   P->>B: Supplier batch as a B2B mass payment
   P->>J: Reminders with JCC pay links
-  P-->>M: Gap shrinks to under €1,000
+  P-->>M: Gap shrinks to €668
   B-->>M: Bridge offer sized to the gap
   M->>B: Apply in one tap → cash stays above zero
   P-->>M: Now grow: oven loan + Jinius Marketplace shop + Jinius Tenders
   M->>B: Apply for the growth package
-  P-->>M: 12-month view rises: +€20,448 in year 1, oven paid back in 9 months
-  Note over M,B: Win-win: Maria grows · BoC lends €17,000 at 13× cover<br/>Jinius gains a merchant · Municipality sees the street
+  P-->>M: 12-month view rises: +€19,087 in year 1, oven paid back in 9 months
+  Note over M,B: Win-win: Maria grows · BoC lends €7,500 at 12.2× cover<br/>Jinius gains a merchant · Municipality sees the street
   M->>P: "Μπορώ να αγοράσω φούρνο 3.000 ευρώ;" (voice, Greek)
   P-->>M: Answer with chart and the next step to approve
 ```

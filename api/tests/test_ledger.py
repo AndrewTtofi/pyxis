@@ -22,7 +22,7 @@ def test_ledger_works_without_a_bank_connection(client):
     data = ledger(client)
     assert data["source"] == "demo"
     rec, pay = data["receivables"], data["payables"]
-    assert rec["count"] == 6 and pay["count"] == 5
+    assert rec["count"] == 9 and pay["count"] == 6
     # Totals add up and ageing buckets cover everything
     assert rec["total_cents"] == sum(i["amount_cents"] for i in rec["items"])
     assert sum(b["amount_cents"] for b in rec["ageing"]) == rec["total_cents"]
@@ -42,7 +42,7 @@ def test_two_overdue_invoices_come_first_and_are_at_risk(client):
     assert all(i["state"] == "overdue" for i in (first, second))
     # Without a reminder the forecast does not count on them
     assert first["expected_date"] is None
-    assert rec["at_risk_cents"] == rec["overdue_cents"] == 318_000 + 146_500
+    assert rec["at_risk_cents"] == rec["overdue_cents"] == 192_000 + 86_000
     # Open invoices get an expected date from the customer's usual delay
     open_items = [i for i in rec["items"] if i["state"] == "open"]
     assert open_items and all(i["expected_date"] >= i["due_date"] for i in open_items)
@@ -113,14 +113,14 @@ def test_user_what_if_collection_shows_as_expected(client):
         db.add(
             PlanAdjustment(
                 kind="collection",
-                ref_id="INV-0023",
+                ref_id="INV-0042",
                 on_date=date(2026, 12, 20),
-                amount_cents=318_000,
+                amount_cents=192_000,
                 source="user",
             )
         )
         db.commit()
-    item = next(i for i in ledger(client)["receivables"]["items"] if i["invoice_id"] == "INV-0023")
+    item = next(i for i in ledger(client)["receivables"]["items"] if i["invoice_id"] == "INV-0042")
     assert item["state"] == "expected"
     assert item["expected_date"] == "2026-12-20"
     assert item["reminder_sent_on"] is None

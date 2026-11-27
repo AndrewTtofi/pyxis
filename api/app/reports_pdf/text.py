@@ -225,7 +225,7 @@ def t(lang: Lang, key: str, **kw: object) -> str:
 
 
 def money(cents: int, lang: Lang, *, sign: bool = False) -> str:
-    """Whole euros, per locale: `€8,897` / `8.897 €` (minus sign U+2212)."""
+    """Whole euros, per locale: `€4,607` / `4.607 €` (minus sign U+2212)."""
     euros = round(abs(cents) / 100)
     digits = f"{euros:,}"
     if lang == "el":
