@@ -5,6 +5,10 @@ import * as ledger from "./pages/ledger";
 import * as agents from "./pages/agents";
 import * as brief from "./pages/brief";
 import * as settings from "./pages/settings";
+import * as reports from "./pages/reports";
+import * as financing from "./pages/financing";
+import * as alerts from "./pages/alerts";
+import * as afford from "./pages/afford";
 
 
 export const el: Messages = {
@@ -14,6 +18,10 @@ export const el: Messages = {
   ...agents.el,
   ...brief.el,
   ...settings.el,
+  ...reports.el,
+  ...financing.el,
+  ...alerts.el,
+  ...afford.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",

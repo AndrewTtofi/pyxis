@@ -33,6 +33,9 @@ export const NAV: { href: string; label: keyof Messages }[] = [
   { href: "/cashflow", label: "nav.cashflow" },
   { href: "/invoices", label: "nav.ledger" },
   { href: "/agents", label: "nav.agents" },
+  { href: "/afford", label: "nav.afford" },
+  { href: "/reports", label: "nav.reports" },
+  { href: "/financing", label: "nav.financing" },
   { href: "/brief", label: "nav.brief" },
   { href: "/settings", label: "nav.settings" },
 ];

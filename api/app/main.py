@@ -4,7 +4,21 @@ from fastapi.responses import JSONResponse
 
 from app import db
 from app.config import get_settings
-from app.routers import audit, bank, brief, cashflow, forecast, inbox, ledger, profile, proposals
+from app.routers import (
+    afford,
+    alerts,
+    audit,
+    bank,
+    brief,
+    cashflow,
+    financing,
+    forecast,
+    inbox,
+    ledger,
+    profile,
+    proposals,
+    reports,
+)
 
 settings = get_settings()
 
@@ -63,3 +77,7 @@ app.include_router(ledger.router)
 app.include_router(profile.router)
 app.include_router(brief.router)
 app.include_router(inbox.router)
+app.include_router(reports.router)
+app.include_router(financing.router)
+app.include_router(alerts.router)
+app.include_router(afford.router)

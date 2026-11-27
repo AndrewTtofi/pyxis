@@ -4,6 +4,10 @@ import * as ledger from "./pages/ledger";
 import * as agents from "./pages/agents";
 import * as brief from "./pages/brief";
 import * as settings from "./pages/settings";
+import * as reports from "./pages/reports";
+import * as financing from "./pages/financing";
+import * as alerts from "./pages/alerts";
+import * as afford from "./pages/afford";
 
 export const en = {
   ...shell.en,
@@ -12,6 +16,10 @@ export const en = {
   ...agents.en,
   ...brief.en,
   ...settings.en,
+  ...reports.en,
+  ...financing.en,
+  ...alerts.en,
+  ...afford.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",
