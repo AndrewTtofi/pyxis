@@ -147,3 +147,19 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* Thin scrollbars that blend into their surface (the sidebar is ink, the mobile menu is light). */
+.scrollbar-dark,
+.scrollbar-light {
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+.scrollbar-dark { scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
+.scrollbar-light { scrollbar-color: rgb(11 42 48 / 0.18) transparent; }
+.scrollbar-dark::-webkit-scrollbar,
+.scrollbar-light::-webkit-scrollbar { width: 6px; }
+.scrollbar-dark::-webkit-scrollbar-track,
+.scrollbar-light::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-dark::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.14); border-radius: 999px; }
+.scrollbar-dark:hover::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.28); }
+.scrollbar-light::-webkit-scrollbar-thumb { background: rgb(11 42 48 / 0.18); border-radius: 999px; }
+.scrollbar-light:hover::-webkit-scrollbar-thumb { background: rgb(11 42 48 / 0.32); }

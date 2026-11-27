@@ -251,7 +251,7 @@ function NavTree({ workspace, dark, onNavigate }: { workspace: Workspace; dark: 
   const { t } = useI18n();
   const groups = workspace === "personal" ? PERSONAL : BUSINESS;
   return (
-    <nav aria-label={t("nav.label")} className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 [scrollbar-width:thin]">
+    <nav aria-label={t("nav.label")} className={cn("-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1", dark ? "scrollbar-dark" : "scrollbar-light")}>
       <div className="flex flex-col gap-5">
         {groups.map((g) => (
           <div key={g.label}>
