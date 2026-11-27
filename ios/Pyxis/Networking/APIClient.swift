@@ -4,7 +4,11 @@ import Foundation
 nonisolated struct APIError: LocalizedError, Sendable {
     let status: Int
     let detail: String
+    /// Greek twin when the API answers `detail: {en, el}` (statement import).
+    var detailEl: String? = nil
     var errorDescription: String? { detail }
+
+    func message(_ lang: Lang) -> String { lang == .el ? (detailEl ?? detail) : detail }
 }
 
 nonisolated struct APIClient: Sendable {
@@ -69,7 +73,8 @@ nonisolated struct APIClient: Sendable {
     // MARK: Transport
 
     /// Sends a request; retries briefly when the API is restarting (connection refused, 502/503).
-    func raw(_ method: String, _ path: String, body: Data? = nil, accept: String = "application/json") async throws -> Data {
+    func raw(_ method: String, _ path: String, body: Data? = nil, accept: String = "application/json",
+             contentType: String = "application/json") async throws -> Data {
         var req = URLRequest(url: url(path))
         req.httpMethod = method
         req.timeoutInterval = 20
@@ -77,7 +82,7 @@ nonisolated struct APIClient: Sendable {
         req.setValue(accept, forHTTPHeaderField: "Accept")
         if let body {
             req.httpBody = body
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue(contentType, forHTTPHeaderField: "Content-Type")
         }
         var attempt = 0
         while true {
@@ -90,7 +95,8 @@ nonisolated struct APIClient: Sendable {
                     continue
                 }
                 guard (200..<300).contains(status) else {
-                    throw APIError(status: status, detail: Self.detail(from: data) ?? "\(method) \(path) failed (\(status))")
+                    throw APIError(status: status, detail: Self.detail(from: data) ?? "\(method) \(path) failed (\(status))",
+                                   detailEl: Self.detailEl(from: data))
                 }
                 return data
             } catch let e as URLError where Self.isTransient(e) && attempt < 4 {
@@ -112,7 +118,45 @@ nonisolated struct APIClient: Sendable {
         guard let v = try? JSONDecoder().decode(JSONValue.self, from: data) else { return nil }
         if let s = v["detail"]?.string { return s }
         if let s = v["detail"]?["detail"]?.string { return s }
+        if let s = v["detail"]?["en"]?.string { return s }
+        if let first = v["detail"]?.array?.first?["msg"]?.string { return first }  // FastAPI validation errors
         return nil
+    }
+
+    static func detailEl(from data: Data) -> String? {
+        guard let v = try? JSONDecoder().decode(JSONValue.self, from: data) else { return nil }
+        return v["detail"]?["el"]?.string
+    }
+
+    // MARK: Multipart (statement upload)
+
+    /// POSTs a file and form fields as multipart/form-data and decodes the JSON answer.
+    func upload<T: Decodable>(_ path: String, fileName: String, fileData: Data, mimeType: String,
+                              fields: [(String, String)], as _: T.Type = T.self) async throws -> T {
+        let boundary = "pyxis-\(UUID().uuidString)"
+        var body = Data()
+        func line(_ s: String) { body.append(Data((s + "\r\n").utf8)) }
+        for (name, value) in fields {
+            line("--\(boundary)")
+            line("Content-Disposition: form-data; name=\"\(name)\"")
+            line("")
+            line(value)
+        }
+        let safeName = fileName.replacingOccurrences(of: "\"", with: "")
+        line("--\(boundary)")
+        line("Content-Disposition: form-data; name=\"file\"; filename=\"\(safeName)\"")
+        line("Content-Type: \(mimeType)")
+        line("")
+        body.append(fileData)
+        line("")
+        line("--\(boundary)--")
+        let out = try await raw("POST", path, body: body, contentType: "multipart/form-data; boundary=\(boundary)")
+        return try Self.decoder.decode(T.self, from: out)
+    }
+
+    /// GETs a plain-text resource (the weekly brief as an email).
+    func text(_ path: String) async throws -> String {
+        String(decoding: try await raw("GET", path, accept: "text/plain"), as: UTF8.self)
     }
 }
 

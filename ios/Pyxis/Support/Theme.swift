@@ -118,7 +118,7 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
-/// The Pyxis mark: a Bronze Age oxhide copper ingot (same path as web/components/brand/logo.tsx).
+/// The ingot outline: a Bronze Age oxhide copper ingot (same path as web/components/brand/logo.tsx).
 nonisolated struct IngotShape: Shape {
     func path(in rect: CGRect) -> Path {
         // SVG viewBox 0 0 64 64: M7 14 Q32 23 57 14 Q50 32 57 50 Q32 41 7 50 Q14 32 7 14Z
@@ -137,13 +137,47 @@ nonisolated struct IngotShape: Shape {
     }
 }
 
+/// β, α, γ Pyxidis as three four-point stars in a rising line, cut out of the ingot (docs/brand/logo-d-constellation.svg).
+nonisolated struct PyxisStarsShape: Shape {
+    // Each star: centre, outer radius (vertical/horizontal tips) and inner offset, in the 64 x 64 SVG space.
+    private static let stars: [[(CGFloat, CGFloat)]] = [
+        [(19.50, 33.30), (20.82, 37.18), (24.70, 38.50), (20.82, 39.82), (19.50, 43.70), (18.18, 39.82), (14.30, 38.50), (18.18, 37.18)],
+        [(32.00, 23.60), (33.88, 29.12), (39.40, 31.00), (33.88, 32.88), (32.00, 38.40), (30.12, 32.88), (24.60, 31.00), (30.12, 29.12)],
+        [(44.50, 18.50), (45.77, 22.23), (49.50, 23.50), (45.77, 24.77), (44.50, 28.50), (43.23, 24.77), (39.50, 23.50), (43.23, 22.23)],
+    ]
+
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 64
+        let ox = rect.midX - 32 * s
+        let oy = rect.midY - 32 * s
+        var path = Path()
+        for star in Self.stars {
+            path.move(to: CGPoint(x: ox + star[0].0 * s, y: oy + star[0].1 * s))
+            for pt in star.dropFirst() { path.addLine(to: CGPoint(x: ox + pt.0 * s, y: oy + pt.1 * s)) }
+            path.closeSubpath()
+        }
+        return path
+    }
+}
+
+/// The Pyxis mark (D1, "Ingot + needle"): the copper ingot with three stars cut out. Under 28 pt the stars
+/// would be specks, so it draws the plain ingot.
 struct IngotMark: View {
     var color: Color = .copperLight
     var body: some View {
-        IngotShape()
-            .fill(color)
-            .overlay(IngotShape().stroke(color, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)))
-            .accessibilityHidden(true)
+        GeometryReader { g in
+            let side = min(g.size.width, g.size.height)
+            ZStack {
+                IngotShape().fill(color)
+                IngotShape().stroke(color, style: StrokeStyle(lineWidth: max(1.5, side * 5 / 64), lineJoin: .round))
+                if side >= 28 {
+                    PyxisStarsShape().fill(Color.black).blendMode(.destinationOut)
+                }
+            }
+            .compositingGroup()
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .accessibilityHidden(true)
     }
 }
 

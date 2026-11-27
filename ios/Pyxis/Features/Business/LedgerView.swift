@@ -28,7 +28,7 @@ struct LedgerView: View {
                             valueColor: l.receivables.overdueCents > 0 ? .shortfall : .ink)
             }
             .pyxisCard()
-            ForEach(l.receivables.items) { inv in
+            ShowMoreList(l.receivables.items, name: "invoices") { inv in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(inv.customerName).font(.headline).foregroundStyle(Color.ink)
@@ -60,7 +60,7 @@ struct LedgerView: View {
                 KeyValueRow(label: app.t("ledger.scheduled"), value: app.money(l.payables.scheduledCents))
             }
             .pyxisCard()
-            ForEach(l.payables.items) { bill in
+            ShowMoreList(l.payables.items, name: "bills") { bill in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(bill.supplierName).font(.headline).foregroundStyle(Color.ink)

@@ -41,7 +41,7 @@ struct CityView: View {
                     .pyxisCard()
 
                     SectionHeader(title: app.t("city.events"))
-                    ForEach(c.events) { e in
+                    ShowMoreList(c.events, name: "cityEvents") { e in
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: icon(e.kind)).foregroundStyle(Color.verdigrisDeep).frame(width: 24).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
@@ -61,7 +61,7 @@ struct CityView: View {
                     }
 
                     SectionHeader(title: app.t("city.suggestions"))
-                    ForEach(c.suggestions) { s in
+                    ShowMoreList(c.suggestions, name: "citySuggestions") { s in
                         VStack(alignment: .leading, spacing: 6) {
                             Pill(text: s.partner == "jinius" ? "Jinius" : app.t("financing.eyebrow"))
                             Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)

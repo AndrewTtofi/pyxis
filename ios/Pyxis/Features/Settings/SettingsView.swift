@@ -10,6 +10,10 @@ struct SettingsView: View {
     @State private var confirmDisconnect = false
     @State private var resetting = false
     @State private var status: String?
+    @State private var bufferDraft = ""
+    @State private var bufferSaving = false
+    @State private var bufferNote: String?
+    @State private var bufferError = false
 
     var body: some View {
         @Bindable var app = app
@@ -41,6 +45,51 @@ struct SettingsView: View {
                 } footer: {
                     Text(app.t("settings.accountTypeNote"))
                 }
+            }
+
+            if app.profile != nil && app.accountType.hasBusiness {
+                Section {
+                    HStack {
+                        Text(verbatim: "€").foregroundStyle(Color.mutedInk)
+                        TextField("2000", text: $bufferDraft)
+                            .keyboardType(.numberPad)
+                            .accessibilityLabel(app.t("prefs.field.buffer"))
+                            .accessibilityIdentifier("bufferField")
+                        Button {
+                            Task { await saveBuffer() }
+                        } label: {
+                            if bufferSaving { ProgressView() } else { Text(app.t("ios.save")) }
+                        }
+                        .disabled(bufferSaving || bufferDraft == bufferText)
+                        .accessibilityIdentifier("saveBuffer")
+                    }
+                    if let bufferNote {
+                        Text(bufferNote).font(.footnote).foregroundStyle(bufferError ? Color.shortfall : Color.verdigrisDeep)
+                    }
+                } header: {
+                    Text(app.t("prefs.field.buffer"))
+                } footer: {
+                    Text(app.t("prefs.field.bufferHint"))
+                }
+            }
+
+            Section {
+                NavigationLink {
+                    ImportView()
+                } label: {
+                    Label(app.t("prefs.statement.cta"), systemImage: "square.and.arrow.down")
+                }
+                .accessibilityIdentifier("settings.import")
+                NavigationLink {
+                    ActivityView()
+                } label: {
+                    Label(app.t("prefs.privacy.activity"), systemImage: "list.bullet.clipboard")
+                }
+                .accessibilityIdentifier("settings.activity")
+            } header: {
+                Text(app.t("ios.settings.data"))
+            } footer: {
+                Text(app.t("prefs.statement.subtitle"))
             }
 
             Section {
@@ -106,7 +155,11 @@ struct SettingsView: View {
         .navigationTitle(app.t("nav.settings"))
         .navigationBarTitleDisplayMode(.inline)
         .inkNavigationBar()
-        .onAppear { urlDraft = app.baseURLString }
+        .onAppear {
+            urlDraft = app.baseURLString
+            bufferDraft = bufferText
+        }
+        .onChange(of: app.profile?.cashBufferCents) { bufferDraft = bufferText }
         .alert(app.t("footer.reset"), isPresented: $confirmReset) {
             Button(app.t("footer.reset"), role: .destructive) { Task { await reset() } }
             Button(app.t("growth.card.cancel"), role: .cancel) {}
@@ -129,6 +182,36 @@ struct SettingsView: View {
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         return "v\(v)"
+    }
+
+    private var bufferText: String {
+        guard let c = app.profile?.cashBufferCents, c > 0 else { return "" }
+        return String(c / 100)
+    }
+
+    /// PUT /profile is a full replace: send back the profile as read with only the buffer changed.
+    private func saveBuffer() async {
+        let text = bufferDraft.trimmingCharacters(in: .whitespaces)
+        guard text.isEmpty || (Int(text).map { $0 >= 0 } ?? false) else {
+            bufferNote = app.t("prefs.error.buffer")
+            bufferError = true
+            return
+        }
+        bufferSaving = true
+        defer { bufferSaving = false }
+        do {
+            var p: Profile = try await app.api.get("/profile")
+            p.cashBufferCents = (Int(text) ?? 0) * 100
+            app.profile = try await app.api.put("/profile", p)
+            bufferNote = p.cashBufferCents > 0
+                ? app.t("prefs.field.bufferPreview", app.money(p.cashBufferCents))
+                : app.t("ios.saved")
+            bufferError = false
+            app.dataChanged()
+        } catch {
+            bufferNote = error.localizedDescription
+            bufferError = true
+        }
     }
 
     private func setType(_ t: AccountType) async {

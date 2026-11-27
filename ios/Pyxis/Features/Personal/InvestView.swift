@@ -155,7 +155,7 @@ private struct InvestContent: View {
     private var products: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: app.t("p.invest.products"), subtitle: app.t("p.invest.productsBody"))
-            ForEach(inv.products.sorted { $0.fits && !$1.fits }) { p in
+            ShowMoreList(inv.products.sorted { $0.fits && !$1.fits }, name: "products") { p in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(app.t.pick(p.name, p.nameEl)).font(.headline).foregroundStyle(Color.ink)

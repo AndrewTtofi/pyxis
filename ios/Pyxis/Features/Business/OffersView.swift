@@ -49,7 +49,7 @@ private struct OffersContent: View {
                     .pyxisCard(fill: .accentSoft, stroke: .verdigris.opacity(0.4))
             }
 
-            ForEach(data.items) { item in
+            ShowMoreList(data.items, name: "offers", spacing: 14) { item in
                 itemCard(item)
             }
 

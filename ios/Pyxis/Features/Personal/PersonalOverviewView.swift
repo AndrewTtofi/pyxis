@@ -146,7 +146,7 @@ struct PersonalOverviewView: View {
             if o.insights.isEmpty {
                 Text(app.t("p.insights.empty")).font(.subheadline).foregroundStyle(Color.mutedInk).pyxisCard()
             }
-            ForEach(o.insights) { i in
+            ShowMoreList(o.insights, name: "insights", spacing: 10) { i in
                 NavigationLink(value: Route.save) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 4) {
@@ -166,10 +166,15 @@ struct PersonalOverviewView: View {
     }
 
     private var links: some View {
-        HStack(spacing: 10) {
-            linkTile(.save, "p.save.title", "leaf")
-            linkTile(.invest, "p.invest.title", "chart.line.uptrend.xyaxis")
-            linkTile(.deals, "nav.p.offers", "tag")
+        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            GridRow {
+                linkTile(.save, "p.save.title", "leaf")
+                linkTile(.invest, "p.invest.title", "chart.line.uptrend.xyaxis")
+            }
+            GridRow {
+                linkTile(.deals, "nav.p.offers", "tag")
+                linkTile(.transactions, "p.tx.title", "list.bullet.rectangle")
+            }
         }
     }
 
@@ -191,8 +196,8 @@ struct PersonalOverviewView: View {
     private func upcoming(_ o: PersonalOverview) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: app.t("p.upcoming.title"), subtitle: app.t("p.upcoming.subtitle"))
-            VStack(spacing: 0) {
-                ForEach(Array(o.upcoming.prefix(8).enumerated()), id: \.offset) { i, u in
+            PagedList(items: Array(o.upcoming.indices), id: \.self, pageSize: 5, name: "upcoming") { i in
+                let u = o.upcoming[i]
                     HStack {
                         Text(app.date(u.date)).font(.footnote).foregroundStyle(Color.mutedInk).frame(width: 56, alignment: .leading)
                         Text(app.t.pick(u.label, u.labelEl)).font(.subheadline).foregroundStyle(Color.ink)
@@ -202,11 +207,7 @@ struct PersonalOverviewView: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .accessibilityElement(children: .combine)
-                    if i < min(o.upcoming.count, 8) - 1 { Divider().padding(.leading, 14) }
-                }
             }
-            .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Color.hairline))
         }
     }
 }

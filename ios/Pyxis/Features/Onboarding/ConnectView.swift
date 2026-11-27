@@ -1,9 +1,11 @@
 // First run: "What do you want to manage?" + "Connect Bank of Cyprus" (web/components/connect-panel.tsx). CC BY-SA 4.0.
+import AuthenticationServices
 import SwiftUI
 
 struct ConnectView: View {
     @Environment(AppModel.self) private var app
     @State private var picked: AccountType?
+    @Environment(\.webAuthenticationSession) private var webAuth
 
     private var choice: AccountType { picked ?? app.accountType }
 
@@ -35,7 +37,7 @@ struct ConnectView: View {
                         Text(app.t("connect.bankRow")).font(.headline).foregroundStyle(Color.ink)
                         Text(app.t("connect.bankRowBody")).font(.subheadline).foregroundStyle(Color.mutedInk)
                         Button {
-                            Task { await app.connect(choice: choice) }
+                            Task { await app.connect(choice: choice, webAuth: webAuth) }
                         } label: {
                             HStack {
                                 if app.connecting { ProgressView().tint(.white) }

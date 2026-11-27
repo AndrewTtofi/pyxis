@@ -68,7 +68,7 @@ private struct SaveContent: View {
             if s.suggestions.isEmpty {
                 Text(app.t("p.sugg.empty")).font(.subheadline).foregroundStyle(Color.mutedInk).pyxisCard()
             }
-            ForEach(s.suggestions) { sg in
+            ShowMoreList(s.suggestions, name: "suggestions") { sg in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(app.t.pick(sg.title, sg.titleEl)).font(.headline).foregroundStyle(Color.ink)
                     Text(app.t.pick(sg.body, sg.bodyEl)).font(.subheadline).foregroundStyle(Color.mutedInk)
@@ -118,7 +118,7 @@ private struct SaveContent: View {
             if s.goals.isEmpty {
                 Text(app.t("p.goals.empty")).font(.subheadline).foregroundStyle(Color.mutedInk).pyxisCard()
             }
-            ForEach(s.goals) { g in
+            ShowMoreList(s.goals, name: "goals") { g in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(g.name).font(.headline).foregroundStyle(Color.ink)

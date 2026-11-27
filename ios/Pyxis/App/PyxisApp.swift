@@ -123,6 +123,14 @@ struct RouteView: View {
         case .save: SaveView()
         case .invest: InvestView()
         case .deals: OffersView(workspace: "personal")
+        case .cashflow: CashflowView()
+        case .agents: AgentsView()
+        case .brief: BriefView()
+        case .alerts: AlertsView()
+        case .afford: AffordView()
+        case .activity: ActivityView()
+        case .importer: ImportView()
+        case .transactions: TransactionsView()
         }
     }
 }

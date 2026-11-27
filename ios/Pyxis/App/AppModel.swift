@@ -1,4 +1,5 @@
 // App-wide state: language, API base URL, bank connection, account type, navigation. CC BY-SA 4.0.
+import AuthenticationServices
 import Foundation
 import Observation
 import SwiftUI
@@ -8,8 +9,13 @@ enum AppTab: String, Hashable { case business, personal, settings }
 /// In-app destinations reachable from lists and from the assistant's navigation actions.
 enum Route: String, Hashable, Identifiable {
     case ledger, offers, city, reports
-    case save, invest, deals
+    case cashflow, agents, brief, alerts, afford, activity
+    case importer = "import"
+    case save, invest, deals, transactions
     var id: String { rawValue }
+
+    /// Screens that live under the Personal tab.
+    var isPersonal: Bool { [.save, .invest, .deals, .transactions].contains(self) }
 }
 
 @Observable
@@ -36,6 +42,17 @@ final class AppModel {
     /// Bumped after every write so screens reload (the web's DATA_CHANGED_EVENT).
     var dataVersion = 0
 
+    /// Alert ids already seen on this device (the web keeps them in localStorage).
+    var seenAlerts: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "pyxis.seenAlerts") ?? [])
+    /// What was seen before the alerts list last opened, so new ones keep their "New" pill on screen.
+    var seenAlertsAtOpen: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "pyxis.seenAlerts") ?? [])
+
+    func markAlertsSeen(_ ids: [String]) {
+        seenAlertsAtOpen = seenAlerts
+        seenAlerts.formUnion(ids)
+        UserDefaults.standard.set(Array(seenAlerts.suffix(300)), forKey: "pyxis.seenAlerts")
+    }
+
     // MARK: Navigation
     var tab: AppTab = .business
     var businessPath: [Route] = []
@@ -47,6 +64,10 @@ final class AppModel {
     var scrollTarget: String?
 
     static let defaultBaseURL = "http://localhost:8000"
+    /// Where the web callback page hands the bank's approval code back to (BOC_APP_RETURN_URLS on the API).
+    static let bankReturnURL = "pyxis://bank/callback"
+    /// Use the bank's (or the web callback's) consent page even in demo mode (launch argument, for testing).
+    var forceWebConsent = false
 
     init() {
         let d = UserDefaults.standard
@@ -56,8 +77,9 @@ final class AppModel {
         speakReplies = d.object(forKey: "pyxis.speak") as? Bool ?? false
         if let t = args.tab { tab = t }
         if let r = args.route {
-            if [.save, .invest, .deals].contains(r) { personalPath = [r]; tab = .personal } else { businessPath = [r]; tab = .business }
+            if r.isPersonal { personalPath = [r]; tab = .personal } else { businessPath = [r]; tab = .business }
         }
+        forceWebConsent = args.webConsent
         pendingQuestion = args.ask
         showAssistant = args.ask != nil
         scrollTarget = args.scrollTo
@@ -106,32 +128,53 @@ final class AppModel {
 
     // MARK: Connect (same flow as web/components/connect-panel.tsx + the /callback/boc page)
 
-    func connect(choice: AccountType) async {
+    func connect(choice: AccountType, webAuth: WebAuthenticationSession? = nil) async {
         connecting = true
         connectError = nil
         defer { connecting = false }
         do {
             if choice != accountType { try await saveAccountType(choice) }
-            let start: ConnectResponse = try await api.post("/bank/connect")
-            // In demo mode the "consent page" is skipped: the authorize URL already carries the approval code,
-            // exactly what the web's callback page receives after the redirect.
-            guard let comps = URLComponents(string: start.authorizeUrl),
-                  let code = comps.queryItems?.first(where: { $0.name == "code" })?.value else {
-                connectError = t("connect.liveUnsupported")
+            let start: ConnectResponse = try await api.post("/bank/connect", ConnectRequest(returnTo: Self.bankReturnURL))
+            guard let comps = URLComponents(string: start.authorizeUrl) else {
+                connectError = t("connect.failed")
                 return
             }
-            let q = comps.queryItems ?? []
-            let body = CallbackRequest(
-                code: code,
-                subscriptionId: q.first(where: { $0.name == "subscription_id" })?.value ?? start.subscriptionId,
-                state: q.first(where: { $0.name == "state" })?.value)
-            let conn: Connection = try await api.post("/bank/callback", body)
-            connection = conn
-            fixTabForAccountType()
-            dataChanged()
+            var q = comps.queryItems ?? []
+            if q.first(where: { $0.name == "code" }) == nil || forceWebConsent {
+                // Live sandbox: sign in at Bank of Cyprus in a secure browser sheet. The bank redirects to the
+                // web callback page, which hands the code back to pyxis://bank/callback (docs/ios.md).
+                guard let webAuth, let url = URL(string: start.authorizeUrl) else {
+                    connectError = t("connect.liveUnsupported")
+                    return
+                }
+                let back = try await webAuth.authenticate(using: url, callback: .customScheme("pyxis"),
+                                                          preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
+                q = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            }
+            // In demo mode the "consent page" is skipped: the authorize URL already carries the approval code,
+            // exactly what the web's callback page receives after the redirect.
+            try await completeConsent(q, fallbackSubscription: start.subscriptionId)
+        } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+            connectError = nil
         } catch {
             connectError = t("connect.failed")
         }
+    }
+
+    /// POST /bank/callback with what the bank redirect carried (code, state, subscription id).
+    private func completeConsent(_ q: [URLQueryItem], fallbackSubscription: String? = nil) async throws {
+        guard let code = q.first(where: { $0.name == "code" })?.value, !code.isEmpty else {
+            connectError = t("connect.failed")
+            return
+        }
+        let body = CallbackRequest(
+            code: code,
+            subscriptionId: q.first(where: { $0.name == "subscription_id" })?.value ?? fallbackSubscription,
+            state: q.first(where: { $0.name == "state" })?.value)
+        let conn: Connection = try await api.post("/bank/callback", body)
+        connection = conn
+        fixTabForAccountType()
+        dataChanged()
     }
 
     /// PUT /profile is a full replace: send back every field as read, changing only account_type.
@@ -160,20 +203,47 @@ final class AppModel {
     // MARK: Navigation from the assistant's hrefs (web routes → native screens)
 
     func navigate(href: String) {
-        let path = href.split(separator: "#").first.map(String.init) ?? href
+        let parts = href.split(separator: "#", maxSplits: 1).map(String.init)
+        let path = (parts.first ?? href).split(separator: "?").first.map(String.init) ?? href
+        let anchor = parts.count > 1 ? parts[1] : nil
         switch path {
-        case "/invoices": go(.business, [.ledger])
+        case "/invoices", "/ledger": go(.business, [.ledger])
         case "/offers": go(.business, [.offers])
         case "/city": go(.business, [.city])
         case "/reports": go(.business, [.reports])
+        case "/cashflow": go(.business, [.cashflow])
+        case "/agents": go(.business, [.agents])
+        case "/brief": go(.business, [.brief])
+        case "/afford": go(.business, [.afford])
+        case "/alerts": go(.business, [.alerts])
+        case "/import": goAnywhere(.importer)
+        case "/audit", "/activity", "/settings/activity": goAnywhere(.activity)
+        case "/financing":
+            // No separate financing screen: the overview carries the bridge offer and "Now grow".
+            go(.business, [])
+            scrollTarget = anchor == "grow" ? "grow" : "offer"
         case "/personal/save": go(.personal, [.save])
         case "/personal/invest": go(.personal, [.invest])
         case "/personal/offers": go(.personal, [.deals])
+        case "/personal/spending", "/personal/transactions": go(.personal, [.transactions])
         case "/settings": tab = .settings
         case let p where p.hasPrefix("/personal"): go(.personal, [])
-        default: go(.business, [])  // overview, cash flow, financing, agents, afford: the overview has them
+        default:
+            go(.business, [])
+            if let anchor, ["plan", "chart", "offer", "grow"].contains(anchor) { scrollTarget = anchor }
         }
         showAssistant = false
+    }
+
+    /// Screens both sides share (statement upload, activity): open them on whichever side is available.
+    private func goAnywhere(_ route: Route) {
+        if tab == .personal && accountType.hasPersonal || !accountType.hasBusiness {
+            tab = .personal
+            personalPath = [route]
+        } else {
+            tab = .business
+            businessPath = [route]
+        }
     }
 
     private func go(_ tab: AppTab, _ path: [Route]) {
@@ -193,6 +263,12 @@ final class AppModel {
             showAssistant = true
         case "open":
             if let href = items.first(where: { $0.name == "href" })?.value { navigate(href: href) }
+        case "bank" where url.path == "/callback":
+            // pyxis://bank/callback?code=…&state=… when the web callback page hands the consent back outside
+            // the browser sheet (e.g. opened in Safari).
+            Task {
+                do { try await completeConsent(items) } catch { connectError = t("connect.failed") }
+            }
         default: break
         }
     }
@@ -206,6 +282,7 @@ struct LaunchArgs {
     var route: Route?
     var ask: String?
     var scrollTo: String?
+    var webConsent = false
 
     static let current: LaunchArgs = {
         let d = UserDefaults.standard  // -Key value arguments land in the argument domain
@@ -215,6 +292,7 @@ struct LaunchArgs {
             tab: d.string(forKey: "PyxisTab").flatMap(AppTab.init(rawValue:)),
             route: d.string(forKey: "PyxisRoute").flatMap(Route.init(rawValue:)),
             ask: d.string(forKey: "PyxisAsk"),
-            scrollTo: d.string(forKey: "PyxisScrollTo"))
+            scrollTo: d.string(forKey: "PyxisScrollTo"),
+            webConsent: d.bool(forKey: "PyxisWebConsent"))
     }()
 }

@@ -48,11 +48,33 @@ On a physical device, set your own team under Signing and point Settings → Pyx
 | `-PyxisLang en\|el` | Language for this launch (otherwise the saved choice, then the device language) |
 | `-PyxisBaseURL <url>` | API base URL for this launch |
 | `-PyxisTab business\|personal\|settings` | Start tab |
-| `-PyxisRoute ledger\|offers\|city\|reports\|save\|invest\|deals` | Open a screen |
+| `-PyxisRoute ledger\|offers\|city\|reports\|cashflow\|agents\|brief\|alerts\|afford\|activity\|import\|save\|invest\|deals\|transactions` | Open a screen |
 | `-PyxisScrollTo top\|chart\|offer\|grow\|plan` | Scroll the business overview to a section |
 | `-PyxisAsk "<question>"` | Open Ask Pyxis and send the question |
+| `-PyxisWebConsent YES` | Use the consent page (browser sheet) even in demo mode, to try the hand-back below |
 
-Deep links: `pyxis://ask?q=Who%20owes%20me%20money%3F`, `pyxis://open?href=/invoices`.
+Deep links: `pyxis://ask?q=Who%20owes%20me%20money%3F`, `pyxis://open?href=/invoices`,
+`pyxis://bank/callback?code=…&state=…&subscription_id=…` (the bank login hand-back, below).
+
+### Bank login returns to the app
+
+1. The app calls `POST /bank/connect {"return_to": "pyxis://bank/callback"}`. The API accepts `return_to` only if it
+   is on `BOC_APP_RETURN_URLS` (comma-separated, exact match, default `pyxis://bank/callback`; anything else is a
+   400) and marks the OAuth `state` as `<token>.<index in the list>` (token_urlsafe never contains a dot).
+2. With live credentials the authorize URL is the Bank of Cyprus login. The app opens it in
+   `ASWebAuthenticationSession` (SwiftUI `webAuthenticationSession`, callback scheme `pyxis`, ephemeral).
+3. The bank redirects to the registered `BOC_REDIRECT_URI` (the web's `/callback/boc`). When the state has the
+   dot, the page asks `GET /bank/return?state=…`, which answers only for a fresh (15 min) pending consent with that
+   exact state and an index still on the allow-list, and then redirects to
+   `pyxis://bank/callback?code=…&state=…&subscription_id=…`. Otherwise (the web flow) the page completes the
+   consent itself, unchanged. The page never redirects to an address it read from the URL, so it can't be used
+   as an open redirect (`api/tests/test_bank_return.py`).
+4. The browser sheet closes on the `pyxis:` URL and the app posts the code to `POST /bank/callback`. The same
+   link opened outside the sheet (e.g. from Safari) is handled by `onOpenURL`.
+
+In demo mode the authorize URL already carries the code, so the app skips the sheet (the 3-minute demo has no
+system prompt). `-PyxisWebConsent YES` forces the sheet, so the whole round trip through the web page can be
+tried locally (the web container must include the callback change).
 
 ```bash
 xcrun simctl launch booted org.pyxis.app -PyxisLang el -PyxisAsk "Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;"
@@ -70,7 +92,15 @@ xcrun simctl launch booted org.pyxis.app -PyxisLang el -PyxisAsk "Μπορώ ν�
 | Reports | **Download PDF** (share sheet), key figures, money in/out chart, top customers and suppliers | `GET /reports`, `GET /reports/pdf?lang=` |
 | Personal | Greeting, net worth, accounts, this month, categories, insights, coming up; Save (safety net, suggestions approve / dismiss, goals + new goal, subscriptions); Invest (profile, mix donut, projection chart, products, holdings); Better deals | `GET /personal/overview\|savings\|invest`, `POST /personal/suggestions/{id}/approve\|dismiss`, `POST /personal/goals`, `PUT /personal/invest/profile`, `POST /personal/invest/orders`, `GET /offers/savings?workspace=personal` |
 | Ask Pyxis | A sheet available from every tab (the bar above the tab bar): starter prompts, metric / forecast / list / afford cards, action buttons with inline confirm (call the action's `method` + `path` + `body`, then refresh every screen), navigation actions mapped to native screens, follow-up chips, **voice input** (Speech, `el-GR` / `en-GB`) and **spoken replies** (AVSpeechSynthesizer, toggle) | `GET /assistant/suggestions`, `POST /assistant/chat` |
-| Settings | Language EN / EL, what you manage (full-replace `PUT /profile` preserving every other field), API base URL (default `http://localhost:8000`), disconnect bank, **Reset demo**, about + CC BY-SA 4.0 | `PUT /profile`, `DELETE /bank/connection`, `POST /demo/reset` |
+| Cash flow | Headline, cash today / in / out / lowest / closing, what-ifs (add a one-off, a customer paying on a date, or a bill on another day; remove), Pyxis's plan rows, every expected payment (in / out filter, **10 per page**), week by week (5 per page) | `GET /cashflow`, `POST /cashflow/what-ifs`, `DELETE /cashflow/what-ifs/{id}` |
+| Agents | Headline stats, **Run agents now**, the five agents (role, counts, what each watches / may suggest / will never do), everything they suggested with an agent filter, reminders to customers (both **show 5, then Show more**) | `GET /agents/summary\|history\|messages`, `POST /agents/run` |
+| Weekly brief | Week picker, the note as an email (subject, intro, sections, sign-off), **Share** (the plain-text email from the API) | `GET /brief?week=&lang=`, `GET /brief/email.txt` |
+| Alerts | Bell on the overview with an unread badge (seen ids kept on the device) → list with severity, kind, "New", and a link to the screen that deals with it | `GET /alerts` |
+| Can I afford it? | What / amount / once or monthly / date → verdict, headline, reasons, lowest balance before and after, chart, other ways to make it fit ("Check this instead") | `POST /afford/check` |
+| Upload statement | Business or personal side, how to export from 1bank, **Choose a file** (CSV / OFX document picker) or the bundled sample, preview (summary, warnings, first rows with Show more, account name / type / balance), **Import**, imported-data status with delete. Only Bank of Cyprus 1bank exports can be imported (Import stays disabled otherwise). As on the web, what you manage follows the imports (one side imported → that side only; deleting it → "both") | `POST /import/preview\|commit` (multipart), `GET /import/status`, `DELETE /import?workspace=` |
+| Activity | The audit log, newest first, 15 per page (from Settings) | `GET /audit?limit=500` |
+| Transactions (personal) | Category filter, 10 per page | `GET /personal/transactions?limit=500` |
+| Settings | **Cash safety buffer** (whole euros, full-replace `PUT /profile`), links to Upload statement and Activity, language EN / EL, what you manage (full-replace `PUT /profile` preserving every other field), API base URL (default `http://localhost:8000`), disconnect bank, **Reset demo**, about + CC BY-SA 4.0 | `PUT /profile`, `DELETE /bank/connection`, `POST /demo/reset` |
 
 Tabs follow the account type: Business and Personal for "both", only one of them otherwise.
 
@@ -79,8 +109,11 @@ Tabs follow the account type: Business and Personal for "both", only one of them
 - Palette from `web/app/globals.css`: ink `#0b2a30` navigation bar and launch screen, limestone `#f2f4f3`
   background, white cards with the web's 14 pt radius, verdigris-deep `#1b6a60` actions, shortfall `#c93a3a`,
   copper Ingot mark. The app runs in light mode (like the web).
-- App icon: the Ingot path from `web/components/brand/logo.tsx` in copper-light on ink, rendered to
-  `AppIcon-1024.png` by `ios/scripts/make_icon.swift` (`swift ios/scripts/make_icon.swift <out.png>`).
+- Mark (D1, "Ingot + needle"): the copper ingot with β, α, γ Pyxidis cut out as three four-point stars in a
+  rising line (`docs/brand/logo-d-constellation.svg`). `IngotMark` cuts the stars out with a `destinationOut`
+  blend and draws the plain ingot under 28 pt, where the stars would be specks.
+- App icon: `docs/brand/icon-d.svg` (copper-light ingot with the stars, on ink), rendered to `AppIcon-1024.png` by
+  `ios/scripts/make_icon.swift` (`swift ios/scripts/make_icon.swift <out.png>`).
 - Accessibility: Dynamic Type everywhere (system text styles), 44 pt minimum targets, VoiceOver labels and values
   on every chart mark (date + amount) and on each chart, combined elements for stats and rows, contrast from the
   web's audited palette.
@@ -123,16 +156,13 @@ fictional suppliers, `.example` e-mail addresses).
 
 ## API gaps (worked around in the app)
 
-1. **Live Bank of Cyprus consent can't return to the app.** `POST /bank/connect` takes no redirect URI, and the
-   sandbox redirect goes to the web's `/callback/boc`. In demo mode the authorize URL already carries `code` and
-   `subscription_id`, so the app posts them to `/bank/callback` itself (exactly what the web callback page does).
-   With live credentials the app shows "connect in the web app for now". Suggested fix: let `/bank/connect` accept
-   an allow-listed `redirect_uri` (e.g. `pyxis://callback/boc`, or a universal link) and the app completes the flow
-   with `ASWebAuthenticationSession`.
-2. **Assistant and city links are web routes.** `actions[].href` and `/city/overview` `suggestions[].href` are paths
-   like `/invoices`, `/financing#grow`, `/cashflow`. The app maps them to native screens; routes without a native
-   screen yet (`/cashflow`, `/financing`, `/afford`, `/agents`, `/brief`) open the business overview, which shows
-   the forecast, bridge offer and growth package. A stable route id next to `href` would avoid the mapping.
+1. ~~Live Bank of Cyprus consent can't return to the app.~~ Fixed: see "Bank login returns to the app" above.
+   Not yet tried against the live sandbox (needs credentials); a universal link would avoid the custom scheme.
+2. **Assistant, alert and city links are web routes.** `actions[].href`, `/alerts` `href` and `/city/overview`
+   `suggestions[].href` are paths like `/invoices`, `/financing#grow`, `/cashflow`. `AppModel.navigate(href:)` maps
+   each to a native screen (`/cashflow`, `/agents`, `/afford`, `/brief`, `/city`, `/offers`, `/import`, `/invoices`,
+   `/reports`, `/audit`, `/personal/*`); `/financing` opens the overview at the bridge offer (`#grow`: at "Now
+   grow"), since the app has no separate financing page. A stable route id next to `href` would avoid the mapping.
 3. **`PUT /profile` is a full replace.** `docs/offers-api.md` says omitting `account_type` resets it to `both`; the
    OpenAPI marks it nullable. The app always sends back the whole profile it read (every field, including
    `account_type`), so either behaviour is safe.
@@ -143,8 +173,24 @@ fictional suppliers, `.example` e-mail addresses).
 5. **No per-call engine for starters.** `GET /assistant/suggestions` doesn't say which engine is active; the app
    shows "Answers from your data, no AI service" until a reply says `engine: "claude"`.
 
+### No long scrolling pages
+
+Card lists show 5 and then **Show N more** / **Show fewer** (`ShowMoreList`: offers, invoices and bills, agent
+history and reminders, alerts, brief sections, savings suggestions and goals, investment products, city events);
+tables page 10 rows at a time with previous / next and "1–10 of 78" (`PagedList`: cash-flow payments and weeks,
+activity, personal transactions, coming up). Both in `Support/Paging.swift`, strings from the web's `list.*`.
+
+### Tests
+
+- `PyxisTests`: formatting, the string catalog, decoding of every fixture (incl. cash flow, agents, brief, alerts,
+  audit, afford, import preview / status, transactions), euro parsing, and the assistant's web routes → screens.
+- `PyxisUITests/DemoPathUITests`: the 3-minute demo.
+- `PyxisUITests/ScreensUITests`: cash flow (page 2 of the payments, add and remove a what-if), statement import
+  (sample → preview → import on the personal side → delete), and a screenshot tour of agents, brief, alerts,
+  afford, activity, transactions and settings. Run it after `POST /demo/reset` and reset again afterwards.
+
 ## Not in the app (yet)
 
-Cash-flow what-ifs, Can I afford it? as its own screen (ask Pyxis instead), the full Financing page with lever
-sliders, Agents history, Weekly brief, alerts and the cash buffer setting, statement upload, the audit log screen.
-The demo path doesn't need them; each is one more screen over an existing endpoint.
+The full Financing page with lever sliders (the overview has the bridge offer and "Now grow"), "Add to my cash
+flow" from Can I afford it?, column remapping for non-1bank CSVs, brief delivery settings, and the business
+profile form (Settings has language, account type and the cash buffer).

@@ -18,6 +18,10 @@ nonisolated struct ConnectResponse: Codable, Sendable {
     var subscriptionId: String?
 }
 
+nonisolated struct ConnectRequest: Codable, Sendable {
+    var returnTo: String?
+}
+
 nonisolated struct CallbackRequest: Codable, Sendable {
     var code: String
     var subscriptionId: String?

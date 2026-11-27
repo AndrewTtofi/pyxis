@@ -72,11 +72,23 @@ struct BusinessOverviewView: View {
                     proxy.scrollTo(target, anchor: .top)
                 }
             }
+            .onChange(of: app.scrollTarget) { _, target in
+                // Navigation from the assistant or an alert (e.g. /financing#grow) while the overview is loaded.
+                guard let target, model.forecast != nil else { return }
+                app.scrollTarget = nil
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                }
+            }
         }
         .screenBackground()
         .navigationTitle(app.t("nav.overview"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { PyxisToolbar() }
+        .toolbar {
+            PyxisToolbar()
+            ToolbarItem(placement: .topBarTrailing) { AlertsBell() }
+        }
         .inkNavigationBar()
     }
 
@@ -230,13 +242,23 @@ private struct BusinessMoreLinks: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: app.t("shell.ownBusiness"))
             VStack(spacing: 0) {
+                link(.cashflow, "nav.cashflow", "chart.line.uptrend.xyaxis")
+                Divider().padding(.leading, 52)
                 link(.ledger, "nav.ledger", "doc.text")
+                Divider().padding(.leading, 52)
+                link(.agents, "nav.agents", "person.3")
+                Divider().padding(.leading, 52)
+                link(.afford, "nav.afford", "cart")
+                Divider().padding(.leading, 52)
+                link(.brief, "nav.brief", "envelope.open")
                 Divider().padding(.leading, 52)
                 link(.offers, "nav.offers", "tag")
                 Divider().padding(.leading, 52)
                 link(.city, "nav.city", "building.columns")
                 Divider().padding(.leading, 52)
                 link(.reports, "nav.reports", "chart.bar.doc.horizontal")
+                Divider().padding(.leading, 52)
+                link(.importer, "nav.import", "square.and.arrow.down")
             }
             .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Color.hairline))
