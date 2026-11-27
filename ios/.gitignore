@@ -1,0 +1,6 @@
+# The Xcode project is generated from project.yml by xcodegen.
+Pyxis.xcodeproj/
+build/
+DerivedData/
+*.xcresult
+xcuserdata/
