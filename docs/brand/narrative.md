@@ -154,6 +154,87 @@ icons at 64px and 20px). Source page: `logo-options-d.html`. If D1 is picked, th
 Recommendation: **D1** if anything changes. It costs nothing in recognition, and on stage it lets you say "three
 stars in a line: the needle of Pyxis" while the logo is on screen.
 
+## 6b. Logo E options: traced from real historical images (proposal, 28 Nov 2026)
+
+D1 stays live until the owner picks. Each E option is traced from a real artefact, public domain or CC-licensed,
+and reduced to a few geometric shapes in the brand palette. Sources, licences and the tracing method are in
+`logo-sources.md`; the comparison is `logo-options-e.png` (page: `logo-options-e.html`), which shows each source,
+the trace (source → simplified), the logo on white and on sea-ink, mono, the app icon at 1024/64/20px and the
+favicon at 16px. All three keep the wordmark as it is (Commissioner, weight 650) and the one-copper-moment rule.
+
+The message all three carry: Pyxis is a compass for the business's money, made from its own data (its own stars),
+for an island of copper and seafarers. A compass shows the way; the owner, and their bank, decide.
+
+### E1 · Lacaille's compass (`logo-e1.svg`, `logo-e1-dark.svg`, `logo-e1-mono.svg`, `icon-e1.svg`, `favicon-e1.svg`)
+
+**From history:** the figure on Lacaille's 1763 chart, *Pixis Nautica*: a square compass box holding a round card.
+The box became a rounded square; the card's rose became one needle. The needle is drawn through the real stars:
+it pivots on α Pyxidis (the brightest, cut out as a star at the pivot), its tip is γ, and β sits on the tail at
+its true distance from α. It leans 16° west of north because the real line of stars does.
+
+**Message:** the name in one picture. *Πυξίς* first meant a box for valuables, and the compass took its name from
+the box its needle sat in, so this mark is both: a safe box, and a needle that shows the way. Copper north,
+sea south: the copper half points where to go. On stage: "Lacaille drew a compass in a box; we drew our needle
+through his stars."
+
+**Trade-off:** two colours and a cut-out, so it is the busiest at 16px (a box with a needle; the stars are dropped
+below 28px). Most literal, least Cypriot.
+
+### E2 · Ingot compass (`logo-e2.svg`, `logo-e2-dark.svg`, `logo-e2-mono.svg`, `icon-e2.svg`, `favicon-e2.svg`)
+
+**From history:** a real Late Bronze Age oxhide ingot from the Uluburun wreck (c. 1300 BC), one of about 350 copper
+ingots that ship was carrying, most of them from Cyprus, traced at its true proportions (about 1.8 : 1, against D1's drawn
+1.3 : 1) and cross-checked against a Cypriot ingot at the Met. Through it, as a cut-out, the compass rose of the
+Catalan Atlas (1375), often called the first compass rose drawn on a map: long cardinal points with the north the longest,
+short diagonals.
+
+**Message:** Cyprus's copper, carried by sea, with a compass at its heart. It keeps everything D1 already has
+(the copper ingot people have started to recognise) and makes it more truthful: the shape is now a real object,
+not a drawing of one. "Copper that crossed the Mediterranean 3,300 years ago, with one of the oldest compass roses on
+a map: money and direction, from Cyprus."
+
+**Trade-off:** one colour and the same family as D1, so it costs nothing in recognition and is the strongest at
+16px (it reads as the ingot; the rose stays visible down to 20px). The Pyxis stars are not in this one; the star
+story moves to the copy and the pitch.
+
+### E3 · Compass rose of stars (`logo-e3.svg`, `logo-e3-dark.svg`, `logo-e3-mono.svg`, `icon-e3.svg`, `favicon-e3.svg`)
+
+**From history:** the Catalan Atlas rose (1375), whose north point is marked by a star, and Bode's 1801
+*Pyxis Nautica*, the compass rose set among stars. We keep the rose's east, south and west points, its shorter
+diagonals and its ring, and replace the north point with the three stars of Pyxis in their true order and
+brightness: β on the ring, α (brightest, largest), γ at the tip. Their spacing is evened out so they stay apart at
+small sizes (E1 has the true spacing).
+
+**Message:** "the way is shown by your own stars." The north, the direction, is made of the business's own data,
+in copper; the rest of the rose is the instrument. Most clearly a compass of the three.
+
+**Trade-off:** compass roses are a common symbol (maps, navigation apps), so this is the closest to generic; the
+stars are what make it ours, and they shrink to specks below 28px (the favicon is a plain three-point rose).
+
+### Recommendation
+
+**E2** if the owner wants continuity and the best small-size mark: it is D1 made real, and the most Cypriot.
+**E1** if the owner wants the name's story to lead (box + compass + real stars), accepting a busier favicon.
+E3 is the most immediately "compass" but the least distinctive.
+
+### Applying one (nothing is wired yet)
+
+- **Web:** the marks are ready in `web/components/brand/logo-options.tsx` (`LacailleMark`, `IngotCompassMark`,
+  `StarRoseMark`, each with `IngotMark`'s props `className`, `tone`, `stars`; plus `LogoOption`). To apply, make
+  `IngotMark` in `web/components/brand/logo.tsx` render the chosen mark (or re-export it under that name) so the
+  call sites (landing, hero chat, pay, staff join, pitch deck) keep working, and replace `web/app/icon.svg`
+  with `docs/brand/favicon-eN.svg`. Update `logo.svg` / `logo-dark.svg` here from `logo-eN.svg` /
+  `logo-eN-dark.svg`.
+- **iOS app icon:** `docs/brand/icon-eN-1024.png` is already full-bleed RGB at 1024px, so the quickest path is to copy it
+  to `ios/Pyxis/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`. To keep `ios/scripts/make_icon.swift`
+  as the source of truth instead, swap its ingot path and `stars` array for the chosen geometry from
+  `logo-options.tsx` (E1, E3: polygons, a rounded rect and a circle; E2: the ingot is cubic and quadratic curves,
+  so `addCurve` / `addQuadCurve`), use the transform from `icon-eN.svg` (E1 `translate(8 8) scale(0.75)`,
+  E2 `translate(6 6) scale(0.8125)`, E3 `translate(7 7) scale(0.78125)`), and update its header comment.
+- **iOS in-app mark:** `IngotMark` in `ios/Pyxis/Support/Theme.swift` draws `IngotShape` + `PyxisStarsShape`.
+  Port the chosen paths into new `Shape`s, keep the `side >= 28` detail switch and the `.destinationOut` cut-outs.
+  E1 and E3 use a second colour (sea on dark, as in the SVGs), so they need one more fill than today's mark.
+
 ## 7. Facts we use, and how sure we are
 
 | Claim | Status |
@@ -175,4 +256,5 @@ stars in a line: the needle of Pyxis" while the logo is on screen.
 - IAU, The Constellations (88 names, abbreviations, boundaries by Delporte 1930): https://www.iau.org/public/themes/constellations/
   (the page moved during this check; the list is also mirrored at https://en.wikipedia.org/wiki/IAU_designated_constellations)
 - Ian Ridpath, *Star Tales*, "Pyxis" (the most precise source for the history): http://www.ianridpath.com/startales/pyxis.html
+- Logo E sources (Lacaille 1763, Bode 1801, Catalan Atlas 1375, the Uluburun and Met ingots) and star coordinates: `logo-sources.md`
 - Liddell–Scott–Jones, πυξίς: https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=puci/s
