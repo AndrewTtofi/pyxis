@@ -64,12 +64,29 @@ async def gather(subscription_id: str, bank: BankClient, jinius: JiniusClient) -
     )
 
 
-def adjustments_from_db(db: Session, inputs: Inputs) -> Adjustments:
+def active_adjustments(db: Session, source: str | None = None) -> list[PlanAdjustment]:
+    """Active plan rows, oldest first (a later row for the same invoice or bill wins)."""
+    stmt = select(PlanAdjustment).where(PlanAdjustment.active.is_(True))
+    if source:
+        stmt = stmt.where(PlanAdjustment.source == source)
+    return list(db.scalars(stmt.order_by(PlanAdjustment.id.asc())).all())
+
+
+def adjustments_from_rows(inputs: Inputs, rows: list[PlanAdjustment]) -> Adjustments:
     adj = Adjustments(revenue_uplift=dict(inputs.revenue_uplift))
-    rows = db.scalars(select(PlanAdjustment).where(PlanAdjustment.active.is_(True))).all()
     for row in rows:
         apply_adjustment(adj, row.kind, row.ref_id, row.on_date, row.amount_cents, row.label)
     return adj
+
+
+def adjustments_from_db(db: Session, inputs: Inputs) -> Adjustments:
+    """Everything the forecast must respect: Tameio's executed plan and the owner's what-ifs."""
+    return adjustments_from_rows(inputs, active_adjustments(db))
+
+
+def baseline_adjustments(db: Session, inputs: Inputs) -> Adjustments:
+    """The forecast "without Tameio's plan": keeps the owner's own what-ifs, drops agent moves."""
+    return adjustments_from_rows(inputs, active_adjustments(db, source="user"))
 
 
 def apply_adjustment(
@@ -85,6 +102,9 @@ def apply_adjustment(
         )
     elif kind == "bill_paid" and ref_id:
         adj.paid_bills.add(ref_id)
+    elif kind == "one_off" and on_date and amount:
+        # An owner's what-if: a single extra payment in (positive) or out (negative).
+        adj.extra.append((on_date, amount, label or "One-off", "one_off"))
     elif kind == "revenue_uplift" and on_date:
         adj.revenue_uplift[on_date] = 1 + amount / 10_000  # amount in basis points
     return adj

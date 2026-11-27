@@ -30,7 +30,7 @@ export function AppHeader({
               title={mockMode ? t("mode.sandboxHint") : undefined}
               className={
                 "rounded-full px-2.5 py-1 text-xs font-medium " +
-                (mockMode ? "bg-carob-soft text-[#7a520c]" : "bg-accent text-verdigris-deep")
+                (mockMode ? "bg-carob-soft text-carob-deep" : "bg-accent text-verdigris-deep")
               }
             >
               {mockMode ? t("mode.sandbox") : t("mode.live")}
@@ -39,7 +39,8 @@ export function AppHeader({
           <Button
             variant="ghost"
             size="sm"
-            aria-label={t("lang.switchLabel")}
+            lang={lang === "en" ? "el" : "en"}
+            title={t("lang.switchLabel")}
             onClick={() => setLang(lang === "en" ? "el" : "en")}
           >
             {t("lang.switch")}

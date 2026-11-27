@@ -18,7 +18,7 @@ from app.integrations.bank.base import BankClient
 from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jinius.base import JiniusClient
-from app.models import AuditLog, BankConnection, PlanAdjustment, Proposal
+from app.models import AuditLog, BankConnection, BusinessProfile, PlanAdjustment, Proposal
 from app.routers.bank import _bank_error, active_connection
 
 router = APIRouter(tags=["agents"])
@@ -100,7 +100,7 @@ def reset_demo(db: DbDep) -> dict[str, str]:
     if not get_settings().mock_mode:
         raise HTTPException(status_code=403, detail="Reset is only available with demo data")
     db.execute(text("SET LOCAL tameio.allow_audit_delete = 'on'"))
-    for model in (PlanAdjustment, Proposal, BankConnection, AuditLog):
+    for model in (PlanAdjustment, Proposal, BankConnection, BusinessProfile, AuditLog):
         db.execute(delete(model))
     audit.record(
         db,

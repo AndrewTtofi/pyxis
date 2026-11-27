@@ -391,10 +391,14 @@ def receivable_events(
     for inv in invoices:
         if inv.status == InvoiceStatus.OPEN:
             d = max(start, inv.due_date + timedelta(days=delays.get(inv.customer_id or "", 0)))
+            if inv.invoice_id in adj.collections:  # the owner knows when it will be paid
+                d = max(start, adj.collections[inv.invoice_id])
+            else:
+                d = working_day(d)
             if d <= end:
                 events.append(
                     Event(
-                        working_day(d),
+                        d,
                         inv.amount_cents,
                         f"{inv.customer_name}, invoice {inv.number}",
                         "receivable",

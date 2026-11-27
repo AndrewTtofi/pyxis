@@ -110,6 +110,7 @@ export function Dashboard() {
           )}
           <div className="grid gap-10 pt-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
             <div className="flex min-w-0 flex-col gap-12">
+              <div id="plan" className="scroll-mt-6">
               <PlanPanel
                 proposals={proposals}
                 error={planError}
@@ -118,11 +119,14 @@ export function Dashboard() {
                 onReject={reject}
                 onRetry={runAgents}
               />
+              </div>
               <TransactionsPanel />
             </div>
             <div className="flex min-w-0 flex-col gap-12">
               <AccountsPanel onDisconnect={disconnect} />
-              <AuditPanel refreshKey={auditKey} />
+              <div id="activity" className="scroll-mt-6">
+                <AuditPanel refreshKey={auditKey} />
+              </div>
             </div>
           </div>
         </>

@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.forecast import service
-from app.forecast.engine import Adjustments
 from app.integrations.bank.base import BankClient
 from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.factory import get_bank_client, get_jinius_client
@@ -79,7 +78,7 @@ async def get_forecast(
         raise _bank_error(e) from e
     adj = service.adjustments_from_db(db, inputs)
     current = service.run(inputs, adj)
-    baseline = service.run(inputs, Adjustments(revenue_uplift=dict(inputs.revenue_uplift)))
+    baseline = service.run(inputs, service.baseline_adjustments(db, inputs))
 
     points = [
         Point(
