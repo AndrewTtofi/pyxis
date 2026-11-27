@@ -130,10 +130,14 @@ def test_apply_validates_levers(client, levers):
     assert client.post("/financing/growth/apply", json={"levers": levers}).status_code == 422
 
 
-def test_migrations_never_mention_the_old_name():
+def test_old_migrations_stay_frozen_across_the_rename():
+    """Applied migrations are never rewritten; only the rename migration introduces the new name."""
     versions = Path(__file__).resolve().parents[1] / "alembic" / "versions"
+    rename = "d8f1a6c3e5b2_rename_audit_delete_setting.py"
     for f in versions.glob("*.py"):
-        assert "pyxis" not in f.read_text().lower(), f.name
+        if f.name != rename:
+            assert "pyxis" not in f.read_text().lower(), f.name
+    assert "pyxis.allow_audit_delete" in (versions / rename).read_text()
 
 
 # --- The 12-month path on the overview ------------------------------------------------------

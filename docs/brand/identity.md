@@ -1,8 +1,8 @@
-# Brand identity (draft)
+# Brand identity
 
-Licence: CC BY-SA 4.0. Status: proposal for review; nothing here has been applied to `web/` yet.
-The product name is still open. "Tameio" is a placeholder in this document, and every rule below works for
-any name. `brand-board.html` (and its render, `brand-board.png`) shows the three logo directions with the
+Licence: CC BY-SA 4.0. Status: applied. The name is **Pyxis** and the logo is direction **A · Ingot**
+(see `web/components/brand/logo.tsx`). The working name while this was drafted was "Tameio"; every rule
+below works for the final name. `brand-board.html` (and its render, `brand-board.png`) shows the three logo directions with the
 placeholder and with two example names, Ormos and Chalkos. Those two only show that the system adapts. They are
 not naming proposals.
 

@@ -108,7 +108,7 @@ def reset_demo(db: DbDep) -> dict[str, str]:
     """Wipe connections, proposals, plan, personal and offers state and audit (MOCK_MODE only)."""
     if not get_settings().mock_mode:
         raise HTTPException(status_code=403, detail="Reset is only available with demo data")
-    db.execute(text("SET LOCAL tameio.allow_audit_delete = 'on'"))
+    db.execute(text("SET LOCAL pyxis.allow_audit_delete = 'on'"))
     for model in (
         PlanAdjustment,
         Proposal,

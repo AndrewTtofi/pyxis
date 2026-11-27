@@ -209,12 +209,11 @@ class ImportedTransaction(Base):
 
 
 # The audit log is append-only at the database level. Only the demo reset may delete, by setting
-# the session flag `tameio.allow_audit_delete = 'on'` inside its transaction (internal name kept
-# from before the rename: changing it would need a migration).
+# the session flag `pyxis.allow_audit_delete = 'on'` inside its transaction.
 AUDIT_APPEND_ONLY_SQL = """
 CREATE OR REPLACE FUNCTION audit_log_append_only() RETURNS trigger AS $$
 BEGIN
-  IF TG_OP = 'DELETE' AND current_setting('tameio.allow_audit_delete', true) = 'on' THEN
+  IF TG_OP = 'DELETE' AND current_setting('pyxis.allow_audit_delete', true) = 'on' THEN
     RETURN OLD;
   END IF;
   RAISE EXCEPTION 'audit_log is append-only';
