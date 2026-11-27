@@ -31,6 +31,20 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 | 2:30 | (headline turns green) | "Cash stays above zero." Point at **Activity**: "Every action, by Maria or an agent, is in the audit log." |
 | 2:45 | | "**Maria found out in December, not February.** Multiply that by Cyprus's tens of thousands of SMEs." |
 
+## If there's time, or in Q&A: the rest of the app
+
+Each of these takes 15–20 seconds and answers a question judges tend to ask.
+
+| Question | Show |
+| --- | --- |
+| "Where do the numbers come from?" | **Cash flow**: every expected payment with its source. Add a what-if ("new oven, €4,500 on 15 January") and the overview's lowest point moves |
+| "Can she spend money?" | **Can I afford it?**: type "€6,500 oven in January". The answer is "not yet", with the day it would hurt and why, and options such as splitting it |
+| "What do the agents actually do?" | **Agents**: what each one watches and is never allowed to do, plus the reminders it wrote, in Greek and English |
+| "What does Bank of Cyprus get?" | **Financing**: the offer's repayment schedule, the products compared, and what a lender looks at |
+| "Does she have to log in every day?" | **Weekly brief**: the Monday note. **Alerts** bell: what needs her attention now |
+| "Is the data safe?" | **Settings**: consent scope and expiry, disconnect, what Tameio never keeps, download my data |
+| "Is this a real business?" | **Reports**: six months of her actual pattern, such as Saturdays bringing in 78% more than Tuesdays |
+
 ## If something breaks
 
 - **Wi-Fi or sandbox down:** the demo runs on demo data (`MOCK_MODE=true`) with no network calls

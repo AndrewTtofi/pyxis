@@ -49,10 +49,14 @@ sandbox or Wi-Fi fails.
 5. ✅ Agent loop (proposal → approve → execute → audit) and the Payments agent on the B2B API.
 6. ✅ Collections agent, financing offer, Compliance agent, Smart Nicosia signal.
 
+7. ✅ Full app: cash flow + what-ifs, invoices & bills, agents, can-I-afford-it, reports, financing, weekly brief,
+   settings, alerts and cash safety buffer (one router + one component folder + one message file per page).
+
 Next: run the real sandbox with credentials (record calls in `docs/api-notes.md`), Jinius live client
 once the API contract is shared, see `docs/ROADMAP.md`.
 
 ## Guard rails
 - `web/e2e/demo.spec.ts` is the 3-minute demo in a browser; it runs in CI and must stay green.
+- `web/e2e/pages.spec.ts` audits every page (axe + overflow, EN/EL, before/after the plan). New pages go in its ROUTES.
 - `api/tests/test_forecast.py` locks the demo story (February gap, actions shrink it, financing closes it).
   If you change `scenario.py` or the engine, keep those tests passing.

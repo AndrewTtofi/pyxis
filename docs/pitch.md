@@ -35,8 +35,8 @@ Never use a global statistic where a Cypriot one exists (CONCEPT.md).
 | Alignment with themes | SMEs, open banking, RegTech (VAT agent), smart cities (footfall), AI agents |
 | Open APIs | BoC PSD2 + B2B, Jinius, JCC links, Nicosia data |
 | Innovation | Agents propose and act with approval, instead of a dashboard that only reports |
-| Technical soundness | Real sandbox client (tokens, consent, statements, signed mass payments), 40+ tests, browser test of the demo |
-| Data visualisation | The forecast timeline: red gap, lowest point, before/after the plan, table view |
+| Technical soundness | Real sandbox client (tokens, consent, statements, signed mass payments), 118 API tests, 18 browser tests covering the demo and every page |
+| Data visualisation | The forecast timeline (red gap, lowest point, before/after the plan); week-by-week cash flow; Reports (monthly results, spending, weekday sales, customers); every chart has a table view |
 | Production feasibility | Built on BoC's live API store; deploy config; security audit |
 | Commercial potential | Lending leads sized to the gap, SaaS fee, Jinius adoption |
 | Social impact | Keeps small businesses alive; Greek first-class |
@@ -69,6 +69,11 @@ payments onto BoC rails, and gives SMEs a reason to adopt Jinius.
 The decisions are deterministic and explainable (forecast + rules), which is what you want with money.
 An LLM is optional and only polishes customer-facing wording when configured. That keeps cost near zero
 and behaviour auditable.
+
+**Is it just a demo screen?**
+No. Ten pages share one forecast: cash flow with what-ifs, invoices and bills, the agents' history,
+"Can I afford it?", reports, financing, the weekly brief, settings and alerts. A what-if entered on one
+page changes the numbers on all of them. All in English and Greek, tested in a browser and audited.
 
 **How does it scale beyond bakeries?**
 Sector only changes the seasonality prior and the footfall elasticity. Everything else is learned

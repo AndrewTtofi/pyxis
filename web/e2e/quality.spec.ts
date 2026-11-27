@@ -27,7 +27,7 @@ for (const lang of ["en", "el"]) {
 }
 
 test("pitch deck has no overflow on any slide", async ({ page }) => {
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= 11; i++) {
     await page.goto(`/pitch#${i}`);
     await page.reload();
     await noOverflow(page);

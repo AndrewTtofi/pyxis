@@ -26,6 +26,23 @@ Built for **BoC Fintech Hackathon 7.0** (Nicosia, 27–29 Nov 2026).
 
 Everything is available in **English and Greek**.
 
+### The app
+
+Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
+
+| Page | What the owner does there |
+| --- | --- |
+| **Overview** `/` | The headline ("You'll be €8,897 short on 12 February"), the forecast chart, Tameio's plan to approve, financing offer, accounts, activity |
+| **Cash flow** `/cashflow` | The 90-day plan week by week, every expected payment with its source, and what-ifs ("this invoice will be paid on…", "new oven in January") that flow into every page |
+| **Invoices & bills** `/invoices` | Who owes Maria and whom she owes (Jinius), late-payment ageing, how each customer usually pays, each item's status in the plan |
+| **Agents** `/agents` | What each agent watches and may never do, the full history of suggestions and outcomes, the reminders it wrote |
+| **Can I afford it?** `/afford` | "€6,500 oven in January?": yes / tight / not yet against the live forecast, why, and what would make it fit |
+| **Reports** `/reports` | Six months month by month, where the money goes, best sales days, top customers and suppliers, key figures |
+| **Financing** `/financing` | The offer with its full repayment schedule and effect, indicative Bank of Cyprus products compared, a calculator, what a lender looks at |
+| **Weekly brief** `/brief` | The Monday note Tameio sends: decisions, this week's money, late payers, what's coming |
+| **Settings** `/settings` | Consent details and expiry, disconnect, business profile, cash safety buffer, alerts, data export |
+| Alerts (header bell) | Shortfall, safety buffer, overdue invoices, VAT, bills due, decisions waiting, consent expiring |
+
 ## Try it
 
 ```bash

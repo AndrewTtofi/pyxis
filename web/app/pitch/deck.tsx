@@ -77,6 +77,24 @@ const slides: Slide[] = [
     notes: "Follow docs/demo-script.md. Reset first: POST /api/demo/reset. Backup video in the next tab.",
   },
   {
+    id: "app",
+    body: (
+      <>
+        <H>One forecast behind the whole app</H>
+        <div className="mt-10 grid max-w-5xl gap-5 text-lg sm:grid-cols-3">
+          <Tile t="Cash flow" d="Every expected payment and its source. What-ifs change every page." />
+          <Tile t="Can I afford it?" d="“€6,500 oven in January?” Yes, tight or not yet, and why." />
+          <Tile t="Invoices & bills" d="Who owes you, whom you owe, how each customer really pays." />
+          <Tile t="Agents" d="What each one watches, may never do, and has done." />
+          <Tile t="Financing" d="The offer, its schedule, the options compared." />
+          <Tile t="Weekly brief & alerts" d="Monday note and a bell for what needs you now." />
+        </div>
+        <p className="mt-8 max-w-4xl text-base opacity-70">Plus reports and settings. Ten pages, English and Greek, every chart with a table view.</p>
+      </>
+    ),
+    notes: "Only if time allows; otherwise keep for Q&A. Demo-script.md has a 15-second tour per page.",
+  },
+  {
     id: "how",
     body: (
       <>
@@ -92,7 +110,7 @@ const slides: Slide[] = [
         </p>
       </>
     ),
-    notes: "Technical soundness criterion. Mention 40+ automated tests and a browser test that runs the whole demo.",
+    notes: "Technical soundness criterion. Mention 118 API tests and 18 browser tests that run the demo and audit every page.",
   },
   {
     id: "trust",

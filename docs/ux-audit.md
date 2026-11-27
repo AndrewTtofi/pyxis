@@ -46,6 +46,29 @@ and the e2e quality suite is green.
 - Every agent card states its effect in euros on the lowest point, so the owner can compare moves.
 - Copy names things the way the owner would ("Chase Plátanos Café for €1,465"), never the system's terms.
 
+## Pass 2: from one screen to a full app (27 Nov, afternoon)
+
+Nine pages were added: cash flow, invoices and bills, agents, "Can I afford it?", reports,
+financing, weekly brief, settings, and an alerts bell. Each was built with the same rules and
+checked at 320, 390, 768, 1024 and 1440 px in English and Greek, then reviewed as a whole.
+`web/e2e/pages.spec.ts` now runs axe and the overflow check on every page, before and after the plan
+is approved, and walks the navigation on desktop and mobile.
+
+| # | Finding | Fix |
+| --- | --- | --- |
+| 19 | A single page couldn't show where the numbers come from | Cash flow page: every expected payment with its source; what-ifs flow into every page |
+| 20 | Navigation for 10 pages on a phone | Sidebar on large screens, a "Menu" disclosure on small ones; current page marked with `aria-current` |
+| 21 | Language button's accessible name didn't contain its visible text (axe `label-content-name-mismatch`) | Visible text is the name; `lang` set on the button, explanation in `title` |
+| 22 | Alerts badge stuck out of the bell button (overflow) | Badge placed inside a 40 px button |
+| 23 | Customer lateness was calculated three ways (invoices, reports, financing showed 32, 35 and 16 days) | One definition everywhere: the median delay per customer from the forecast engine |
+| 24 | Financing said "short around 10 February" while the overview said "12 February" | Every page uses the lowest-point date for "short on" |
+| 25 | Carob text colour hard-coded in eight places | `text-carob-deep` token |
+| 26 | Links to "the plan" and "the activity log" landed at the top of the overview | `#plan` and `#activity` anchors |
+
+**Result:** 18 browser tests green, including axe and overflow on every page in both languages.
+
+Screenshots of every page: `docs/screenshots/`.
+
 ## Known gaps (next passes)
 
 - Dark mode is not implemented (the projector and daylight use cases favoured light).

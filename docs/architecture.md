@@ -39,7 +39,8 @@ flowchart LR
 | `app/forecast/service.py` | Gathers inputs from integrations + approved plan adjustments, runs the engine |
 | `app/signals/smart_nicosia.py` | Footfall events → expected-sales multipliers |
 | `app/agents/` | Collections, Payments, Compliance, Financing agents + the orchestrator |
-| `app/routers/` | HTTP endpoints (`/bank`, `/forecast`, `/proposals`, `/agents/run`, `/audit`, `/demo/reset`) |
+| `app/routers/` | HTTP endpoints: `/bank`, `/forecast`, `/proposals`, `/agents/run`, `/audit`, `/demo/reset`, and one router per page: `/cashflow` (+ what-ifs), `/ledger`, `/agents/{summary,history,messages}`, `/afford/check` (stateless), `/reports`, `/financing`, `/brief` (+ `email.txt`), `/profile` (+ consent, export), `/alerts` |
+| `app/brief.py` | Deterministic bilingual weekly brief composer |
 | `app/audit.py` | Append-only audit entries, secrets redacted |
 
 ### Data model
@@ -48,7 +49,8 @@ flowchart LR
 | --- | --- |
 | `bank_connections` | BoC subscription (consent) id, status, shared account ids. No tokens are stored. |
 | `proposals` | What an agent proposes: bilingual title/rationale, simulated impact, payload, status, result |
-| `plan_adjustments` | Changes to the cash plan created by executed proposals (bill moved, invoice chased, loan) |
+| `plan_adjustments` | Changes to the cash plan: from executed proposals (`source=agent`: bill moved, invoice chased, bills paid, loan and its repayments) or the owner's what-ifs (`source=user`: invoice date, bill date, one-off). The forecast applies all active rows, oldest first |
+| `business_profile` | One row: business details, language, cash safety buffer, weekly brief and alert preferences |
 | `audit_log` | Every action by the owner, an agent or the system, with Greek summaries |
 
 Money is integer cents (EUR) everywhere. Dates from BoC (`dd/mm/yyyy`) are converted at the edge.
@@ -109,6 +111,12 @@ Rules the orchestrator enforces:
   area split at zero, dashed "without the plan" line, table view for accessibility).
 - `components/plan-panel.tsx`, `financing-offer.tsx`, `audit-panel.tsx`, `signal-strip.tsx`.
 - `lib/i18n.tsx` + `lib/messages/{en,el}.ts`: every string in English and Greek.
+- `components/app-shell.tsx`: header (alerts bell, language), sidebar navigation (a menu on small
+  screens), footer; shares the bank connection with every page and gates pages that need it.
+- One folder per page under `components/` (`cashflow/`, `ledger/`, `agents/`, `afford/`, `reports/`,
+  `financing/`, `brief/`, `settings/`, `alerts/`), each with its own `lib/<page>-api.ts` and
+  `lib/messages/pages/<page>.ts` (EN + EL), so pages stay independent.
+- Pages listen for the `tameio:reset` event (demo reset) and the bell for `tameio:alerts-refresh`.
 - `app/pitch/`: the pitch deck, served by the app itself.
 
 ## Modes
