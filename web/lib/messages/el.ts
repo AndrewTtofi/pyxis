@@ -1,6 +1,19 @@
 import type { Messages } from "./en";
+import * as shell from "./pages/shell";
+import * as cashflow from "./pages/cashflow";
+import * as ledger from "./pages/ledger";
+import * as agents from "./pages/agents";
+import * as brief from "./pages/brief";
+import * as settings from "./pages/settings";
+
 
 export const el: Messages = {
+  ...shell.el,
+  ...cashflow.el,
+  ...ledger.el,
+  ...agents.el,
+  ...brief.el,
+  ...settings.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",

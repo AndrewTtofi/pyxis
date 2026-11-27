@@ -1,4 +1,17 @@
+import * as shell from "./pages/shell";
+import * as cashflow from "./pages/cashflow";
+import * as ledger from "./pages/ledger";
+import * as agents from "./pages/agents";
+import * as brief from "./pages/brief";
+import * as settings from "./pages/settings";
+
 export const en = {
+  ...shell.en,
+  ...cashflow.en,
+  ...ledger.en,
+  ...agents.en,
+  ...brief.en,
+  ...settings.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",

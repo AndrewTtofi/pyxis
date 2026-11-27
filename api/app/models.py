@@ -100,9 +100,36 @@ class PlanAdjustment(Base):
     on_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     amount_cents: Mapped[int] = mapped_column(BigInteger, default=0)
     label: Mapped[str] = mapped_column(Text, default="")
+    # "agent" (an executed proposal) or "user" (a what-if entered on the cash flow page)
+    source: Mapped[str] = mapped_column(String(16), default="agent", server_default="agent")
+    note: Mapped[str] = mapped_column(Text, default="", server_default="")
     proposal_id: Mapped[int | None] = mapped_column(ForeignKey("proposals.id"), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class BusinessProfile(Base):
+    """The business's profile and preferences (single row: one business per deployment)."""
+
+    __tablename__ = "business_profile"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), default="")
+    owner_name: Mapped[str] = mapped_column(String(120), default="")
+    sector: Mapped[str] = mapped_column(String(64), default="bakery")
+    city: Mapped[str] = mapped_column(String(64), default="Nicosia")
+    vat_number: Mapped[str] = mapped_column(String(32), default="")
+    email: Mapped[str] = mapped_column(String(200), default="")
+    language: Mapped[str] = mapped_column(String(2), default="en")
+    # Safety floor: the owner wants at least this much cash at all times (cents)
+    cash_buffer_cents: Mapped[int] = mapped_column(BigInteger, default=0)
+    brief_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    brief_weekday: Mapped[int] = mapped_column(Integer, default=0)  # 0 = Monday
+    alert_shortfall: Mapped[bool] = mapped_column(Boolean, default=True)
+    alert_overdue: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
 
 
 # The audit log is append-only at the database level. Only the demo reset may delete, by setting

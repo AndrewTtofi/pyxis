@@ -1,17 +1,27 @@
 "use client";
 
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
-export function AppHeader({ businessName, mockMode }: { businessName?: string; mockMode?: boolean }) {
+export function AppHeader({
+  businessName,
+  mockMode,
+  menu,
+}: {
+  businessName?: string;
+  mockMode?: boolean;
+  menu?: React.ReactNode;
+}) {
   const { t, lang, setLang } = useI18n();
   return (
     <header className="border-b border-border bg-card">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-baseline gap-3">
-          <span className="text-xl font-bold tracking-tight text-ink">
+          <Link href="/" className="text-xl font-bold tracking-tight text-ink">
             Tameio<span className="text-verdigris">.</span>
-          </span>
+          </Link>
           {businessName && <span className="truncate text-sm text-muted-foreground">{businessName}</span>}
         </div>
         <div className="flex items-center gap-2">
@@ -34,6 +44,7 @@ export function AppHeader({ businessName, mockMode }: { businessName?: string; m
           >
             {t("lang.switch")}
           </Button>
+          {menu}
         </div>
       </div>
     </header>

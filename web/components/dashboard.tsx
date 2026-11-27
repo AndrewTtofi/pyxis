@@ -3,22 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { AccountsPanel } from "@/components/accounts-panel";
-import { AppFooter } from "@/components/app-footer";
-import { AppHeader } from "@/components/app-header";
+import { useShell } from "@/components/app-shell";
 import { AuditPanel } from "@/components/audit-panel";
 import { ConnectPanel } from "@/components/connect-panel";
 import { FinancingOffer } from "@/components/financing-offer";
 import { ForecastHero } from "@/components/forecast-hero";
-import { LoadError } from "@/components/load-error";
 import { PlanPanel } from "@/components/plan-panel";
-import { Skeleton } from "@/components/section";
 import { TransactionsPanel } from "@/components/transactions-panel";
-import { api, type Connection, type Forecast, type Proposal } from "@/lib/api";
+import { api, type Forecast, type Proposal } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 
 export function Dashboard() {
-  const status = useApi<Connection>("/bank/status");
-  const conn = status.data;
+  const { connection: conn, refreshConnection } = useShell();
   const connected = !!conn?.connected;
   const forecast = useApi<Forecast>(connected ? "/forecast" : null);
 
@@ -90,58 +86,47 @@ export function Dashboard() {
       setPlanError(e as Error);
     }
     setProposals(undefined);
-    await status.refresh();
-  }, [status]);
+    await refreshConnection();
+  }, [refreshConnection]);
 
-  const resetDemo = useCallback(async () => {
-    await api.post("/demo/reset");
-    setProposals(undefined);
-    await status.refresh();
-    window.scrollTo({ top: 0 });
-  }, [status]);
+  useEffect(() => {
+    const onReset = () => setProposals(undefined);
+    window.addEventListener("tameio:reset", onReset);
+    return () => window.removeEventListener("tameio:reset", onReset);
+  }, []);
 
   const offer = proposals?.find((p) => p.agent === "financing" && (p.status === "proposed" || p.status === "executed"));
 
   return (
     <>
-      <AppHeader mockMode={conn?.mock_mode} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
-        {status.error && (
-          <div className="py-10">
-            <LoadError error={status.error} onRetry={status.refresh} />
-          </div>
-        )}
-        {status.loading && !conn && <Skeleton className="mt-10 h-64" />}
-        {conn && !conn.connected && <ConnectPanel />}
-        {connected && (
-          <>
-            <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} />
-            {offer && (
-              <div className="mt-8">
-                <FinancingOffer offer={offer} busy={busy.has(offer.id)} onApply={() => approve([offer.id])} />
-              </div>
-            )}
-            <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-              <div className="flex min-w-0 flex-col gap-12">
-                <PlanPanel
-                  proposals={proposals}
-                  error={planError}
-                  busy={busy}
-                  onApprove={approve}
-                  onReject={reject}
-                  onRetry={runAgents}
-                />
-                <TransactionsPanel />
-              </div>
-              <div className="flex min-w-0 flex-col gap-12">
-                <AccountsPanel onDisconnect={disconnect} />
-                <AuditPanel refreshKey={auditKey} />
-              </div>
+      {conn && !conn.connected && <ConnectPanel />}
+      {connected && (
+        <>
+          <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} />
+          {offer && (
+            <div className="mt-8">
+              <FinancingOffer offer={offer} busy={busy.has(offer.id)} onApply={() => approve([offer.id])} />
             </div>
-          </>
-        )}
-      </main>
-      <AppFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
+          )}
+          <div className="grid gap-10 pt-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+            <div className="flex min-w-0 flex-col gap-12">
+              <PlanPanel
+                proposals={proposals}
+                error={planError}
+                busy={busy}
+                onApprove={approve}
+                onReject={reject}
+                onRetry={runAgents}
+              />
+              <TransactionsPanel />
+            </div>
+            <div className="flex min-w-0 flex-col gap-12">
+              <AccountsPanel onDisconnect={disconnect} />
+              <AuditPanel refreshKey={auditKey} />
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }
