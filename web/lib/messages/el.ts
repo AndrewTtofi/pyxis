@@ -15,6 +15,10 @@ import * as offers from "./pages/offers";
 import * as importPage from "./pages/import";
 import * as city from "./pages/city";
 import * as growth from "./pages/growth";
+import * as banking from "./pages/banking";
+import * as jinius from "./pages/jinius";
+import * as pay from "./pages/pay";
+import * as home from "./pages/home";
 
 
 export const el: Messages = {
@@ -34,17 +38,22 @@ export const el: Messages = {
   ...importPage.el,
   ...city.el,
   ...growth.el,
+  ...banking.el,
+  ...jinius.el,
+  ...pay.el,
+  ...home.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",
   "mode.sandbox": "Δεδομένα επίδειξης",
   "mode.sandboxHint": "Εμφανίζονται δείγματα δεδομένων. Οι κλήσεις προς την τράπεζα είναι ανενεργές.",
   "mode.live": "BoC sandbox",
+  "mode.sandboxStory": "Sandbox BoC · ιστορία επίδειξης",
   "mode.statement": "Η κίνησή σας",
 
   "connect.title": "Δείτε τα ταμειακά σας 90 μέρες μπροστά",
   "connect.body":
-    "Συνδέστε τον λογαριασμό σας στην Τράπεζα Κύπρου και το Jinius. Η Pyxis διαβάζει τις κινήσεις και τα τιμολόγιά σας, εντοπίζει έγκαιρα ένα ταμειακό κενό και προτείνει πώς να το καλύψετε. Τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
+    "Συνδέστε τον λογαριασμό σας στην Τράπεζα Κύπρου και το Jinius. Η Pyxis διαβάζει τις κινήσεις και τα τιμολόγιά σας, εντοπίζει έγκαιρα ένα ταμειακό κενό και προτείνει πώς να το καλύψετε. Σαν πυξίδα, δείχνει τον δρόμο· εσείς αποφασίζετε, και τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
   "connect.manage.title": "Τι θέλετε να διαχειρίζεστε; (προαιρετικό)",
   "connect.manage.business": "Την επιχείρησή μου",
   "connect.manage.businessNote": "Ταμειακές ροές, τιμολόγια, προμηθευτές",
@@ -152,4 +161,12 @@ export const el: Messages = {
   "settings.disconnected": "Η σύνδεση με την Τράπεζα Κύπρου ανακλήθηκε.",
   "error.load": "Δεν φορτώθηκε αυτή η ενότητα: {reason}",
   "error.retry": "Δοκιμάστε ξανά",
+  "list.showing": "Εμφανίζονται {shown} από {total}",
+  "list.showMore": "Εμφάνιση {count} ακόμη",
+  "list.showLess": "Εμφάνιση λιγότερων",
+  "list.pagination": "Σελιδοποίηση",
+  "list.range": "{from}–{to} από {total}",
+  "list.page": "Σελίδα {page}",
+  "list.prev": "Προηγούμενη σελίδα",
+  "list.next": "Επόμενη σελίδα",
 };

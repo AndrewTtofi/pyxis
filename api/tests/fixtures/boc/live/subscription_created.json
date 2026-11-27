@@ -1,0 +1,19 @@
+{
+  "duration": {
+    "startDate": "27/11/2026",
+    "endDate": "25/02/2027"
+  },
+  "subscriptionId": "Subid000001-1795793934410",
+  "status": "PENDING",
+  "accounts": {
+    "transactionHistory": true,
+    "balance": true,
+    "details": true,
+    "checkFundsAvailability": true
+  },
+  "payments": {
+    "limit": 100,
+    "currency": "EUR",
+    "amount": 50000
+  }
+}

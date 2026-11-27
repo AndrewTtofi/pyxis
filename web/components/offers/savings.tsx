@@ -3,7 +3,10 @@
 import { Check, CircleCheck, Send } from "lucide-react";
 import { useState } from "react";
 
+import { TenderTimeline } from "@/components/jinius/tender-timeline";
 import { btn, useMoney } from "@/components/personal/ui";
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
+import { ShowMore } from "@/components/ui/show-more";
 import { useI18n } from "@/lib/i18n";
 import { type Offer, type SavingItem, type SavingsResponse, offersApi, tr } from "@/lib/offers-api";
 import { cn } from "@/lib/utils";
@@ -65,29 +68,44 @@ function Side({ label, offer, item, isNew }: { label: string; offer: Offer; item
   const text = useOfferText();
   const diff = item.current.unit_price_cents - offer.unit_price_cents;
   return (
-    <div className={cn("min-w-0 rounded-xl p-3.5 sm:p-4", isNew ? "bg-accent" : "bg-limestone")}>
+    <div className={cn("min-w-0 rounded-xl p-3 sm:p-4", isNew ? "bg-accent" : "bg-limestone")}>
       <p className={cn("text-xs font-semibold", isNew ? "text-verdigris-deep" : "text-muted-foreground")}>{label}</p>
-      <div className="mt-2 flex min-w-0 items-start gap-3">
-        <SupplierAvatar name={offer.supplier} tone={isNew ? "new" : "today"} />
+      <div className="mt-1.5 flex min-w-0 items-start gap-3 sm:mt-2">
+        <span className="hidden sm:contents">
+          <SupplierAvatar name={offer.supplier} tone={isNew ? "new" : "today"} />
+        </span>
         <div className="min-w-0">
-          <p className="font-semibold break-words text-ink">{offer.supplier}</p>
-          <p className="text-sm break-words text-muted-foreground">{offer.supplier_city}</p>
+          <p className="text-sm font-semibold break-words text-ink sm:text-base">{offer.supplier}</p>
+          <p className="text-xs break-words text-muted-foreground sm:text-sm">{offer.supplier_city}</p>
         </div>
       </div>
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums sm:mt-3">
         {isNew && (
-          <s className="text-sm text-muted-foreground">{money(item.current.unit_price_cents, { precise: true })}</s>
+          <s className="text-xs text-muted-foreground sm:text-sm">{money(item.current.unit_price_cents, { precise: true })}</s>
         )}
-        <span className="text-lg font-semibold text-ink">
+        <span className="text-base font-semibold break-words text-ink sm:text-lg">
           {t("offers.perUnit", { price: money(offer.unit_price_cents, { precise: true }), unit: text.unit(offer) })}
         </span>
       </p>
       {isNew && diff > 0 && (
-        <p className="text-sm font-medium text-verdigris-deep tabular-nums">
+        <p className="text-xs font-medium text-verdigris-deep tabular-nums sm:text-sm">
           {t("offers.unitDiff", { amount: money(diff, { precise: true }), unit: text.unit(offer) })}
         </p>
       )}
     </div>
+  );
+}
+
+function Reasons({ reasons }: { reasons: string[] }) {
+  return (
+    <ul className="mt-1.5 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+      {reasons.map((r) => (
+        <li key={r} className="flex min-w-0 items-start gap-1.5 text-sm text-ink">
+          <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-verdigris-deep" strokeWidth={1.8} />
+          <span className="min-w-0 break-words">{r}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -132,33 +150,38 @@ function SwapCard({ item, onChanged, messages }: { item: SavingItem; onChanged: 
           </p>
         </div>
         <div className="w-full shrink-0 sm:w-48">
-          <p className="text-lg font-semibold text-copper-deep tabular-nums sm:text-right">
-            {t("offers.perYear", { amount: money(item.saving_year_cents) })}
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 sm:block">
+            <span className="block text-lg font-semibold text-copper-deep tabular-nums sm:text-right">
+              {t("offers.perYear", { amount: money(item.saving_year_cents) })}
+            </span>
+            <span className="text-xs text-muted-foreground sm:hidden">
+              {t("offers.pct", { pct: item.saving_pct.toLocaleString(locale, { maximumFractionDigits: 1 }) })}
+            </span>
           </p>
           <SplitBar today={yearCurrent} after={yearCurrent - item.saving_year_cents} className="mt-1.5" />
-          <p className="mt-1 text-xs text-muted-foreground sm:text-right">
+          <p className="mt-1 hidden text-xs text-muted-foreground sm:block sm:text-right">
             {t("offers.pct", { pct: item.saving_pct.toLocaleString(locale, { maximumFractionDigits: 1 }) })}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4">
         <Side label={t("offers.today")} offer={item.current} item={item} />
         <Side label={t("offers.switchTo")} offer={c} item={item} isNew />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-3 sm:mt-4">
         <div className="min-w-0 flex-1 basis-64">
-          <p className="text-sm font-semibold text-ink">{t("offers.match")}</p>
-          {reasons.length > 0 && (
-            <ul className="mt-1.5 grid gap-x-4 gap-y-1 sm:grid-cols-2">
-              {reasons.map((r) => (
-                <li key={r} className="flex min-w-0 items-start gap-1.5 text-sm text-ink">
-                  <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-verdigris-deep" strokeWidth={1.8} />
-                  <span className="min-w-0 break-words">{r}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Phones: the checklist behind a disclosure; wider screens: always shown */}
+          {reasons.length > 0 ? (
+            <MobileDisclosure
+              summary={t("offers.matchWhy")}
+              desktopTitle={<p className="text-sm font-semibold text-ink">{t("offers.match")}</p>}
+            >
+              <Reasons reasons={reasons} />
+            </MobileDisclosure>
+          ) : (
+            <p className="hidden text-sm font-semibold text-ink sm:block">{t("offers.match")}</p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             <OfferFacts offer={c} />
@@ -167,7 +190,7 @@ function SwapCard({ item, onChanged, messages }: { item: SavingItem; onChanged: 
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 sm:mt-4 sm:pt-4">
         {item.status === "switched" ? (
           <div role="status" className="min-w-0">
             <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-verdigris-deep">
@@ -215,6 +238,7 @@ function SwapCard({ item, onChanged, messages }: { item: SavingItem; onChanged: 
           </p>
         )}
       </div>
+      {item.status === "switched" && <TenderTimeline savingId={item.id} />}
     </li>
   );
 }
@@ -225,8 +249,10 @@ function Group({
   items,
   onChanged,
   messages,
+  pageSize = 3,
 }: {
   title: string;
+  pageSize?: number;
   note?: string;
   items: SavingItem[];
   onChanged: Changed;
@@ -240,11 +266,13 @@ function Group({
         </h2>
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
       </div>
-      <ul className="grid gap-3">
-        {items.map((item) => (
-          <SwapCard key={item.id} item={item} onChanged={onChanged} messages={messages} />
-        ))}
-      </ul>
+      <ShowMore
+        items={items}
+        pageSize={pageSize}
+        getKey={(item) => item.id}
+        className="grid gap-3"
+        render={(item) => <SwapCard item={item} onChanged={onChanged} messages={messages} />}
+      />
     </section>
   );
 }

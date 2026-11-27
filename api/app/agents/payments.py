@@ -9,7 +9,7 @@ from typing import Any
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
 from app.agents.text import day, eur
 from app.forecast import service
-from app.integrations.bank.base import PaymentRequest
+from app.integrations.bank.base import PaymentRequest, PaymentStatus
 
 BATCH_WINDOW_DAYS = 14
 MAX_SHIFT_DAYS = 5  # stay well inside supplier terms
@@ -159,7 +159,11 @@ class PaymentsAgent(Agent):
             for p in payload["payments"]
         ]
         result = await ctx.bank.submit_bulk_payment(payments, subscription_id=ctx.subscription_id)
-        return {
+        if result.status == PaymentStatus.REJECTED:
+            # Every payment in the batch failed the bank's validation: nothing will be paid,
+            # so the bills must not be marked paid in the plan.
+            raise BankRejectedBatch(result.batch_id)
+        out = {
             "batch_id": result.batch_id,
             "bank_status": result.status,
             "bank_reference": result.bank_reference,
@@ -167,3 +171,14 @@ class PaymentsAgent(Agent):
             "payment_count": result.payment_count,
             "total_cents": result.total_cents,
         }
+        if result.payment_ids:  # live BoC: one bank payment id per bill
+            out["bank_payment_ids"] = result.payment_ids
+        if result.valid_count is not None:
+            out["valid_count"] = result.valid_count
+            out["invalid_count"] = result.invalid_count
+        return out
+
+
+class BankRejectedBatch(RuntimeError):
+    def __init__(self, batch_id: str) -> None:
+        super().__init__(f"Bank of Cyprus rejected every payment in batch {batch_id}")

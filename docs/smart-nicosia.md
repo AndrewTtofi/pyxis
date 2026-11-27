@@ -99,3 +99,95 @@ How the numbers are made, so they match the forecast exactly:
 `web/lib/messages/pages/city.ts`): footfall chart with event markers (table alternative), event list with € effect,
 suggestions, and "For Nicosia Municipality" (street × week heat table, event reach, insights).
 Tests: `api/tests/test_city.py`, `web/e2e/city.spec.ts`, and `/city` in `web/e2e/pages.spec.ts`.
+
+## Real Nicosia open data (2026-11-27)
+
+data.gov.cy's CKAN API is gone (404), so Pyxis reads the feeds behind the datasets directly
+(`api/app/signals/nicosia_open_data.py`). Everything is saved in `api/data/nicosia_open_data.json` with its
+dataset page, feed URL, licence and fetch date; the demo always works from that snapshot. Set `CITY_LIVE=true`
+to refresh from the feeds (4-second timeout, cached for an hour, falls back to the snapshot on any error).
+
+| Dataset | Feed | Licence | Used for |
+| --- | --- | --- | --- |
+| Nicosia Municipality commercial streets, car parks, markets, squares ([data.gov.cy publisher 74](https://www.data.gov.cy/el/search?f%5B0%5D=publisher%3A74)) | `nicosia.org.cy/rss/general/?path=/discover/{shopping,parking,markets,squares}/` | CC BY 4.0 | car parks near works and in parking pricing; the second-counter spots |
+| Nicosia Municipality events | `https://www.nicosia.org.cy/el-GR/rss/events/` (14 real events, 26 Nov–10 Dec) | CC BY 4.0 | "Live from Nicosia open data" panel; events near car parks in parking pricing |
+| Waze alerts, DATEX II ([NAP](https://traffic4cyprus.org.cy/dataset/waze_alerts)) | `https://fixcyprus.cy/gnosis/open/api/nap/datasets/waze_alerts/` (34 road closures in Nicosia) | CC BY 4.0 | closures near the shop and near planned works; parking pricing |
+| Met Department 5-day point forecast, Lefkosia ([dataset](https://www.data.gov.cy/el/dataset/trehoyses-problepseis-kairoy-point-values)) | `https://dom.org.cy/WRF4/00Z/02/Point_Values/Point_Values_LEFKOSIA.txt` | CC BY 4.0 | weather risk note |
+| nextbike Nicosia stations ([NAP](https://traffic4cyprus.org.cy/dataset/nextbike)) | `https://api.nextbike.net/maps/nextbike-live.json?city=206` | CC BY 4.0 (NAP copy) | household bus/bike nudge |
+| Bus stops ([motionbuscard open data](https://www.motionbuscard.org.cy/opendata)) | `stops.csv` (kept: stops within 1.5 km of the demo home and the bakery) | CC BY 4.0 | household bus nudge |
+
+Not used: the live parking-availability feed (frozen since 5 Dec 2022) and the events feed listed on
+data.gov.cy (empty). Still samples, clearly labelled: the footfall indexes and events inside the forecast
+(`nicosia_footfall.json`), the business cohort, the works programme, tariffs and fee amounts.
+
+## What you owe the city (`GET /city/fees`, `POST /city/fees/{id}/pay`)
+
+Nicosia Municipality's yearly charges for a business are the refuse collection fee, the business operating
+licence and the professional (trade) fee; in 2025 the deadline was extended to 30 December 2025 (Sigmalive).
+**Immovable property tax:** the state tax was abolished from 2017, but municipalities still levy their own
+(Nicosia 2025: 0.035% of estimated value, due 30 April, +10% late; Cyprus Mail, March 2025). It is billed to the
+owner; Maria rents the shop and her home, so the page says she doesn't owe it. Households pay the refuse fee.
+Amounts (€840 for the bakery, €185 at home) are **estimates**; due dates are indicative until the 2027 bill.
+
+- `?payer=business|household&lang=`; 409 without a connection. Items carry `estimate`, `due`, `status`
+  (`due | scheduled | link`) and `in_forecast: false`; `facts` cite the sources.
+- `POST /city/fees/{id}/pay {method: "boc" | "jcc"}` after the owner's approval tap: `boc` sends a Bank of Cyprus
+  B2B payment scheduled for the due date (`submit_bulk_payment`, execution date = due date); `jcc` opens the
+  Municipality's real JCCsmart biller page. Both write `audit_log` (`city.fee.pay`); payment status is read back
+  from the audit log, so a demo reset clears it.
+- **Why the fees are not in the forecast:** the 2027 bills fall due on 30 September 2027, after the 90-day horizon
+  (the 2026 bills are settled in the demo story). So the forecast, `test_forecast.py` and the demo numbers are
+  unchanged. Pyxis would add a city bill to the forecast once it falls inside the window.
+- Assistant: "What do I owe the municipality?" / "Τι χρωστάω στον δήμο;" (intent `city_fees`, both workspaces)
+  answers with the amount and due date and offers the scheduled payment as a confirm-first action.
+
+## Roadworks policy simulator (`GET /city/roadworks`, `POST /city/roadworks/bridge`)
+
+`?works_id=&shift_weeks=0..16&lang=` (works can be postponed, not brought forward). For each visible street the
+works touch, the same street model as the Municipality view runs week by week with and without the works:
+
+- **below buffer** = businesses below their cash buffer in the worst week of the works; **pushed below** = of
+  those, only because of the works;
+- **sales at risk** = businesses × typical weekly takings (sample) × footfall drop × seasonality (`SEASON`);
+- **bridge needed** = businesses below buffer × their lost takings, rounded up to €500.
+
+Demo numbers (Onasagorou resurfacing, planned 18–31 Jan): 13 businesses below buffer, €30,552 of sales at risk,
+€10,500 bridge. Moved +4 weeks (15–28 Feb, the least harmful): 8 and €7,000; +6 weeks (1–14 Mar): 8, €34,460, €7,000.
+k = 5: Arsinois Street (4 businesses) is never shown or counted. The response also lists the three nearest real
+municipal car parks and the real Waze closures near the works. `shop_offer`: a Bank of Cyprus roadworks bridge for
+the shop sized to what the works take off its forecast sales (€563 → €1,000 over 6 months). The `POST` is
+proposal-only (shop request, or the Municipality proposing the bridge to the affected street), audited
+(`city.roadworks_bridge.request|propose`), and changes no forecast, proposal or offer.
+
+## Also on `/city`
+
+- **Live from Nicosia open data** (`GET /city/live`): the next real events and today's Waze closures near the shop.
+  Context only; the forecast keeps the sample events.
+- **Weather risk** (`GET /city/weather`): the Met forecast's rain per day × a sample sensitivity (−6% light, −15%
+  heavy, ×1.5 on market days) on that day's expected takings. `in_forecast: false`: a separate note, never in the
+  base forecast. Assistant intent `city_weather` ("Will the weather hit my sales?" / "Θα βρέξει;").
+- **Parking pricing** (`GET /city/parking-pricing`, the published sub-theme "automated parking pricing based on
+  traffic data"): for each real municipal car park within 700 m of a visible old-town street, a price per week
+  = base €1.00/h + €0.20 per 8 points of demand index (street footfall from the city calendar, +5 per real event
+  nearby, +3 per Waze closure nearby this week), clamped to €0.50–€2.00. Settings in `nicosia_parking_pricing.json`
+  (sample tariffs).
+- **Economic pulse of Nicosia** (`GET /city/pulse.pdf`): a weekly anonymised PDF (k ≥ 5) with street pressure, event
+  reach, insights, roadworks planned vs best dates and this week's parking prices (`app/reports_pdf/pulse.py`,
+  reusing the business report's fonts and tables). Audited (`city.pulse.export`).
+- **Bus and bike nudge** (`GET /city/mobility`, shown on `/personal/save`): from the household's own fuel and parking
+  spending, leaving the car 2 of 6 days a week, minus fares at an assumed €1.50 a trip; with the real nearest bus
+  stops and nextbike station. Home location (Strovolos) and fare are samples.
+
+## Location in the growth plan (optional fourth lever)
+
+`GET /financing/growth?include_counter=true&counter_location=` adds "Second counter at a high-footfall spot"
+(`app/growth/counter.py`, `api/data/nicosia_locations.json`): Eleftheria Square kiosk (weekends), the OXI
+open-air market (Wednesdays) or the Agios Antonios Municipal Market (Mon–Sat). Place and trading days come from
+the Municipality's open data; footfall on event days uses the city footfall index; passers-by, capture rate,
+ticket, pitch fee, staffing and fit-out are samples. Extra sales count at the margin, after pitch fee and staffing,
+from month 2. The fit-out goes on the same BoC equipment loan as the oven (or its own loan with the same terms).
+**Off by default** (it appears in `optional_levers`), so the demo stays at +€20,448, 13×, 9 months; with the
+Eleftheria kiosk: +€6,151 cash in year 1, net +€25,416, coverage 9.8×, the oven's payback still 9 months.
+
+Tests: `api/tests/test_city_fees.py`, `test_city_roadworks.py`, `test_city_counter.py`, `test_city_extras.py`;
+`web/e2e/city.spec.ts`, `web/e2e/growth.spec.ts`.

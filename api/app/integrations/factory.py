@@ -2,7 +2,9 @@
 
 The business workspace's data source (`app/sources.py`, docs/own-data.md) picks the client:
 demo -> mocks, boc -> the BoC sandbox client, import -> the uploaded statement. With no source
-chosen, MOCK_MODE decides (true -> demo, false -> boc), exactly as before.
+chosen, MOCK_MODE decides (true -> demo, false -> boc), exactly as before. With
+BOC_STORY=overlay the boc client is wrapped so the demo scenario's history, invoices and bills
+sit on the real sandbox account (app/integrations/bank/overlay.py).
 
 Use as FastAPI dependencies, e.g. `bank: BankClient = Depends(get_bank_client)`.
 """
@@ -19,6 +21,9 @@ from app.integrations.bank.base import BankClient
 from app.integrations.bank.boc_sandbox import BocSandboxClient
 from app.integrations.bank.imported import ImportedBankClient
 from app.integrations.bank.mock import MockBankClient
+from app.integrations.bank.overlay import OverlayBankClient
+from app.integrations.jcc import service as jcc_service
+from app.integrations.jcc.base import JccGateway
 from app.integrations.jinius.api_client import JiniusApiClient
 from app.integrations.jinius.base import JiniusClient
 from app.integrations.jinius.empty import EmptyJiniusClient
@@ -32,27 +37,36 @@ def build_bank_client(settings: Settings, source: str | None = None) -> BankClie
     source = source or ("demo" if settings.mock_mode else "boc")
     if source == "demo":
         return MockBankClient(today=settings.today())
-    return BocSandboxClient(
+    live = BocSandboxClient(
         base_url=settings.boc_api_base_url,
         client_id=settings.boc_client_id,
         client_secret=settings.boc_client_secret,
         redirect_uri=settings.boc_redirect_uri,
         sign_url=settings.boc_sign_url,
         origin_user_id=settings.boc_origin_user_id,
+        ais_cache_seconds=settings.boc_ais_cache_s,
     )
+    if settings.story_overlay:
+        # Real sandbox calls, the demo scenario's business history (integrations/bank/overlay.py)
+        return OverlayBankClient(live, MockBankClient(today=settings.today()))
+    return live
 
 
 def build_jinius_client(settings: Settings, source: str | None = None) -> JiniusClient:
     source = source or ("demo" if settings.mock_mode else "boc")
-    if source == "demo":
+    if source == "demo" or (source == "boc" and settings.story_overlay):
+        # The overlay keeps the demo story's invoices and bills (no live Jinius API yet).
         return MockJiniusClient(today=settings.today())
-    if source == "import" and not (settings.jinius_api_key and settings.jinius_api_base_url):
+    if source in ("import", "boc") and not (
+        settings.jinius_api_key and settings.jinius_api_base_url
+    ):
+        # No Jinius credentials: no invoices or bills, rather than a stub that raises.
         return EmptyJiniusClient()
     return JiniusApiClient(base_url=settings.jinius_api_base_url, api_key=settings.jinius_api_key)
 
 
 def build_offers_provider(settings: Settings) -> OffersProvider:
-    if settings.mock_mode:
+    if settings.demo_story:
         return DemoCatalogueOffers()
     return JiniusMarketplaceOffers(
         base_url=settings.jinius_api_base_url, api_key=settings.jinius_api_key
@@ -83,7 +97,17 @@ def get_bank_client(db: Annotated[Session, Depends(get_db)]) -> BankClient:
 def get_jinius_client(db: Annotated[Session, Depends(get_db)]) -> JiniusClient:
     from app import sources
 
-    return _jinius_for(sources.source_for(db, "business"))
+    # Invoices customers paid by card through JCC show as paid (a no-op until someone pays).
+    return jcc_service.with_jcc_payments(db, _jinius_for(sources.source_for(db, "business")))
+
+
+def build_jcc_gateway(settings: Settings, db: Session) -> JccGateway:
+    """JCC_MODE=mock (default): the mock gateway and Pyxis's test page; test: JCC's test URL."""
+    return jcc_service.build_gateway(settings, db)
+
+
+def get_jcc_gateway(db: Annotated[Session, Depends(get_db)]) -> JccGateway:
+    return build_jcc_gateway(get_settings(), db)
 
 
 def _clear_bank() -> None:

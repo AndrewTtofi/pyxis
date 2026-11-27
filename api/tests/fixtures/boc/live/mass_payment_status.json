@@ -1,0 +1,80 @@
+{
+  "numberOfTransactions": 2,
+  "numberOfValidPayments": 2,
+  "numberOfInvalidPayments": 0,
+  "totalAmountOfValidPayments": "2800",
+  "massPaymentStatus": [
+    {
+      "massPayment": {
+        "debtor": {
+          "bankId": "BCYPCY2N",
+          "accountId": "351012345671"
+        },
+        "massPaymentCreditor": {
+          "bankId": "BCYPCY2N",
+          "accountId": "CY17002001280000001200527600"
+        },
+        "paymentId": "36d35304-1078-4797-8a75-5f80f169f048",
+        "chargesAccount": {
+          "bankId": "BCYPCY2N",
+          "accountId": "351012345671"
+        },
+        "amount": {
+          "amount": 1840,
+          "currency": "EUR"
+        },
+        "description": {
+          "line1": "Pentadaktylos Flour Mills Ltd",
+          "line2": "BILL-F1 flour",
+          "line3": "",
+          "line4": ""
+        },
+        "endToEndId": "BILL-F1",
+        "executionDate": "03/12/2026",
+        "valueDate": "03/12/2026"
+      },
+      "status": {
+        "code": "PDNG",
+        "description": [
+          "SUCESS"
+        ]
+      }
+    },
+    {
+      "massPayment": {
+        "debtor": {
+          "bankId": "BCYPCY2N",
+          "accountId": "351012345671"
+        },
+        "massPaymentCreditor": {
+          "bankId": "HEBACY2N",
+          "accountId": "CY21005001110000000412345601"
+        },
+        "paymentId": "7d330eba-ce00-4ae0-a5d4-61afe9b95175",
+        "chargesAccount": {
+          "bankId": "BCYPCY2N",
+          "accountId": "351012345671"
+        },
+        "amount": {
+          "amount": 960,
+          "currency": "EUR"
+        },
+        "description": {
+          "line1": "Troodos Dairy Co-op",
+          "line2": "BILL-D1 dairy",
+          "line3": "",
+          "line4": ""
+        },
+        "endToEndId": "BILL-D1",
+        "executionDate": "05/12/2026",
+        "valueDate": "05/12/2026"
+      },
+      "status": {
+        "code": "PDNG",
+        "description": [
+          "SUCESS"
+        ]
+      }
+    }
+  ]
+}

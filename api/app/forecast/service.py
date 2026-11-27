@@ -17,6 +17,7 @@ from app.data import load_data
 from app.forecast.engine import Adjustments, Forecast, build_forecast
 from app.integrations.bank.base import Account, BankClient, Transaction
 from app.integrations.bank.imported import ImportedBankClient
+from app.integrations.jcc.service import received_cents
 from app.integrations.jinius.base import Bill, Invoice, JiniusClient
 from app.models import PlanAdjustment
 from app.signals.smart_nicosia import Signal, daily_uplift, signals_for
@@ -65,7 +66,8 @@ async def gather(subscription_id: str, bank: BankClient, jinius: JiniusClient) -
         signals=signals,
         revenue_uplift=daily_uplift(signals),
         account=account,
-        opening_balance_cents=balance.current_cents,
+        # + card payments received through JCC that the statement doesn't show yet (0 before any)
+        opening_balance_cents=balance.current_cents + received_cents(jinius),
         history=history,
         invoices=await jinius.list_invoices(),
         bills=await jinius.list_bills(),

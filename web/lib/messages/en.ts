@@ -14,6 +14,10 @@ import * as offers from "./pages/offers";
 import * as importPage from "./pages/import";
 import * as city from "./pages/city";
 import * as growth from "./pages/growth";
+import * as banking from "./pages/banking";
+import * as jinius from "./pages/jinius";
+import * as pay from "./pages/pay";
+import * as home from "./pages/home";
 
 export const en = {
   ...shell.en,
@@ -32,17 +36,22 @@ export const en = {
   ...importPage.en,
   ...city.en,
   ...growth.en,
+  ...banking.en,
+  ...jinius.en,
+  ...pay.en,
+  ...home.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",
   "mode.sandbox": "Demo data",
   "mode.sandboxHint": "Showing sample data. Live bank calls are off.",
   "mode.live": "BoC sandbox",
+  "mode.sandboxStory": "BoC sandbox · demo story",
   "mode.statement": "Your statement",
 
   "connect.title": "See your cash 90 days ahead",
   "connect.body":
-    "Connect your Bank of Cyprus account and Jinius. Pyxis reads your transactions and invoices, spots a cash shortfall weeks early, and proposes how to close it. Nothing moves without your approval.",
+    "Connect your Bank of Cyprus account and Jinius. Pyxis reads your transactions and invoices, spots a cash shortfall weeks early, and proposes how to close it. Like a compass, it shows the way; you decide, and nothing moves without your approval.",
   "connect.manage.title": "What do you want to manage? (optional)",
   "connect.manage.business": "My business",
   "connect.manage.businessNote": "Cash flow, invoices, suppliers",
@@ -150,6 +159,14 @@ export const en = {
   "settings.disconnected": "Bank of Cyprus disconnected.",
   "error.load": "Couldn't load this section: {reason}",
   "error.retry": "Try again",
+  "list.showing": "Showing {shown} of {total}",
+  "list.showMore": "Show {count} more",
+  "list.showLess": "Show fewer",
+  "list.pagination": "Pagination",
+  "list.range": "{from}–{to} of {total}",
+  "list.page": "Page {page}",
+  "list.prev": "Previous page",
+  "list.next": "Next page",
 };
 
 export type Messages = Record<keyof typeof en, string>;

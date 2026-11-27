@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { LedgerActions } from "@/components/banking/ledger-actions";
 import { AgeingBar } from "@/components/ledger/ageing-bar";
 import { BillList } from "@/components/ledger/bill-list";
 import { CAROB_TEXT } from "@/components/ledger/bits";
@@ -45,6 +46,7 @@ export function LedgerView() {
   return (
     <div className="space-y-8">
       <Summary data={data} onPick={setTab} />
+      <LedgerActions onDone={refresh} />
       <div>
         <Tabs tab={tab} onChange={setTab} counts={{ invoices: data.receivables.count, bills: data.payables.count }} />
         <div

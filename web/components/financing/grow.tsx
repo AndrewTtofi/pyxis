@@ -1,11 +1,15 @@
 "use client";
 
+import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
+import { LenderPackLink } from "@/components/financing/lender-pack-link";
 import { GrowChart } from "@/components/financing/grow-chart";
+import { JiniusShopButton } from "@/components/jinius/shop-draft";
 import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import { formatRate } from "@/lib/financing-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import {
@@ -13,6 +17,7 @@ import {
   DEFAULT_GROWTH_INPUTS,
   GROWTH_APPLICATION_PATH,
   growthPath,
+  type CounterLocation,
   type GrowthApplication,
   type GrowthInputs,
   type GrowthLever,
@@ -153,6 +158,87 @@ function Levers({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: GrowthIn
           <LeverCard key={id} lever={byId[id]} inputs={inputs} onChange={onChange} peakShare={plan.baseline.peak_share_pct} />
         ))}
       </ul>
+      <CounterCard plan={plan} inputs={inputs} onChange={onChange} />
+    </div>
+  );
+}
+
+/** Optional fourth lever: a second counter at a high-footfall spot, from Nicosia city data. */
+function CounterCard({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: GrowthInputs; onChange: (i: GrowthInputs) => void }) {
+  const { t, lang, locale } = useI18n();
+  const uid = useId();
+  const lever = [...plan.levers, ...(plan.optional_levers ?? [])].find((l) => l.id === "counter");
+  const locations: CounterLocation[] = plan.counter_locations ?? [];
+  if (!lever || !locations.length) return null;
+  const el = lang === "el";
+  const on = inputs.counter;
+  const money = (c: number) => formatMoney(c, locale);
+  // Follow the owner's pick at once (the plan refetches after a short debounce).
+  const selected = locations.find((l) => l.id === inputs.counterLocation) ?? locations.find((l) => l.selected) ?? locations[0];
+  return (
+    <div className={cn(card, "mt-4", on && "ring-verdigris/40")} data-testid="lever-counter">
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 className="min-w-0 text-base font-semibold break-words text-ink">{el ? lever.title_el : lever.title}</h4>
+        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-verdigris-deep">
+          <MapPin aria-hidden className="size-3.5" strokeWidth={1.8} />
+          {t("financing.grow.counter.badge")}
+        </span>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("financing.grow.counter.optional")}</span>
+      </div>
+      <p className="mt-1 self-start rounded-md bg-carob-soft px-2 py-1 text-xs font-medium break-words text-carob-deep">{el ? lever.product_el : lever.product}</p>
+      <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+        <input type="checkbox" className="size-5 accent-[#1b6a60]" checked={on} onChange={(e) => onChange({ ...inputs, counter: e.target.checked })} />
+        {t("financing.grow.include")}
+      </label>
+      <fieldset className="mt-2 min-w-0">
+        <legend className="text-sm font-medium text-ink">{t("financing.grow.counter.where")}</legend>
+        <div className="mt-2 grid min-w-0 gap-2 md:grid-cols-3">
+          {locations.map((loc) => (
+            <label
+              key={loc.id}
+              className={cn(
+                "flex min-w-0 cursor-pointer gap-2 rounded-xl border p-3 text-sm",
+                loc.id === selected.id ? "border-verdigris bg-accent" : "border-border bg-card hover:bg-muted",
+              )}
+            >
+              <input
+                type="radio"
+                name={`${uid}-loc`}
+                className="mt-0.5 size-4 shrink-0 accent-[#1b6a60]"
+                checked={loc.id === selected.id}
+                onChange={() => onChange({ ...inputs, counterLocation: loc.id })}
+              />
+              <span className="min-w-0">
+                <span className="block font-semibold break-words text-ink">{el ? loc.name_el : loc.name}</span>
+                <span className="block text-muted-foreground">{el ? loc.when_el : loc.when}</span>
+                <span className="block font-semibold text-verdigris-deep tabular-nums">
+                  {t("financing.grow.counter.locGain", { amount: money(loc.gain_year_cents) })}
+                </span>
+                <span className="block text-muted-foreground tabular-nums">{t("financing.grow.counter.fitout", { amount: money(loc.fitout_cents) })}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <MobileDisclosure summary={t("financing.grow.details")} className="mt-3">
+        <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
+      </MobileDisclosure>
+      {selected.url && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t("financing.grow.counter.source", { place: selected.place, licence: plan.city_source?.licence ?? "CC BY 4.0" })}{" "}
+          <a href={selected.url} target="_blank" rel="noreferrer" className="font-medium text-verdigris-deep underline underline-offset-2">
+            nicosia.org.cy
+          </a>
+        </p>
+      )}
+      <div className="pt-3">
+        {on ? (
+          <p className="text-base font-semibold text-verdigris-deep tabular-nums">{t("financing.grow.gain", { amount: money(lever.gain_year_cents) })}</p>
+        ) : (
+          <p className="text-sm font-medium text-muted-foreground">{t("financing.grow.counter.off")}</p>
+        )}
+        <p className="text-sm text-muted-foreground">{t("financing.grow.investment", { amount: money(lever.investment_cents) })}</p>
+      </div>
     </div>
   );
 }
@@ -160,7 +246,7 @@ function Levers({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: GrowthIn
 function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever; inputs: GrowthInputs; onChange: (i: GrowthInputs) => void; peakShare: number }) {
   const { t, lang, locale } = useI18n();
   const uid = useId();
-  const on = inputs.include[lever.id];
+  const on = lever.id === "counter" ? inputs.counter : inputs.include[lever.id];
   const money = (c: number) => formatMoney(c, locale);
   const el = lang === "el";
   const [euros, setEuros] = useState(String(Math.round(inputs.marketplaceMonthCents / 100)));
@@ -184,7 +270,9 @@ function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever;
         />
         {t("financing.grow.include")}
       </label>
-      <p className="mt-2 text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
+      <MobileDisclosure summary={t("financing.grow.details")} className="mt-2">
+        <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
+      </MobileDisclosure>
 
       {lever.id === "oven" && (
         <div className="mt-3">
@@ -239,6 +327,7 @@ function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever;
           <p id={`${uid}-mkt-hint`} className="mt-1 text-xs text-muted-foreground">
             {t("financing.grow.marketplaceHint")}
           </p>
+          <JiniusShopButton className="mt-3" />
         </div>
       )}
 
@@ -284,7 +373,9 @@ function WinWinPanel({ plan }: { plan: GrowthPlan }) {
   return (
     <div className="min-w-0">
       <h3 className="text-base font-semibold text-ink">{t("financing.grow.winwin")}</h3>
-      <p className="mb-3 text-sm text-muted-foreground">{t("financing.grow.winwinSubtitle")}</p>
+      <MobileDisclosure summary={t("financing.grow.details")} className="mb-3">
+        <p className="text-sm text-muted-foreground">{t("financing.grow.winwinSubtitle")}</p>
+      </MobileDisclosure>
       <div className="grid min-w-0 gap-4 md:grid-cols-2" data-testid="win-win">
         <WinWinColumn title={t("financing.grow.forBusiness")} items={plan.win_win.business} />
         <WinWinColumn title={t("financing.grow.forBank")} items={plan.win_win.bank} />
@@ -333,7 +424,7 @@ function Apply({ inputs, application, onSent }: { inputs: GrowthInputs; applicat
   const { t, lang } = useI18n();
   const [step, setStep] = useState<"idle" | "confirm" | "sending">("idle");
   const [error, setError] = useState<Error>();
-  const any = LEVER_IDS.some((id) => inputs.include[id]);
+  const any = LEVER_IDS.some((id) => inputs.include[id]) || inputs.counter;
 
   async function send() {
     setStep("sending");
@@ -355,6 +446,7 @@ function Apply({ inputs, application, onSent }: { inputs: GrowthInputs; applicat
           <p className="text-base font-semibold text-verdigris-deep">{t("financing.grow.sent")}</p>
           <p className="mt-0.5 text-sm text-ink">{lang === "el" ? application.message_el : application.message}</p>
           <p className="mt-0.5 text-sm text-muted-foreground">{t("financing.grow.sentRef", { ref: application.ref })}</p>
+          <LenderPackLink />
         </div>
       )}
       {step === "idle" && (

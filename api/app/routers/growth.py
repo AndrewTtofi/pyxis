@@ -12,7 +12,7 @@ import secrets
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -23,8 +23,10 @@ from app.agents.financing import TERM_MONTHS as BRIDGE_TERM
 from app.agents.text import eur
 from app.db import get_db
 from app.forecast import service
+from app.growth import counter as counter_spots
 from app.growth.path import PathPoint, Why, build_path, busiest_month
 from app.growth.plan import (
+    ALL_LEVERS,
     LEVERS,
     Assumptions,
     Bridge,
@@ -93,7 +95,14 @@ async def _plan_for(db: Session, inputs: service.Inputs, a: Assumptions) -> Grow
         assumptions=a,
         savings=await supplier_savings(exclude_oven_service=a.include_oven),
         bridge=bridge,
+        counter_spots=counter_spots.spots(),
     )
+
+
+def _check_location(location: str) -> str:
+    if location and counter_spots.spot(location) is None:
+        raise HTTPException(status_code=422, detail="Unknown counter location")
+    return location
 
 
 @router.get("", response_model=GrowthPlan)
@@ -106,6 +115,8 @@ async def get_growth(
     include_oven: bool = True,
     include_marketplace: bool = True,
     include_suppliers: bool = True,
+    include_counter: bool = False,  # optional lever (city data): off unless switched on
+    counter_location: Annotated[str, Query(max_length=40)] = "",
 ) -> GrowthPlan:
     return await _plan(
         db,
@@ -117,20 +128,23 @@ async def get_growth(
             include_oven=include_oven,
             include_marketplace=include_marketplace,
             include_suppliers=include_suppliers,
+            include_counter=include_counter,
+            counter_location=_check_location(counter_location),
         ),
     )
 
 
 # --- Application ---------------------------------------------------------------------------
 class ApplyIn(BaseModel):
-    levers: list[LeverId] = Field(min_length=1, max_length=3)
+    levers: list[LeverId] = Field(min_length=1, max_length=4)
     oven_uplift_pct: float = Field(default=8.0, ge=0, le=30)
     marketplace_month_cents: int = Field(default=90_000, ge=0, le=1_000_000)
+    counter_location: str = Field(default="", max_length=40)
 
     @field_validator("levers")
     @classmethod
     def _unique(cls, v: list[LeverId]) -> list[LeverId]:
-        return [lv for lv in LEVERS if lv in v]
+        return [lv for lv in ALL_LEVERS if lv in v]
 
 
 class Application(BaseModel):
@@ -144,6 +158,8 @@ class Application(BaseModel):
     net_year_cents: int
     message: str
     message_el: str
+    counter_location: str | None = None  # only with the optional "counter" lever
+    lender_pack: str | None = None  # B9: the lender pack PDF sent with the application
 
 
 def _state(db: Session) -> GrowthState | None:
@@ -169,6 +185,8 @@ async def apply(body: ApplyIn, db: DbDep, bank: BankDep, jinius: JiniusDep) -> A
             include_oven="oven" in body.levers,
             include_marketplace="marketplace" in body.levers,
             include_suppliers="suppliers" in body.levers,
+            include_counter="counter" in body.levers,
+            counter_location=_check_location(body.counter_location),
         ),
     )
     today: date = plan.today
@@ -181,6 +199,10 @@ async def apply(body: ApplyIn, db: DbDep, bank: BankDep, jinius: JiniusDep) -> A
         monthly_cents=plan.loan.monthly_cents,
         gain_year_cents=plan.summary.gain_year_cents,
         net_year_cents=plan.summary.net_year_cents,
+        lender_pack="/reports/pdf?kind=lender",
+        counter_location=(body.counter_location or counter_spots.default_id())
+        if "counter" in body.levers
+        else None,
         message=(
             "Application sent. A Bank of Cyprus business banker will call you "
             "within 2 working days."
@@ -217,6 +239,7 @@ async def apply(body: ApplyIn, db: DbDep, bank: BankDep, jinius: JiniusDep) -> A
             "net_year_cents": plan.summary.net_year_cents,
             "oven_uplift_pct": body.oven_uplift_pct,
             "marketplace_month_cents": body.marketplace_month_cents,
+            **({"counter_location": body.counter_location} if "counter" in body.levers else {}),
         },
     )
     db.commit()
@@ -254,6 +277,8 @@ async def get_path(db: DbDep, bank: BankDep, jinius: JiniusDep) -> GrowthPathOut
             include_oven="oven" in levers,
             include_marketplace="marketplace" in levers,
             include_suppliers="suppliers" in levers,
+            include_counter="counter" in levers,
+            counter_location=(application.counter_location or "") if application else "",
         ),
     )
 

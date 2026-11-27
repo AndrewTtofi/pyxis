@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusPill, Suggestion, usePlural, type Tone } from "@/components/ledger/bits";
+import { Paginated } from "@/components/ui/paginated";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { InvoiceItem } from "@/lib/ledger-api";
 import { useI18n } from "@/lib/i18n";
@@ -53,6 +54,8 @@ export function InvoiceList({ items }: { items: InvoiceItem[] }) {
   }
 
   return (
+    <Paginated items={items} pageSize={10}>
+      {(page) => (
     <>
       {/* Wide screens: a table with fixed column widths */}
       <table className="hidden w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-border bg-card text-sm xl:table">
@@ -68,7 +71,7 @@ export function InvoiceList({ items }: { items: InvoiceItem[] }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((i) => {
+          {page.map((i) => {
             const s = status(i);
             return (
               <tr key={i.invoice_id} className="align-top [&>td]:border-t [&>td]:border-border">
@@ -92,7 +95,7 @@ export function InvoiceList({ items }: { items: InvoiceItem[] }) {
 
       {/* Phones and tablets: stacked rows */}
       <ul aria-label={t("ledger.tableInvoicesLabel")} className="divide-y divide-border rounded-lg border border-border bg-card xl:hidden">
-        {items.map((i) => {
+        {page.map((i) => {
           const s = status(i);
           return (
             <li key={i.invoice_id} className="px-4 py-3.5">
@@ -117,5 +120,7 @@ export function InvoiceList({ items }: { items: InvoiceItem[] }) {
         })}
       </ul>
     </>
+      )}
+    </Paginated>
   );
 }

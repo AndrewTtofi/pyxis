@@ -3,6 +3,7 @@
 import { Building2, ShieldCheck, TrendingDown, TrendingUp } from "lucide-react";
 
 import { TableFrame } from "@/components/reports/shared";
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import type { Level, Municipality } from "@/lib/city-api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -15,7 +16,7 @@ const CELL: Record<Level, string> = {
   squeezed: "bg-[#f3d29a] text-ink font-semibold",
 };
 
-export function MunicipalityView({ data }: { data: Municipality }) {
+export function MunicipalityView({ data, children }: { data: Municipality; children?: React.ReactNode }) {
   const { t, locale } = useI18n();
   const levels: Level[] = ["ok", "watch", "squeezed"];
   return (
@@ -106,8 +107,10 @@ export function MunicipalityView({ data }: { data: Municipality }) {
       )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <div className="min-w-0">
-          <h3 className="text-base font-semibold text-ink">{t("city.muni.insightsTitle")}</h3>
+        <MobileDisclosure
+          summary={t("city.muni.insightsTitle")}
+          desktopTitle={<h3 className="text-base font-semibold text-ink">{t("city.muni.insightsTitle")}</h3>}
+        >
           <ul className="mt-3 space-y-3">
             {data.insights.map((i) => (
               <li key={i.id} className="border-l-2 border-verdigris pl-3 text-ink">
@@ -115,7 +118,7 @@ export function MunicipalityView({ data }: { data: Municipality }) {
               </li>
             ))}
           </ul>
-        </div>
+        </MobileDisclosure>
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-ink">{t("city.muni.reachTitle")}</h3>
           <ul className="mt-3 divide-y divide-border">
@@ -143,6 +146,7 @@ export function MunicipalityView({ data }: { data: Municipality }) {
           </ul>
         </div>
       </div>
+      {children}
     </section>
   );
 }

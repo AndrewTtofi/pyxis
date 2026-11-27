@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/app-shell";
+import { JiniusSupplierInvites } from "@/components/jinius/supplier-invites";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
 import { useI18n } from "@/lib/i18n";
@@ -36,6 +37,7 @@ export function OffersView({ side }: { side: OfferWorkspace }) {
           </>
         )}
         <CompareSearch side={side} swaps={savings.data?.items ?? []} />
+        {business && <JiniusSupplierInvites />}
       </div>
     </>
   );

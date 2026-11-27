@@ -92,6 +92,38 @@ from the API is a fixed internal path; the CSV export contains only dates and nu
 | S5 | Info | Data export contained the full bank subscription id | **Fixed**: masked, as in the UI |
 | S6 | Info | A later what-if on a chased invoice hid "reminder sent" on the invoices page | **Fixed**: the agent's row wins for reminder status |
 
+## Third review: the bank app (27 Nov 2026, evening)
+
+Independent review of commit `e28548d` (statement upload, assistant, personal side, offers, growth,
+city, reports PDF, share links). Regression tests: `api/tests/test_security_s7.py`. The authorization
+model is still the single-tenant demo (F1: basic auth in front of everything); findings are about
+what a holder of the URL, an uploaded file, or text reaching the assistant can do.
+
+Checked clean: the CSRF guard covers every new write, including multipart uploads; every new write
+is audited (import commit/delete, personal suggestions/goals/profile/orders, offers switch/dismiss,
+growth apply, one entry per assistant turn); personal, offers and growth inputs are typed and bounded
+(goals ≤ €1m and ≤ 20, orders checked against the current account, growth floats reject NaN/inf);
+the city router is read-only; the assistant's buttons are built by the server from fixed paths
+(`/proposals/{int}/approve`, `/personal/suggestions/{id}/approve`, `/cashflow/what-ifs`, …), never
+from model output, and Claude only gets read-only tools; share links pass all text through
+`encodeURIComponent`; no `dangerouslySetInnerHTML` or Markdown rendering anywhere (assistant replies are
+plain React text); `expose_headers` only adds `Content-Disposition`; the Anthropic key lives only in
+the environment and a Claude failure logs only the exception type; OFX parsing is regex over text
+with linear patterns and nothing is evaluated.
+
+| ID | Severity | Finding | Status |
+| --- | --- | --- | --- |
+| S7.1 | Medium | Reports PDF: customer and supplier names went into reportlab `Paragraph` markup unescaped. Supplier names come from uploaded statement descriptions, so a row like `<img src="/path">` made the PDF renderer open a local file or fetch a URL (reportlab trusts `file`/`http(s)`), and an ordinary description with an unbalanced `<` (`PAYMENT <REF 12`) turned the download into a 500 | **Fixed**: names are XML-escaped (`render.plain`). Tests: `test_pdf_shows_imported_names_literally`, `test_plain_escapes_paragraph_markup` |
+| S7.2 | Medium | Upload size checked only after Starlette had spooled the whole multipart body to disk, so one request of any size filled the disk before the 5 MB check | **Fixed**: middleware rejects a `Content-Length` over 6 MB (413) or a malformed one (400); Caddy `request_body max_size 6MB` on `/api/*` also caps chunked bodies. Tests: `test_oversized_body_is_rejected_from_the_header`, `test_bad_content_length_is_rejected` |
+| S7.3 | Medium | Statement amounts unbounded and partly unparsed: whole amounts (`-25`, common in OFX) raised `IndexError`; > 4,300 digits raised `ValueError`; > bigint failed the insert; values up to 9.2e18 were stored and broke the forecast and the browser's safe integers; a field over 128 KB (or a long line in the delimiter sniffer) raised `csv.Error`. All were 500s for the whole upload | **Fixed**: `parse_amount` accepts ≤ 13 integer digits, pads decimals correctly and skips anything above €1bn per row (counted as skipped rows); `csv.Error` becomes a bilingual 422. Tests: `test_parse_amount_bounds`, `test_whole_amounts_import`, `test_ofx_whole_amount`, `test_huge_amounts_are_skipped_not_stored`, `test_malformed_csv_is_a_422_not_a_500` |
+| S7.4 | Medium | Assistant (rules engine) read any amount from chat text: "Can I afford a €999…9 oven?" was a 500 (`AffordIn` validation inside the tool), and what-if/goal replies showed float-overflowed figures and offered buttons whose `amount_cents` the endpoint would reject | **Fixed**: `intents.parse_amount` ignores amounts above €10m (the API's own limit) and runs of more than 12 digits, and no longer calls `int()` on non-decimal digits like `²`. Tests: `test_assistant_ignores_amounts_beyond_the_api_limits`, `test_assistant_huge_amount_is_not_a_500` |
+| S7.5 | Low | Prompt injection into the Claude engine: tool results include text from uploaded statements and invoices (merchant and customer names), the client sends the whole history (it can forge `assistant` turns), and `page` (≤ 200 chars, free text) is put into the system prompt. Impact is bounded: tools only read, buttons come from the server, and every write needs a tap. The one lever is the arguments: injected text could make Claude prepare a what-if or goal button with its own label and amount, and the confirm step shows the button label ("Add this what-if"), not the amount | Open. Next: show the amount/body in the confirm step; wrap tool data as untrusted in the system prompt; validate `page` as a path (`^/[a-z0-9/_-]*$`); keep history server-side |
+| S7.6 | Low | The assistant panel executes any `method` + `path` an action carries (`api.post(action.path, action.body)`). Safe today because only the server builds actions, but a single bug there would become a one-tap arbitrary API call | Open. Next: client allowlist of action paths (`/proposals/\d+/approve`, `/agents/run`, `/cashflow/what-ifs`, `/personal/goals`, `/personal/suggestions/…/approve`, `/offers/savings/…/switch`, `/financing/growth/apply`) and POST only |
+| S7.7 | Low | `GET /reports/pdf` writes an audit entry, so a cross-site `<img>` can add entries (same class as S3) | Open. Accepted for the demo (basic auth); make it a `POST` or stop auditing reads |
+| S7.8 | Low | State integrity under abuse: no cap on imported accounts per workspace (each up to 50,000 rows; the personal side loads all of them per request); concurrent commits for the same account can duplicate rows; personal and offers state is read-modify-write on one JSON row without a lock, so two concurrent contributions can lose one while both are audited | Open. Next: max ~10 accounts per workspace; `SELECT … FOR UPDATE` on the state rows and the import |
+| S7.9 | Info | Caddy's `Permissions-Policy: microphone=()` blocked the assistant's voice input on the deployed site | **Fixed**: `microphone=(self)` |
+| S7.10 | Info | Several GETs (`/personal/*`, `/offers/savings`) create their state row on first read; harmless (no audit entry, default content) | Accepted |
+
 ## Before going live with real bank data
 
 1. Accounts, sessions and roles; every route authenticated (roadmap #7).

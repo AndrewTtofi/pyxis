@@ -39,6 +39,9 @@ class Supplier:
     iban: str
     bic: str
     category: str
+    # Jinius network membership (J2): suppliers not on Jinius get an invitation proposal.
+    on_jinius: bool = True
+    email: str = ""
 
 
 @dataclass(frozen=True)
@@ -47,21 +50,44 @@ class Customer:
     name: str
     email: str
     avg_days_late: int
+    kind: str = "private"  # "public": a public body (pays Jinius e-invoices within 20 days)
 
 
 SUPPLIERS = [
-    Supplier("SUP-FLOUR", "Pentadaktylos Flour Mills Ltd", "CY17002001280000001200527600", "BCYPCY2N", "ingredients"),
-    Supplier("SUP-DAIRY", "Troodos Dairy Co-op", "CY21005001110000000412345601", "HEBACY2N", "ingredients"),
-    Supplier("SUP-PACK", "Lemesos Packaging Ltd", "CY67002001950000003571234502", "BCYPCY2N", "packaging"),
-    Supplier("SUP-OVEN", "Kition Oven Services", "CY09002004440000004448888801", "BCYPCY2N", "maintenance"),
+    Supplier("SUP-FLOUR", "Pentadaktylos Flour Mills Ltd", "CY17002001280000001200527600", "BCYPCY2N", "ingredients",
+             email="orders@pentadaktylos-mills.example"),
+    Supplier("SUP-DAIRY", "Troodos Dairy Co-op", "CY21005001110000000412345601", "HEBACY2N", "ingredients",
+             on_jinius=False, email="office@troodos-dairy.example"),
+    Supplier("SUP-PACK", "Lemesos Packaging Ltd", "CY67002001950000003571234502", "BCYPCY2N", "packaging",
+             email="sales@lemesos-packaging.example"),
+    Supplier("SUP-OVEN", "Kition Oven Services", "CY09002004440000004448888801", "BCYPCY2N", "maintenance",
+             on_jinius=False, email="service@kition-ovens.example"),
 ]  # fmt: skip
 SUPPLIER_BY_ID = {s.supplier_id: s for s in SUPPLIERS}
+
+# What the bakery sells, for the Jinius Marketplace shop draft (J4). Prices are the bakery's own
+# list prices behind its sales: counter bread and pastries, and the trays and boxes its B2B
+# customers (office, hotel, café, school) already order. Not used by the forecast.
+PRODUCTS = [
+    {"id": "P-BREAD", "name": "Village bread loaf", "name_el": "Χωριάτικο ψωμί",
+     "unit": "loaf", "unit_el": "καρβέλι", "price_cents": 220, "kind": "bread"},
+    {"id": "P-PASTRY", "name": "Pastry box (6 pieces)", "name_el": "Κουτί αρτοσκευασμάτων (6 τεμάχια)",
+     "unit": "box", "unit_el": "κουτί", "price_cents": 950, "kind": "pastries"},
+    {"id": "P-XMAS", "name": "Christmas box: melomakarona and kourabiedes (1 kg)",
+     "name_el": "Χριστουγεννιάτικο κουτί: μελομακάρονα και κουραμπιέδες (1 κιλό)",
+     "unit": "box", "unit_el": "κουτί", "price_cents": 2400, "kind": "christmas"},
+    {"id": "P-TRAY", "name": "Office catering tray (20 pieces)",
+     "name_el": "Δίσκος catering για γραφεία (20 τεμάχια)",
+     "unit": "tray", "unit_el": "δίσκος", "price_cents": 4500, "kind": "catering"},
+    {"id": "P-VASILOPITA", "name": "Vasilopita (New Year cake)", "name_el": "Βασιλόπιτα",
+     "unit": "cake", "unit_el": "πίτα", "price_cents": 1600, "kind": "christmas"},
+]  # fmt: skip
 
 CUSTOMERS = [
     Customer("CUS-HOTEL", "Ledra Avenue Hotel", "accounts@ledra-hotel.example", 34),
     Customer("CUS-CAFE", "Plátanos Café", "hello@platanos.example", 21),
     Customer("CUS-OFFICE", "Engomi Business Centre", "finance@engomi-bc.example", 4),
-    Customer("CUS-SCHOOL", "Strovolos Primary Canteen", "canteen@strovolos.example", 9),
+    Customer("CUS-SCHOOL", "Strovolos Primary Canteen", "canteen@strovolos.example", 9, "public"),
 ]
 CUSTOMER_BY_ID = {c.customer_id: c for c in CUSTOMERS}
 
@@ -315,6 +341,7 @@ def _inv(n, c: Customer, issue, due, amount, status, paid=None) -> Invoice:
         currency="EUR",
         status=status,
         paid_date=paid,
+        customer_type=c.kind,
     )
 
 

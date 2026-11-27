@@ -1,0 +1,16 @@
+{
+  "fatalError": true,
+  "error": {
+    "code": "400",
+    "severity": "error",
+    "description": "Bad Request",
+    "additionalDetails": [
+      {
+        "errorCode": "037",
+        "severity": "error",
+        "status": "Bad Request",
+        "description": "The subscriptionId: Subid000001-1795794400240 has reached the max number of requests on API GET /psd2accounts/v1/accounts/351012345671/statement without the user participation."
+      }
+    ]
+  }
+}

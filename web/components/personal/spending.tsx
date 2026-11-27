@@ -138,7 +138,7 @@ export function SpendingView() {
             ) : !tx.data ? (
               <Skeleton className="h-64" />
             ) : (
-              <TransactionList transactions={tx.data} categories={data.categories} />
+              <TransactionList key={category ?? "all"} transactions={tx.data} categories={data.categories} />
             )}
           </Panel>
         </div>

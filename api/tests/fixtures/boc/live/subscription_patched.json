@@ -1,0 +1,25 @@
+{
+  "subscriptionId": "Subid000001-1795794400240",
+  "status": "ACTV",
+  "description": "SUBSCRIPTION",
+  "selectedAccounts": [
+    {
+      "accountId": "351012345671"
+    }
+  ],
+  "accounts": {
+    "transactionHistory": true,
+    "balance": true,
+    "details": true,
+    "checkFundsAvailability": true
+  },
+  "payments": {
+    "limit": 100,
+    "currency": "EUR",
+    "amount": 50000
+  },
+  "duration": {
+    "startDate": "27/11/2026",
+    "endDate": "25/02/2027"
+  }
+}

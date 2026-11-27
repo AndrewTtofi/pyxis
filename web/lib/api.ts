@@ -23,6 +23,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     try {
       const data = await res.json();
       if (typeof data?.detail === "string") detail = data.detail;
+      // Errors the owner reads come in both languages (e.g. the funds check): use the page's.
+      if (typeof data?.detail_el === "string" && typeof document !== "undefined" && document.documentElement.lang === "el")
+        detail = data.detail_el;
     } catch {
       /* non-JSON error body */
     }
@@ -49,6 +52,7 @@ export type Connection = {
   mock_mode: boolean;
   /** "bank" (a consent) or "import" (an uploaded statement); null when not connected. */
   source?: "bank" | "import" | null;
+  story?: "demo" | "overlay" | "sandbox";
 };
 
 export type Account = { account_id: string; iban: string | null; name: string; type: string; currency: string };
@@ -103,7 +107,7 @@ export type ForecastSummary = {
 };
 export type Signal = { id: string; name: string; name_el: string; start: string; end: string; footfall_index: number; uplift: number };
 export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[]; signals: Signal[] };
-export type Integrations = { mock_mode: boolean; bank: string; jinius: "demo" | "api_key" | "missing"; smart_city_signal: boolean };
+export type Integrations = { mock_mode: boolean; story?: "demo" | "overlay" | "sandbox"; bank: string; jinius: "demo" | "api_key" | "missing"; smart_city_signal: boolean };
 
 export type Proposal = {
   id: number;

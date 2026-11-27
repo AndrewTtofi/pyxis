@@ -19,8 +19,10 @@ from sqlalchemy.orm.attributes import flag_modified
 from app import audit
 from app.config import get_settings
 from app.db import get_db
-from app.integrations.factory import get_offers_provider
+from app.integrations.factory import get_jinius_client, get_offers_provider
+from app.integrations.jinius.base import JiniusClient
 from app.integrations.offers.base import OffersProvider
+from app.jinius_hub import tenders
 from app.models import OffersState, PersonalState
 from app.offers import engine
 from app.routers.bank import active_connection
@@ -30,6 +32,7 @@ router = APIRouter(prefix="/offers", tags=["offers"])
 
 DbDep = Annotated[Session, Depends(get_db)]
 OffersDep = Annotated[OffersProvider, Depends(get_offers_provider)]
+JiniusDep = Annotated[JiniusClient, Depends(get_jinius_client)]
 STATE_ID = 1
 MAX_PRICE_CENTS = 100_000_000
 Side = Literal["business", "personal"]
@@ -142,9 +145,12 @@ def _decide(db: Session, provider: OffersProvider, item_id: str, status: str) ->
 
 
 @router.post("/savings/{item_id}/switch")
-def switch(item_id: str, db: DbDep, provider: OffersDep) -> dict:
-    """Request a quote from the cheaper supplier through Jinius Tenders (not an order)."""
-    return _decide(db, provider, item_id, "switched")
+async def switch(item_id: str, db: DbDep, provider: OffersDep, jinius: JiniusDep) -> dict:
+    """Request a quote from the cheaper supplier through Jinius Tenders (not an order). A business
+    request also opens a Jinius tender (J3, app/jinius_hub/tenders.py)."""
+    out = _decide(db, provider, item_id, "switched")
+    tender = await tenders.open_for_switch(db, jinius, provider, out)
+    return out | {"tender_id": tender.tender_id if tender else None}
 
 
 @router.post("/savings/{item_id}/dismiss")

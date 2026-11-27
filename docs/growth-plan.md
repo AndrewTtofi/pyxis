@@ -93,3 +93,12 @@ The overview's financing card may link to it ("…and a plan to grow").
   `id` so the overview can split Bank of Cyprus and Jinius.
 - Win-win column headings are "For you" / "For Bank of Cyprus" (the UI addresses the owner directly) rather
   than "For Maria". The overview card does not link to the section (that component is outside this feature).
+
+## Optional fourth lever: a second counter (city data)
+
+"Second counter at a high-footfall spot" (`include_counter=true`, `counter_location=eleftheria-kiosk |
+ochi-market-stall | agios-antonios-stall`). Off by default and listed in `optional_levers`, so the numbers above
+never change unless the owner switches it on. Where and when each spot trades comes from Nicosia Municipality
+open data; the rest are sample assumptions. The fit-out joins the oven's equipment loan (or gets its own with the
+same terms); payback stays the oven's own when the oven is included. `apply` accepts `"counter"` in `levers` and
+stores `counter_location`. Details and numbers: `docs/smart-nicosia.md`.

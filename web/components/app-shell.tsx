@@ -7,6 +7,7 @@ import {
   ChartColumn,
   ChartLine,
   FileText,
+  House,
   Landmark,
   MapPin,
   Upload,
@@ -20,6 +21,7 @@ import {
   Tags,
   TrendingUp,
   Wallet,
+  Waypoints,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -49,6 +51,9 @@ type Shell = {
 
 const ShellContext = createContext<Shell | null>(null);
 
+/** Dispatch on window to open the assistant panel from inside a page. */
+export const ASK_EVENT = "pyxis:ask";
+
 /** Connection status shared by every page inside the shell. */
 export function useShell(): Shell {
   const ctx = useContext(ShellContext);
@@ -69,10 +74,11 @@ const BUSINESS: NavGroup[] = [
   {
     label: "nav.groupDaily",
     items: [
-      { href: "/", label: "nav.overview", icon: LayoutDashboard },
+      { href: "/", label: "nav.overview", icon: House },
       { href: "/cashflow", label: "nav.cashflow", icon: ChartLine },
       { href: "/invoices", label: "nav.ledger", icon: FileText },
       { href: "/agents", label: "nav.agents", icon: Bot },
+      { href: "/jinius", label: "nav.jinius", icon: Waypoints },
     ],
   },
   {
@@ -92,7 +98,7 @@ const PERSONAL: NavGroup[] = [
   {
     label: "nav.groupMoney",
     items: [
-      { href: "/personal", label: "nav.p.overview", icon: Wallet },
+      { href: "/personal", label: "nav.p.overview", icon: House },
       { href: "/personal/spending", label: "nav.p.spending", icon: Receipt },
       { href: "/personal/save", label: "nav.p.save", icon: PiggyBank },
       { href: "/personal/invest", label: "nav.p.invest", icon: TrendingUp },
@@ -401,6 +407,13 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // "Ask Pyxis" buttons inside a page (e.g. Home) open the same assistant panel.
+  useEffect(() => {
+    const onAsk = () => setAskOpen(true);
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
+
   // Personal-only users have no business overview: "/" opens their personal one.
   useEffect(() => {
     if (toPersonalHome) router.replace(HOME.personal);
@@ -473,7 +486,7 @@ export function AppShell({
           </div>
         )}
         {connected ? <NavTree workspace={workspace} dark /> : <div className="flex-1" />}
-        <SidebarFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
+        <SidebarFooter mockMode={conn?.mock_mode || conn?.story === "overlay"} onReset={resetDemo} />
       </aside>
 
       <div className="flex min-h-dvh flex-col lg:pl-64">
@@ -502,7 +515,13 @@ export function AppShell({
                     conn.mock_mode && !imported ? "bg-carob-soft text-carob-deep" : "bg-accent text-verdigris-deep",
                   )}
                 >
-                  {imported ? t("mode.statement") : conn.mock_mode ? t("mode.sandbox") : t("mode.live")}
+                  {imported
+                    ? t("mode.statement")
+                    : conn.story === "overlay"
+                      ? t("mode.sandboxStory")
+                      : conn.mock_mode
+                        ? t("mode.sandbox")
+                        : t("mode.live")}
                 </span>
               )}
               {connected && (
@@ -548,7 +567,7 @@ export function AppShell({
               </div>
             )}
             <NavTree workspace={workspace} dark onNavigate={() => setMenuOpen(false)} />
-            <SidebarFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
+            <SidebarFooter mockMode={conn?.mock_mode || conn?.story === "overlay"} onReset={resetDemo} />
           </div>
         )}
 

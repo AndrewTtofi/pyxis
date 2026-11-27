@@ -41,7 +41,7 @@ export function Suggestion({ proposal }: { proposal: ProposalRef }) {
     <p className="mt-1.5 text-sm text-ink">
       <span>{t(`ledger.suggest.${proposal.kind}` as keyof Messages)}</span>{" "}
       <Link
-        href="/#plan"
+        href="/cashflow#plan"
         className="inline-flex min-h-8 items-center font-medium text-verdigris-deep underline underline-offset-2 hover:text-verdigris"
       >
         {t("ledger.review")}

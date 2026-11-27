@@ -69,6 +69,9 @@ class InvoiceItem(BaseModel):
     expected_date: date | None
     reminder_sent_on: date | None
     pending_proposal: ProposalRef | None
+    # J1: sent through Jinius e-invoicing (a public customer); "public" | "private" | None
+    customer_type: str | None = None
+    einvoice_sent_on: date | None = None
 
 
 class BillItem(BaseModel):
@@ -183,6 +186,11 @@ def _pending(db: Session) -> tuple[dict[str, ProposalRef], dict[str, ProposalRef
     return by_invoice, by_bill
 
 
+def _einvoice(plan: PlanAdjustment | None) -> bool:
+    """The collection row an approved Jinius e-invoice (J1) adds, not a reminder."""
+    return plan is not None and plan.source == "agent" and plan.label.endswith("(Jinius e-invoice)")
+
+
 def _receivable_bucket(days_overdue: int) -> ReceivableBucket:
     if days_overdue <= 0:
         return "not_due"
@@ -234,7 +242,9 @@ def build_receivables(
         if inv.status == InvoiceStatus.OPEN and days_overdue == 0:
             state = "open"
         elif plan is not None:
-            state = "reminder_sent" if plan.source == "agent" else "expected"
+            state = (
+                "reminder_sent" if plan.source == "agent" and not _einvoice(plan) else "expected"
+            )
         else:
             state = "overdue"
         items.append(
@@ -250,8 +260,12 @@ def build_receivables(
                 days_overdue=days_overdue,
                 expected_date=expected.get(inv.invoice_id),
                 reminder_sent_on=(
-                    plan.created_at.date() if plan is not None and plan.source == "agent" else None
+                    plan.created_at.date()
+                    if plan is not None and plan.source == "agent" and not _einvoice(plan)
+                    else None
                 ),
+                customer_type=inv.customer_type,
+                einvoice_sent_on=plan.created_at.date() if _einvoice(plan) else None,
                 pending_proposal=pending.get(inv.invoice_id) if state == "overdue" else None,
             )
         )
@@ -382,7 +396,7 @@ async def get_ledger(db: DbDep, jinius: JiniusDep) -> LedgerOut:
     pending_invoices, pending_bills = _pending(db)
     return LedgerOut(
         today=today,
-        source="demo" if settings.mock_mode else "jinius",
+        source="demo" if settings.demo_story else "jinius",
         receivables=build_receivables(invoices, today, adj, collections, pending_invoices),
         payables=build_payables(bills, today, adj, pending_bills),
         sales=SalesOut(

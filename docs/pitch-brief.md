@@ -6,7 +6,12 @@
 
 *BoC Fintech Hackathon 7.0 · Nicosia, 27–29 November 2026 · open source (CC BY-SA 4.0)*
 
-*Pyxis (πυξίς) was the ancient Greek box for valuables, and is the root of πυξίδα, "compass".*
+**Why the name.** Pyxis is the mariner's compass among the stars: a small southern constellation that Lacaille
+drew in the 1750s beside Argo, the ship of the Argonauts. Cyprus is an island of seafarers, so the picture is
+simple. The business is the voyage, the owner is the captain, and Pyxis is the compass on board, made from the
+business's own data. A compass doesn't steer: it shows the way, and the captain decides. Over Cyprus, Pyxis is
+highest on February evenings, the month Maria's bakery would have run short.
+*(The full story, in English and Greek, with sources: `docs/brand/narrative.md`.)*
 
 ---
 
@@ -83,6 +88,20 @@ Pyxis found to save, a safety net, goals and an investing plan.
 | Buy smarter | Same-quality cheaper suppliers, with quote requests sent through **Jinius Tenders** |
 | Grow | A **Jinius Marketplace** shop as a new sales channel |
 | Borrow | A verified invoice history behind the lending decision |
+
+## City data that moves money (Nicosia Municipality)
+
+- **For the Municipality:** a roadworks simulator. Moving the Onasagorou Street works from January to mid-February
+  drops the businesses expected below their cash buffer from 13 to 8 and the bridge financing they'd need from
+  €10,500 to €7,000, with a Bank of Cyprus "roadworks bridge" offer for the affected street (k-anonymous, streets
+  under 5 businesses never shown). Plus parking prices per car park that follow footfall, events and Waze closures
+  (the published sub-theme "automated parking pricing based on traffic data") and a weekly "Economic pulse" PDF.
+- **For the shop and the household:** what you owe the city (refuse fee, operating licence, professional tax: €840
+  for the bakery, €185 at home), scheduled through Bank of Cyprus or paid on the Municipality's JCCsmart page; a rain
+  warning from the Met Department's forecast; a bus nudge from real stops and bike stations.
+- **Real data:** the Municipality's events, car parks and squares (nicosia.org.cy via data.gov.cy) and Waze road
+  closures (traffic4cyprus.org.cy), all CC BY 4.0, saved as a snapshot so the stage never depends on Wi-Fi. In the
+  growth plan, an optional second counter at Eleftheria Square comes from the same data.
 
 ## The demo: Maria's bakery (3 minutes)
 

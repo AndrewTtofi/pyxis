@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusPill, Suggestion, usePlural, type Tone } from "@/components/ledger/bits";
+import { Paginated } from "@/components/ui/paginated";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { BillItem } from "@/lib/ledger-api";
 import { useI18n } from "@/lib/i18n";
@@ -48,6 +49,8 @@ export function BillList({ items }: { items: BillItem[] }) {
   }
 
   return (
+    <Paginated items={items} pageSize={10}>
+      {(page) => (
     <>
       <table className="hidden w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-border bg-card text-sm xl:table">
         <caption className="sr-only">{t("ledger.tableBillsLabel")}</caption>
@@ -61,7 +64,7 @@ export function BillList({ items }: { items: BillItem[] }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((b) => {
+          {page.map((b) => {
             const s = status(b);
             return (
               <tr key={b.bill_id} className="align-top [&>td]:border-t [&>td]:border-border">
@@ -83,7 +86,7 @@ export function BillList({ items }: { items: BillItem[] }) {
       </table>
 
       <ul aria-label={t("ledger.tableBillsLabel")} className="divide-y divide-border rounded-lg border border-border bg-card xl:hidden">
-        {items.map((b) => {
+        {page.map((b) => {
           const s = status(b);
           return (
             <li key={b.bill_id} className="px-4 py-3.5">
@@ -104,5 +107,7 @@ export function BillList({ items }: { items: BillItem[] }) {
         })}
       </ul>
     </>
+      )}
+    </Paginated>
   );
 }

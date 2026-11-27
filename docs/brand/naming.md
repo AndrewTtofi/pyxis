@@ -2,6 +2,10 @@
 
 Status: proposal, 27 Nov 2026. Nothing has been registered, bought or filed.
 
+**Decision (27 Nov 2026):** the name is **Pyxis**. The brand story is now built on the constellation Pyxis, the
+mariner's compass that Lacaille drew beside the ship Argo; the "box for valuables" meaning below is kept as a
+second layer. See [`narrative.md`](narrative.md) for the story, taglines and sources.
+
 ## Brief
 
 The product is now two things in one app:
@@ -65,7 +69,8 @@ register, which fits the SME side but not personal money.
 
 ### 1. Pyxis (Πυξίς)
 
-- **Story:** a *pyxis* was the lidded box Greeks kept valuables in, which carries on the "cash box" idea of
+- **Story (superseded by [`narrative.md`](narrative.md), which leads with the constellation of the compass):** a
+  *pyxis* was the lidded box Greeks kept valuables in, which carries on the "cash box" idea of
   Tameio. The same word gives *πυξίδα*, the compass. So: it keeps your money and points it the right way. That
   covers both halves: the forecast and agents give direction to a business, and goals and investing give direction
   to a person. It suits a premium look, with a small box or compass-needle mark.

@@ -1,0 +1,148 @@
+{
+  "utilityCompanies": [
+    {
+      "companyName": "Aglantzia Municipality",
+      "companyCode": "34",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "BOC Factoring Division",
+      "companyCode": "12",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "CYTA",
+      "companyCode": "18",
+      "amountCheckDigit": true,
+      "accountCheckDigit": true
+    },
+    {
+      "companyName": "Cablenet",
+      "companyCode": "1",
+      "amountCheckDigit": true,
+      "accountCheckDigit": true
+    },
+    {
+      "companyName": "EPIC",
+      "companyCode": "21",
+      "amountCheckDigit": true,
+      "accountCheckDigit": true
+    },
+    {
+      "companyName": "Electricity Authority",
+      "companyCode": "19",
+      "amountCheckDigit": false,
+      "accountCheckDigit": true
+    },
+    {
+      "companyName": "General Insurance Cyprus",
+      "companyCode": "10",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Geroskipou Municipality",
+      "companyCode": "11",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "IATA BSP CYPRUS",
+      "companyCode": "8",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "IATA CASS CYPRUS",
+      "companyCode": "9",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Lakatamia Municipality",
+      "companyCode": "2",
+      "amountCheckDigit": true,
+      "accountCheckDigit": true
+    },
+    {
+      "companyName": "Larnaca Water Board",
+      "companyCode": "14",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Limassol Water Board",
+      "companyCode": "32",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Mesa Geitonia Municipality",
+      "companyCode": "15",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Metlife Europe D.A.C",
+      "companyCode": "53",
+      "amountCheckDigit": false,
+      "accountCheckDigit": true
+    },
+    {
+      "companyName": "Nicosia Municipality",
+      "companyCode": "16",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Nicosia Sewerage Board",
+      "companyCode": "33",
+      "amountCheckDigit": true,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Nicosia Water Board",
+      "companyCode": "17",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Paphos Municipality Property Tax",
+      "companyCode": "5",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Paphos Municipality Refuse / Licences",
+      "companyCode": "4",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Paphos Water Board",
+      "companyCode": "6",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Paralimni Municipality / Water Board",
+      "companyCode": "3",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "Pegeia Municipality",
+      "companyCode": "7",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    },
+    {
+      "companyName": "TAX DEPARTMENT",
+      "companyCode": "90",
+      "amountCheckDigit": false,
+      "accountCheckDigit": false
+    }
+  ]
+}

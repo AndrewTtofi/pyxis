@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
+from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Drawing, Line, Polygon, Rect, String
 from reportlab.lib import colors
@@ -237,6 +238,13 @@ def _first_header(c: pdfcanvas.Canvas, m: Meta) -> None:
 
 
 # ---- Building blocks ---------------------------------------------------------------------
+def plain(text: str) -> str:
+    """Data (customer and supplier names, from Jinius or an uploaded statement) as literal
+    Paragraph text. Paragraph parses markup: `<img src>` would read a local file or fetch a URL,
+    and an unbalanced tag would break the whole PDF (S7.1)."""
+    return escape(text or "")
+
+
 def _table(
     rows: list[list],
     widths: list[float],
@@ -573,7 +581,9 @@ def render(
     account: str,
     generated: date,
     demo: bool,
+    lender: object | None = None,
 ) -> bytes:
+    """`lender` (a `lender.LenderPack`) appends the lender pages (B9, ?kind=lender)."""
     _register_fonts()
     s = _styles()
     k = rep.key
@@ -842,7 +852,7 @@ def render(
         for c in rep.customers:
             rows.append(
                 [
-                    Paragraph(c.name, s["cell"]),
+                    Paragraph(plain(c.name), s["cell"]),
                     money(c.invoiced_cents, lang),
                     f"{round(c.share * 100)}%",
                     days_num(c.avg_days_to_pay, lang) if c.avg_days_to_pay is not None else dash,
@@ -873,7 +883,7 @@ def render(
         for x in rep.suppliers[:12]:
             rows.append(
                 [
-                    Paragraph(x.name, s["cell"]),
+                    Paragraph(plain(x.name), s["cell"]),
                     money(x.spent_cents, lang),
                     str(x.payments),
                     f"{round(x.share * 100)}%",
@@ -891,6 +901,13 @@ def render(
     else:
         story.append(Paragraph(t(lang, "no_data"), s["muted"]))
     story[people:] = [KeepTogether(story[people:])]
+
+    if lender is not None:
+        from app.reports_pdf import lender as lender_pages
+
+        helpers = {"section": _section, "table": _table, "tiles": _tiles, "plain": plain,
+                   "content_w": CONTENT_W}  # fmt: skip
+        story += lender_pages.story(lender, lang, s, helpers)  # type: ignore[arg-type]
 
     buf = io.BytesIO()
     bottom = 17 * mm

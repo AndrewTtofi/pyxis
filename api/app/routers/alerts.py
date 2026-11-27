@@ -22,6 +22,7 @@ from app.forecast.engine import Adjustments, Forecast
 from app.integrations.bank.base import BankClient, ConsentStatus
 from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.factory import get_bank_client, get_jinius_client
+from app.integrations.jcc import service as jcc_service
 from app.integrations.jinius.base import InvoiceStatus, JiniusClient
 from app.models import BankConnection, BusinessProfile, Proposal
 from app.routers.bank import _bank_error, latest_connection
@@ -104,7 +105,7 @@ def _shortfall(fc: Forecast) -> AlertOut | None:
         ),
         date=neg,
         amount_cents=gap,
-        href="/",
+        href="/cashflow#plan",
         link_label="Open your plan",
         link_label_el="Ανοίξτε το πλάνο σας",
     )
@@ -157,7 +158,7 @@ def _buffer(fc: Forecast, buffer: int, today: date) -> AlertOut | None:
         body_el=body_el,
         date=below,
         amount_cents=buffer,
-        href="/",
+        href="/cashflow",
         link_label="See the forecast",
         link_label_el="Δείτε την πρόβλεψη",
     )
@@ -380,4 +381,8 @@ async def get_alerts(
         conn=conn,
         now=datetime.now(UTC),
     )
+    # Card payments customers made through JCC pay links or the counter QR (last 7 days)
+    paid = [AlertOut(**a) for a in jcc_service.payment_alerts(db, inputs.today)]
+    if paid:
+        alerts = sorted(alerts + paid, key=lambda a: (SEVERITY_ORDER[a.severity], a.date, a.id))
     return AlertsOut(today=inputs.today, alerts=alerts)

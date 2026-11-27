@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/app-shell";
+import { ExistingLoans } from "@/components/banking/existing-loans";
 import { FinancingOffer } from "@/components/financing-offer";
 import { Grow } from "@/components/financing/grow";
 import { LenderView } from "@/components/financing/lender-view";
@@ -105,6 +106,7 @@ export function FinancingView() {
 
           <Options options={data.options} gapCents={data.situation.gap_cents} defaultAmount={defaultAmount} covered={data.offer?.status === "executed"} />
           <LenderView lender={data.lender} noGap={data.situation.gap_cents === 0} />
+          <ExistingLoans />
 
           <p role="note" className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
             {t("financing.notice")}

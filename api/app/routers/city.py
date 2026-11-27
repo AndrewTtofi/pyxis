@@ -16,24 +16,30 @@ Both read sample data (api/data/nicosia_footfall.json + nicosia_city.json), clea
 
 from __future__ import annotations
 
+import secrets
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import audit
+from app.agents.financing import APR as BRIDGE_APR
 from app.agents.text import MONTHS_EL, MONTHS_EN, eur
 from app.config import get_settings
 from app.data import load_data
 from app.db import get_db
 from app.forecast import service
 from app.forecast.engine import HORIZON_DAYS, Adjustments, Forecast
-from app.integrations.bank.base import BankClient
+from app.integrations.bank.base import BankClient, PaymentRequest, PaymentStatus
 from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jinius.base import JiniusClient
+from app.models import AuditLog
 from app.routers.bank import _bank_error, active_connection
+from app.signals import city_extras, city_fees, roadworks
 from app.signals.smart_nicosia import Signal, daily_uplift
 
 router = APIRouter(prefix="/city", tags=["city"])
@@ -617,3 +623,392 @@ def insights(streets: list[Street], reach: list[EventReach], lang: Lang) -> list
         names = ", ".join(s.name for s in squeezed[:3])
         out.append(Insight(id="target-support", text=_t(lang, "target", names=names)))
     return out
+
+
+# ---- What you owe the city ------------------------------------------------------------
+PayerQ = Annotated[city_fees.Payer, Query()]
+
+
+@router.get("/fees", response_model=city_fees.FeesOut)
+def fees(db: DbDep, lang: LangQ = "en", payer: PayerQ = "business") -> city_fees.FeesOut:
+    """Nicosia Municipality's yearly fees as upcoming payments (not added to the forecast)."""
+    active_connection(db, "personal" if payer == "household" else "business")
+    return city_fees.build(get_settings().today(), payer, lang, city_fees.payments(db))
+
+
+class PayIn(BaseModel):
+    method: city_fees.Method
+
+
+@router.post("/fees/{fee_id}/pay", response_model=city_fees.FeeItem)
+async def pay_fee(fee_id: str, body: PayIn, db: DbDep, bank: BankDep) -> city_fees.FeeItem:
+    """After the owner's approval tap: schedule a Bank of Cyprus payment for the due date, or
+    create a JCC card link. Audited (`city.fee.pay`); never touches the forecast."""
+    row = city_fees.find_item(fee_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Unknown fee")
+    payer = row["payer"]
+    conn = active_connection(db, "personal" if payer == "household" else "business")
+    paid = city_fees.payments(db)
+    if fee_id in paid and paid[fee_id].method == "boc":
+        raise HTTPException(status_code=409, detail="Already scheduled")
+    data = city_fees.fees_data()
+    due = date.fromisoformat(row["due"])
+    details: dict = {"method": body.method, "amount_cents": row["amount_cents"], "due": row["due"]}
+    if body.method == "boc":
+        try:
+            accounts = await bank.list_accounts(conn.subscription_id)
+            account = next((a for a in accounts if a.type.upper() == "CURRENT"), accounts[0])
+            result = await bank.submit_bulk_payment(
+                [
+                    PaymentRequest(
+                        debtor_account_id=account.account_id,
+                        creditor_name=data["payee"]["name"],
+                        creditor_account_id=data["payee"]["iban"],
+                        amount_cents=row["amount_cents"],
+                        reference=f"{row['name']} {row['period']}"[:35],
+                        execution_date=due,
+                        end_to_end_id=fee_id,
+                    )
+                ],
+                subscription_id=conn.subscription_id,
+            )
+        except BankApiError as e:
+            raise _bank_error(e) from e
+        except (IndexError, NotImplementedError) as e:
+            raise HTTPException(status_code=409, detail="This account can't make payments") from e
+        if result.status == PaymentStatus.REJECTED:
+            raise HTTPException(status_code=502, detail="The bank rejected the payment")
+        details |= {
+            "reference": result.bank_reference or result.batch_id,
+            "batch_id": result.batch_id,
+            "execution_date": due.isoformat(),
+        }
+        summary = f"Scheduled {row['name']} ({eur(row['amount_cents'])}) to Nicosia Municipality"
+        summary_el = (
+            f"Προγραμματίστηκε: {row['name_el']} ({eur(row['amount_cents'], 'el')}) "
+            "προς τον Δήμο Λευκωσίας"
+        )
+    else:
+        link = city_fees.jcc_link(fee_id, row["amount_cents"])
+        details |= {"reference": f"JCC-{secrets.token_hex(3).upper()}", "pay_url": link}
+        summary = f"JCC card link for {row['name']} ({eur(row['amount_cents'])})"
+        summary_el = f"Σύνδεσμος κάρτας JCC: {row['name_el']} ({eur(row['amount_cents'], 'el')})"
+    audit.record(
+        db,
+        actor="user",
+        action=city_fees.PAY_ACTION,
+        entity_type="city_fee",
+        entity_id=fee_id,
+        summary=summary,
+        summary_el=summary_el,
+        details=details,
+    )
+    db.commit()
+    out = city_fees.build(get_settings().today(), payer, "en", city_fees.payments(db))
+    return next(i for i in out.items if i.id == fee_id)
+
+
+# ---- Roadworks policy simulator -------------------------------------------------------
+ShiftQ = Annotated[int, Query(ge=-52, le=52)]
+
+
+def _bridge_requests(db: Session) -> list[roadworks.BridgeRequest]:
+    rows = db.scalars(
+        select(AuditLog).where(AuditLog.action.in_(roadworks.BRIDGE_ACTIONS)).order_by(AuditLog.id)
+    ).all()
+    out = []
+    for r in rows:
+        d = r.details or {}
+        out.append(
+            roadworks.BridgeRequest(
+                ref=r.entity_id or "",
+                audience=d.get("audience", "shop"),
+                works_id=d.get("works_id", ""),
+                shift_weeks=int(d.get("shift_weeks", 0)),
+                amount_cents=int(d.get("amount_cents", 0)),
+                businesses=int(d.get("businesses", 0)),
+                at=r.created_at.isoformat() if r.created_at else "",
+            )
+        )
+    return out
+
+
+def shop_offer(inputs: service.Inputs, adj: Adjustments, works: dict) -> roadworks.ShopOffer | None:
+    """A Bank of Cyprus roadworks bridge for the shop, sized to what the works (as planned) take
+    off its expected sales in the forecast. Only when the works touch the shop's street."""
+    from app.routers.financing import monthly_payment
+
+    street = _city()["shop"]["street_id"]
+    sig = next((s for s in inputs.signals if s.id == works.get("signal_id")), None)
+    if sig is None or works["streets"].get(street, 100) >= 100:
+        return None
+    full = sum(sales_by_day(service.run(inputs, adj)).values())
+    without_works = sum(
+        sales_by_day(service.run(inputs, without(adj, inputs.signals, {sig.id}))).values()
+    )
+    lost = without_works - full
+    if lost <= 0:
+        return None
+    cfg = roadworks.works_data()["bridge"]
+    amount = max(int(cfg["min_cents"]), roadworks.round_up(lost, int(cfg["round_to_cents"])))
+    term = int(cfg["term_months"])
+    return roadworks.ShopOffer(
+        product=cfg["product"],
+        amount_cents=amount,
+        term_months=term,
+        apr=BRIDGE_APR,
+        monthly_cents=monthly_payment(amount, BRIDGE_APR, term),
+        lost_sales_cents=lost,
+        start=sig.start,
+        end=sig.end,
+    )
+
+
+@router.get("/roadworks", response_model=roadworks.RoadworksOut)
+async def roadworks_sim(
+    db: DbDep,
+    bank: BankDep,
+    jinius: JiniusDep,
+    lang: LangQ = "en",
+    works_id: Annotated[str, Query(max_length=60)] = "roadworks-onasagorou-2027",
+    shift_weeks: ShiftQ = 0,
+) -> roadworks.RoadworksOut:
+    works = roadworks.find_works(works_id)
+    if works is None:
+        raise HTTPException(status_code=404, detail="Unknown works item")
+    inputs = await _inputs(db, bank, jinius)
+    offer = shop_offer(inputs, service.adjustments_from_db(db, inputs), works)
+    return roadworks.simulate(
+        inputs.today, inputs.signals, works_id, shift_weeks, lang, offer, _bridge_requests(db)
+    )
+
+
+class BridgeIn(BaseModel):
+    works_id: str = Field(max_length=60)
+    shift_weeks: int = Field(default=0, ge=-52, le=52)
+    audience: Literal["shop", "street"] = "shop"
+
+
+@router.post("/roadworks/bridge", response_model=roadworks.BridgeRequest)
+async def roadworks_bridge(
+    body: BridgeIn, db: DbDep, bank: BankDep, jinius: JiniusDep
+) -> roadworks.BridgeRequest:
+    """Proposal only: the shop asks Bank of Cyprus for its roadworks bridge offer, or the
+    Municipality asks the bank to offer one to the affected businesses (counted with k = 5).
+    Nothing is lent or paid here, and the forecast doesn't change. Audited."""
+    works = roadworks.find_works(body.works_id)
+    if works is None:
+        raise HTTPException(status_code=404, detail="Unknown works item")
+    inputs = await _inputs(db, bank, jinius)
+    if body.audience == "shop":
+        offer = shop_offer(inputs, service.adjustments_from_db(db, inputs), works)
+        if offer is None:
+            raise HTTPException(status_code=409, detail="These works don't touch your street")
+        amount, businesses = offer.amount_cents, 1
+    else:
+        sim = roadworks.simulate(
+            inputs.today, inputs.signals, body.works_id, body.shift_weeks, "en"
+        )
+        scen = sim.moved
+        amount, businesses = scen.bridge_cents, scen.below_buffer
+    ref = f"RWB-{inputs.today:%y%m%d}-{secrets.token_hex(2).upper()}"
+    action = roadworks.BRIDGE_ACTIONS[0 if body.audience == "shop" else 1]
+    name = works["name"]
+    if body.audience == "shop":
+        summary = f"Asked Bank of Cyprus for a roadworks bridge ({eur(amount)}): {name}"
+        summary_el = f"Αίτημα για γέφυρα οδικών έργων ({eur(amount, 'el')}): {works['name_el']}"
+    else:
+        summary = (
+            f"Proposed a Bank of Cyprus roadworks bridge for {businesses} affected businesses "
+            f"({eur(amount)}): {name}"
+        )
+        summary_el = (
+            f"Πρόταση για γέφυρα οδικών έργων της Τράπεζας Κύπρου σε {businesses} επηρεαζόμενες "
+            f"επιχειρήσεις ({eur(amount, 'el')}): {works['name_el']}"
+        )
+    entry = audit.record(
+        db,
+        actor="user",
+        action=action,
+        entity_type="roadworks_bridge",
+        entity_id=ref,
+        summary=summary,
+        summary_el=summary_el,
+        details={
+            "audience": body.audience,
+            "works_id": body.works_id,
+            "shift_weeks": body.shift_weeks,
+            "amount_cents": amount,
+            "businesses": businesses,
+            "status": "proposed",
+        },
+    )
+    db.commit()
+    return roadworks.BridgeRequest(
+        ref=ref,
+        audience=body.audience,
+        works_id=body.works_id,
+        shift_weeks=body.shift_weeks,
+        amount_cents=amount,
+        businesses=businesses,
+        at=entry.created_at.isoformat() if entry.created_at else "",
+    )
+
+
+# ---- Live from Nicosia open data ------------------------------------------------------
+class LiveEvent(BaseModel):
+    name: str  # as published (Greek)
+    start: date
+    end: date
+    time: str
+    venue: str
+    url: str
+
+
+class LiveOut(BaseModel):
+    today: date
+    live: bool  # True only when CITY_LIVE=true and a feed answered
+    events: list[LiveEvent]
+    events_source: dict[str, str | bool]
+    closures_total: int
+    closures_near_shop: list[roadworks.Closure]
+    closures_source: dict[str, str | bool]
+
+
+SHOP_POINT = (35.170634, 33.361241)  # "Ledra & Onasagorou Streets" in the open data
+
+
+@router.get("/live", response_model=LiveOut)
+def live(db: DbDep, lang: LangQ = "en") -> LiveOut:
+    """Real Nicosia data around the shop: the Municipality's events calendar and Waze road
+    closures (snapshot by default; refreshed with CITY_LIVE=true). Context only: the forecast
+    keeps using the labelled sample footfall events."""
+    active_connection(db)
+    from app.signals import nicosia_open_data as od
+
+    data = od.open_data()
+    today = get_settings().today()
+    ev = data["datasets"].get("events", {})
+    rows = [e for e in ev.get("items", []) if date.fromisoformat(e["end"]) >= today]
+    seen: set[tuple[str, str]] = set()
+    events = []
+    for e in sorted(rows, key=lambda e: (e["start"], e["time"])):
+        key = (e["name_el"], e["venue_el"])
+        if key in seen:
+            continue  # the feed repeats multi-day events once per day
+        seen.add(key)
+        events.append(
+            LiveEvent(
+                name=e["name_el"],
+                start=date.fromisoformat(e["start"]),
+                end=date.fromisoformat(e["end"]),
+                time=e["time"],
+                venue=e["venue_el"],
+                url=e["url"],
+            )
+        )
+    return LiveOut(
+        today=today,
+        live=bool(data.get("live")),
+        events=events[:8],
+        events_source={
+            "title": ev.get("title", ""),
+            "url": ev.get("feed_url", ""),
+            "licence": data["licence"],
+            "fetched": ev.get("fetched", data["fetched"]),
+            "live": bool(data.get("live")),
+        },
+        closures_total=len(data["datasets"].get("road_closures", {}).get("items", [])),
+        closures_near_shop=roadworks.nearby_closures(SHOP_POINT, data, within_m=1200),
+        closures_source=roadworks.closures_source(data),
+    )
+
+
+# ---- Weather risk (N6): a separate note, never inside the base forecast ----------------
+@router.get("/weather", response_model=city_extras.WeatherOut)
+async def weather(
+    db: DbDep, bank: BankDep, jinius: JiniusDep, lang: LangQ = "en"
+) -> city_extras.WeatherOut:
+    inputs = await _inputs(db, bank, jinius)
+    f = service.run(inputs, service.adjustments_from_db(db, inputs))
+    card: dict[date, int] = {}
+    total_sales = total_card = 0
+    for e in f.events:
+        if e.category in SALES:
+            total_sales += e.amount_cents
+        if e.category == "card_sales":
+            total_card += e.amount_cents
+            sale_day = e.date - timedelta(days=1)  # card takings land the next day
+            card[sale_day] = card.get(sale_day, 0) + e.amount_cents
+    gross = total_sales / total_card if total_card else 1.0
+    takings = {d: round(v * gross) for d, v in card.items()}
+    street = _city()["shop"]["street_id"]
+    meta = _city()["event_meta"]
+    event_days: set[date] = set()
+    for sig in inputs.signals:
+        idx = meta.get(sig.id, {}).get("streets", {}).get(street, sig.footfall_index)
+        if idx and idx > 100:
+            d = sig.start
+            while d <= sig.end:
+                event_days.add(d)
+                d += timedelta(days=1)
+    return city_extras.weather_risk(inputs.today, takings, event_days, lang)
+
+
+# ---- Parking pricing (N5): "Automated parking pricing based on traffic data" ------------
+@router.get("/parking-pricing", response_model=city_extras.ParkingOut)
+async def parking_pricing(
+    db: DbDep, bank: BankDep, jinius: JiniusDep, lang: LangQ = "en"
+) -> city_extras.ParkingOut:
+    inputs = await _inputs(db, bank, jinius)
+    return city_extras.parking_pricing(inputs.today, inputs.signals, lang)
+
+
+# ---- Bus and bike nudge for the household (N7) ------------------------------------------
+@router.get("/mobility", response_model=city_extras.MobilityOut)
+def mobility(db: DbDep, lang: LangQ = "en") -> city_extras.MobilityOut:
+    from app.personal import engine as personal
+
+    active_connection(db, "personal")
+    today = get_settings().today("personal")
+    return city_extras.mobility(personal.scenario(today).transactions, today, lang)
+
+
+# ---- Economic pulse of Nicosia (N4): weekly anonymised PDF for the Municipality ---------
+@router.get(
+    "/pulse.pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+async def pulse_pdf(db: DbDep, bank: BankDep, jinius: JiniusDep, lang: LangQ = "en") -> Response:
+    from app.reports_pdf.pulse import render_pulse
+
+    inputs = await _inputs(db, bank, jinius)
+    muni = build_municipality(inputs.today, inputs.signals, lang)
+    works = [
+        roadworks.simulate(inputs.today, inputs.signals, w["id"], 0, lang)
+        for w in roadworks.works_data()["works"]
+    ]
+    parking = city_extras.parking_pricing(inputs.today, inputs.signals, lang)
+    pdf = render_pulse(muni, works, parking, lang, inputs.today)
+    audit.record(
+        db,
+        actor="user",
+        action="city.pulse.export",
+        entity_type="city_pulse",
+        entity_id=inputs.today.isoformat(),
+        summary="Exported the Economic pulse of Nicosia (PDF)",
+        summary_el="Εξαγωγή του Οικονομικού παλμού της Λευκωσίας (PDF)",
+        details={"lang": lang, "bytes": len(pdf), "k_min": muni.k_min},
+    )
+    db.commit()
+    return Response(
+        pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="nicosia-pulse-{inputs.today:%Y-%m-%d}.pdf"'
+            )
+        },
+    )

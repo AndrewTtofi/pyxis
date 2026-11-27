@@ -23,11 +23,28 @@ export function BocCallback() {
       setError(t("callback.missingCode"));
       return;
     }
+    const state = params.get("state");
+    if (state?.includes(".")) {
+      // Started from the iOS app: hand the code back to it (the API only vouches for an allow-listed
+      // app address tied to a pending consent, so this can't be used as an open redirect).
+      api
+        .get<{ return_to: string }>(`/bank/return?state=${encodeURIComponent(state)}`)
+        .then(({ return_to }) => {
+          const back = new URL(return_to);
+          for (const k of ["code", "state", "subscription_id"]) {
+            const v = params.get(k);
+            if (v) back.searchParams.set(k, v);
+          }
+          window.location.replace(back.toString());
+        })
+        .catch((e: Error) => setError(t("callback.failed", { reason: e.message })));
+      return;
+    }
     api
       .post("/bank/callback", {
         code,
         subscription_id: params.get("subscription_id"),
-        state: params.get("state") || null,
+        state: state || null,
       })
       .then(() => router.replace("/"))
       .catch((e: Error) => setError(t("callback.failed", { reason: e.message })));

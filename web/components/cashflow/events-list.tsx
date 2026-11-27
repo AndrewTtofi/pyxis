@@ -3,7 +3,7 @@
 import { useId, useMemo, useState } from "react";
 
 import { categoryLabel, eventLabel } from "@/components/cashflow/labels";
-import { Button } from "@/components/ui/button";
+import { Paginated } from "@/components/ui/paginated";
 import type { CashEvent, PlanRow } from "@/lib/cashflow-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -12,12 +12,11 @@ import { cn } from "@/lib/utils";
 
 type Direction = "all" | "in" | "out";
 
-const PAGE = 30;
+const PAGE = 15;
 
 export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRow[] }) {
   const { t, lang, locale } = useI18n();
   const [direction, setDirection] = useState<Direction>("all");
-  const [showAll, setShowAll] = useState(false);
   const [category, setCategory] = useState("all");
   const selectId = useId();
 
@@ -33,15 +32,17 @@ export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRo
       (category === "all" || e.category === category),
   );
   const total = shown.reduce((sum, e) => sum + e.amount_cents, 0);
-  const visible = showAll ? shown : shown.slice(0, PAGE);
   const paid = new Set(plan.filter((p) => p.kind === "bill_paid").map((p) => p.id));
 
-  const months: { key: string; items: CashEvent[] }[] = [];
-  for (const e of visible) {
-    const key = e.date.slice(0, 7);
-    if (months.at(-1)?.key !== key) months.push({ key, items: [] });
-    months.at(-1)!.items.push(e);
-  }
+  const byMonth = (page: CashEvent[]) => {
+    const months: { key: string; items: CashEvent[] }[] = [];
+    for (const e of page) {
+      const key = e.date.slice(0, 7);
+      if (months.at(-1)?.key !== key) months.push({ key, items: [] });
+      months.at(-1)!.items.push(e);
+    }
+    return months;
+  };
 
   const monthName = (key: string) =>
     new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${key}-15T12:00:00`));
@@ -103,23 +104,22 @@ export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRo
           {t("cashflow.events.empty")}
         </p>
       ) : (
-        <div className="mt-3 space-y-5">
-          {months.map((m) => (
-            <section key={m.key} aria-label={monthName(m.key)}>
-              <h3 className="mb-2 text-sm font-semibold text-ink first-letter:uppercase">{monthName(m.key)}</h3>
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
-                {m.items.map((e) => (
-                  <EventRow key={e.id} e={e} label={eventLabel(e, t, lang)} paid={e.adjustment_id !== null && paid.has(e.adjustment_id)} />
-                ))}
-              </ul>
-            </section>
-          ))}
-          {shown.length > visible.length && (
-            <Button variant="outline" className="h-9 w-full px-4" onClick={() => setShowAll(true)}>
-              {t("cashflow.events.showAll", { count: shown.length })}
-            </Button>
+        <Paginated key={`${direction}-${category}`} items={shown} pageSize={PAGE} className="mt-3">
+          {(page) => (
+            <div className="space-y-5">
+              {byMonth(page).map((m) => (
+                <section key={m.key} aria-label={monthName(m.key)}>
+                  <h3 className="mb-2 text-sm font-semibold text-ink first-letter:uppercase">{monthName(m.key)}</h3>
+                  <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                    {m.items.map((e) => (
+                      <EventRow key={e.id} e={e} label={eventLabel(e, t, lang)} paid={e.adjustment_id !== null && paid.has(e.adjustment_id)} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
-        </div>
+        </Paginated>
       )}
     </div>
   );

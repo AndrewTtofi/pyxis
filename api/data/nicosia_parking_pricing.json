@@ -1,0 +1,80 @@
+{
+  "_about": "Rules for the parking pricing recommendations (published sub-theme: \"Automated parking pricing based on traffic data\"). The car parks and their locations are real (nicosia_open_data.json). The base tariff, steps and the demand weights are SAMPLE settings for the demo; the Municipality would set them. Street anchors are approximate points on each old-town street.",
+  "base_cents_per_hour": 100,
+  "step_cents": 20,
+  "min_cents": 50,
+  "max_cents": 200,
+  "index_per_step": 8,
+  "event_points": 5,
+  "event_radius_m": 400,
+  "closure_points": 3,
+  "closure_cap": 10,
+  "closure_radius_m": 350,
+  "car_park_radius_m": 700,
+  "weeks": 10,
+  "street_anchors": {
+    "onasagorou": [
+      35.1712,
+      33.3612
+    ],
+    "ledra": [
+      35.1726,
+      33.3617
+    ],
+    "eleftheria": [
+      35.1697,
+      33.3606
+    ],
+    "laiki": [
+      35.1691,
+      33.3628
+    ],
+    "faneromenis": [
+      35.1734,
+      33.3622
+    ],
+    "ermou": [
+      35.1747,
+      33.3662
+    ],
+    "chrysaliniotissa": [
+      35.1762,
+      33.3702
+    ],
+    "arsinois": [
+      35.1703,
+      33.3668
+    ]
+  },
+  "venue_points": {
+    "Πλατεία Ελευθερίας": [
+      35.169651,
+      33.360632
+    ],
+    "Eleftheria Square": [
+      35.169651,
+      33.360632
+    ]
+  },
+  "weather": {
+    "_about": "SAMPLE sensitivity of a bakery's takings to rain (the Met Department forecast is real).",
+    "light_mm": 0.5,
+    "heavy_mm": 2.0,
+    "light_pct": -6,
+    "heavy_pct": -15,
+    "market_day_factor": 1.5
+  },
+  "mobility": {
+    "_about": "SAMPLE assumptions for the household bus nudge: the home location (Strovolos) and the bus fare; stops and bike stations are real.",
+    "home": [
+      35.1435,
+      33.343
+    ],
+    "home_label": "Home (Strovolos, sample)",
+    "home_label_el": "Σπίτι (Στρόβολος, δείγμα)",
+    "fare_cents": 150,
+    "bus_days_per_week": 2,
+    "car_days_per_week": 6
+  },
+  "_venues": "Event venues are matched by name to the squares in the Municipality's open data (only Eleftheria Square has events in the snapshot); other venues are not geocoded yet."
+}

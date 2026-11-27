@@ -1,0 +1,24 @@
+[
+  {
+    "subscriptionId": "Subid000001-1795794400240",
+    "status": "INPROGRESS",
+    "description": "SUBSCRIPTION",
+    "selectedAccounts": [
+      {
+        "accountId": "351012345671"
+      }
+    ],
+    "accounts": {
+      "transactionHistory": true,
+      "balance": true,
+      "details": true,
+      "checkFundsAvailability": true
+    },
+    "payments": {
+      "limit": 100,
+      "currency": "EUR",
+      "amount": 50000
+    },
+    "expirationDate": "25/02/2027"
+  }
+]

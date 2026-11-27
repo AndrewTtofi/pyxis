@@ -420,10 +420,18 @@ async def get_reports_pdf(
     bank: BankDep,
     jinius: JiniusDep,
     lang: Annotated[Literal["en", "el"], Query()] = "en",
+    kind: Annotated[Literal["report", "lender"], Query()] = "report",
 ) -> Response:
-    """The same report as a printable A4 PDF (with the 90-day outlook), in English or Greek."""
+    """The same report as a printable A4 PDF (with the 90-day outlook), in English or Greek.
+    `kind=lender` adds the lender pack for a business banker (B9, app/lender_pack.py)."""
 
     inputs, forecast, report = await _report(db, bank, jinius)
+    pack = None
+    if kind == "lender":
+        from app import lender_pack
+        from app.routers.bank import active_connection
+
+        pack = await lender_pack.build(db, bank, active_connection(db).subscription_id, inputs)
     profile = _out(_current(db))
     name = (profile.name_el if lang == "el" and profile.name_el else profile.name) or ""
     account = inputs.account.iban or inputs.account.name or ""
@@ -435,21 +443,28 @@ async def get_reports_pdf(
         business=name,
         account=account,
         generated=settings.today(),
-        demo=settings.mock_mode,
+        demo=settings.demo_story,
+        lender=pack,
     )
+    lender = pack is not None
     audit.record(
         db,
         actor="user",
-        action="reports.export_pdf",
+        action="reports.export_lender_pack" if lender else "reports.export_pdf",
         entity_type="report",
-        summary="Downloaded the business report as a PDF",
-        summary_el="Λήψη της αναφοράς της επιχείρησης σε PDF",
-        details={"lang": lang, "bytes": len(pdf)},
+        summary="Downloaded the lender pack as a PDF"
+        if lender
+        else "Downloaded the business report as a PDF",
+        summary_el="Λήψη του φακέλου για την τράπεζα σε PDF"
+        if lender
+        else "Λήψη της αναφοράς της επιχείρησης σε PDF",
+        details={"lang": lang, "bytes": len(pdf), "kind": kind},
     )
     db.commit()
     stamp = settings.today().isoformat()
+    name = "pyxis-lender-pack" if lender else "pyxis-report"
     return Response(
         pdf,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="pyxis-report-{stamp}.pdf"'},
+        headers={"Content-Disposition": f'attachment; filename="{name}-{stamp}.pdf"'},
     )

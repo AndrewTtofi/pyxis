@@ -13,7 +13,8 @@ const commissioner = Commissioner({
 
 export const metadata: Metadata = {
   title: "Pyxis: the compass for your money",
-  description: "An AI finance team for your business and your household, on Bank of Cyprus open banking.",
+  description:
+    "An AI finance team for your business and your household, on Bank of Cyprus open banking. Like a ship's compass, it shows the way; you decide.",
 };
 
 export const viewport: Viewport = { themeColor: "#0b2a30" };

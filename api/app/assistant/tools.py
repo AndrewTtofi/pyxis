@@ -1394,3 +1394,111 @@ async def growth(ctx: Ctx) -> ToolResult:
         )
     actions.append(nav(ctx.t("See the full plan", "Δείτε όλο το πλάνο"), "/financing#grow"))
     return ToolResult(data, cards, actions)
+
+
+# ---- City (both sides) ------------------------------------------------------------------
+def city_fees(ctx: Ctx) -> ToolResult:
+    """What the business (or household) owes Nicosia Municipality: yearly fees with due dates,
+    read only. The pay action schedules a Bank of Cyprus payment after the owner confirms."""
+    from app.signals import city_fees as fees_mod
+
+    payer = "household" if ctx.workspace == "personal" else "business"
+    out = fees_mod.build(ctx.today, payer, ctx.lang, fees_mod.payments(ctx.db))
+    items = out.items
+    open_items = [i for i in items if i.status != "scheduled"]
+    data = {
+        "payer": payer,
+        "payee": out.payee,
+        "total_cents": out.total_cents,
+        "next_due": out.next_due.isoformat() if out.next_due else None,
+        "items": [
+            {
+                "id": i.id,
+                "name": i.name,
+                "amount_cents": i.amount_cents,
+                "due": i.due.isoformat(),
+                "status": i.status,
+                "estimate": i.estimate,
+            }
+            for i in items
+        ],
+        "in_forecast": False,
+        "not_owed": [n.reason for n in out.not_owed],
+    }
+    cards = []
+    if items:
+        cards.append(
+            list_card(
+                ctx.t("What you owe Nicosia Municipality", "Τι οφείλετε στον Δήμο Λευκωσίας"),
+                [
+                    item(
+                        i.name,
+                        ctx.t(f"Due {ctx.day(i.due)}", f"Λήγει {ctx.day(i.due)}")
+                        + (
+                            ctx.t(" · scheduled", " · προγραμματισμένο")
+                            if i.status == "scheduled"
+                            else ""
+                        ),
+                        i.amount_cents,
+                    )
+                    for i in items[:MAX_LIST]
+                ],
+            )
+        )
+    actions = []
+    if open_items:
+        first = open_items[0]
+        actions.append(
+            call(
+                ctx.t(
+                    f"Schedule {first.name} via Bank of Cyprus",
+                    f"Προγραμματισμός: {first.name} μέσω Τράπεζας Κύπρου",
+                ),
+                f"/city/fees/{first.id}/pay",
+                ctx.t("Scheduled", "Προγραμματίστηκε"),
+                body={"method": "boc"},
+            )
+        )
+    if ctx.workspace != "personal":
+        actions.append(
+            nav(ctx.t("See the city calendar", "Δείτε το ημερολόγιο της πόλης"), "/city#owe")
+        )
+    return ToolResult(data, cards, actions)
+
+
+async def city_weather(ctx: Ctx) -> ToolResult:
+    """Weather risk on takings from the Met Department's real 5-day forecast, read only and
+    separate from the base forecast."""
+    from app.routers import city as city_router
+
+    w = await city_router.weather(ctx.db, ctx.bank, ctx.jinius, ctx.lang)  # type: ignore[arg-type]
+    wet = [d for d in w.days if d.effect_cents < 0]
+    data = {
+        "summary": w.summary,
+        "total_effect_cents": w.total_effect_cents,
+        "in_forecast": False,
+        "days": [
+            {"date": d.date.isoformat(), "rain_mm": d.rain_mm, "effect_cents": d.effect_cents}
+            for d in w.days
+        ],
+    }
+    cards = (
+        [
+            list_card(
+                ctx.t("Rain and your takings", "Βροχή και εισπράξεις"),
+                [
+                    item(
+                        ctx.day(d.date),
+                        ctx.t(f"{d.rain_mm:g} mm rain", f"{d.rain_mm:g} mm βροχή"),
+                        d.effect_cents,
+                    )
+                    for d in wet[:MAX_LIST]
+                ],
+            )
+        ]
+        if wet
+        else []
+    )
+    return ToolResult(
+        data, cards, [nav(ctx.t("See the city page", "Δείτε τη σελίδα της πόλης"), "/city")]
+    )

@@ -1,0 +1,29 @@
+{
+  "authCodeNeeded": true,
+  "standingOrder": {
+    "refNumber": "PYXISGOAL1",
+    "frequency": "MONTHLY",
+    "paymentId": "da6cebbd-6c16-4c50-95a2-255ec247fe5e",
+    "debtor": {
+      "bankId": "BCYPCY2N",
+      "accountId": "351012345671"
+    },
+    "creditor": {
+      "bankId": "BCYPCY2N",
+      "accountId": "351012345673",
+      "name": "Savings goal"
+    },
+    "status": {
+      "code": "PDNG"
+    },
+    "recurringAmount": {
+      "amount": 150,
+      "currency": "EUR"
+    },
+    "startDate": "01/12/2026",
+    "lastPaymentDate": "01/07/2027",
+    "description": "Pyxis goal: Summer in Crete",
+    "transType": "STANDING_ORDER"
+  },
+  "referenceId": "PYXISGOAL1"
+}

@@ -1,0 +1,54 @@
+{
+  "_about": "Candidate spots for a second counter (growth plan, optional lever). Where each spot is and when it trades come from Nicosia Municipality open data (nicosia_open_data.json: squares and municipal markets, CC BY 4.0). Passers-by per trading day, capture rate, average ticket, pitch fee, staffing and fit-out are SAMPLE assumptions for the demo. Footfall on event days uses the city footfall index per street (nicosia_city.json event_meta).",
+  "default": "eleftheria-kiosk",
+  "locations": [
+    {
+      "id": "eleftheria-kiosk",
+      "name": "Kiosk in Eleftheria Square",
+      "name_el": "Περίπτερο στην Πλατεία Ελευθερίας",
+      "when": "Weekends, busier in city-event weeks",
+      "when_el": "Σαββατοκύριακα, με περισσότερη κίνηση τις εβδομάδες εκδηλώσεων",
+      "open_data": { "dataset": "squares", "name_el": "Πλατεία Ελευθερίας" },
+      "street_id": "eleftheria",
+      "days": "weekends",
+      "passers_per_day": 4000,
+      "capture_rate": 0.01,
+      "ticket_cents": 450,
+      "pitch_month_cents": 30000,
+      "staff_day_cents": 3000,
+      "fitout_cents": 450000
+    },
+    {
+      "id": "ochi-market-stall",
+      "name": "Stall at the OXI open-air market",
+      "name_el": "Πάγκος στην υπαίθρια λαϊκή αγορά ΟΧΙ",
+      "when": "Every Wednesday",
+      "when_el": "Κάθε Τετάρτη",
+      "open_data": { "dataset": "markets", "name_el": "Υπαίθρια Λαϊκή Αγορά ΟΧΙ" },
+      "street_id": null,
+      "days": "wednesdays",
+      "passers_per_day": 2500,
+      "capture_rate": 0.015,
+      "ticket_cents": 600,
+      "pitch_month_cents": 6000,
+      "staff_day_cents": 3000,
+      "fitout_cents": 180000
+    },
+    {
+      "id": "agios-antonios-stall",
+      "name": "Stall in the Agios Antonios Municipal Market",
+      "name_el": "Πάγκος στη Δημοτική Αγορά Αγίου Αντωνίου",
+      "when": "Monday to Saturday",
+      "when_el": "Δευτέρα με Σάββατο",
+      "open_data": { "dataset": "markets", "name_el": "Δημοτική Αγορά Αγίου Αντωνίου" },
+      "street_id": null,
+      "days": "mon_sat",
+      "passers_per_day": 600,
+      "capture_rate": 0.03,
+      "ticket_cents": 500,
+      "pitch_month_cents": 45000,
+      "staff_day_cents": 3000,
+      "fitout_cents": 350000
+    }
+  ]
+}

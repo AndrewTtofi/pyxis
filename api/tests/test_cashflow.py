@@ -85,7 +85,8 @@ def test_one_off_expense_moves_the_forecast_everywhere_and_can_be_removed(client
     assert client.delete(f"/cashflow/what-ifs/{wid}").status_code == 404
 
     with SessionLocal() as db:
-        actions = [a for a in db.scalars(select(AuditLog)).all() if a.action.startswith("cash")]
+        rows = db.scalars(select(AuditLog).order_by(AuditLog.id)).all()
+        actions = [a for a in rows if a.action.startswith("cash")]
     assert [a.action for a in actions] == ["cashflow.what_if.added", "cashflow.what_if.removed"]
     assert "New deck oven" in actions[0].summary and "€4,500" in actions[0].summary
     assert "4.500 €" in actions[0].details["summary_el"]

@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { Section } from "@/components/section";
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import { annuity, type FinancingOption, formatRate } from "@/lib/financing-api";
 import { formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -108,7 +109,8 @@ function OptionCard({ o, gapCents }: { o: FinancingOption; gapCents: number }) {
       )}
       <p className="mt-2 text-sm text-ink">{how}</p>
       {cost && <p className="mt-2 text-sm font-medium text-ink">{cost}</p>}
-      <div className="mt-3 grid gap-3 text-sm">
+      <MobileDisclosure summary={t("financing.opt.prosCons")} className="mt-3">
+      <div className="mt-1 grid gap-3 text-sm sm:mt-0">
         <div>
           <p className="font-medium text-ink">{t("financing.opt.good")}</p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
@@ -126,6 +128,7 @@ function OptionCard({ o, gapCents }: { o: FinancingOption; gapCents: number }) {
           </ul>
         </div>
       </div>
+      </MobileDisclosure>
     </li>
   );
 }

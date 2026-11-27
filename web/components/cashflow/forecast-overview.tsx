@@ -2,22 +2,24 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { AccountsPanel } from "@/components/accounts-panel";
 import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { useShell } from "@/components/app-shell";
 import { AuditPanel } from "@/components/audit-panel";
-import { ConnectPanel } from "@/components/connect-panel";
 import { FinancingOffer } from "@/components/financing-offer";
 import { ForecastHero, HERO_CHART_ID } from "@/components/forecast-hero";
 import { NowGrow } from "@/components/growth/now-grow";
 import { PlanPanel } from "@/components/plan-panel";
-import { TransactionsPanel } from "@/components/transactions-panel";
 import { api, type Forecast, type Proposal } from "@/lib/api";
 import { GROWTH_TRAJECTORY_PATH, type GrowthTrajectory } from "@/lib/growth-api";
 import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 
-export function Dashboard() {
-  const { connection: conn, refreshConnection } = useShell();
+/**
+ * The forecast story at the top of /cashflow: the hero (90 days / 12 months), the agents' plan with
+ * "Approve all", the bridge ("Apply in one tap"), "Now grow" and the win-win. `onChanged` runs after the
+ * owner approves or rejects something, so the rest of the page can refetch.
+ */
+export function ForecastOverview({ onChanged }: { onChanged?: () => void }) {
+  const { connection: conn } = useShell();
   const connected = !!conn?.connected;
   const forecast = useApi<Forecast>(connected ? "/forecast" : null);
   const path = useApi<GrowthTrajectory>(connected ? GROWTH_TRAJECTORY_PATH : null);
@@ -51,7 +53,8 @@ export function Dashboard() {
     }
     setAuditKey((k) => k + 1);
     window.dispatchEvent(new Event(ALERTS_REFRESH_EVENT));
-  }, [forecast, path]);
+    onChanged?.();
+  }, [forecast, path, onChanged]);
 
   const approve = useCallback(
     async (ids: number[]) => {
@@ -84,16 +87,6 @@ export function Dashboard() {
     [afterChange],
   );
 
-  const disconnect = useCallback(async () => {
-    try {
-      await api.delete("/bank/connection");
-    } catch (e) {
-      setPlanError(e as Error);
-    }
-    setProposals(undefined);
-    await refreshConnection();
-  }, [refreshConnection]);
-
   // The assistant approved something: show the new plan state.
   useEffect(() => {
     const onChange = () => {
@@ -114,7 +107,6 @@ export function Dashboard() {
 
   return (
     <>
-      {conn && !conn.connected && <ConnectPanel />}
       {connected && (
         <>
           <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} path={path.data} />
@@ -141,10 +133,8 @@ export function Dashboard() {
                 onRetry={runAgents}
               />
               </div>
-              <TransactionsPanel />
             </div>
             <div className="flex min-w-0 flex-col gap-12">
-              <AccountsPanel onDisconnect={disconnect} />
               <div id="activity" className="scroll-mt-6">
                 <AuditPanel refreshKey={auditKey} />
               </div>

@@ -232,6 +232,7 @@ def test_goals_create_contribute_delete(client):
         "target_date",
         "monthly_needed_cents",
         "on_track",
+        "standing_order",  # B1: None until the owner sets one up
     }
 
     cur, sav = balance(client, "cur"), balance(client, "sav")

@@ -9,6 +9,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
 import { cn } from "@/lib/utils";
+import { ShowMore } from "@/components/ui/show-more";
 
 const KINDS: WhatIfKind[] = ["one_off", "collection", "bill_date"];
 const PLAN_KINDS = new Set(["collection", "bill_date", "bill_paid", "vat_reserve", "financing"]);
@@ -66,18 +67,21 @@ export function WhatIfPanel({ data, onChanged }: { data: Cashflow; onChanged: ()
             {t("cashflow.whatif.yoursEmpty")}
           </p>
         ) : (
-          <ul className="mt-2 space-y-2">
-            {mine.map((row) => (
+          <ShowMore
+            items={mine}
+            pageSize={5}
+            getKey={(row) => row.id}
+            className="mt-2 space-y-2"
+            render={(row) => (
               <MyWhatIf
-                key={row.id}
                 row={row}
                 onRemoved={async () => {
                   await onChanged();
                   setStatus(t("cashflow.whatif.removed"));
                 }}
               />
-            ))}
-          </ul>
+            )}
+          />
         )}
       </section>
 
@@ -91,11 +95,13 @@ export function WhatIfPanel({ data, onChanged }: { data: Cashflow; onChanged: ()
             {t("cashflow.plan.empty")}
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-border rounded-lg border border-border bg-card">
-            {plan.map((row) => (
-              <PlanItem key={row.id} row={row} />
-            ))}
-          </ul>
+          <ShowMore
+            items={plan}
+            pageSize={5}
+            getKey={(row) => row.id}
+            className="mt-2 divide-y divide-border rounded-lg border border-border bg-card"
+            render={(row) => <PlanItem row={row} />}
+          />
         )}
       </section>
 

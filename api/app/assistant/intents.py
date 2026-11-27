@@ -50,7 +50,7 @@ THOUSAND = r"(?:thousand|grand|χιλιαδεσ|χιλιαδα)"
 def word_amount(text: str) -> int | None:
     """Euros written in words: "three thousand", "τρεις χιλιάδες", "χίλια", "πεντακόσια"."""
     m = re.search(rf"\b(\w+)\s+{THOUSAND}\b", text)
-    if m and (m.group(1) in SMALL_WORDS or m.group(1).isdigit()):
+    if m and (m.group(1) in SMALL_WORDS or (m.group(1).isdecimal() and len(m.group(1)) <= 7)):
         n = SMALL_WORDS.get(m.group(1)) or int(m.group(1))
         return n * 1000
     if _has(r"\bχιλια\b", text):
@@ -71,6 +71,10 @@ def small_number(token: str) -> int | None:
 
 
 # ---- Amounts ---------------------------------------------------------------------------
+# The largest amount the endpoints behind the assistant accept (afford check, what-ifs: €10m).
+# Anything larger is not read as money, so no reply or button carries an amount the API would
+# reject, or one too large for exact arithmetic (S7.4).
+MAX_AMOUNT_CENTS = 1_000_000_000
 CURRENCY_AFTER = r"(?:€|eur\b|euros?\b|ευρω\b|ευρο\b)"
 _NUM = r"(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2})(?!\d))?"
 _AMOUNT_RE = re.compile(
@@ -107,6 +111,8 @@ def parse_amount(text: str) -> int | None:
         ):
             continue
         digits = re.sub(r"[.,]", "", whole)
+        if len(digits) > 12:
+            continue  # far beyond MAX_AMOUNT_CENTS; also keeps int() cheap
         cents = int(digits) * 100 + (int(decimals.ljust(2, "0")) if decimals else 0)
         if mult:
             cents *= 1000
@@ -114,14 +120,14 @@ def parse_amount(text: str) -> int | None:
         # A bare four-digit year is not money ("June 2027").
         if not marked and 1900 <= int(digits) <= 2100 and not decimals and "," not in whole:
             continue
-        if cents <= 0:
+        if not 0 < cents <= MAX_AMOUNT_CENTS:
             continue
         cands.append(_Cand(cents, marked, m.start()))
     marked = [c for c in cands if c.marked]
     if marked:
         return marked[0].cents
     words = word_amount(text)
-    if words:
+    if words and words * 100 <= MAX_AMOUNT_CENTS:
         return words * 100
     plain = [c for c in cands if c.cents >= 1000]  # a bare number under €10 is rarely money
     return max(plain, key=lambda c: c.cents).cents if plain else None
@@ -338,16 +344,38 @@ def goal_name(raw: str, lang: str) -> str | None:
 BUSINESS_INTENTS = (
     "overview", "lowest_point", "cash_today", "receivables", "bills_due", "vat", "plan",
     "approve_all", "run_agents", "afford", "what_if", "financing", "brief", "grow",
+    "payment_status",
+    "jinius_invite", "jinius_tenders", "jinius_shop",
+    "einvoice", "utility_bills", "payroll",
 )  # fmt: skip
 PERSONAL_INTENTS = (
     "p_overview", "p_spending", "p_category", "p_subscriptions", "p_savings", "p_safety_net",
-    "p_goals", "p_invest", "p_goal_create", "p_afford",
+    "p_goals", "p_invest", "p_goal_create", "p_afford", "p_bills",
 )  # fmt: skip
 # Both sides: cost cuts (cheaper same-quality suppliers) and price comparison.
 OFFERS_INTENTS = ("offers_savings", "offers_search")
 GENERAL_INTENTS = ("greeting", "thanks", "help", "switch_workspace", "unknown")
+# Both sides: what the business or household owes Nicosia Municipality.
+CITY_INTENTS = ("city_fees", "city_weather")
 
 P = {
+    # docs/ideas.md J1, B2, B4: Jinius e-invoicing for public customers, utility bills, payroll.
+    "einvoice": r"\be-?invoic|\bgovernment\b.*\bpa(y|id)|\bpublic (sector|bod)|"
+    r"\b(get )?paid (sooner|faster|quicker)\b|\bschool\b.*\bpa(y|id)|"
+    r"\bηλεκτρονικ\w* τιμολογ|\bδημοσιο\b.*\bπληρω|\bπληρωθω (πιο )?(γρηγορα|νωριτερα)",
+    "utility": r"\b(electricity|eac|water( board)?|phone|cyta|epic|broadband|utilit\w*)\b|"
+    r"\bρευμα|\bαηκ\b|\bνερο\b|\bνερου\b|\bτηλεφων|\bυδατοπρομηθ",
+    "pay_word": r"\bpay\b|\bpaid\b|\bbills?\b|\bπληρω|\bλογαριασμ",
+    "payroll": r"\bpayroll\b|\b13th\b|\bsalar(y|ies)\b.*\b(pay|run|send)\b|"
+    r"\b(pay|run|send)\b.*\bsalar(y|ies)\b|\bμισθοδοσ|\b13ο\b|\bμισθ\w*.*\bπληρω",
+    # Jinius network (J2-J4): invite suppliers, tenders, the Marketplace shop.
+    "jinius_invite": r"\b(invite|onboard)\b.*\b(suppliers?|jinius)\b|"
+    r"\bπροσκαλ\w*.*\b(προμηθευτ|jinius)|\bπροσκλησ\w*.*\b(προμηθευτ|jinius)",
+    "jinius_tenders": r"\btenders?\b|\bbids?\b.*\bsuppliers?\b|\bδιαγωνισμ|\bπροσφορεσ (των )?"
+    r"προμηθευτ\w* (ηρθαν|απαντησ)",
+    "jinius_shop": r"\b(jinius|marketplace|online|e-?)\s?(shop|store)\b|\bshop draft\b|"
+    r"\b(create|open|set up|make)\b.*\b(my |a )?shop\b|\bκαταστημα\w*.*\b(jinius|marketplace)|"
+    r"\bηλεκτρονικ\w* καταστημα|\b(φτιαξε|ανοιξε|δημιουργησε)\b.*\bκαταστημα",
     "switch": r"\b(switch|go|take me|change|move)\b( back)?( to| over to)\b.*\b(personal|business|"
     r"work|my own)\b|\b(αλλαξε|αλλαγη|πηγαινε|παμε|μεταβαση)\b.*\b(προσωπικ\w*|επιχειρησ\w*|"
     r"επαγγελματικ\w*|δουλεια)",
@@ -356,6 +384,13 @@ P = {
     "greeting": r"^(hi|hello|hey|good (morning|afternoon|evening)|yo|γεια( σου| σασ)?|"
     r"καλημερα|καλησπερα|χαιρετε|γεια χαρα)\b",
     "thanks": r"\b(thanks|thank you|cheers|ευχαριστω|ευχαριστουμε|να εισαι καλα)\b",
+    # What you owe the Municipality: "what do I owe the municipality?", "τι χρωστάω στον δήμο;"
+    "city_fees": r"\bmunicipal\w*|\bcity (council|hall|fees?|taxe?s?)\b|\bcouncil (tax|fees?)\b|"
+    r"\b(refuse|rubbish|garbage|bin) (fee|collection)\b|\bprofessional tax\b|\b(owe|pay) the city\b|"
+    r"\bbusiness (operating )?licen[cs]e\b|\bδημο(σ|υ)?\b|\bδημοτικ|\bσκυβαλ|\bεπαγγελματικ\w* (φορ|τελ)|"
+    r"\bαδεια λειτουργιασ",
+    # Rain and sales (Met Department forecast): "will the weather hit my sales?", "θα βρέξει;"
+    "city_weather": r"\bweather\b|\brain(y|s|ing)?\b|\bκαιρο|\bβροχ|\bβρεξ",
     "approve_all": r"\bapprove (all|everything|them all|the (whole )?plan)\b|"
     r"\b(εγκρινε|εγκριση|εγκρινω)\b.*\b(ολα|ολεσ|ολουσ|τα παντα|ολων|πλανο|σχεδιο)\b",
     "run_agents": r"\brun (the )?agents\b|\brefresh (the )?plan\b|\bcheck again\b|"
@@ -372,6 +407,10 @@ P = {
     "goal_purpose": r"\bfor\b|\bby\b|\buntil\b|\bγια\b|\bμεχρι\b|\bεωσ\b|\bωσ\b",
     "invest": r"\binvest|\betf\b|\bfunds?\b|\bstocks?\b|\bbonds?\b|\bportfolio\b|"
     r"what fits me|\bεπενδ|\bμετοχ|\bομολογ|\bαμοιβαι|\bχαρτοφυλακ|τι μου ταιριαζει",
+    # "Did the hotel pay?", "Has Ledra paid yet?", "Πλήρωσε το ξενοδοχείο;" (not "did I pay")
+    "paid_check": r"\b(did|has|have) (?!i\b|we\b)[\w' .-]{1,40}? (pay|paid)\b|\bpaid yet\b|"
+    r"\b(πληρωσε|πληρωσαν|εξοφλησε|εξοφλησαν|πληρωθηκε|εξοφληθηκε|"
+    r"(εχει|εχουν) (πληρωσει|εξοφλησει))\b.*\?",
     "receivables": r"\bwho owes\b|\bowes? (me|us)\b|\bowe (me|us)\b|\boverdue\b|\blate pay|"
     r"\bunpaid\b|\breceivables?\b|\bdebtors\b|\bpaid me\b|\bpay me\b|\bcollect|"
     r"\bμου χρωστ|\bμασ χρωστ|\bχρωστα(ει|νε)\b|\bχρωστουν\b|\bοφειλετ|\bληξιπροθεσμ|"
@@ -469,6 +508,25 @@ def detect(raw: str, workspace: str, today: date, lang: str = "en") -> Intent:
         return it("approve_all")
     if _has(P["run_agents"], text):
         return it("run_agents")
+    if not personal and _has(P["einvoice"], text) and not s["amount_cents"]:
+        return it("einvoice")
+    if _has(P["utility"], text) and _has(P["pay_word"], text) and not _has(P["what_if"], text):
+        return it("p_bills" if personal else "utility_bills")
+    if not personal and _has(P["payroll"], text) and not s["amount_cents"]:
+        return it("payroll")
+    if not personal:
+        for key in ("jinius_invite", "jinius_tenders", "jinius_shop"):
+            if _has(P[key], text):
+                return it(key)
+    if _has(P["city_fees"], text) and not _has(P["what_if"], text):
+        return it("city_fees")
+    if (
+        not personal
+        and _has(P["city_weather"], text)
+        and not s["amount_cents"]
+        and not _has(P["safety_net"], text)
+    ):
+        return it("city_weather")
     if _has(P["what_if"], text) and s["amount_cents"]:
         return it("what_if", sign=_what_if_sign(text))
     if not personal and (_has(P["grow"], text) or _has(P["oven_loan"], text)):
@@ -485,6 +543,8 @@ def detect(raw: str, workspace: str, today: date, lang: str = "en") -> Intent:
         return it("p_goal_create", name=goal_name(raw, lang))
     if _has(P["invest"], text):
         return it("p_invest")
+    if not personal and _has(P["paid_check"], text):
+        return it("payment_status", question=raw)
     if _has(P["receivables"], text) and not _has(P["bills"], text):
         return it("receivables")
     if _has(P["bills"], text) and not (personal and s["category"] == "bills"):

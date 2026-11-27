@@ -14,9 +14,25 @@ contract and credentials at the event. Until then:
 
 from datetime import date
 
-from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus, JiniusClient, Sale
+from app.integrations.jinius.base import (
+    Bill,
+    Invitation,
+    Invoice,
+    InvoiceStatus,
+    JiniusClient,
+    JiniusUnavailable,
+    NetworkMember,
+    Sale,
+    Shop,
+    ShopDraft,
+    Tender,
+    TenderRequest,
+)
 
 _TODO = "JiniusApiClient is a stub; set MOCK_MODE=true or implement this call."
+# The network features (supplier invitations, Tenders, Marketplace shop) have no documented
+# endpoints at all yet; they raise JiniusUnavailable so the routers answer 503, not 500.
+_NOT_YET = "Not available until the Jinius API is shared; use MOCK_MODE=true for the mock gateway."
 
 
 class JiniusApiClient(JiniusClient):
@@ -39,3 +55,34 @@ class JiniusApiClient(JiniusClient):
     async def list_bills(self) -> list[Bill]:
         """Unpaid supplier invoices."""
         raise NotImplementedError(_TODO)
+
+    # ---- Network features (J2-J4): no public contract yet ----------------------------------------
+    async def network_status(self, supplier_ids: list[str]) -> list[NetworkMember]:
+        """Look up suppliers on the Jinius business network (by VAT number once mapped)."""
+        raise JiniusUnavailable(_NOT_YET)
+
+    async def invite_supplier(
+        self, supplier_id: str, supplier_name: str, email: str, message: str
+    ) -> Invitation:
+        """Send a Jinius invitation to a supplier."""
+        raise JiniusUnavailable(_NOT_YET)
+
+    async def create_tender(self, request: TenderRequest) -> Tender:
+        """Publish a Request for Tender (Premium plan and up)."""
+        raise JiniusUnavailable(_NOT_YET)
+
+    async def list_tenders(self) -> list[Tender]:
+        """The buyer's tenders with their bids."""
+        raise JiniusUnavailable(_NOT_YET)
+
+    async def award_tender(self, tender_id: str, reply_id: str) -> Tender:
+        """Award a tender to one bid."""
+        raise JiniusUnavailable(_NOT_YET)
+
+    async def create_shop(self, draft: ShopDraft) -> Shop:
+        """Create a Marketplace shop draft with products."""
+        raise JiniusUnavailable(_NOT_YET)
+
+    async def get_shop(self) -> Shop | None:
+        """The business's Marketplace shop, if any."""
+        raise JiniusUnavailable(_NOT_YET)

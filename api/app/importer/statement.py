@@ -153,7 +153,14 @@ def parse(
 ) -> Parsed:
     fmt = check_file(name, data)
     text, enc = decode(data)
-    parsed = parse_ofx(text) if fmt == "ofx" else parse_csv(text, mapping, date_format, decimal)
+    try:
+        parsed = parse_ofx(text) if fmt == "ofx" else parse_csv(text, mapping, date_format, decimal)
+    except csv.Error as e:  # e.g. a field over the csv module's 128 KB limit (S7.3)
+        raise StatementError(
+            422,
+            "This file couldn't be read as a statement. Export CSV or OFX from 1bank again.",
+            "Το αρχείο δεν διαβάζεται ως κίνηση λογαριασμού. Εξαγάγετε ξανά CSV ή OFX από το 1bank.",
+        ) from e
     parsed.encoding = enc
     if not parsed.rows:
         raise StatementError(

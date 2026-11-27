@@ -10,11 +10,15 @@ from app.integrations.bank.mock import MockBankClient
 from app.integrations.factory import build_bank_client, build_jinius_client
 from app.integrations.jinius.api_client import JiniusApiClient
 from app.integrations.jinius.base import InvoiceStatus
+from app.integrations.jinius.empty import EmptyJiniusClient
 from app.integrations.jinius.mock import MockJiniusClient
 
 
 def run(coro):
     return asyncio.run(coro)
+
+
+JINIUS = {"jinius_api_key": "k", "jinius_api_base_url": "https://jinius.test"}
 
 
 def test_mock_mode_true_uses_mocks():
@@ -24,15 +28,21 @@ def test_mock_mode_true_uses_mocks():
 
 
 def test_mock_mode_false_uses_real_clients():
-    s = Settings(mock_mode=False)
+    s = Settings(mock_mode=False, boc_story="off", **JINIUS)
     assert isinstance(build_bank_client(s), BocSandboxClient)
     assert isinstance(build_jinius_client(s), JiniusApiClient)
 
 
 def test_jinius_real_client_is_a_stub_until_the_event_contract_arrives():
-    s = Settings(mock_mode=False)
+    s = Settings(mock_mode=False, boc_story="off", **JINIUS)
     with pytest.raises(NotImplementedError):
         run(build_jinius_client(s).list_invoices())
+
+
+def test_pure_sandbox_without_jinius_credentials_has_no_invoices_rather_than_errors():
+    s = Settings(mock_mode=False, boc_story="off", jinius_api_key="", jinius_api_base_url="")
+    assert isinstance(build_jinius_client(s), EmptyJiniusClient)
+    assert run(build_jinius_client(s).list_invoices()) == []
 
 
 def test_mock_bank_consent_and_account_flow():

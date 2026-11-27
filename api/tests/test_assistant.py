@@ -3,6 +3,7 @@ at real endpoints and ids, validation, 409 without a bank, audit, and the option
 (always mocked: tests never call a paid API)."""
 
 import asyncio
+import re
 import sys
 import types
 from datetime import date
@@ -484,7 +485,25 @@ def test_all_actions_point_at_existing_endpoints(client):
         "/personal/goals",
         "/cashflow/what-ifs",
         "/agents/run",
+        "/banking/einvoice/{invoice_id}",
+        "/banking/utilities/{bill_id}/pay",
+        "/banking/payroll/{on_date}",
+        "/personal/goals/{goal_id}/standing-order",
+        "/personal/bills/{bill_id}/pay",
     }
+    questions += [
+        ("Pay the electricity bill", "business"),
+        ("Pay the 13th salary", "business"),
+        ("Pay my phone bill", "personal"),
+        ("How are my goals?", "personal"),
+    ]
+    banking_tpl = [
+        (r"^/banking/einvoice/[\w-]+$", "/banking/einvoice/{invoice_id}"),
+        (r"^/banking/utilities/[\w-]+/pay$", "/banking/utilities/{bill_id}/pay"),
+        (r"^/banking/payroll/[\d-]+$", "/banking/payroll/{on_date}"),
+        (r"^/personal/goals/\d+/standing-order$", "/personal/goals/{goal_id}/standing-order"),
+        (r"^/personal/bills/[\w-]+/pay$", "/personal/bills/{bill_id}/pay"),
+    ]
     for text, ws in questions:
         for a in ask(client, text, ws)["actions"]:
             if "href" in a:
@@ -498,7 +517,7 @@ def test_all_actions_point_at_existing_endpoints(client):
                 if path.startswith("/personal/suggestions/")
                 else "/offers/savings/{item_id}/switch"
                 if path.startswith("/offers/savings/")
-                else path
+                else next((t for rx, t in banking_tpl if re.match(rx, path)), path)
             )
             assert tpl in templates and (a["method"], tpl) in routes, a
 

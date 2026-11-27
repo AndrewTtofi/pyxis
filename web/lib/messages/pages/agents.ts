@@ -62,6 +62,7 @@ export const en = {
   "agents.card.last": "Last active {time}",
   "agents.card.idle": "Hasn't needed to act yet",
   "agents.card.history": "See its suggestions",
+  "agents.card.scope": "What it watches and may do",
 
   "agents.history.title": "Everything your agents suggested",
   "agents.history.subtitle": "Newest first, with the reason, what it's worth and what happened.",
@@ -174,6 +175,7 @@ export const el: Record<keyof typeof en, string> = {
   "agents.card.last": "Τελευταία δραστηριότητα: {time}",
   "agents.card.idle": "Δεν χρειάστηκε να κάνει κάτι ακόμη",
   "agents.card.history": "Δείτε τις προτάσεις του",
+  "agents.card.scope": "Τι παρακολουθεί και τι επιτρέπεται να κάνει",
 
   "agents.history.title": "Όλες οι προτάσεις των βοηθών",
   "agents.history.subtitle": "Οι πιο πρόσφατες πρώτα, με το γιατί, την αξία τους και τι έγινε.",

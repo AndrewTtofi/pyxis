@@ -1,0 +1,16 @@
+{
+  "fatalError": true,
+  "error": {
+    "code": "400",
+    "severity": "error",
+    "description": "Bad Request",
+    "additionalDetails": [
+      {
+        "errorCode": "011",
+        "severity": "error",
+        "status": "Bad Request",
+        "description": ": Transaction Amount is greater than available balance for  account : 351012345671"
+      }
+    ]
+  }
+}

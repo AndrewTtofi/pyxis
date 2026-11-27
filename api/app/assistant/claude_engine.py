@@ -17,7 +17,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from app.assistant import rules_engine, tools
+from app.assistant import jcc_tool, rules_engine, tools
 from app.assistant.rules_engine import Answer
 from app.assistant.tools import Ctx, ToolResult
 from app.config import get_settings
@@ -31,6 +31,7 @@ SPEND_CATEGORIES = [k for k in CATEGORIES if k not in ("income", "transfers")]
 TOOL_INTENT = {
     "forecast_summary": "overview",
     "receivables": "receivables",
+    "payment_status": "payment_status",
     "bills_due": "bills_due",
     "vat": "vat",
     "gap_plan": "plan",
@@ -51,10 +52,12 @@ TOOL_INTENT = {
     "personal_afford": "p_afford",
     "offers_search": "offers_search",
     "cost_savings": "offers_savings",
+    "city_fees": "city_fees",
+    "city_weather": "city_weather",
 }
 BUSINESS_TOOLS = {
-    "forecast_summary", "receivables", "bills_due", "vat", "gap_plan", "run_agents_button",
-    "afford_check", "what_if_preview", "financing", "weekly_brief", "growth_plan",
+    "forecast_summary", "receivables", "payment_status", "bills_due", "vat", "gap_plan", "run_agents_button",
+    "afford_check", "what_if_preview", "financing", "weekly_brief", "growth_plan", "city_weather",
 }  # fmt: skip
 PERSONAL_TOOLS = {
     "personal_overview", "personal_spending", "personal_subscriptions", "personal_savings",
@@ -67,6 +70,24 @@ _AMOUNT = {"type": "integer", "description": "Amount in euro cents (€3,000 = 3
 _DATE = {"type": "string", "description": "ISO date YYYY-MM-DD."}
 
 TOOL_SPECS: list[dict[str, Any]] = [
+    {
+        "name": "city_weather",
+        "description": (
+            "Rain in the Met Department's 5-day forecast for Lefkosia and what it may take off the "
+            "shop's takings per day (sample sensitivity). A separate what-if, not part of the forecast."
+        ),
+        "input_schema": _NONE,
+    },
+    {
+        "name": "city_fees",
+        "description": (
+            "What the business (business workspace) or household (personal workspace) owes Nicosia "
+            "Municipality: yearly refuse fee, operating licence, professional tax, with amounts "
+            "(estimates), due dates and status, plus an action to schedule a Bank of Cyprus payment "
+            "(owner confirms). Not part of the 90-day forecast."
+        ),
+        "input_schema": _NONE,
+    },
     {
         "name": "forecast_summary",
         "description": "Business cash today, the 90-day forecast, its lowest point and date, the "
@@ -81,6 +102,17 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "name": "receivables",
         "description": "Overdue customer invoices: who owes the business money, how late, and reminders ready to approve.",
         "input_schema": _NONE,
+    },
+    {
+        "name": "payment_status",
+        "description": "Did a customer pay? Their open invoices and JCC card-payment links, with "
+        "the gateway's live order status (0 registered/not paid, 2 paid, 4 refunded, 6 declined), "
+        "plus card payments at the counter QR. Pass the customer as the user named them.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"customer": {"type": "string", "maxLength": 80}},
+            "additionalProperties": False,
+        },
     },
     {
         "name": "bills_due",
@@ -289,10 +321,18 @@ async def run_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
         )
     if name == "receivables":
         return await tools.receivables(ctx)
+    if name == "payment_status":
+        return await jcc_tool.payment_status(
+            ctx, customer=str(args.get("customer", ""))[:80] or None
+        )
     if name == "bills_due":
         return await tools.bills_due(ctx, max(1, min(90, int(args.get("days", 14)))))
     if name == "vat":
         return await tools.vat(ctx)
+    if name == "city_fees":
+        return tools.city_fees(ctx)
+    if name == "city_weather":
+        return await tools.city_weather(ctx)
     if name == "gap_plan":
         return await tools.plan(ctx)
     if name == "run_agents_button":
@@ -364,6 +404,8 @@ def system_prompt(ctx: Ctx, page: str | None) -> str:
     return (
         "You are Pyxis, the AI CFO inside a Bank of Cyprus app for a small Cypriot business "
         "owner (Maria's bakery in Nicosia) and her personal finances.\n"
+        "If asked about your name: Pyxis is the constellation of the mariner's compass; you show "
+        "the way and the owner decides. In Greek you are feminine (η Pyxis).\n"
         f"Today is {ctx.today.isoformat()}. The user is in the {ctx.workspace} workspace"
         + (f" on the page {page}" if page else "")
         + f". Reply in {language}.\n"

@@ -10,6 +10,7 @@ import type { AgentMessage } from "@/lib/agents-api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { ShareBar } from "@/components/share/share-bar";
 import { useI18n } from "@/lib/i18n";
+import { ShowMore } from "@/components/ui/show-more";
 
 type Props = {
   messages: AgentMessage[] | undefined;
@@ -31,17 +32,20 @@ export function Messages({ messages, error, onRetry, busy, onApprove, onReject }
       )}
       {messages && messages.length > 0 && (
         <>
-          <ul className="grid gap-4 lg:grid-cols-2">
-            {messages.map((m) => (
+          <ShowMore
+            items={messages}
+            pageSize={4}
+            getKey={(m) => m.proposal_id}
+            className="grid gap-4 lg:grid-cols-2"
+            render={(m) => (
               <MessageCard
-                key={m.proposal_id}
                 m={m}
                 busy={busy.has(m.proposal_id)}
                 onApprove={() => onApprove(m.proposal_id)}
                 onReject={() => onReject(m.proposal_id)}
               />
-            ))}
-          </ul>
+            )}
+          />
           <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t("agents.messages.outboxNote")}</p>
         </>
       )}
@@ -100,6 +104,17 @@ function MessageCard({ m, busy, onApprove, onReject }: { m: AgentMessage; busy: 
           {open ? t("agents.messages.less") : t("agents.messages.more")}
         </TextButton>
         {m.delivery === "outbox" && <ShareBar className="mt-2" subject={m.subject} text={m.body} />}
+        {m.pay_link.includes("/pay/") && (
+          <a
+            href={m.pay_link}
+            target="_blank"
+            rel="noopener"
+            data-testid="pay-link"
+            className="mt-2 self-start text-sm font-semibold text-verdigris-deep underline-offset-4 hover:underline"
+          >
+            {t("pay.openReminderLink")}
+          </a>
+        )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           <p className="text-xs text-muted-foreground">

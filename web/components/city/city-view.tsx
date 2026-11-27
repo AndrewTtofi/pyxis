@@ -9,12 +9,18 @@ import { btn, Panel } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
 import { type CityEvent, type CityEventKind, type CityOverview, type CitySuggestion, cityPaths, type Municipality } from "@/lib/city-api";
 import { formatDate, formatMoney } from "@/lib/format";
+import { ShowMore } from "@/components/ui/show-more";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 import { FootfallChart } from "./footfall-chart";
+import { LiveCity } from "./live-city";
+import { ParkingPricingView, PulseDownload } from "./parking-pricing";
+import { WeatherRisk } from "./weather-risk";
 import { MunicipalityView } from "./municipality-view";
+import { OweCity } from "./owe-city";
+import { RoadworksSimulator, ShopRoadworksOffer } from "./roadworks-sim";
 
 export const KIND_ICON: Record<CityEventKind, LucideIcon> = {
   market: Store,
@@ -59,10 +65,20 @@ export function CityView() {
             <Suggestions items={data.suggestions} />
           </div>
           <EventList events={data.events} />
+          <LiveCity />
+          <WeatherRisk />
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+            <OweCity />
+            <ShopRoadworksOffer />
+          </div>
           {muni.error && !muni.data ? (
             <LoadError error={muni.error} onRetry={muni.refresh} />
           ) : muni.data ? (
-            <MunicipalityView data={muni.data} />
+            <MunicipalityView data={muni.data}>
+              <PulseDownload />
+              <RoadworksSimulator />
+              <ParkingPricingView />
+            </MunicipalityView>
           ) : (
             <Skeleton className="h-96" />
           )}
@@ -137,8 +153,14 @@ function EventList({ events }: { events: CityEvent[] }) {
   const pct = (u: number) => `${u > 0 ? "+" : "−"}${Math.round(Math.abs(u) * 100)}%`;
   return (
     <Panel title={t("city.events.title")} subtitle={t("city.events.subtitle")}>
-      <ol className="divide-y divide-border">
-        {events.map((e, i) => {
+      <ShowMore
+        as="ol"
+        items={events}
+        pageSize={4}
+        getKey={(e) => e.id}
+        className="divide-y divide-border"
+        label={t("city.events.title")}
+        render={(e, i) => {
           const Icon = KIND_ICON[e.kind] ?? CalendarDays;
           const up = (e.effect_cents ?? 0) >= 0;
           return (
@@ -174,8 +196,8 @@ function EventList({ events }: { events: CityEvent[] }) {
               </div>
             </li>
           );
-        })}
-      </ol>
+        }}
+      />
     </Panel>
   );
 }

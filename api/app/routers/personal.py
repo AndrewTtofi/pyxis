@@ -18,15 +18,24 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
-from app import audit, sources
+from app import audit, funds, sources
 from app.agents.text import day, eur
 from app.config import get_settings
 from app.db import get_db
+from app.integrations import factory
+from app.integrations.bank.base import (
+    BankClient,
+    PaymentRequest,
+    PaymentStatus,
+    StandingOrderRequest,
+    UnsupportedOperation,
+)
+from app.integrations.bank.boc_sandbox import BankApiError
 from app.models import PersonalState
 from app.personal import engine
 from app.personal.engine import PersonalError
 from app.personal.scenario import CATEGORIES
-from app.routers.bank import active_connection
+from app.routers.bank import _bank_error, active_connection
 
 router = APIRouter(prefix="/personal", tags=["personal"])
 
@@ -60,6 +69,11 @@ class GoalIn(BaseModel):
 
 class ContributeIn(BaseModel):
     amount_cents: int = Field(gt=0, le=MAX_GOAL_CENTS)
+
+
+class StandingOrderIn(BaseModel):
+    amount_cents: int = Field(ge=1_000, le=1_000_000)  # €10 to €10,000 each time
+    frequency: Literal["WEEKLY", "MONTHLY", "QUARTERLY"] = "MONTHLY"
 
 
 class ProfileIn(BaseModel):
@@ -335,3 +349,203 @@ def place_order(body: OrderIn, db: DbDep) -> dict:
     _save(row, state)
     db.commit()
     return engine.invest(_sc(), state)
+
+
+# ---- B1 standing orders and B2 household bills (Bank of Cyprus) -----------------------
+FREQ_EN = {"WEEKLY": "a week", "MONTHLY": "a month", "QUARTERLY": "a quarter"}
+FREQ_EL = {"WEEKLY": "την εβδομάδα", "MONTHLY": "τον μήνα", "QUARTERLY": "το τρίμηνο"}
+
+
+def _bank(db: Session) -> tuple[BankClient, str, str]:
+    """(bank client, subscription id, source) for money the owner moves from the personal side.
+    An uploaded statement can't move money."""
+    conn = active_connection(db, "personal")
+    source = sources.source_for(db, "personal")
+    if source == "import":
+        raise PersonalError(
+            409, "Connect Bank of Cyprus to do this: an uploaded statement can't move money"
+        )
+    return factory._bank_for(source), conn.subscription_id, source
+
+
+async def _funds(
+    db: Session, state: dict, cents: int, what: str, what_el: str
+) -> tuple[BankClient, str, str, dict]:
+    """B3 for the personal side: the current account in the app, and the bank's own funds check
+    on the live sandbox account."""
+    bank, sub, source = _bank(db)
+    have = engine.balances(state, _sc())["cur"]
+    if cents > have:
+        raise funds.FundsError(
+            f"Not sent: your current account can't cover {what} of {eur(cents)} "
+            f"(available: {eur(have)}).",
+            f"Δεν στάλθηκε: ο τρεχούμενος λογαριασμός σας δεν καλύπτει {what_el} των "
+            f"{eur(cents, 'el')} (διαθέσιμα: {eur(have, 'el')}).",
+            {"amount_cents": cents, "available_cents": have, "source": "balance"},
+        )
+    check: dict = {"amount_cents": cents, "available_cents": have, "source": "balance"}
+    if source != "demo":
+        accounts = await bank.list_accounts(sub)
+        current = next((a for a in accounts if a.type.upper() == "CURRENT"), None)
+        if current is not None:
+            pay = [funds.Payment(cents, _today())]
+            check = await funds.guard(bank, sub, current.account_id, pay, None, what, what_el)
+            check["account_id"] = current.account_id
+    return bank, sub, source, check
+
+
+async def _current_account(bank: BankClient, sub: str) -> str | None:
+    accounts = await bank.list_accounts(sub)
+    current = next((a for a in accounts if a.type.upper() == "CURRENT"), None)
+    return current.account_id if current else None
+
+
+@router.post("/goals/{goal_id}/standing-order")
+async def standing_order(goal_id: int, body: StandingOrderIn, db: DbDep) -> dict:
+    """B1: "Put €X a month towards <goal>". After the tap, a Bank of Cyprus standing order from
+    the current account to savings (sandbox: POST /v1/payments/standingOrder/initiate)."""
+    row, state = _load(db)
+    sc = _sc()
+    try:
+        g = engine.find_goal(state, goal_id)
+        if g.get("standing_order"):
+            raise PersonalError(409, "This goal already has a standing order")
+        plan = engine.standing_order_plan(sc, g, body.amount_cents)
+        bank, sub, source, check = await _funds(
+            db, state, body.amount_cents, "the first transfer", "την πρώτη μεταφορά"
+        )
+        ref = f"PYXISGOAL{goal_id}-{sc.today:%y%m%d}"
+        result = await bank.create_standing_order(
+            StandingOrderRequest(
+                creditor_name=f"Savings: {g['name']}"[:35],
+                amount_cents=body.amount_cents,
+                frequency=body.frequency,
+                start_date=date.fromisoformat(plan["start_date"]),
+                last_date=date.fromisoformat(plan["last_date"]),
+                description=f"Pyxis goal: {g['name']}"[:70],
+                reference=ref,
+            ),
+            sub,
+        )
+    except PersonalError as e:
+        raise _http(e) from e
+    except UnsupportedOperation as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    except BankApiError as e:
+        raise _bank_error(e) from e
+    g["standing_order"] = {
+        "amount_cents": body.amount_cents,
+        "frequency": body.frequency,
+        "start_date": plan["start_date"],
+        "last_date": plan["last_date"],
+        "reference": result.reference,
+        "order_id": result.order_id,
+        "bank_status": result.raw_status,
+        "authorization_needed": result.authorization_needed,
+        "source": "boc" if source != "demo" else "demo",
+        "created_on": sc.today.isoformat(),
+    }
+    every, every_el = FREQ_EN[body.frequency], FREQ_EL[body.frequency]
+    audit.record(
+        db,
+        actor="savings_agent",
+        action="personal.standing_order.proposed",
+        entity_type="personal_goal",
+        entity_id=str(goal_id),
+        summary=f"Proposed: put {eur(body.amount_cents)} {every} towards {g['name']}",
+        summary_el=f"Πρόταση: {eur(body.amount_cents, 'el')} {every_el} για τον στόχο "
+        f"«{g['name']}»",
+        details={"amount_cents": body.amount_cents, "frequency": body.frequency},
+    )
+    audit.record(
+        db,
+        actor="user",
+        action="personal.standing_order.created",
+        entity_type="personal_goal",
+        entity_id=str(goal_id),
+        summary=f"Standing order: {eur(body.amount_cents)} {every} to savings for {g['name']}, "
+        f"from {day(date.fromisoformat(plan['start_date']))}",
+        summary_el=f"Πάγια εντολή: {eur(body.amount_cents, 'el')} {every_el} στις αποταμιεύσεις "
+        f"για «{g['name']}», από {day(date.fromisoformat(plan['start_date']), 'el')}",
+        details={**g["standing_order"], "funds_check": check},
+    )
+    _save(row, state)
+    db.commit()
+    return _goal_out(state, goal_id)
+
+
+@router.get("/bills")
+def household_bills(db: DbDep) -> list[dict]:
+    """B2: electricity, phone and broadband bills due in the next 30 days."""
+    _, state = _load(db)
+    db.commit()
+    return engine.household_bills(_sc(), state)
+
+
+@router.post("/bills/{bill_id}/pay")
+async def pay_household_bill(bill_id: str, db: DbDep) -> dict:
+    """B2: pay this bill with Bank of Cyprus on its due date (biller code + bill number)."""
+    row, state = _load(db)
+    sc = _sc()
+    try:
+        bill = engine.find_bill(sc, state, bill_id)
+        bank, sub, source, check = await _funds(
+            db, state, bill["amount_cents"], "this bill", "αυτόν τον λογαριασμό"
+        )
+        result = await bank.pay_utility_bill(
+            PaymentRequest(
+                debtor_account_id=await _current_account(bank, sub),
+                creditor_name=bill["biller_name"],
+                creditor_account_id=bill["bill_number"],
+                company_code=bill["biller_code"],
+                amount_cents=bill["amount_cents"],
+                reference=f"Bill {bill['bill_number']}",
+                execution_date=date.fromisoformat(bill["due_date"]),
+                end_to_end_id=bill_id[:35],
+            ),
+            sub,
+        )
+    except PersonalError as e:
+        raise _http(e) from e
+    except UnsupportedOperation as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    except BankApiError as e:
+        raise _bank_error(e) from e
+    if result.status == PaymentStatus.REJECTED:
+        raise HTTPException(status_code=502, detail="Bank of Cyprus rejected the bill payment")
+    payment = {
+        "paid_on": sc.today.isoformat(),
+        "execution_date": bill["due_date"],
+        "batch_id": result.batch_id,
+        "bank_status": result.raw_status,
+        "bank_payment_ids": result.payment_ids,
+        "source": "boc" if source != "demo" else "demo",
+    }
+    state.setdefault("bill_payments", {})[bill_id] = payment
+    due = date.fromisoformat(bill["due_date"])
+    audit.record(
+        db,
+        actor="bills_agent",
+        action="personal.bill.proposed",
+        entity_type="personal_bill",
+        entity_id=bill_id,
+        summary=f"Proposed: pay {bill['biller_name']} {eur(bill['amount_cents'])} on {day(due)}",
+        summary_el=f"Πρόταση: πληρωμή {bill['label_el']} {eur(bill['amount_cents'], 'el')} "
+        f"στις {day(due, 'el')}",
+        details={"amount_cents": bill["amount_cents"], "biller_code": bill["biller_code"]},
+    )
+    audit.record(
+        db,
+        actor="user",
+        action="personal.bill.paid",
+        entity_type="personal_bill",
+        entity_id=bill_id,
+        summary=f"Paid {bill['biller_name']} bill {bill['bill_number']} "
+        f"({eur(bill['amount_cents'])}) with Bank of Cyprus, on {day(due)}",
+        summary_el=f"Πληρωμή λογαριασμού {bill['label_el']} {bill['bill_number']} "
+        f"({eur(bill['amount_cents'], 'el')}) μέσω Τράπεζας Κύπρου, στις {day(due, 'el')}",
+        details={**payment, "amount_cents": bill["amount_cents"], "funds_check": check},
+    )
+    _save(row, state)
+    db.commit()
+    return next(b for b in engine.household_bills(sc, state) if b["bill_id"] == bill_id)

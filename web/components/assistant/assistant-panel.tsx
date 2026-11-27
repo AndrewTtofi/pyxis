@@ -12,11 +12,14 @@ import {
   type ChatMessage,
   type Workspace,
 } from "@/lib/assistant-api";
+import { formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { DATA_CHANGED_EVENT } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 import { AssistantCards } from "./cards";
+
+const RECENT_TURNS = 10;
 
 type Turn = { role: "user"; content: string } | { role: "assistant"; content: string; reply: AssistantReply };
 
@@ -51,8 +54,39 @@ function speak(text: string, lang: "en" | "el") {
   window.speechSynthesis.speak(u);
 }
 
+// Only these server endpoints may be called from an assistant button (defence in depth, S7.6).
+const ALLOWED_ACTIONS: [string, RegExp][] = [
+  ["POST", /^\/proposals\/\d+\/approve$/],
+  ["POST", /^\/agents\/run$/],
+  ["POST", /^\/personal\/suggestions\/[\w-]+\/approve$/],
+  ["POST", /^\/personal\/goals$/],
+  ["POST", /^\/cashflow\/what-ifs$/],
+  ["POST", /^\/offers\/savings\/[\w-]+\/(switch|dismiss)$/],
+  ["POST", /^\/financing\/growth\/apply$/],
+  ["POST", /^\/city\/[\w/-]+$/],
+  ["POST", /^\/jinius\/(suppliers\/[\w-]+\/invite|tenders\/[\w-]+\/award|shop)$/],
+  // Bank of Cyprus operations (B1, B2, B4) and Jinius e-invoicing (J1); each runs the funds check
+  ["POST", /^\/banking\/(einvoice\/[\w-]+|utilities\/[\w-]+\/pay|payroll\/\d{4}-\d{2}-\d{2})$/],
+  ["POST", /^\/personal\/goals\/\d+\/standing-order$/],
+  ["POST", /^\/personal\/bills\/[\w-]+\/pay$/],
+];
+
+function isAllowed(method: string, path: string): boolean {
+  return ALLOWED_ACTIONS.some(([m, re]) => m === method && re.test(path));
+}
+
+/** The money an action moves, so the confirm step shows the amount and not only the label (S7.5). */
+function actionAmount(body: unknown): number | null {
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  for (const k of ["amount_cents", "target_cents", "monthly_cents"]) {
+    if (typeof b[k] === "number") return Math.abs(b[k] as number);
+  }
+  return null;
+}
+
 function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [state, setState] = useState<"idle" | "confirm" | "busy" | "done" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -72,6 +106,7 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
     try {
       const method = (action.method ?? "POST").toUpperCase();
       const path = action.path ?? "";
+      if (!isAllowed(method, path)) throw new Error(t("assistant.notAllowed"));
       if (method === "DELETE") await api.delete(path);
       else if (method === "PUT") await api.put(path, action.body ?? {});
       else await api.post(path, action.body ?? undefined);
@@ -96,6 +131,11 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
       <div className="w-full rounded-xl border border-border bg-limestone p-3">
         <p className="text-sm text-ink">{t("assistant.confirm")}</p>
         <p className="mt-1 text-sm font-semibold text-ink">{action.label}</p>
+        {actionAmount(action.body) !== null && (
+          <p className="mt-0.5 text-sm text-ink">
+            {t("assistant.amount")}: <span className="font-semibold tabular-nums">{formatMoney(actionAmount(action.body)!, locale)}</span>
+          </p>
+        )}
         <div className="mt-2 flex gap-2">
           <button type="button" onClick={() => void run()} className="inline-flex min-h-9 items-center rounded-xl bg-ink px-3 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris">
             {t("assistant.approve")}
@@ -139,6 +179,10 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
   const [starters, setStarters] = useState<string[]>([]);
   const [listening, setListening] = useState(false);
   const [voiceOut, setVoiceOut] = useState(false);
+  // Long conversations show the latest turns; older ones come back on request.
+  const [extraTurns, setExtraTurns] = useState(0);
+  const listRef = useRef<HTMLOListElement>(null);
+  const firstShown = Math.max(0, turns.length - RECENT_TURNS - extraTurns);
   const [noVoice, setNoVoice] = useState(false);
   const recRef = useRef<Recognition | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -311,9 +355,29 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
               {t("assistant.welcome", { name: t(workspace === "personal" ? "shell.personName" : "shell.businessName").split(" ")[0] })}
             </p>
           )}
-          <ol className="flex flex-col gap-4">
-            {turns.map((turn, i) =>
-              turn.role === "user" ? (
+          {firstShown > 0 && (
+            <button
+              type="button"
+              className="mx-auto mb-4 flex min-h-9 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-ink hover:bg-limestone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+              onClick={() => {
+                const revealed = Math.min(RECENT_TURNS, firstShown);
+                setExtraTurns((n) => n + RECENT_TURNS);
+                // Land on the oldest message that just appeared.
+                requestAnimationFrame(() => {
+                  const el = listRef.current?.children[0] as HTMLElement | undefined;
+                  if (!el || revealed === 0) return;
+                  el.setAttribute("tabindex", "-1");
+                  el.focus();
+                });
+              }}
+            >
+              {t("assistant.earlier", { count: firstShown })}
+            </button>
+          )}
+          <ol ref={listRef} className="flex flex-col gap-4">
+            {turns.slice(firstShown).map((turn, j) => {
+              const i = firstShown + j;
+              return turn.role === "user" ? (
                 <li key={i} className="flex justify-end">
                   <p className="max-w-[85%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-sm break-words text-white">
                     <span className="sr-only">{t("assistant.you")}: </span>
@@ -337,8 +401,8 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
                     {t(turn.reply.engine === "claude" ? "assistant.engine.claude" : "assistant.engine.rules")}
                   </p>
                 </li>
-              ),
-            )}
+              );
+            })}
             {busy && (
               <li className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
                 <span className="flex gap-1" aria-hidden>

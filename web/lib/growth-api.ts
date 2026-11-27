@@ -3,9 +3,27 @@ import { api } from "@/lib/api";
 
 export type LeverId = "oven" | "marketplace" | "suppliers";
 export const LEVER_IDS: LeverId[] = ["oven", "marketplace", "suppliers"];
+/** Optional lever from city data (a second counter at a high-footfall spot): off by default. */
+export type OptionalLeverId = "counter";
+
+export type CounterLocation = {
+  id: string;
+  name: string;
+  name_el: string;
+  when: string;
+  when_el: string;
+  place: string;
+  lat: number | null;
+  lon: number | null;
+  url: string | null;
+  fitout_cents: number;
+  sales_year_cents: number;
+  gain_year_cents: number;
+  selected: boolean;
+};
 
 export type GrowthLever = {
-  id: LeverId;
+  id: LeverId | OptionalLeverId;
   included: boolean;
   title: string;
   title_el: string;
@@ -59,13 +77,16 @@ export type GrowthPlan = {
   headline_el: string;
   disclaimer: string;
   disclaimer_el: string;
+  optional_levers?: GrowthLever[];
+  counter_locations?: CounterLocation[];
+  city_source?: { title: string; url: string; licence: string; fetched: string; attribution: string; live: boolean } | null;
 };
 
 export type GrowthApplication = {
   ref: string;
   status: "submitted";
   submitted_at: string;
-  levers: LeverId[];
+  levers: (LeverId | OptionalLeverId)[];
   loan_amount_cents: number;
   monthly_cents: number;
   gain_year_cents: number;
@@ -78,12 +99,16 @@ export type GrowthInputs = {
   ovenUpliftPct: number;
   marketplaceMonthCents: number;
   include: Record<LeverId, boolean>;
+  counter: boolean; // optional lever, off by default
+  counterLocation: string; // "" = the default spot
 };
 
 export const DEFAULT_GROWTH_INPUTS: GrowthInputs = {
   ovenUpliftPct: 8,
   marketplaceMonthCents: 90_000,
   include: { oven: true, marketplace: true, suppliers: true },
+  counter: false,
+  counterLocation: "",
 };
 
 export const GROWTH_APPLICATION_PATH = "/financing/growth/application";
@@ -96,15 +121,19 @@ export function growthPath(i: GrowthInputs) {
     include_marketplace: String(i.include.marketplace),
     include_suppliers: String(i.include.suppliers),
   });
+  // Only sent when switched on, so the default request is exactly as before.
+  if (i.counter) q.set("include_counter", "true");
+  if (i.counterLocation) q.set("counter_location", i.counterLocation);
   return `/financing/growth?${q}`;
 }
 
 /** Records an application for a business banker to follow up. Changes nothing in the forecast. */
 export function applyForGrowth(i: GrowthInputs) {
   return api.post<GrowthApplication>("/financing/growth/apply", {
-    levers: LEVER_IDS.filter((id) => i.include[id]),
+    levers: [...LEVER_IDS.filter((id) => i.include[id]), ...(i.counter ? ["counter"] : [])],
     oven_uplift_pct: i.ovenUpliftPct,
     marketplace_month_cents: i.marketplaceMonthCents,
+    ...(i.counter && i.counterLocation ? { counter_location: i.counterLocation } : {}),
   });
 }
 

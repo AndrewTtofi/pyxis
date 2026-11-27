@@ -175,6 +175,20 @@ class GrowthState(Base):
     )
 
 
+class JiniusState(Base):
+    """Jinius network features, one JSON document per row. Row 1 is the mock Jinius gateway's own
+    state (invitations, tenders, shop: what the real Jinius would store; MOCK_MODE only). Row 2 is
+    Pyxis's side (dismissed invitations, the buying context of each tender)."""
+
+    __tablename__ = "jinius_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
 class DataSourceState(Base):
     """Where each workspace's data comes from (single row), as one JSON document:
     `{"business": {"source": "demo" | "boc" | "import", ...}, "personal": {...}}`.
@@ -206,6 +220,49 @@ class ImportedTransaction(Base):
     counterparty: Mapped[str] = mapped_column(String(200), default="")
     category: Mapped[str] = mapped_column(String(32), default="other")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class JccOrder(Base):
+    """A JCC card-payment order as the business sees it (both gateway modes): a pay link in a
+    collection reminder (kind "invoice") or a payment at the counter QR (kind "counter").
+    `status` changes only after Pyxis re-checks the gateway (getOrderStatusExtended.do)."""
+
+    __tablename__ = "jcc_order"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(64), unique=True)  # JCC's mdOrder
+    order_number: Mapped[str] = mapped_column(String(32), unique=True)  # ours, unique per merchant
+    kind: Mapped[str] = mapped_column(String(16), default="invoice")  # invoice | counter
+    invoice_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    invoice_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    customer: Mapped[str] = mapped_column(String(200), default="")
+    amount_cents: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3), default="EUR")
+    language: Mapped[str] = mapped_column(String(2), default="en")
+    form_url: Mapped[str] = mapped_column(Text, default="")
+    # registered | paid | declined | refunded | reversed
+    status: Mapped[str] = mapped_column(String(16), default="registered", index=True)
+    method: Mapped[str | None] = mapped_column(String(16), nullable=True)  # card | apple_pay | ...
+    paid_on: Mapped[date | None] = mapped_column(Date, nullable=True)  # business date
+    refunded_cents: Mapped[int] = mapped_column(BigInteger, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class JccState(Base):
+    """JCC settings and the mock gateway (single row), as one JSON document:
+    `{"counter_link": "<id>", "mock_orders": {orderId: {...JCC-side order...}}}`. The mock
+    keeps the gateway's side of each order here, so it survives restarts like the real one."""
+
+    __tablename__ = "jcc_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
 
 
 # The audit log is append-only at the database level. Only the demo reset may delete, by setting

@@ -10,9 +10,10 @@ from datetime import date
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app import audit
+from app import audit, funds
+from app.agents import banking
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
-from app.agents.collections import CollectionsAgent
+from app.agents.collections import CollectionsAgent, language_for, reminder_targets
 from app.agents.compliance import ComplianceAgent
 from app.agents.financing import FinancingAgent
 from app.agents.payments import PaymentsAgent
@@ -21,6 +22,7 @@ from app.config import get_settings
 from app.forecast import service
 from app.integrations.bank.base import BankClient
 from app.integrations.bank.boc_sandbox import BankApiError
+from app.integrations.jcc import service as jcc_service
 from app.integrations.jinius.base import JiniusClient
 from app.models import PlanAdjustment, Proposal, utcnow
 
@@ -37,6 +39,14 @@ AGENTS: dict[str, Agent] = {
 }
 ACTION_AGENTS = ("collections", "payments", "compliance")
 OPEN = ("proposed", "approved", "executed")
+# Proposals made on request outside the dashboard plan (agents/banking.py): they never hold
+# back the financing offer, so the demo plan behaves exactly as before.
+OFF_PLAN_KINDS = (
+    "collections.einvoice",
+    "payments.payroll",
+    "payments.utility",
+    "payments.hold_batch",
+)
 
 
 log = logging.getLogger(__name__)
@@ -133,6 +143,15 @@ async def run_agents(
 ) -> list[Proposal]:
     ctx = await build_context(db, bank, jinius, subscription_id)
     existing = {p.dedupe_key: p for p in db.scalars(select(Proposal)).all()}
+    # Reminders carry a real pay link: one JCC order per overdue invoice (idempotent).
+    targets = [
+        (inv, language_for(inv))
+        for inv in reminder_targets(ctx)
+        if f"collections:{inv.invoice_id}" not in existing
+    ]
+    if targets:
+        gw = jcc_service.build_gateway(ctx.settings, db)
+        ctx.pay_links = await jcc_service.pay_links(db, gw, targets)
 
     for name in ACTION_AGENTS:
         for draft in AGENTS[name].propose(ctx):
@@ -150,7 +169,14 @@ async def run_agents(
             p.impact_cents = simulate_impact(ctx, _specs(p))
 
     # Financing comes last: only once the owner has acted on everything that helps.
-    helpful_pending = [p for p in pending if p.agent != "financing" and p.impact_cents > 0]
+    helpful_pending = [
+        p
+        for p in pending
+        if p.agent != "financing"
+        and p.impact_cents > 0
+        and p.kind not in OFF_PLAN_KINDS
+        and not (p.payload or {}).get("held_from")
+    ]
     offers = FinancingAgent().propose(ctx) if not helpful_pending else []
     offer_keys = {d.dedupe_key for d in offers}
     for p in pending:
@@ -201,8 +227,11 @@ async def approve(
     db.commit()
 
     ctx = await build_context(db, bank, jinius, subscription_id)
+    await _funds_guard(db, ctx, p)
     try:
-        result = await AGENTS[p.agent].execute(ctx, p.kind, p.payload)
+        result = await banking.execute(ctx, p.kind, p.payload)
+        if result is None:
+            result = await AGENTS[p.agent].execute(ctx, p.kind, p.payload)
     except Exception as e:  # noqa: BLE001 - any failure is recorded and shown to the owner
         log.exception("Executing proposal %s failed", p.id)
         message = public_error(e)
@@ -231,7 +260,7 @@ async def approve(
                 proposal_id=p.id,
             )
         )
-    p.status, p.result, p.executed_at = "executed", result, utcnow()
+    p.status, p.result, p.executed_at = "executed", {**(p.result or {}), **result}, utcnow()
     audit.record(
         db,
         actor=f"agent:{p.agent}",
@@ -246,6 +275,67 @@ async def approve(
     await run_agents(db, bank, jinius, subscription_id)
     db.refresh(p)
     return p
+
+
+async def _funds_guard(db: Session, ctx: Context, p: Proposal) -> None:
+    """B3: before a proposal that moves money runs, check the account can cover it (the bank's
+    funds check, then the forecast with this proposal applied). If not, the proposal goes back to
+    "proposed", the block is audited, and the owner sees why in English or Greek."""
+    out = banking.money_out(p)
+    if not out:
+        return
+    adj = service.copy_adjustments(ctx.adjustments)
+    for s in _specs(p):
+        service.apply_adjustment(adj, s.kind, s.ref_id, s.on_date, s.amount_cents, s.label)
+    fc = service.run(ctx.inputs, adj)
+    payments = [funds.Payment(amount, on, in_forecast=True) for amount, on in out]
+    try:
+        check = await funds.guard(
+            ctx.bank,
+            ctx.subscription_id,
+            p.payload.get("debtor_account_id") or ctx.inputs.account.account_id,
+            payments,
+            fc,
+            what="this payment",
+            what_el="αυτή την πληρωμή",
+        )
+    except Exception as e:
+        p.status, p.decided_at = "proposed", None
+        blocked = isinstance(e, funds.FundsError)
+        audit.record(
+            db,
+            actor="system",
+            action="proposal.blocked" if blocked else "proposal.check_failed",
+            entity_type="proposal",
+            entity_id=str(p.id),
+            summary=f"Not sent: {p.title}" + (f". {e.en}" if blocked else ""),
+            summary_el=f"Δεν στάλθηκε: {p.title_el}" + (f". {e.el}" if blocked else ""),
+            details=e.check if blocked else {"error": public_error(e)},
+        )
+        db.commit()
+        if blocked:
+            raise
+        raise ProposalError(502, "The funds check couldn't reach the bank. Try again.") from e
+    p.result = {**(p.result or {}), "funds_check": check}
+
+
+async def create_and_approve(
+    db: Session,
+    draft: Draft,
+    bank: BankClient,
+    jinius: JiniusClient,
+    subscription_id: str,
+) -> Proposal:
+    """An off-plan proposal (agents/banking.py) the owner tapped: store it as the agent's
+    proposal, then approve it (funds check -> execute -> audit), exactly like a plan proposal."""
+    prev = db.scalars(select(Proposal).where(Proposal.dedupe_key == draft.dedupe_key)).first()
+    if prev is not None and prev.status != "proposed":
+        raise ProposalError(409, f"Already {prev.status}")
+    if prev is None:
+        ctx = await build_context(db, bank, jinius, subscription_id)
+        prev = _store(db, draft, simulate_impact(ctx, draft.adjustments))
+        db.commit()
+    return await approve(db, prev.id, bank, jinius, subscription_id)
 
 
 def reject(db: Session, proposal_id: int) -> Proposal:

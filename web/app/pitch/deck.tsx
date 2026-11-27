@@ -28,7 +28,8 @@ const slides: Slide[] = [
         <Lead>Pyxis turns a cash squeeze into growth the bank funds: an AI finance team for every Cypriot small business that sees the crunch 60 days early, closes it, and then shows how a Bank of Cyprus loan pays for itself.</Lead>
       </>
     ),
-    notes: "Open with the close line, then tell the story that earns it. Introduce yourself and the team in one sentence.",
+    notes:
+      "Open with the close line, then tell the story that earns it. Introduce yourself and the team in one sentence. If asked about the name: Pyxis is the mariner's compass in the stars, drawn by Lacaille beside the ship Argo; the business is the voyage, the owner is the captain, Pyxis is the compass (docs/brand/narrative.md).",
   },
   {
     id: "problem",
@@ -197,7 +198,7 @@ const slides: Slide[] = [
         <div className="mt-10 grid max-w-5xl gap-6 text-lg sm:grid-cols-3">
           <Tile t="Statistics" d="Seasonal forecasting of sales and how each customer really pays." />
           <Tile t="Behavioural finance" d="Nudges, round-ups and goals that make saving the default." />
-          <Tile t="Urban data" d="Nicosia footfall moves expected sales for city-centre shops." />
+          <Tile t="Urban data" d="Nicosia's own open data (events, car parks, Waze closures, Met forecast) moves money decisions." />
           <Tile t="Tax and regulation" d="Cyprus VAT calendar, 13th salary, PSD2 consent rules." />
           <Tile t="Language and access" d="Greek first, voice in and out, screen-reader tested pages." />
           <Tile t="Software and AI" d="Agents, a tool-using assistant and an audit trail you can trust." />
@@ -205,6 +206,22 @@ const slides: Slide[] = [
       </>
     ),
     notes: "Interdisciplinary criterion. Name who on the team brings which discipline.",
+  },
+  {
+    id: "city",
+    body: (
+      <>
+        <H>City data that moves money</H>
+        <div className="mt-10 grid max-w-5xl gap-6 text-lg sm:grid-cols-2">
+          <Tile t="For the Municipality" d="Move planned roadworks and see the cost: Onasagorou in January puts 13 businesses below their cash buffer; 4 weeks later, 8, and €3,500 less bridge financing." />
+          <Tile t="Parking that follows the street" d="Automated parking pricing based on traffic data: a price per real municipal car park and week, from footfall, events and Waze closures." />
+          <Tile t="For the shop and the home" d="What you owe the city, scheduled through Bank of Cyprus or JCCsmart; a rain warning from the Met forecast; a second counter at Eleftheria Square." />
+          <Tile t="Real, open, anonymised" d="nicosia.org.cy and traffic4cyprus.org.cy feeds (CC BY 4.0), snapshot for the stage; streets under 5 businesses never shown." />
+        </div>
+      </>
+    ),
+    notes:
+      "For the Nicosia Municipality prize. One line: the city already publishes the data; Pyxis turns it into money decisions for the shop, the bank and the city. Ask for the Smart Parking and pedestrian-counter feeds.",
   },
   {
     id: "criteria",
@@ -253,19 +270,54 @@ const slides: Slide[] = [
     notes: "Details in docs/ROADMAP.md.",
   },
   {
+    id: "why",
+    dark: true,
+    body: (
+      <>
+        <PyxisStars />
+        <H>Why Pyxis</H>
+        <Lead>
+          Pyxis is the mariner&rsquo;s compass among the stars. Lacaille drew it in the 1750s beside Argo, the ship of the Argonauts, from stars Ptolemy had placed in Argo&rsquo;s mast.
+        </Lead>
+        <Lead className="mt-4">
+          The business is the voyage and the owner is the captain. Pyxis is the compass on board, made from the business&rsquo;s own data. A compass doesn&rsquo;t steer: it shows the way, and the captain decides.
+        </Lead>
+      </>
+    ),
+    notes:
+      "Twenty seconds, only if there is time. The three stars are α, β and γ Pyxidis, which lie in a rough line like a needle. Over Cyprus, Pyxis stands highest on February evenings: the month Maria would have run short. Don't add more sky facts than that. Sources: docs/brand/narrative.md.",
+  },
+  {
     id: "close",
     dark: true,
     body: (
       <>
         <Big className="max-w-5xl">Maria found out in December, not February.</Big>
-        <Lead>Multiply that by Cyprus&rsquo;s tens of thousands of small businesses.</Lead>
-        <p className="mt-12 text-lg opacity-70">Pyxis, BoC Fintech Hackathon 7.0. Open source under CC BY-SA 4.0.</p>
+        <Lead>Multiply that by Cyprus&rsquo;s tens of thousands of small businesses. Pyxis shows the way; the owner decides.</Lead>
+        <p className="mt-12 text-lg opacity-70">Pyxis, the compass for your money. BoC Fintech Hackathon 7.0. Open source under CC BY-SA 4.0.</p>
       </>
     ),
     notes: "Stop talking. Smile. Take questions.",
   },
 ];
 
+/** β, α, γ Pyxidis: three stars in a rough line, the compass needle. Decorative. */
+function PyxisStars() {
+  const star = (cx: number, cy: number, r: number) => {
+    const pts = Array.from({ length: 8 }, (_, k) => {
+      const a = -Math.PI / 2 + (k * Math.PI) / 4;
+      const rr = k % 2 === 0 ? r : r * 0.36;
+      return `${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`;
+    });
+    return `M${pts.join(" L")}Z`;
+  };
+  return (
+    <svg viewBox="0 0 160 64" aria-hidden className="mb-8 h-14 w-auto self-start text-copper-light sm:h-20">
+      <path d="M22 46 L80 31 L138 16" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1.2} strokeDasharray="2 5" fill="none" />
+      <path d={`${star(22, 46, 9)} ${star(80, 31, 14)} ${star(138, 16, 8.5)}`} fill="currentColor" />
+    </svg>
+  );
+}
 function Fact({ n, label, source, dark }: { n: string; label: string; source: string; dark?: boolean }) {
   return (
     <div>

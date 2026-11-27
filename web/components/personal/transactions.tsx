@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowMore } from "@/components/ui/show-more";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { pick, type Category, type PersonalTransaction } from "@/lib/personal-api";
@@ -16,18 +17,25 @@ function prettify(key: string) {
 export function TransactionList({
   transactions,
   categories,
+  pageSize = 10,
 }: {
   transactions: PersonalTransaction[];
   categories: Category[];
+  /** Rows before "Show more". */
+  pageSize?: number;
 }) {
   const { t, lang, locale } = useI18n();
   const money = useMoney();
   const labels = new Map(categories.map((c) => [c.key, pick(c, "label", lang)]));
   if (transactions.length === 0) return <p className="text-sm text-muted-foreground">{t("p.tx.empty")}</p>;
   return (
-    <ul className="divide-y divide-border">
-      {transactions.map((tx) => (
-        <li key={tx.id} className="flex items-center gap-3 py-2.5">
+    <ShowMore
+      items={transactions}
+      pageSize={pageSize}
+      getKey={(tx) => tx.id}
+      className="divide-y divide-border"
+      render={(tx) => (
+        <li className="flex items-center gap-3 py-2.5">
           <CategoryIcon category={tx.category} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-ink">{tx.merchant}</p>
@@ -44,7 +52,7 @@ export function TransactionList({
             {money(tx.amount_cents, { sign: tx.amount_cents > 0, precise: true })}
           </span>
         </li>
-      ))}
-    </ul>
+      )}
+    />
   );
 }

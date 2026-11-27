@@ -7,7 +7,8 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 
 1. Open the app and reset: `curl -X POST https://<DOMAIN>/api/demo/reset`
    (locally: `curl -X POST localhost:8000/demo/reset`).
-2. Reload the page; you should see "See your cash 90 days ahead".
+2. Reload the page; you should see "See your cash 90 days ahead". After connecting, Home is the CFO's
+   briefing ("Good evening, Maria. Here's your CFO briefing."); the forecast and the plan are on **Cash flow**.
 3. Browser zoom 110–125% for the projector. Language: English (switch to Ελληνικά in step 5 if the
    room is Greek-speaking).
 4. Have the backup video open in another tab: `docs/demo/pyxis-demo.webm` (a paced recording of
@@ -20,7 +21,9 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 | --- | --- | --- |
 | 0:00 | (landing page) | "This is Maria. She runs a bakery on Onasagorou Street. Like most Cypriot small businesses, she finds out about a cash problem when a payment bounces." |
 | 0:12 | **Connect Bank of Cyprus** | "She connects her Bank of Cyprus account through Open Banking: revocable consent, and no payment without her tap. Jinius brings in her invoices and supplier bills." |
-| 0:25 | Point at the headline, the line under it and the red dip | "It's November, and Pyxis already sees February: **€8,900 short on 12 February.** And why: this is growth, not decline. December is her best month, Fridays and Saturdays are a third of her sales and her oven can't keep up, and the quarterly flour order and VAT fall due before customers pay." |
+| 0:20 | (Home opens: the CFO's briefing) | "Welcome, Maria: here's your day. Good evening, Maria, here's your CFO briefing: cash is safe until 9 February, then it runs short; her finance team has a plan and 5 decisions are waiting for her. Collections has reminders ready, Compliance has the VAT, Procurement found cheaper flour. Every line comes from Bank of Cyprus, Jinius and Nicosia data." |
+| 0:30 | **See your cash flow** (or the **Lowest point** line) | Cash flow opens with the forecast on top. |
+| 0:35 | Point at the headline, the line under it and the red dip | "It's November, and Pyxis already sees February: **€8,900 short on 12 February.** And why: this is growth, not decline. December is her best month, Fridays and Saturdays are a third of her sales and her oven can't keep up, and the quarterly flour order and VAT fall due before customers pay." |
 | 0:45 | Scroll to **Pyxis's plan** | "Her agents propose moves, each with its effect on the gap: chase the hotel and the café with a polite reminder and a JCC pay link, pay the flour mill later within terms, pay suppliers as one Bank of Cyprus batch, set aside VAT." |
 | 1:05 | **Approve all** | "Nothing moves without Maria. One tap." (With demo data: "In sandbox mode this batch goes to Bank of Cyprus as a B2B mass payment.") |
 | 1:15 | Point at the chart (dashed line) | "The dip shrinks from €8,900 to under €1,000, but it doesn't disappear." |
@@ -44,7 +47,7 @@ Each of these takes 15–20 seconds and answers a question judges tend to ask.
 
 | Question | Show |
 | --- | --- |
-| "Where do the numbers come from?" | **Cash flow**: every expected payment with its source. Add a what-if ("new oven, €4,500 on 15 January") and the overview's lowest point moves |
+| "Where do the numbers come from?" | **Cash flow**: every expected payment with its source. Add a what-if ("new oven, €4,500 on 15 January") and the lowest point on Cash flow and Home moves |
 | "Can she spend money?" | **Can I afford it?**: type "€6,500 oven in January". The answer is "not yet", with the day it would hurt and why, and options such as a smaller amount, a later date, splitting it or financing |
 | "What do the agents actually do?" | **Agents**: what each one watches and is never allowed to do, plus the reminders it wrote, in Greek and English |
 | "What does Bank of Cyprus get?" | **Financing**: the offer's repayment schedule, the products compared, and what a lender looks at |
@@ -60,12 +63,41 @@ Each of these takes 15–20 seconds and answers a question judges tend to ask.
 - **Want to start over:** `POST /demo/reset`, then reload.
 - **Total failure:** play the backup video.
 
-## Live sandbox variant (if credentials are set up)
+## Live sandbox variant (verified end to end on 27 Nov)
 
-Set `MOCK_MODE=false`, `BOC_CLIENT_ID`, `BOC_CLIENT_SECRET` and `BOC_REDIRECT_URI` (must match
-the app registration). **Connect Bank of Cyprus** then redirects to the BoC sandbox login (test user
-from the portal's "How to test our APIs", section 3). Approving the batch calls the signer and
-`POST /v1/massPayments` for real. Record what works in `docs/api-notes.md`.
+In `.env` (keep `BOC_CLIENT_ID`/`BOC_CLIENT_SECRET` as they are):
+
+```
+MOCK_MODE=false
+BOC_STORY=overlay
+BOC_REDIRECT_URI=http://localhost:3000/callback/boc
+```
+
+Then restart the API (`docker compose up -d --build api`). The mode badge then reads "BoC sandbox · demo story"
+(`/bank/status` → `"story": "overlay"`).
+
+- **What's real:** every Bank of Cyprus call. The consent is real (subscription, the BoC sandbox
+  login, activation), and so are the account (351012345671, "ANDREAS MICHAEL") and the balance
+  call. Approving the supplier batch calls the sandbox signer and `POST /v1/massPayments`, and
+  then reads the per-payment status back (`PDNG`: waiting for a signatory in 1bank, which the
+  API can't approve).
+- **What's the story:** the balance figure, the 6-month history, invoices and bills of Maria's
+  bakery, layered on the real account. The sandbox account itself holds a flat €50,000 and
+  eleven test credits from 2020, so it can't show a cash gap. The forecast stays the pitch's:
+  **€8,897 short on 12 February.**
+- **Connect on stage:** **Connect Bank of Cyprus** opens the BoC sandbox login. Enter username
+  **999999** and passcode **112233** (the portal's public test user, "How to test our APIs",
+  section 3). On the Consent page, tick account **351012345671** (ticking more is fine; Pyxis
+  shows only the current account), click **Submit**, type any OTP such as 123456, then click
+  **Confirm**. It takes about 20 seconds.
+- **Reset** works in this mode too, but it also drops the bank connection, so you connect again
+  (step above). Reset before you go on stage, not during the pitch.
+- `BOC_REDIRECT_URI` must be the redirect URI registered on the BoC app (developer portal → My Apps).
+  For the hosted demo, register `https://<DOMAIN>/callback/boc` there first.
+- `BOC_STORY=off` shows the sandbox's own data (€50,000, no gap, empty invoices without Jinius
+  credentials). It's useful to prove the plumbing, not for the pitch.
+- **Fallback:** if the sandbox or Wi-Fi fails, set `MOCK_MODE=true` again and restart the API.
+  Every request and response, and the two sandbox gotchas, are in `docs/api-notes.md`.
 
 ## Re-recording the backup video
 

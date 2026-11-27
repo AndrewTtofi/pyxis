@@ -12,6 +12,9 @@ DATE_FORMATS = {
     "yyyy-mm-dd": ("%Y-%m-%d", "%Y/%m/%d"),
     "mm/dd/yyyy": ("%m/%d/%Y", "%m/%d/%y"),
 }
+# One transaction or balance above €1bn is not a small business's statement; it would also
+# overflow the database's bigint and the browser's safe integers once summed (S7.3).
+MAX_AMOUNT_CENTS = 100_000_000_000
 _DATE_PREFIX = re.compile(r"^\s*(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4})")
 
 
@@ -94,9 +97,11 @@ def parse_amount(raw: str, decimal: str) -> int | None:
         text = text.replace(".", "").replace(",", ".")
     else:
         text = text.replace(",", "")
-    if not re.fullmatch(r"\d+(\.\d+)?", text):
-        return None
+    if not re.fullmatch(r"\d{1,13}(\.\d{1,6})?", text):
+        return None  # also no huge numbers: int() would raise past 4,300 digits (S7.3)
     whole, _, frac = text.partition(".")
-    frac = (frac + "00")[:3]
+    frac = (frac + "000")[:3]  # "25" and "25.5" are amounts too
     cents = int(whole) * 100 + int(frac[:2]) + (1 if int(frac[2]) >= 5 else 0)
+    if cents > MAX_AMOUNT_CENTS:
+        return None
     return sign * cents

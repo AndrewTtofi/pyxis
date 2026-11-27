@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { axe, noOverflow } from "./helpers";
 
 const API = process.env.E2E_API_URL ?? "http://localhost:8000";
-const ROUTES = ["/cashflow", "/invoices", "/agents", "/afford", "/reports", "/financing", "/brief", "/settings", "/personal", "/personal/spending", "/personal/save", "/personal/invest", "/offers", "/personal/offers", "/city", "/import"];
+const ROUTES = ["/cashflow", "/invoices", "/agents", "/afford", "/reports", "/financing", "/brief", "/settings", "/personal", "/personal/spending", "/personal/save", "/personal/invest", "/offers", "/personal/offers", "/city", "/jinius", "/import"];
 
 // Every page of the app: reachable from the navigation, accessible, no overflow, in both languages,
 // before and after the plan is approved.
@@ -22,14 +22,14 @@ test("inner pages ask to connect the bank first", async ({ page, request }) => {
   // /import works before any connection (it is how you bring your own data).
   for (const route of ROUTES.filter((r) => r !== "/settings" && r !== "/import")) {
     await page.goto(route);
-    await expect(page.getByRole("link", { name: "Go to overview" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
   }
 });
 
 test("navigation reaches every page", async ({ page, request }, info) => {
   await connect(request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("short on", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("CFO briefing", { timeout: 15_000 });
   const pages: [string, string][] = [
     ["Cash flow", "/cashflow"],
     ["Invoices & bills", "/invoices"],
@@ -40,7 +40,7 @@ test("navigation reaches every page", async ({ page, request }, info) => {
     ["Financing", "/financing"],
     ["Smart Nicosia", "/city"],
     ["Settings", "/settings"],
-    ["Overview", "/"],
+    ["Home", "/"],
   ];
   for (const [name, path] of pages) {
     if (info.project.name === "mobile") await page.getByRole("button", { name: "Menu" }).click();
@@ -76,7 +76,7 @@ for (const lang of ["en", "el"]) {
 test("the workspace switch reaches every personal page", async ({ page, request }, info) => {
   await connect(request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("short on", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("CFO briefing", { timeout: 15_000 });
   const open = async () => {
     if (info.project.name === "mobile") await page.getByRole("button", { name: "Menu" }).click();
   };
@@ -84,7 +84,7 @@ test("the workspace switch reaches every personal page", async ({ page, request 
   await page.getByRole("group", { name: "Switch between business and personal" }).getByRole("link", { name: "Personal" }).click();
   await expect(page).toHaveURL(/\/personal$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Maria", { timeout: 15_000 });
-  for (const [name, path] of [["Spending", "/personal/spending"], ["Save", "/personal/save"], ["Invest", "/personal/invest"], ["Overview", "/personal"]]) {
+  for (const [name, path] of [["Spending", "/personal/spending"], ["Save", "/personal/save"], ["Invest", "/personal/invest"], ["Home", "/personal"]]) {
     await open();
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
@@ -104,7 +104,7 @@ test("approving a savings suggestion marks it done", async ({ page, request }) =
 
 test("the assistant answers a spoken-style question with figures and an action", async ({ page, request }, info) => {
   await connect(request);
-  await page.goto("/");
+  await page.goto("/cashflow");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("short on", { timeout: 15_000 });
   if (info.project.name === "mobile") await page.getByRole("button", { name: "Ask Pyxis" }).click();
   else await page.getByRole("banner").getByRole("button", { name: "Ask Pyxis" }).click();

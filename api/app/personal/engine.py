@@ -81,6 +81,7 @@ def default_state(demo: bool = True) -> dict[str, Any]:
         "next_goal_id": 2,
         "holdings": [],
         "profile": {"risk": "balanced", "horizon_years": 10, "monthly_cents": 20_000},
+        "bill_payments": {},  # household bill id -> payment made through Bank of Cyprus (B2)
     }
     if not demo:  # a real person starts with no goals
         state["goals"], state["next_goal_id"] = [], 1
@@ -337,6 +338,8 @@ def goal_out(today: date, g: dict, monthly_capacity: int) -> dict:
         "target_date": g["target_date"],
         "monthly_needed_cents": needed,
         "on_track": needed <= monthly_capacity,
+        # B1: the monthly standing order towards this goal, once the owner set one up
+        "standing_order": g.get("standing_order"),
     }
 
 
@@ -1057,6 +1060,67 @@ def create_goal(sc: PersonalScenario, state: dict, name: str, target: int, on: d
     state["next_goal_id"] += 1
     state["goals"].append(g)
     return g
+
+
+# ---- B1 standing orders and B2 household bills (docs/ideas.md) --------------------------
+# Household bills in the upcoming list -> the BoC biller (codes from the live sandbox list)
+# and the demo person's account number with that biller.
+HOUSEHOLD_BILLERS = [
+    ("eac", "19", "Electricity Authority", "7098765432"),
+    ("cyta", "18", "CYTA", "2298765432"),
+    ("epic", "21", "EPIC", "9912345678"),
+]
+BILL_WINDOW_DAYS = 30
+
+
+def household_bills(sc: PersonalScenario, state: dict) -> list[dict]:
+    """Electricity, phone and broadband bills due in the next 30 days, and whether they were
+    paid through Bank of Cyprus."""
+    out = []
+    for row in upcoming(sc.today, state, BILL_WINDOW_DAYS, sc):
+        label = row["label"].lower()
+        match = next((b for b in HOUSEHOLD_BILLERS if b[0] in label), None)
+        if match is None or row["amount_cents"] >= 0:
+            continue
+        _, code, biller, number = match
+        bill_id = f"hh-{code}-{row['date']}"
+        paid = state.get("bill_payments", {}).get(bill_id)
+        out.append(
+            {
+                "bill_id": bill_id,
+                "label": row["label"],
+                "label_el": row["label_el"],
+                "biller_code": code,
+                "biller_name": biller,
+                "bill_number": number,
+                "amount_cents": -row["amount_cents"],
+                "due_date": row["date"],
+                "status": "paid" if paid else "due",
+                "payment": paid,
+            }
+        )
+    return out
+
+
+def find_bill(sc: PersonalScenario, state: dict, bill_id: str) -> dict:
+    bill = next((b for b in household_bills(sc, state) if b["bill_id"] == bill_id), None)
+    if bill is None:
+        raise PersonalError(404, "Bill not found")
+    if bill["status"] == "paid":
+        raise PersonalError(409, "This bill is already paid")
+    return bill
+
+
+def standing_order_plan(sc: PersonalScenario, g: dict, monthly_cents: int) -> dict:
+    """Monthly from the 1st of next month until the goal's target month."""
+    nxt = month_start(sc.today, -1)
+    target = date.fromisoformat(g["target_date"])
+    last = max(nxt, target.replace(day=1))
+    return {
+        "start_date": nxt.isoformat(),
+        "last_date": last.isoformat(),
+        "amount_cents": monthly_cents,
+    }
 
 
 def find_goal(state: dict, goal_id: int) -> dict:

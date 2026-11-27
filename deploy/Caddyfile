@@ -13,12 +13,16 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
 		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		-Server
 	}
 
 	handle_path /api/* {
+		# Statement uploads are 5 MB at most; the API also checks Content-Length (S7.2).
+		request_body {
+			max_size 6MB
+		}
 		reverse_proxy api:8000
 	}
 

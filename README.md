@@ -3,7 +3,7 @@
 **Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it
 with Bank of Cyprus before it happens.**
 
-Pyxis (πυξίς, the ancient Greek box for valuables and the root of πυξίδα, "compass") connects a business's Bank of Cyprus accounts (Open Banking, PSD2) and Jinius,
+Pyxis, named after the mariner's compass among the stars ([why](docs/brand/narrative.md)), connects a business's Bank of Cyprus accounts (Open Banking, PSD2) and Jinius,
 forecasts 90 days of cash, and runs a small team of agents that propose how to close a shortfall:
 chase overdue invoices, time supplier payments, set aside VAT, and, when a gap can't be avoided, offer a
 Bank of Cyprus loan at the right moment. Nothing moves without the owner's approval, and every action is
@@ -70,6 +70,8 @@ Open http://localhost:3000 and click **Connect Bank of Cyprus**. The demo is pin
 | [docs/boc-api-reference.md](docs/boc-api-reference.md) | What we learned about the BoC PSD2/B2B APIs |
 | [docs/api-notes.md](docs/api-notes.md) | Real sandbox requests/responses that worked |
 | [docs/deploy.md](docs/deploy.md) | Single-VM deploy (Lightsail) with HTTPS |
+| [docs/ios.md](docs/ios.md) | The native iOS app: build, run, test, API gaps |
+| [docs/brand/narrative.md](docs/brand/narrative.md) | Why "Pyxis": the compass constellation, the story in EN/EL, taglines, boilerplate |
 
 ## Develop
 
@@ -101,6 +103,19 @@ cd web && pnpm test:e2e                       # the 3-minute demo in a browser (
 | `api/tests/test_agents.py` | Proposal → approve → execute → audit, dedupe, reject, reset |
 | `web/e2e/demo.spec.ts` | The full demo in Chromium, desktop and mobile, English and Greek |
 
+### iOS app
+
+`ios/` is a native SwiftUI client of the same API (Swift 6, Swift Charts, voice in Greek and English, no
+third-party packages). With the API running on `http://localhost:8000`:
+
+```bash
+cd ios && xcodegen generate && open Pyxis.xcodeproj      # or build from the command line:
+xcodebuild -scheme Pyxis -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+xcodebuild -scheme Pyxis -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test   # unit + demo-path UI test
+```
+
+See [docs/ios.md](docs/ios.md) for details.
+
 ### Configuration
 
 All settings come from environment variables; see [`.env.example`](.env.example). Key ones:
@@ -118,9 +133,17 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 ```
 api/        FastAPI back end: integrations, demo scenario, forecast, agents, audit
 web/        Next.js front end (EN/EL), pitch deck at /pitch, Playwright e2e
+ios/        Native iOS app (SwiftUI, EN/EL, voice), a client of the same API
 deploy/     Production compose (Caddy + web + api + Postgres), server setup and deploy scripts
 docs/       Everything above
 ```
+
+## About the name
+
+Pyxis is the constellation of the mariner's compass, drawn by Nicolas-Louis de Lacaille in the 1750s beside Argo,
+the ship of the Argonauts, from stars Ptolemy had placed in its mast. Here the business is the voyage and the owner
+is the captain; Pyxis is the compass on board, built from the business's own data. It shows the way, and the
+owner decides. In Greek, *η Pyxis* (Πυξίς), like *η πυξίδα*.
 
 ## Licence
 

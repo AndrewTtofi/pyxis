@@ -6,7 +6,11 @@ Nov 26, 2026 · @Andreas Ttofi
 
 **"Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it with Bank of Cyprus before it happens."**
 
-Pyxis (πυξίς, the ancient Greek box for valuables and the root of πυξίδα, "compass") is an agentic AI finance team for Cypriot small businesses. It goes for the €7,000 first prize, the €2,000 Best use of Jinius APIs prize and the €1,000 Smart Cities prize with one product.
+Pyxis, named after the constellation of the mariner's compass (Lacaille's *Pyxis Nautica*, drawn beside the ship Argo), is an agentic AI finance team for Cypriot small businesses. It goes for the €7,000 first prize, the €2,000 Best use of Jinius APIs prize and the €1,000 Smart Cities prize with one product.
+
+**The name.** The business is the voyage, the owner is the captain, and Pyxis is the compass on board, made from
+the business's own data. A compass shows the way; the captain decides, which is why every agent action needs the
+owner's approval. Full story and sources: `docs/brand/narrative.md`.
 
 Why it's the strongest bet:
 

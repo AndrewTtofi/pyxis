@@ -52,7 +52,7 @@ def test_demo_alerts_flag_the_gap_late_payers_and_this_weeks_bills(client):
     assert first["date"] == summary["first_negative_date"]
     assert first["amount_cents"] == summary["gap_cents"] > 0
     assert "February" in first["title"] and "Φεβρουαρίου" in first["title_el"]
-    assert first["href"] == "/"
+    assert first["href"] == "/cashflow#plan"
 
     overdue = [a for a in items if a["kind"] == "overdue"]
     assert len(overdue) == 2 and all(a["severity"] == "warning" for a in overdue)

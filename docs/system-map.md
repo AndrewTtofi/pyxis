@@ -26,7 +26,7 @@ flowchart LR
     PF["Personal engine<br/>budgets · subscriptions · goals · invest"]
     OFF["Offers engine<br/>same-quality cheaper suppliers"]
     GR["Growth plan<br/>oven loan · marketplace · tenders"]
-    CITY["Smart Nicosia signal<br/>events · footfall · street view"]
+    CITY["Smart Nicosia<br/>events · footfall · street view<br/>city fees · roadworks simulator · parking pricing"]
     PDF["Report PDF"]
     APPR["Approval gate<br/>nothing runs without a tap"]
   end
@@ -36,7 +36,7 @@ flowchart LR
   subgraph Partners["Prize partners"]
     BOC["Bank of Cyprus<br/>PSD2 accounts · B2B mass payments<br/>loans · deposits · investments"]
     JIN["Jinius<br/>invoices · bills · sales<br/>Marketplace · Tenders"]
-    NIC["Nicosia Municipality<br/>open data (sample today)"]
+    NIC["Nicosia Municipality<br/>open data (real snapshot + samples)"]
   end
 
   JCC["JCC pay links"]
@@ -121,4 +121,4 @@ flowchart LR
 | Business | Scenario for Maria's bakery | 1bank statement upload | BoC PSD2 live (credentials pending), Jinius API (contract pending) |
 | Personal | Scenario for Maria at home | 1bank statement upload | BoC PSD2 live |
 | Offers | Demo catalogue (fictional suppliers) | n/a | Jinius Marketplace and Tenders API |
-| City | Sample Nicosia events | n/a | Nicosia Municipality open data (data.gov.cy) |
+| City | Sample footfall events (in the forecast), sample cohort and works | Snapshot of real open data: Municipality events, car parks, squares; Waze closures; Met forecast; bus stops; nextbike (`CITY_LIVE=true` refreshes) | Smart Parking and pedestrian-counter feeds from the Municipality |

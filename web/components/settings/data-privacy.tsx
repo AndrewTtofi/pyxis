@@ -60,7 +60,7 @@ export function DataPrivacy() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 sm:px-6">
           <p className="min-w-0 max-w-md text-sm text-muted-foreground">{t("prefs.privacy.downloadHint")}</p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/#activity" className={cn(linkButton, "text-verdigris-deep underline-offset-2 hover:underline")}>
+            <Link href="/cashflow#activity" className={cn(linkButton, "text-verdigris-deep underline-offset-2 hover:underline")}>
               {t("prefs.privacy.activity")}
             </Link>
             <button

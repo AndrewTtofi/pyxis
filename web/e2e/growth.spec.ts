@@ -82,7 +82,7 @@ test("the overview ends on growth: 12-month view, Now grow, win-win", async ({ p
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/overview-${name}-${info.project.name}-${el ? "el" : "en"}.png`, fullPage: true });
   };
 
-  await page.goto("/");
+  await page.goto("/cashflow");
   await expect(page.getByTestId("why-dip")).toContainText(el ? "από την ανάπτυξη, όχι από πτώση" : "growth, not decline", {
     timeout: 15_000,
   });
@@ -109,7 +109,7 @@ test("the overview ends on growth: 12-month view, Now grow, win-win", async ({ p
 
   // The table alternative to the 12-month chart: header + one row per point
   await page.getByRole("button", { name: el ? "Εμφάνιση σε πίνακα" : "Show as table" }).first().click();
-  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.locator("#forecast-chart").getByRole("table")).toBeVisible();
   await page.getByRole("button", { name: el ? "Απόκρυψη πίνακα" : "Hide table" }).click();
 
   await grow.getByRole("button", { name: el ? "Αίτηση για το πακέτο ανάπτυξης" : "Apply for the growth package" }).click();
@@ -129,4 +129,22 @@ test("the overview ends on growth: 12-month view, Now grow, win-win", async ({ p
   // "See the full plan" opens the Grow section on the Financing page
   await grow.getByRole("link", { name: el ? "Δείτε όλο το πλάνο" : "See the full plan" }).click();
   await expect(page).toHaveURL(/\/financing#grow$/);
+});
+
+test("the optional second counter from city data: off by default, adds to the plan when switched on", async ({ page, request }, info) => {
+  await connect(request);
+  await page.goto("/financing");
+  const grow = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Grow out of it" }) });
+  const counter = grow.getByTestId("lever-counter");
+  await expect(counter).toContainText("From Nicosia city data", { timeout: 15_000 });
+  await expect(counter.getByLabel("Include in the plan")).not.toBeChecked();
+  await expect(grow.getByTestId("growth-headline")).toContainText("€20,448");
+  await counter.getByLabel("Include in the plan").check();
+  await expect(grow.getByTestId("growth-headline")).not.toContainText("€20,448", { timeout: 10_000 });
+  await expect(counter).toContainText("Fit-out €4,500");
+  await counter.getByLabel(/OXI open-air market/).check();
+  await expect(counter).toContainText("Stall at the OXI open-air market (every Wednesday)", { timeout: 10_000 });
+  await axe(page);
+  await noOverflow(page);
+  if (SHOTS && info.project.name === "desktop") await grow.screenshot({ path: `${SHOTS}/grow-counter-desktop-en.png` });
 });

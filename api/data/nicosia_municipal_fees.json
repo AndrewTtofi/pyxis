@@ -1,0 +1,100 @@
+{
+  "_about": "What a small business and a household in Nicosia pay the Municipality each year. Which charges exist, how they are paid and the 2025 deadlines are from public sources (below). The amounts for Maria's bakery and home are ESTIMATES for the demo: the real figures are on each year's municipal bill. Checked 2026-11-27.",
+  "checked": "2026-11-27",
+  "payee": {
+    "name": "Nicosia Municipality",
+    "name_el": "Δήμος Λευκωσίας",
+    "iban": "CY17002001280000001200527600",
+    "iban_note": "Sample beneficiary account (the standard example Cyprus IBAN), not the Municipality's real account.",
+    "online": "https://www.nicosiamunicipality.org.cy/",
+    "jccsmart": "https://www.jccsmart.com/businesses/19336015"
+  },
+  "facts": [
+    {
+      "id": "fees-2025",
+      "en": "Nicosia Municipality bills three yearly charges to businesses: the refuse collection fee, the annual business operating licence and the professional (trade) fee. In 2025 the deadline was extended to 30 December 2025, with a surcharge after that; instalments of at least €30 are accepted.",
+      "el": "Ο Δήμος Λευκωσίας χρεώνει κάθε χρόνο στις επιχειρήσεις τρία τέλη: τέλος σκυβάλων, ετήσια άδεια λειτουργίας και επαγγελματικό φόρο/τέλος. Το 2025 η προθεσμία παρατάθηκε ως τις 30 Δεκεμβρίου 2025, με προσαύξηση μετά· γίνονται δεκτές δόσεις από 30 €.",
+      "source": "Sigmalive, \"Nicosia Municipality extends deadline for 2025 fee payments\"",
+      "url": "https://en.sigmalive.com/nicosia-municipality-extends-deadline-for-2025-fee-payments/"
+    },
+    {
+      "id": "property-tax",
+      "en": "Immovable property tax: the state tax was abolished from 2017, but municipalities still charge their own. Nicosia's 2025 rate was 0.035% of the property's estimated value, due by 30 April 2025, +10% if late. It is billed to the owner: Maria rents both the shop and her home, so her landlords pay it.",
+      "el": "Φόρος ακίνητης ιδιοκτησίας: ο κρατικός φόρος καταργήθηκε από το 2017, αλλά οι δήμοι εξακολουθούν να χρεώνουν τον δικό τους. Για το 2025 ο συντελεστής του Δήμου Λευκωσίας ήταν 0,035% της εκτιμημένης αξίας του ακινήτου, πληρωτέος ως τις 30 Απριλίου 2025, με 10% προσαύξηση μετά. Χρεώνεται στον ιδιοκτήτη: η Μαρία νοικιάζει και το κατάστημα και το σπίτι, οπότε τον πληρώνουν οι ιδιοκτήτες.",
+      "source": "Cyprus Mail, 19 March 2025, \"Residents of merged municipalities shocked by property tax bills\"",
+      "url": "https://cyprus-mail.com/2025/03/19/residents-of-merged-municipalities-shocked-by-property-tax-bills"
+    },
+    {
+      "id": "payment",
+      "en": "Municipal bills are paid online through e-Lefkosia (nicosiamunicipality.org.cy), where the Municipality is a JCCsmart biller, by card at the Citizen Service Offices, or in cash at the Central Cash Office; cheques are no longer accepted (since 2024). Pyxis adds a scheduled Bank of Cyprus payment, or opens the Municipality's JCCsmart page.",
+      "el": "Οι λογαριασμοί του Δήμου πληρώνονται ηλεκτρονικά μέσω e-Lefkosia (nicosiamunicipality.org.cy), όπου ο Δήμος είναι δικαιούχος στο JCCsmart, με κάρτα στα Κέντρα Εξυπηρέτησης του Πολίτη ή με μετρητά στο Κεντρικό Ταμείο· επιταγές δεν γίνονται πια δεκτές (από το 2024). Η Pyxis προσθέτει προγραμματισμένη πληρωμή μέσω Τράπεζας Κύπρου ή ανοίγει τη σελίδα JCCsmart του Δήμου.",
+      "source": "Cyprus Mail, 31 July 2024, \"Nicosia municipality no longer takes cheques\"",
+      "url": "https://cyprus-mail.com/2024/07/31/nicosia-municipality-no-longer-takes-cheques"
+    }
+  ],
+  "due_note": {
+    "en": "Due dates are indicative until the 2027 bill arrives: the Municipality sets them on the bill (2025's deadline ended up at 30 December). The 2026 bills are already settled in the demo story.",
+    "el": "Οι ημερομηνίες είναι ενδεικτικές μέχρι να έρθει ο λογαριασμός του 2027: τις ορίζει ο Δήμος πάνω στον λογαριασμό (το 2025 η προθεσμία έφτασε τις 30 Δεκεμβρίου). Οι λογαριασμοί του 2026 έχουν ήδη εξοφληθεί στο σενάριο της επίδειξης."
+  },
+  "items": [
+    {
+      "id": "biz-refuse-2027",
+      "payer": "business",
+      "kind": "refuse",
+      "period": "2027",
+      "name": "Refuse collection fee 2027 (shop)",
+      "name_el": "Τέλος σκυβάλων 2027 (κατάστημα)",
+      "basis": "Estimate for a bakery shop with a daily collection in the walled city",
+      "basis_el": "Εκτίμηση για αρτοποιείο με καθημερινή αποκομιδή εντός των τειχών",
+      "amount_cents": 38000,
+      "due": "2027-09-30"
+    },
+    {
+      "id": "biz-licence-2027",
+      "payer": "business",
+      "kind": "licence",
+      "period": "2027",
+      "name": "Business operating licence 2027",
+      "name_el": "Άδεια λειτουργίας επιχείρησης 2027",
+      "basis": "Estimate for a food shop (bakery) licence renewal",
+      "basis_el": "Εκτίμηση για ανανέωση άδειας καταστήματος τροφίμων (αρτοποιείο)",
+      "amount_cents": 12000,
+      "due": "2027-09-30"
+    },
+    {
+      "id": "biz-professional-2027",
+      "payer": "business",
+      "kind": "professional_tax",
+      "period": "2027",
+      "name": "Professional tax 2027",
+      "name_el": "Επαγγελματικός φόρος 2027",
+      "basis": "Estimate for a bakery with up to 5 staff",
+      "basis_el": "Εκτίμηση για αρτοποιείο με έως 5 εργαζόμενους",
+      "amount_cents": 34000,
+      "due": "2027-09-30"
+    },
+    {
+      "id": "home-refuse-2027",
+      "payer": "household",
+      "kind": "refuse",
+      "period": "2027",
+      "name": "Refuse collection fee 2027 (home)",
+      "name_el": "Τέλος σκυβάλων 2027 (σπίτι)",
+      "basis": "Estimate for a two-bedroom flat; the fee is billed to the occupier",
+      "basis_el": "Εκτίμηση για διαμέρισμα δύο υπνοδωματίων· το τέλος χρεώνεται σε όποιον μένει εκεί",
+      "amount_cents": 18500,
+      "due": "2027-09-30"
+    }
+  ],
+  "not_owed": [
+    {
+      "id": "property-tax-2027",
+      "payer": "both",
+      "kind": "property_tax",
+      "name": "Municipal immovable property tax 2027",
+      "name_el": "Δημοτικός φόρος ακίνητης ιδιοκτησίας 2027",
+      "reason": "You rent the shop and your home, so the owners pay it (0.035% of estimated value in 2025, due 30 April).",
+      "reason_el": "Νοικιάζετε το κατάστημα και το σπίτι, οπότε τον πληρώνουν οι ιδιοκτήτες (0,035% της εκτιμημένης αξίας το 2025, ως τις 30 Απριλίου)."
+    }
+  ]
+}

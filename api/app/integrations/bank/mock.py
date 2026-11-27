@@ -17,14 +17,32 @@ from app.integrations.bank.base import (
     Consent,
     ConsentRequest,
     ConsentStatus,
+    GroupPaymentRequest,
+    GroupPaymentResult,
+    LoanFacts,
     PaymentInitiation,
     PaymentRequest,
     PaymentResult,
     PaymentStatus,
+    StandingOrderRequest,
+    StandingOrderResult,
     Transaction,
+    UtilityBiller,
 )
 
 MOCK_AUTH_CODE = "mock-auth-code"
+
+# The sandbox's own biller list (GET /v1/payments/utilityBillCompanies, recorded live on
+# 2026-11-27), trimmed to the billers a Nicosia business or household pays.
+MOCK_BILLERS = [
+    UtilityBiller(code="16", name="Nicosia Municipality"),
+    UtilityBiller(code="17", name="Nicosia Water Board"),
+    UtilityBiller(code="18", name="CYTA", amount_check_digit=True, account_check_digit=True),
+    UtilityBiller(code="19", name="Electricity Authority", account_check_digit=True),
+    UtilityBiller(code="21", name="EPIC", amount_check_digit=True, account_check_digit=True),
+    UtilityBiller(code="1", name="Cablenet", amount_check_digit=True, account_check_digit=True),
+    UtilityBiller(code="33", name="Nicosia Sewerage Board", amount_check_digit=True),
+]
 
 
 class MockBankClient(BankClient):
@@ -35,6 +53,8 @@ class MockBankClient(BankClient):
         self._transactions = list(scenario.transactions)
         self._consents: dict[str, Consent] = {}
         self._payments: dict[str, PaymentResult] = {}
+        self.cancelled: set[str] = set()
+        self.standing_orders: list[StandingOrderResult] = []
 
     @staticmethod
     def _callback(redirect_uri: str, **params: str) -> str:
@@ -136,3 +156,46 @@ class MockBankClient(BankClient):
             bank_reference=f"MOCK-{batch_id}",
             raw_status="SUBMITTED",
         )
+
+    # --- Further operations (demo: answered locally, shaped like the sandbox's answers) ----
+    def _own(self, kind: str) -> str:
+        return next(a.account_id for a in self._accounts if a.type.upper() == kind)
+
+    async def list_utility_billers(self, subscription_id: str) -> list[UtilityBiller]:
+        return list(MOCK_BILLERS)
+
+    async def create_standing_order(
+        self, order: StandingOrderRequest, subscription_id: str
+    ) -> StandingOrderResult:
+        result = StandingOrderResult(
+            order_id=f"mock-so-{uuid4().hex[:8]}",
+            reference=order.reference,
+            status=PaymentStatus.COMPLETED,
+            raw_status="ACTV",
+            debtor_account_id=order.debtor_account_id or self._own("CURRENT"),
+            creditor_account_id=order.creditor_account_id or self._own("SAVINGS"),
+        )
+        self.standing_orders.append(result)
+        return result
+
+    async def submit_group_payment(
+        self, payment: GroupPaymentRequest, subscription_id: str
+    ) -> GroupPaymentResult:
+        return GroupPaymentResult(
+            payment_id=f"mock-grp-{uuid4().hex[:8]}",
+            status=PaymentStatus.COMPLETED,
+            raw_status="CPLT",
+            bank_reference=f"MOCKREF{uuid4().hex[:10].upper()}",
+            count=len(payment.lines),
+            total_cents=sum(x.amount_cents for x in payment.lines),
+        )
+
+    async def cancel_bulk_payment(
+        self, subscription_id: str, batch_id: str, payment_ids: list[str]
+    ) -> list[str]:
+        ids = payment_ids or [batch_id]
+        self.cancelled.update(ids)
+        return ids
+
+    async def list_loans(self, subscription_id: str) -> list[LoanFacts]:
+        return []  # the demo bakery has no loan with the bank yet

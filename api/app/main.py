@@ -4,12 +4,14 @@ from fastapi.responses import JSONResponse
 
 from app import db, sources
 from app.config import get_settings
+from app.funds import LocalizedError
 from app.routers import (
     afford,
     alerts,
     assistant,
     audit,
     bank,
+    banking,
     brief,
     cashflow,
     city,
@@ -18,6 +20,8 @@ from app.routers import (
     growth,
     importer,
     inbox,
+    jcc,
+    jinius,
     ledger,
     offers,
     personal,
@@ -52,6 +56,27 @@ async def reject_cross_site_writes(request: Request, call_next):
     return await call_next(request)
 
 
+# The largest request body: a 5 MB statement upload plus the multipart envelope. Starlette spools
+# an upload to disk before the route sees it, so the size is checked here first (S7.2). Bodies
+# without a Content-Length (chunked) are capped by Caddy's request_body limit in production.
+MAX_BODY_BYTES = 6 * 1024 * 1024
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    length = request.headers.get("content-length")
+    if length is not None:
+        if not length.isdigit():
+            return JSONResponse({"detail": "Invalid Content-Length"}, status_code=400)
+        if int(length) > MAX_BODY_BYTES:
+            return JSONResponse(
+                {"detail": {"en": "The file is larger than 5 MB.",
+                            "el": "Το αρχείο είναι μεγαλύτερο από 5 MB."}},
+                status_code=413,
+            )  # fmt: skip
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def data_sources_snapshot(request: Request, call_next):
     """Read each workspace's data source once per request (docs/own-data.md)."""
@@ -60,6 +85,14 @@ async def data_sources_snapshot(request: Request, call_next):
         return await call_next(request)
     finally:
         sources.reset_request(token)
+
+
+@app.exception_handler(LocalizedError)
+async def localized_error(request: Request, exc: LocalizedError) -> JSONResponse:
+    """An error the owner reads, in both languages (e.g. B3 "the account can't cover it")."""
+    return JSONResponse(
+        {"detail": exc.en, "detail_el": exc.el, "code": exc.code}, status_code=exc.status_code
+    )
 
 
 @app.get("/health")
@@ -78,8 +111,10 @@ def integrations() -> dict:
     return {
         "mock_mode": settings.mock_mode,
         "bank": "demo" if settings.mock_mode else "boc_sandbox",
+        # demo | overlay (live sandbox calls, demo story numbers) | sandbox
+        "story": settings.story,
         "jinius": "demo"
-        if settings.mock_mode
+        if settings.demo_story
         else ("api_key" if settings.jinius_api_key else "missing"),
         "smart_city_signal": settings.smart_city_signal,
     }
@@ -103,4 +138,7 @@ app.include_router(personal.router)
 app.include_router(offers.router)
 app.include_router(assistant.router)
 app.include_router(importer.router)
+app.include_router(banking.router)
 app.include_router(city.router)
+app.include_router(jcc.router)
+app.include_router(jinius.router)

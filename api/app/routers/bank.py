@@ -2,9 +2,9 @@
 
 import secrets
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -29,6 +29,16 @@ class ConnectResponse(BaseModel):
     subscription_id: str
 
 
+class ConnectRequest(BaseModel):
+    # A native app's callback (e.g. "pyxis://bank/callback"). It must be on BOC_APP_RETURN_URLS;
+    # it rides in the OAuth `state`, and the web callback page hands the code back to it.
+    return_to: str | None = Field(default=None, max_length=200)
+
+
+class ReturnOut(BaseModel):
+    return_to: str
+
+
 class CallbackRequest(BaseModel):
     code: str = Field(min_length=1, max_length=2048)
     subscription_id: str | None = Field(default=None, max_length=128)
@@ -43,6 +53,9 @@ class ConnectionOut(BaseModel):
     mock_mode: bool
     # "bank" (a consent), "import" (an uploaded statement) or None when not connected
     source: str | None = None
+    # What the numbers are, for the mode badge: "demo" (offline mocks), "overlay" (live BoC
+    # sandbox calls + the demo story's history, "BoC sandbox · demo story"), "sandbox" (live)
+    story: Literal["demo", "overlay", "sandbox"] = "demo"
 
 
 class AccountWithBalance(BaseModel):
@@ -81,9 +94,34 @@ def _bank_error(e: BankApiError) -> HTTPException:
     return HTTPException(status_code=502, detail=f"Bank API error (HTTP {e.status})")
 
 
+STATE_MAX = 64  # BankConnection.oauth_state
+
+
+def _app_return_urls() -> list[str]:
+    return [u.strip() for u in get_settings().boc_app_return_urls.split(",") if u.strip()]
+
+
+def _decode_return(state: str) -> str | None:
+    """`<token>.<n>`: token_urlsafe never contains '.', so the dot marks a hand-back to app n of
+    BOC_APP_RETURN_URLS. Only trusted once `/bank/return` matches the state to a pending consent.
+    """
+    _, dot, idx = state.rpartition(".")
+    urls = _app_return_urls()
+    if not dot or not idx.isdigit() or int(idx) >= len(urls):
+        return None
+    return urls[int(idx)]
+
+
 @router.post("/connect", response_model=ConnectResponse)
-async def connect(db: DbDep, bank: BankDep) -> ConnectResponse:
+async def connect(
+    db: DbDep, bank: BankDep, body: Annotated[ConnectRequest | None, Body()] = None
+) -> ConnectResponse:
     state = secrets.token_urlsafe(24)
+    return_to = body.return_to if body else None
+    if return_to is not None:
+        if return_to not in _app_return_urls():
+            raise HTTPException(status_code=400, detail="return_to is not an allowed app address")
+        state = f"{state}.{_app_return_urls().index(return_to)}"
     try:
         req = await bank.create_consent(get_settings().boc_redirect_uri, state)
     except BankApiError as e:
@@ -131,6 +169,31 @@ async def callback(body: CallbackRequest, db: DbDep, bank: BankDep) -> Connectio
 
 
 PENDING_TTL = timedelta(minutes=15)
+
+
+@router.get("/return", response_model=ReturnOut)
+def return_address(
+    db: DbDep, state: Annotated[str, Query(min_length=1, max_length=STATE_MAX)]
+) -> ReturnOut:
+    """Where the web callback page should hand the bank's code back to (a native app).
+
+    Only answers for the `state` of a fresh pending consent that `POST /bank/connect` started with
+    an allow-listed `return_to`, so the page can never be turned into an open redirect.
+    """
+    return_to = _decode_return(state)
+    if return_to is None:
+        raise HTTPException(status_code=404, detail="No app to return to")
+    pending = db.scalars(
+        select(BankConnection).where(BankConnection.status == ConsentStatus.PENDING)
+    ).all()
+    if not any(
+        c.oauth_state
+        and datetime.now(UTC) - _aware(c.created_at) < PENDING_TTL
+        and secrets.compare_digest(c.oauth_state, state)
+        for c in pending
+    ):
+        raise HTTPException(status_code=404, detail="No app to return to")
+    return ReturnOut(return_to=return_to)
 
 
 def _pending_for_callback(db: Session, body: CallbackRequest) -> BankConnection:
@@ -247,10 +310,12 @@ async def transactions(
 
 
 def _connection_out(conn: BankConnection | None) -> ConnectionOut:
-    mock = get_settings().mock_mode
+    settings = get_settings()
+    mock, story = settings.mock_mode, settings.story
     if conn is None:
-        return ConnectionOut(connected=False, mock_mode=mock)
+        return ConnectionOut(connected=False, mock_mode=mock, story=story)
     return ConnectionOut(
+        story=story,
         connected=conn.status == ConsentStatus.ACTIVE,
         status=conn.status,
         subscription_id=conn.subscription_id,

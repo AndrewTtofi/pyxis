@@ -20,13 +20,16 @@ from pydantic import BaseModel
 from app.agents.text import MONTHS_EL, MONTHS_EN, eur
 from app.demo.scenario import SEASON
 from app.forecast.engine import categorise
+from app.growth.counter import Spot, counter_months
 from app.integrations.bank.base import Transaction
 from app.integrations.jinius.base import Bill
 from app.routers.financing import add_months, schedule
 from app.routers.reports import SALES, card_sales_by_day, weekday_averages
 
-LeverId = Literal["oven", "marketplace", "suppliers"]
-LEVERS: tuple[LeverId, ...] = ("oven", "marketplace", "suppliers")
+LeverId = Literal["oven", "marketplace", "suppliers", "counter"]
+LEVERS: tuple[LeverId, ...] = ("oven", "marketplace", "suppliers")  # the core package
+# Optional levers, off unless the owner switches them on (they never change the default plan).
+ALL_LEVERS: tuple[LeverId, ...] = (*LEVERS, "counter")
 
 # Indicative product terms and default assumptions (all editable or documented in the response).
 OVEN_PRICE_CENTS = 650_000
@@ -101,6 +104,24 @@ class Baseline(BaseModel):
     thirteenth_salary_cents: int
 
 
+class CounterLocation(BaseModel):
+    """A spot for the optional second counter: where it is from city open data, what it adds."""
+
+    id: str
+    name: str
+    name_el: str
+    when: str
+    when_el: str
+    place: str  # as published in Nicosia Municipality open data (Greek)
+    lat: float | None
+    lon: float | None
+    url: str | None
+    fitout_cents: int
+    sales_year_cents: int  # extra sales in year 1
+    gain_year_cents: int  # extra cash in year 1 (at the margin, after pitch fee and staffing)
+    selected: bool
+
+
 class GrowthPlan(BaseModel):
     today: date
     months: list[str]
@@ -116,6 +137,11 @@ class GrowthPlan(BaseModel):
     headline_el: str
     disclaimer: str
     disclaimer_el: str
+    # Optional levers that are switched off (shown so the owner can turn them on), and the spots
+    # the second counter could go, from city data.
+    optional_levers: list[Lever] = []
+    counter_locations: list[CounterLocation] = []
+    city_source: dict[str, str | bool] | None = None
 
 
 # --- Inputs --------------------------------------------------------------------------------
@@ -126,6 +152,8 @@ class Assumptions:
     include_oven: bool = True
     include_marketplace: bool = True
     include_suppliers: bool = True
+    include_counter: bool = False  # optional lever: off by default
+    counter_location: str = ""  # "" = the default spot
 
 
 @dataclass(frozen=True)
@@ -265,6 +293,7 @@ def build_plan(
     assumptions: Assumptions,
     savings: SupplierSavings,
     bridge: Bridge | None,
+    counter_spots: list[Spot] | None = None,
 ) -> GrowthPlan:
     stats = history_stats(history, today)
     month1 = first_of_next_month(today)
@@ -292,8 +321,40 @@ def build_plan(
         "suppliers": assumptions.include_suppliers,
     }
 
+    # Optional: a second counter at a high-footfall spot (city data). Off unless switched on.
+    spot: Spot | None = None
+    locations: list[CounterLocation] = []
+    counter_sales: list[int] = []
+    if counter_spots:
+        wanted = assumptions.counter_location or counter_spots[0].id
+        spot = next((s for s in counter_spots if s.id == wanted), counter_spots[0])
+        for s in counter_spots:
+            cash, sales = counter_months(s, starts, stats.margin)
+            if s.id == spot.id:
+                series["counter"], counter_sales = cash, sales
+            locations.append(
+                CounterLocation(
+                    id=s.id,
+                    name=s.name,
+                    name_el=s.name_el,
+                    when=s.when,
+                    when_el=s.when_el,
+                    place=s.place,
+                    lat=s.lat,
+                    lon=s.lon,
+                    url=s.url,
+                    fitout_cents=s.fitout_cents,
+                    sales_year_cents=sum(sales[:12]),
+                    gain_year_cents=sum(cash[:12]),
+                    selected=s.id == spot.id,
+                )
+            )
+        included["counter"] = assumptions.include_counter
+    fitout = spot.fitout_cents if spot and included.get("counter") else 0
+
     # Equipment loan: paid out when the oven arrives, monthly repayments from a month later.
-    amount = OVEN_PRICE_CENTS if included["oven"] else 0
+    # The counter's fit-out goes on the same loan (or on its own, with the same terms).
+    amount = (OVEN_PRICE_CENTS if included["oven"] else 0) + fitout
     payout = month1.replace(day=OVEN_LIVE_DAY)
     rows = schedule(amount, EQUIPMENT_APR, EQUIPMENT_TERM, payout) if amount else []
     repayments = [
@@ -313,21 +374,27 @@ def build_plan(
     )
 
     baseline = [baseline_month(stats, ms) for ms in window]
-    gains = [sum(series[k][i] for k in LEVERS if included[k]) for i in range(len(starts))]
+    gains = [sum(series[k][i] for k in series if included.get(k)) for i in range(len(starts))]
     with_plan = [baseline[i] + gains[i] - repayments[i] for i in range(12)]
     gain_year = sum(gains[:12])
     repay_year = sum(repayments)
     net_year = gain_year - repay_year
 
-    # Payback of the oven on its own gains (the other levers don't need the loan).
-    payback = None
-    if amount:
+    # Payback of the oven on its own gains (the other levers don't need the loan); without the
+    # oven, of the counter's fit-out on the counter's own gains.
+    def _payback(gains_of: list[int], cost: int) -> int | None:
         total = 0
-        for i, g in enumerate(series["oven"], start=1):
+        for i, g in enumerate(gains_of, start=1):
             total += g
-            if total >= amount:
-                payback = i
-                break
+            if total >= cost:
+                return i
+        return None
+
+    payback = None
+    if included["oven"]:
+        payback = _payback(series["oven"], OVEN_PRICE_CENTS)
+    elif fitout:
+        payback = _payback(series["counter"], fitout)
     coverage = round(gain_year / repay_year, 1) if repay_year else None
 
     margin_pct = _pct(stats.margin)
@@ -436,6 +503,75 @@ def build_plan(
         ),
     ]
 
+    optional: list[Lever] = []
+    if spot is not None:
+        on = bool(included.get("counter"))
+        loan_note = (
+            (
+                "on the same Bank of Cyprus equipment loan as the oven",
+                "στο ίδιο δάνειο εξοπλισμού της Τράπεζας Κύπρου με τον φούρνο",
+            )
+            if included["oven"]
+            else (
+                "on a Bank of Cyprus equipment loan with the same terms",
+                "με δάνειο εξοπλισμού της Τράπεζας Κύπρου, με τους ίδιους όρους",
+            )
+        )
+        counter_cash = series["counter"]
+        counter_lever = Lever(
+            id="counter",
+            included=on,
+            title="Second counter at a high-footfall spot",
+            title_el="Δεύτερος πάγκος σε σημείο με πολλή κίνηση",
+            detail=(
+                f"{spot.name} ({spot.when[:1].lower() + spot.when[1:]}): about {eur(sum(counter_sales[:12]))} of extra sales "
+                f"{_from_month(from_month, 'en')}, counted at your {margin_pct:g}% margin after the pitch fee "
+                f"and staffing. The {eur(spot.fitout_cents)} fit-out goes {loan_note[0]}. Where it is and when "
+                f"it trades come from Nicosia Municipality open data; footfall on event days from the city's "
+                f"footfall index."
+            ),
+            detail_el=(
+                f"{spot.name_el} ({spot.when_el[:1].lower() + spot.when_el[1:]}): περίπου {eur(sum(counter_sales[:12]), 'el')} επιπλέον "
+                f"πωλήσεις {_from_month(from_month, 'el')}, με το περιθώριο κέρδους σας "
+                f"({str(margin_pct).replace('.', ',')}%), μετά το τέλος θέσης και το προσωπικό. Η διαμόρφωση των "
+                f"{eur(spot.fitout_cents, 'el')} μπαίνει {loan_note[1]}. Το σημείο και οι μέρες λειτουργίας "
+                f"προέρχονται από τα ανοικτά δεδομένα του Δήμου Λευκωσίας· η κίνηση τις μέρες εκδηλώσεων από τον "
+                f"δείκτη κίνησης της πόλης."
+            ),
+            product=(
+                "Same BoC equipment loan as the oven (fit-out added)"
+                if included["oven"]
+                else f"BoC equipment loan, {EQUIPMENT_TERM} months, {EQUIPMENT_APR * 100:.1f}% APR (indicative)"
+            ),
+            product_el=(
+                "Το ίδιο δάνειο εξοπλισμού ΤΚ με τον φούρνο (μαζί η διαμόρφωση)"
+                if included["oven"]
+                else (
+                    f"Δάνειο εξοπλισμού Τράπεζας Κύπρου, {EQUIPMENT_TERM} μήνες, "
+                    f"{EQUIPMENT_APR * 100:.1f}% ΣΕΠΕ (ενδεικτικά)".replace(".", ",")
+                )
+            ),
+            investment_cents=spot.fitout_cents,
+            gain_year_cents=sum(counter_cash[:12]),
+            month_cents=counter_cash[:12],
+            assumptions={
+                "location": spot.id,
+                "place": spot.place,
+                "days": spot.days,
+                "passers_per_day": spot.passers_per_day,
+                "capture_rate": spot.capture_rate,
+                "ticket_cents": spot.ticket_cents,
+                "pitch_month_cents": spot.pitch_month_cents,
+                "staff_day_cents": spot.staff_day_cents,
+                "sales_year_cents": sum(counter_sales[:12]),
+                "margin_pct": margin_pct,
+                "from_month": month_key(from_month),
+                "source": "Nicosia Municipality open data (data.gov.cy, CC BY 4.0) + sample footfall",
+            },
+            source="estimate",
+        )
+        (levers if on else optional).append(counter_lever)
+
     mkt_year = 11 * mkt if included["marketplace"] else 0
     business = []
     bank = []
@@ -463,6 +599,15 @@ def build_plan(
                 label="A new, efficient oven of your own",
                 label_el="Ένας νέος, αποδοτικός φούρνος, δικός σας",
                 value_cents=OVEN_PRICE_CENTS,
+            )
+        )
+    if included.get("counter") and spot is not None:
+        business.append(
+            WinWinItem(
+                id="counter",
+                label=f"A second counter: {spot.name}",
+                label_el=f"Δεύτερος πάγκος: {spot.name_el}",
+                value_cents=spot.fitout_cents,
             )
         )
     if included["suppliers"] and savings.year_cents:
@@ -578,4 +723,14 @@ def build_plan(
             "δανειοδότησης την παίρνει η Τράπεζα Κύπρου. Το δάνειο κεφαλαίου κίνησης για τον Φεβρουάριο είναι "
             "ξεχωριστό και δεν αλλάζει."
         ),
+        optional_levers=optional,
+        counter_locations=locations,
+        city_source=_city_source() if spot is not None else None,
     )
+
+
+def _city_source() -> dict[str, str | bool]:
+    from app.signals import nicosia_open_data as od
+
+    src = od.source("squares")
+    return {k: v for k, v in src.items() if isinstance(v, str | bool)}

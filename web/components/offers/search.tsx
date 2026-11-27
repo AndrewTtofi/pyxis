@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LoadError } from "@/components/load-error";
 import { btn, useMoney } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
+import { Paginated } from "@/components/ui/paginated";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
 import { type OfferWorkspace, type SavingItem, type SearchResponse, type SearchResult, offersApi, tr } from "@/lib/offers-api";
@@ -218,7 +219,9 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
             </p>
 
             {rows.length > 0 && (
-              <>
+              <Paginated key={res.query} items={rows} pageSize={5}>
+                {(page) => (
+                  <>
                 {/* Desktop: a comparison table */}
                 <div className="mt-3 hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[44rem] border-collapse text-sm">
@@ -233,7 +236,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.map((o) => (
+                      {page.map((o) => (
                         <tr key={o.id} className={cn("border-b border-border align-top last:border-0", o.best && "bg-accent/50")}>
                           <td className="px-3 py-3">
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -265,7 +268,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
 
                 {/* Phones: stacked rows */}
                 <ul className="mt-3 divide-y divide-border md:hidden">
-                  {rows.map((o) => (
+                  {page.map((o) => (
                     <li key={o.id} className={cn("min-w-0 px-3 py-3.5", o.best && "rounded-xl bg-accent/50")}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -292,7 +295,9 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
                     </li>
                   ))}
                 </ul>
-              </>
+                  </>
+                )}
+              </Paginated>
             )}
             <p className="mt-4 text-xs text-muted-foreground">{tr(res.source_note, res.source_note_el, lang)}</p>
           </div>

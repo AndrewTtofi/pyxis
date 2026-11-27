@@ -1,0 +1,10 @@
+{
+  "paymentId": "9304fdd7-7762-4c54-9b89-3002d745cc00",
+  "status": {
+    "code": "CPLT",
+    "description": [
+      "Completed"
+    ],
+    "refNumber": "6521c3fe-dafd-4211-bb78-f3e28fe29c9e"
+  }
+}

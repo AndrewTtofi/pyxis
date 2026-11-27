@@ -47,7 +47,7 @@ export function Situation({ data }: { data: Financing }) {
               count: s.pending_actions,
               amount: money(s.gap_if_pending_approved_cents),
             })}{" "}
-            <Link href="/#plan" className={LINK}>
+            <Link href="/cashflow#plan" className={LINK}>
               {t("financing.sit.reviewPlan")}
             </Link>
           </p>

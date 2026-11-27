@@ -2,6 +2,7 @@
 
 import { Section, Skeleton } from "@/components/section";
 import { TextButton } from "@/components/agents/shared";
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import type { AgentName, AgentSummary, AgentsSummary, ProposalStatus } from "@/lib/agents-api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -115,6 +116,23 @@ export function TeamGrid({
   );
 }
 
+function Scope({ agent }: { agent: AgentName }) {
+  const { t } = useI18n();
+  return (
+    <ul className="mt-2 space-y-2 text-sm leading-relaxed text-ink sm:mt-4">
+      <li>
+        <span className="font-semibold">{t("agents.watchesLabel")}</span> {t(`agents.watches.${agent}`)}
+      </li>
+      <li>
+        <span className="font-semibold">{t("agents.canLabel")}</span> {t(`agents.can.${agent}`)}
+      </li>
+      <li className="rounded-md bg-background px-3 py-2">
+        <span className="font-semibold">{t("agents.neverLabel")}</span> {t(`agents.never.${agent}`)}
+      </li>
+    </ul>
+  );
+}
+
 function AgentCard({ a, onShowHistory }: { a: AgentSummary; onShowHistory: () => void }) {
   const { t, locale } = useI18n();
   const name = t(`plan.agent.${a.agent}`);
@@ -139,17 +157,10 @@ function AgentCard({ a, onShowHistory }: { a: AgentSummary; onShowHistory: () =>
         </div>
       </div>
 
-      <ul className="mt-4 space-y-2 text-sm leading-relaxed text-ink">
-        <li>
-          <span className="font-semibold">{t("agents.watchesLabel")}</span> {t(`agents.watches.${a.agent}`)}
-        </li>
-        <li>
-          <span className="font-semibold">{t("agents.canLabel")}</span> {t(`agents.can.${a.agent}`)}
-        </li>
-        <li className="rounded-md bg-background px-3 py-2">
-          <span className="font-semibold">{t("agents.neverLabel")}</span> {t(`agents.never.${a.agent}`)}
-        </li>
-      </ul>
+      {/* Phones: what the agent watches and may do sits behind a disclosure; wider screens: always shown */}
+      <MobileDisclosure summary={t("agents.card.scope")} className="mt-3 sm:mt-0">
+        <Scope agent={a.agent} />
+      </MobileDisclosure>
 
       <div className="mt-auto pt-4">
         <dl className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4">

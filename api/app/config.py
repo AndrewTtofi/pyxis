@@ -1,6 +1,7 @@
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -35,12 +36,34 @@ class Settings(BaseSettings):
     boc_client_id: str = ""
     boc_client_secret: str = ""
     boc_redirect_uri: str = "http://localhost:3000/callback/boc"
+    # Where the web callback may hand the consent back to a native app (comma-separated allow-list;
+    # `POST /bank/connect {"return_to": ...}` must match one exactly). See docs/ios.md.
+    boc_app_return_urls: str = "pyxis://bank/callback"
     # Sent as the originUserId header (value from BoC's sandbox Postman environment)
     boc_origin_user_id: str = "999999"
+    # With MOCK_MODE=false, what the business data is (docs/demo-script.md, "Live sandbox"):
+    #   overlay: every bank call is a real sandbox call (consent, account ids and names, the
+    #            balance call, mass payments), but the 6-month history, balance figure,
+    #            invoices and bills come from the demo scenario, so the pitch story holds.
+    #   off:     the sandbox's own data only (EUR 50,000, a few 2020 test credits).
+    boc_story: Literal["overlay", "off"] = "overlay"
+    # Seconds to reuse an account-information response (accounts, balance, statement)
+    boc_ais_cache_s: float = 300.0
 
     # Jinius
     jinius_api_base_url: str = ""
     jinius_api_key: str = ""
+
+    # JCC card payments (pay links in reminders, counter QR). mock = Pyxis's own test page and a
+    # simulated gateway (default, no account needed); test = JCC's test gateway with the API
+    # user from the free sandbox sign-up.
+    jcc_mode: Literal["mock", "test"] = "mock"
+    jcc_test_base_url: str = "https://gateway-test.jcc.com.cy/payment/rest"
+    jcc_username: str = ""
+    jcc_password: str = ""
+    # Public URLs the customer's browser and JCC's callback reach (pay page, callback endpoint)
+    public_web_url: str = "http://localhost:3000"
+    public_api_url: str = "http://localhost:8000"
 
     # LLM
     llm_provider: str = ""
@@ -57,9 +80,26 @@ class Settings(BaseSettings):
     assistant_model: str = "claude-opus-5-5"
     assistant_timeout_s: float = 8.0
 
+    @property
+    def story_overlay(self) -> bool:
+        """Live BoC sandbox calls with the demo scenario's business history layered on top."""
+        return not self.mock_mode and self.boc_story == "overlay"
+
+    @property
+    def demo_story(self) -> bool:
+        """The business numbers are the demo scenario's (offline mocks or the overlay)."""
+        return self.mock_mode or self.story_overlay
+
+    @property
+    def story(self) -> str:
+        """For the UI's mode badge: demo (offline), overlay (sandbox + demo story), sandbox."""
+        if self.mock_mode:
+            return "demo"
+        return "overlay" if self.story_overlay else "sandbox"
+
     def today(self, workspace: str = "business") -> date:
         """The pinned demo date while that workspace shows demo data; otherwise the real date."""
-        if self.mock_mode and self.demo_today:
+        if self.demo_story and self.demo_today:
             from app.sources import is_demo_now
 
             if is_demo_now(workspace):

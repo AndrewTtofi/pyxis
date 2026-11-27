@@ -16,6 +16,7 @@ import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 import { Panel, btn, input, useMoney } from "./ui";
+import { ShowMore } from "@/components/ui/show-more";
 
 // Validated categorical order (dataviz validator, light surface): assigned by position, never cycled.
 const MIX_COLORS = ["#1f9484", "#d08a12", "#4a78b5", "#b5527f", "#6f6fc9"];
@@ -359,11 +360,13 @@ export function InvestView() {
             </div>
           </div>
           <Panel title={t("p.invest.products")} subtitle={t("p.invest.productsBody")}>
-            <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {products.map((p) => (
-                <ProductCard key={p.id} p={p} onBought={setData} />
-              ))}
-            </ul>
+            <ShowMore
+              items={products}
+              pageSize={4}
+              getKey={(p) => p.id}
+              className="grid gap-4 md:grid-cols-2"
+              render={(p) => <ProductCard p={p} onBought={setData} />}
+            />
           </Panel>
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />

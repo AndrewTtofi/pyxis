@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { EffectChart } from "@/components/financing/effect-chart";
 import { Section } from "@/components/section";
+import { Paginated } from "@/components/ui/paginated";
 import { type FinancingOffer, type FinancingSituation, formatRate } from "@/lib/financing-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -121,8 +122,10 @@ function ScheduleTable({ offer, today }: { offer: FinancingOffer; today: string 
     <div className="mt-6 min-w-0">
       <h3 className="text-base font-semibold text-ink">{t("financing.schedule.title")}</h3>
       <p className="text-sm text-muted-foreground">{t("financing.schedule.subtitle")}</p>
+      <Paginated items={offer.schedule} pageSize={6} className="mt-3">
+        {(page) => (
       <div
-        className="mt-3 overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10"
+        className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10"
         tabIndex={0}
         role="region"
         aria-label={t("financing.schedule.title")}
@@ -152,7 +155,7 @@ function ScheduleTable({ offer, today }: { offer: FinancingOffer; today: string 
             </tr>
           </thead>
           <tbody>
-            {offer.schedule.map((r) => {
+            {page.map((r) => {
               const isNext = active && r.n === nextN;
               const done = active && r.date <= today;
               return (
@@ -183,6 +186,8 @@ function ScheduleTable({ offer, today }: { offer: FinancingOffer; today: string 
           </tfoot>
         </table>
       </div>
+        )}
+      </Paginated>
     </div>
   );
 }
@@ -199,7 +204,7 @@ export function NoOfferYet({ s }: { s: FinancingSituation }) {
           : t("financing.noOffer.refresh")}
       </p>
       <Link
-        href="/#plan"
+        href="/cashflow#plan"
         className="mt-3 inline-flex min-h-10 items-center rounded-md bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-verdigris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
       >
         {t("financing.noOffer.cta")}

@@ -1,0 +1,59 @@
+{
+  "_about": "SAMPLE planned works for the roadworks policy simulator (made up for the demo, shaped like the Municipality's works programme). Footfall indexes per street (100 = normal) are what the works do to passing trade. Typical weekly takings per business are sample cohort figures. The live version reads the Municipality's works programme and Pyxis's opted-in cohort.",
+  "source": "Municipality works programme (sample)",
+  "source_el": "Πρόγραμμα έργων του Δήμου (δείγμα)",
+  "shift_weeks": { "min": 0, "max": 16 },
+  "bridge": {
+    "product": "Bank of Cyprus roadworks bridge",
+    "product_el": "Γέφυρα οδικών έργων Τράπεζας Κύπρου",
+    "term_months": 6,
+    "round_to_cents": 50000,
+    "min_cents": 100000
+  },
+  "weekly_takings_cents": {
+    "onasagorou": 520000,
+    "ledra": 740000,
+    "eleftheria": 610000,
+    "laiki": 480000,
+    "faneromenis": 390000,
+    "ermou": 360000,
+    "chrysaliniotissa": 310000,
+    "arsinois": 420000
+  },
+  "works": [
+    {
+      "id": "roadworks-onasagorou-2027",
+      "signal_id": "roadworks-onasagorou-2027",
+      "name": "Onasagorou Street resurfacing",
+      "name_el": "Ασφαλτόστρωση οδού Ονασαγόρου",
+      "place": "Lane closed, no deliveries 07:00–19:00",
+      "place_el": "Κλειστή λωρίδα, χωρίς τροφοδοσία 07:00–19:00",
+      "start": "2027-01-18",
+      "end": "2027-01-31",
+      "anchor": [35.170634, 33.361241],
+      "streets": { "onasagorou": 88, "faneromenis": 95, "ledra": 97, "arsinois": 96 }
+    },
+    {
+      "id": "ledra-paving-2027",
+      "name": "Ledra Street paving renewal",
+      "name_el": "Ανανέωση πλακόστρωσης οδού Λήδρας",
+      "place": "Half of the street fenced off in sections",
+      "place_el": "Το μισό πλάτος του δρόμου περιφραγμένο σε τμήματα",
+      "start": "2027-03-01",
+      "end": "2027-03-28",
+      "anchor": [35.172, 33.3612],
+      "streets": { "ledra": 86, "onasagorou": 94, "eleftheria": 95, "laiki": 97 }
+    },
+    {
+      "id": "faneromenis-sewer-2027",
+      "name": "Faneromeni area sewer upgrade",
+      "name_el": "Αναβάθμιση αποχετευτικού στην περιοχή Φανερωμένης",
+      "place": "Street closures around Faneromeni Square",
+      "place_el": "Κλειστοί δρόμοι γύρω από την Πλατεία Φανερωμένης",
+      "start": "2027-02-01",
+      "end": "2027-02-28",
+      "anchor": [35.173408, 33.362248],
+      "streets": { "faneromenis": 86, "ermou": 94, "chrysaliniotissa": 96, "onasagorou": 97 }
+    }
+  ]
+}

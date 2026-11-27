@@ -52,6 +52,8 @@ class Context:
     inputs: Inputs
     adjustments: Adjustments  # currently active (approved) plan
     forecast: Forecast  # forecast under the active plan
+    # invoice_id -> JCC pay link (registered before the agents run; see integrations/jcc)
+    pay_links: dict[str, str] = field(default_factory=dict)
 
 
 class Agent:

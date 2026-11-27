@@ -1,0 +1,3051 @@
+{
+ "_about": "Snapshot of Nicosia Municipality open data, published on the national open-data portal data.gov.cy (feeds served by nicosia.org.cy). Real data, not samples. English names are our translation. Refresh live with CITY_LIVE=true (app/signals/nicosia_open_data.py); the demo always works from this file.",
+ "fetched": "2026-11-27",
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "Nicosia Municipality (Δήμος Λευκωσίας), via data.gov.cy",
+ "datasets": {
+  "commercial_streets": {
+   "title": "Εμπορικοί Δρόμοι του Δήμου Λευκωσίας",
+   "dataset_url": "https://data.gov.cy/el/dataset/i/568bc81a-efa2-4657-8892-762a1b288880",
+   "feed_url": "http://www.nicosia.org.cy/rss/general/?path=/discover/shopping/&num=200",
+   "items": [
+    {
+     "name": "Agiou Dometiou Avenue, Agios Dometios",
+     "name_el": "Λεωφόρος Αγίου Δομετίου, Άγιος Δομέτιος",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20052/"
+    },
+    {
+     "name": "Grigori Afxentiou Avenue, Agios Dometios",
+     "name_el": "Λεωφόρος Γρηγόρη Αυξεντίου, Άγιος Δομέτιος",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20051/"
+    },
+    {
+     "name": "Lykavitou Avenue, Engomi",
+     "name_el": "Λεωφόρος Λυκαβητού, Έγκωμη",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20050/"
+    },
+    {
+     "name": "28 Oktovriou Avenue and Ilia Papakyriakou, Engomi",
+     "name_el": "Λεωφόρος 28ης Οκτωβρίου, Έγκωμη, Ηλία Παπακυριακού, Έγκωμη",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20049/"
+    },
+    {
+     "name": "Larnakos Avenue, Aglantzia",
+     "name_el": "Λεωφόρος Λάρνακος, Αγλαντζιά",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20048/"
+    },
+    {
+     "name": "Aglantzias Avenue, Aglantzia",
+     "name_el": "Λεωφόρος Αγλαντζιάς, Αγλαντζιά",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20047/"
+    },
+    {
+     "name": "Kyrenias Avenue, Aglantzia",
+     "name_el": "Λεωφόρος Κυρηνείας, Αγλαντζιά",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/20046/"
+    },
+    {
+     "name": "Themistokli Dervi Avenue",
+     "name_el": "Θεμιστοκλή Δέρβη",
+     "lat": 35.164678,
+     "lon": 33.358258,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/dervi/"
+    },
+    {
+     "name": "Stasikratous Street",
+     "name_el": "Οδός Στασικράτους",
+     "lat": 35.165415,
+     "lon": 33.362035,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/stasikratous/"
+    },
+    {
+     "name": "Ledra & Onasagorou Streets",
+     "name_el": "Οδός Λήδρας & Ονασαγόρου",
+     "lat": 35.170634,
+     "lon": 33.361241,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/ledras-onasagorou-street/"
+    },
+    {
+     "name": "Makariou Avenue",
+     "name_el": "Λεωφόρος Μακαρίου",
+     "lat": 35.166722,
+     "lon": 33.361359,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/shopping/makariou/"
+    }
+   ]
+  },
+  "car_parks": {
+   "title": "Δημοτικοί Χώροι Στάθμευσης του Δήμου Λευκωσίας",
+   "dataset_url": "https://data.gov.cy/el/dataset/i/579ad554-7039-410a-8049-521ff95277eb",
+   "feed_url": "http://www.nicosia.org.cy/rss/general/?path=/discover/parking/&num=200",
+   "note": "Entries without coordinates (policy pages, area lists) are left out.",
+   "items": [
+    {
+     "name": "Constanza Bastion (OXI)",
+     "name_el": "Κωστάντζα (ΟΧΙ)",
+     "lat": 35.169343,
+     "lon": 33.366128,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47923/"
+    },
+    {
+     "name": "D'Avila moat",
+     "name_el": "Τάφρος Νταβίλα",
+     "lat": 35.169194,
+     "lon": 33.363113,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47922/"
+    },
+    {
+     "name": "Agios Antonios",
+     "name_el": "Αγίου Αντωνίου",
+     "lat": 35.168068,
+     "lon": 33.371259,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47921/"
+    },
+    {
+     "name": "Faneromeni underground car park",
+     "name_el": "Υπόγειος χώρος Φανερωμένης",
+     "lat": 35.173224,
+     "lon": 33.363759,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47920/"
+    },
+    {
+     "name": "Vyronos & Kosti Palama",
+     "name_el": "Βύρωνος & Κωστή Παλαμά",
+     "lat": 35.170597,
+     "lon": 33.355249,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47924/"
+    },
+    {
+     "name": "Municipal swimming pool",
+     "name_el": "Δημοτικό Κολυμβητήριο",
+     "lat": 35.173575,
+     "lon": 33.349785,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47925/"
+    },
+    {
+     "name": "Ledra–Ariadnis multi-storey car park",
+     "name_el": "Πολυώροφος χώρος Λήδρας - Αριάνδης",
+     "lat": 35.174097,
+     "lon": 33.361163,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47919/"
+    },
+    {
+     "name": "Mykonou",
+     "name_el": "Μυκόνου",
+     "lat": 35.165199,
+     "lon": 33.357117,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50708/"
+    },
+    {
+     "name": "Pentadaktylou",
+     "name_el": "Πενταδακτύλου",
+     "lat": 35.17416,
+     "lon": 33.367773,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50707/"
+    },
+    {
+     "name": "Solonos",
+     "name_el": "Σόλωνος",
+     "lat": 35.171369,
+     "lon": 33.362347,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50706/"
+    },
+    {
+     "name": "Podocataro",
+     "name_el": "Ποδοκάταρο",
+     "lat": 35.17031,
+     "lon": 33.369159,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50705/"
+    },
+    {
+     "name": "Tripoli Bastion",
+     "name_el": "Τρίπολις",
+     "lat": 35.171279,
+     "lon": 33.357727,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50704/"
+    },
+    {
+     "name": "Griva Digeni",
+     "name_el": "Γρίβα Διγενή",
+     "lat": 35.16355,
+     "lon": 33.352471,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50703/"
+    }
+   ]
+  },
+  "markets": {
+   "title": "Δημοτικές Αγορές του Δήμου Λευκωσίας",
+   "dataset_url": "https://data.gov.cy/el/dataset/i/0c6526f3-b88b-48fc-8b88-ba0b91a69137",
+   "feed_url": "http://www.nicosia.org.cy/rss/general/?path=/discover/markets/&num=200",
+   "items": [
+    {
+     "name": "Agios Antonios Municipal Market",
+     "name_el": "Δημοτική Αγορά Αγίου Αντωνίου",
+     "lat": 35.168068,
+     "lon": 33.371259,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/markets/agios-antonios-market/"
+    },
+    {
+     "name": "OXI open-air market (Wednesdays)",
+     "name_el": "Υπαίθρια Λαϊκή Αγορά ΟΧΙ",
+     "lat": 35.169397,
+     "lon": 33.366136,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/markets/ochi-market/"
+    },
+    {
+     "name": "Wholesale market, Agiou Ilarionos Street",
+     "name_el": "Αγορά Χονδρικών Πωλήσεων στην οδό Αγίου Ιλαρίωνος",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/markets/47173/"
+    }
+   ]
+  },
+  "squares": {
+   "title": "Πλατείες Δήμου Λευκωσίας",
+   "dataset_url": "https://data.gov.cy/el/dataset/i/431a4ee1-d13b-45f9-af46-811c6e4e8742",
+   "feed_url": "http://www.nicosia.org.cy/rss/general/?path=/discover/squares/&num=200",
+   "items": [
+    {
+     "name": "Squares of old Aglantzia",
+     "name_el": "Πλατείες της παλιάς Αγλαντζιάς",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/19981/"
+    },
+    {
+     "name": "Mayor Lellos Demetriades Square",
+     "name_el": "Πλατεία Δημάρχου Λέλλου Δημητριάδη",
+     "lat": null,
+     "lon": null,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/old-town-hall/"
+    },
+    {
+     "name": "Eleftheria Square",
+     "name_el": "Πλατεία Ελευθερίας",
+     "lat": 35.169651,
+     "lon": 33.360632,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/eleftheria-square/"
+    },
+    {
+     "name": "Agios Spyridonas square and park",
+     "name_el": "Πλατεία & Πάρκο Αγίου Σπυρίδωνα",
+     "lat": 35.16361,
+     "lon": 33.363987,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/agiou-spyridona/"
+    },
+    {
+     "name": "Faneromeni Square (old town)",
+     "name_el": "Πλατεία Φανερωμένης (Παλία Πόλη)",
+     "lat": 35.173408,
+     "lon": 33.362248,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/faneromeni/"
+    },
+    {
+     "name": "Solomou Square",
+     "name_el": "Πλατεία Σολωμού",
+     "lat": 35.17066,
+     "lon": 33.358703,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/solomou/"
+    },
+    {
+     "name": "Agia Varvara Square (Kaimakli)",
+     "name_el": "Πλατεία Αγίας Βαρβάρας (Καϊμακλί)",
+     "lat": 35.187307,
+     "lon": 33.379036,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/varvaras/"
+    },
+    {
+     "name": "Panagia Square (Pallouriotissa)",
+     "name_el": "Πλατεία Παναγίας (Παλλουριώτισσα)",
+     "lat": 35.173978,
+     "lon": 33.378797,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/panagias/"
+    },
+    {
+     "name": "ETEK Square (old town)",
+     "name_el": "Πλατεία ΕΤΕΚ (Παλία Πόλη)",
+     "lat": 35.174388,
+     "lon": 33.368119,
+     "url": "https://www.nicosia.org.cy/el-GR/discover/squares/etek/"
+    }
+   ]
+  },
+  "parking_availability": {
+   "title": "Τρέχουσα Διαθεσιμότητα Χώρων Στάθμευσης Δήμου Λευκωσίας",
+   "dataset_url": "https://data.gov.cy/el/dataset/i/071a2883-82bd-4f8e-8aeb-12d2a5f6719d",
+   "feed_url": "http://www.nicosia.org.cy/el-GR/rss/parkingspaces/",
+   "note": "Frozen since 5 Dec 2022 (most counters report -1): not used.",
+   "items": [
+    {
+     "name": "Τάφρος Ντ'Αβίλα (D'Avila)",
+     "lat": 35.169194,
+     "lon": 33.363113,
+     "free_spaces": -1,
+     "updated": "Mon, 05 Dec 2022 11:09:47"
+    },
+    {
+     "name": "Τρίπολις (Tripolis)",
+     "lat": 35.171279,
+     "lon": 33.357727,
+     "free_spaces": 76,
+     "updated": "Mon, 05 Dec 2022 11:09:47"
+    },
+    {
+     "name": "Λήδρας (Ledras)",
+     "lat": 35.174097,
+     "lon": 33.361163,
+     "free_spaces": -1,
+     "updated": "Mon, 05 Dec 2022 11:09:47"
+    },
+    {
+     "name": "Φανερωμένη (Phaneromeni)",
+     "lat": 35.173224,
+     "lon": 33.363759,
+     "free_spaces": -1,
+     "updated": "Mon, 05 Dec 2022 11:09:47"
+    }
+   ]
+  },
+  "events": {
+   "title": "Εκδηλώσεις του Δήμου Λευκωσίας (RSS)",
+   "dataset_url": "https://data.gov.cy/el/dataset/i/9cd2b9f3-ce22-4f18-8dd7-9009c09ce0fa",
+   "feed_url": "https://www.nicosia.org.cy/el-GR/rss/events/",
+   "note": "Real events calendar (Greek only). The feed listed on data.gov.cy (/rss/general/?path=/news/events/) is empty; this is the Municipality's live events feed. Shown on /city as real context; the forecast still uses the labelled sample footfall events.",
+   "fetched": "2026-11-27",
+   "items": [
+    {
+     "name_el": "Μουσική Δωματίου 1: Τρίο Βιολιών",
+     "start": "2026-11-26",
+     "end": "2026-11-26",
+     "time": "20:00",
+     "venue_el": "Θέατρο Παλλάς",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22881/?uuid=26112026200000"
+    },
+    {
+     "name_el": "Το UNIC Christmas Spirit 2026 φέρνει και φέτος τη Χριστουγεννιάτικη Μαγεία στο Πανεπιστήμιο Λευκωσίας",
+     "start": "2026-11-27",
+     "end": "2026-12-04",
+     "time": "18:00",
+     "venue_el": "Πανεπιστήμιο Λευκωσίας",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/continued/22880/?uuid=27112026180000"
+    },
+    {
+     "name_el": "Συναυλία Kuss Quartet",
+     "start": "2026-11-27",
+     "end": "2026-11-27",
+     "time": "20:30",
+     "venue_el": "The Shoe Factory",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22883/?uuid=27112026203000"
+    },
+    {
+     "name_el": "Λευκωσία γιορταΖΕΙΣ! - ΕΓΚΩΜΗ Christmas Street Fest",
+     "start": "2026-11-28",
+     "end": "2026-11-29",
+     "time": "10:30",
+     "venue_el": "Λεωφόρος 28ης Οκτωβρίου",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22905/?uuid=28112026103000"
+    },
+    {
+     "name_el": "Η Λευκωσία υποδέχεται ξανά το Χριστουγεννιάτικο Χωριό της!",
+     "start": "2026-11-28",
+     "end": "2026-11-28",
+     "time": "11:00",
+     "venue_el": "Πλατεία Ελευθερίας",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22884/?uuid=28112026110000"
+    },
+    {
+     "name_el": "Λευκωσία ΓιορτάΖΕΙΣ! - ΕΓΚΩΜΗ Santa Walk",
+     "start": "2026-11-28",
+     "end": "2026-11-28",
+     "time": "11:30",
+     "venue_el": "Κρατική Έκθεση (Γραφείο του Πολίτη)",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22904/?uuid=28112026113000"
+    },
+    {
+     "name_el": "Η Κοκκινοσκουφίτσα",
+     "start": "2026-11-29",
+     "end": "2026-11-29",
+     "time": "10:30",
+     "venue_el": "ΘΟΚ",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22825-(3)/?uuid=29112026103000"
+    },
+    {
+     "name_el": "Η Λευκωσία υποδέχεται ξανά το Χριστουγεννιάτικο Χωριό της!",
+     "start": "2026-11-29",
+     "end": "2026-11-29",
+     "time": "11:00",
+     "venue_el": "Πλατεία Ελευθερίας",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/11/22884-(1)/?uuid=29112026110000"
+    },
+    {
+     "name_el": "Μαραθώνιος Θεατρικών Αναγνώσεων: «Κάθε ανάγνωση ένας κόσμος που ξυπνά»",
+     "start": "2026-12-04",
+     "end": "2026-12-04",
+     "time": "19:00",
+     "venue_el": "ΘΟΚ, Κεντρική Σκηνή",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/12/22858/?uuid=04122026190000"
+    },
+    {
+     "name_el": "Χριστουγεννιάτικο Χωριό στη Πλατεία Ελευθερίας",
+     "start": "2026-12-05",
+     "end": "2026-12-05",
+     "time": "17:00",
+     "venue_el": "Πλατεία Ελευθερίας",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/12/22873/?uuid=05122026170000"
+    },
+    {
+     "name_el": "Η Κοκκινοσκουφίτσα",
+     "start": "2026-12-06",
+     "end": "2026-12-06",
+     "time": "10:30",
+     "venue_el": "ΘΟΚ",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/12/22825/?uuid=06122026103000"
+    },
+    {
+     "name_el": "The German Christmas Fayre Returns to the Heart of Nicosia on 6 December!",
+     "start": "2026-12-06",
+     "end": "2026-12-06",
+     "time": "12:00",
+     "venue_el": "Eleftheria Square",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/12/22929/?uuid=06122026120000"
+    },
+    {
+     "name_el": "Συμφωνική Ορχήστρα Νέων Κύπρου: LA TRAVIATA του Giuseppe Verdi",
+     "start": "2026-12-09",
+     "end": "2026-12-09",
+     "time": "19:30",
+     "venue_el": "Δημοτικό Θέατρο Λευκωσίας",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/12/22871/?uuid=09122026193000"
+    },
+    {
+     "name_el": "Συμφωνική Ορχήστρα Νέων Κύπρου: LA TRAVIATA του Giuseppe Verdi",
+     "start": "2026-12-10",
+     "end": "2026-12-10",
+     "time": "19:30",
+     "venue_el": "Δημοτικό Θέατρο Λευκωσίας",
+     "url": "https://www.nicosia.org.cy/el-GR/news/events/list/2026/12/22871-(1)/?uuid=10122026193000"
+    }
+   ]
+  },
+  "road_closures": {
+   "title": "Waze alerts, DATEX II (National Access Point for traffic, traffic4cyprus.org.cy)",
+   "dataset_url": "https://traffic4cyprus.org.cy/dataset/waze_alerts",
+   "feed_url": "https://fixcyprus.cy/gnosis/open/api/nap/datasets/waze_alerts/",
+   "licence": "CC BY 4.0",
+   "note": "ROAD_CLOSED alerts inside a Nicosia box (35.12–35.20 N, 33.30–33.42 E). Crowd-sourced; snapshot taken 2026-11-27 18:33.",
+   "fetched": "2026-11-27",
+   "items": [
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Nikis",
+     "reported": "2026-08-09 11:51:52",
+     "lat": 35.129306,
+     "lon": 33.339312
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Nikis",
+     "reported": "2026-08-09 11:51:52",
+     "lat": 35.128852,
+     "lon": 33.340363
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Patriarchou Grigoriou E'",
+     "reported": "2026-09-28 17:49:06",
+     "lat": 35.137961,
+     "lon": 33.341503
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Ilektras",
+     "reported": "2026-09-08 00:35:16",
+     "lat": 35.135475,
+     "lon": 33.34164
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Agias Marinas",
+     "reported": "2026-10-24 01:13:40",
+     "lat": 35.147789,
+     "lon": 33.34142
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Agias Marinas",
+     "reported": "2026-10-24 01:13:40",
+     "lat": 35.147272,
+     "lon": 33.345497
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Ilektras",
+     "reported": "2026-09-08 00:35:16",
+     "lat": 35.135419,
+     "lon": 33.341047
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Trachona",
+     "reported": "2026-10-06 23:06:56",
+     "lat": 35.171629,
+     "lon": 33.381575
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Konstantinou Palaiologou Ave",
+     "reported": "2026-09-06 12:15:05",
+     "lat": 35.169606,
+     "lon": 33.36518
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Konstantinou Palaiologou Ave",
+     "reported": "2026-09-06 12:14:55",
+     "lat": 35.169605,
+     "lon": 33.36462
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Trachona",
+     "reported": "2026-10-06 23:06:56",
+     "lat": 35.171211,
+     "lon": 33.381889
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.168924,
+     "lon": 33.337967
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.168984,
+     "lon": 33.338823
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.169038,
+     "lon": 33.339728
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.16898,
+     "lon": 33.340932
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.169031,
+     "lon": 33.340162
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.168884,
+     "lon": 33.342067
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.168861,
+     "lon": 33.337172
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Prigkipos Karolou",
+     "reported": "2026-07-03 22:05:05",
+     "lat": 35.169011,
+     "lon": 33.340486
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Agiou Georgiou",
+     "reported": "2026-10-12 05:57:10",
+     "lat": 35.146546,
+     "lon": 33.340621
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Agiou Georgiou",
+     "reported": "2026-10-12 05:56:54",
+     "lat": 35.147325,
+     "lon": 33.340448
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Agiou Georgiou",
+     "reported": "2026-10-12 05:57:09",
+     "lat": 35.147273,
+     "lon": 33.34067
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Agiou Georgiou",
+     "reported": "2026-10-12 05:56:39",
+     "lat": 35.147296,
+     "lon": 33.341094
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "E926 - Archiepiskopou Kyprianou Ave",
+     "reported": "2026-10-12 05:56:07",
+     "lat": 35.147296,
+     "lon": 33.341094
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Leoforos Tseriou",
+     "reported": "2026-09-20 20:00:20",
+     "lat": 35.139212,
+     "lon": 33.3417
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Leoforos Tseriou",
+     "reported": "2026-09-20 20:00:18",
+     "lat": 35.137961,
+     "lon": 33.341503
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Leoforos Tseriou",
+     "reported": "2026-09-20 20:00:23",
+     "lat": 35.139117,
+     "lon": 33.341684
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Leoforos Tseriou",
+     "reported": "2026-09-20 20:00:17",
+     "lat": 35.138983,
+     "lon": 33.341661
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "E926 - Archiepiskopou Kyprianou Ave",
+     "reported": "2026-10-12 05:56:07",
+     "lat": 35.146546,
+     "lon": 33.340621
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "Leoforos Tseriou",
+     "reported": "2026-09-20 20:00:16",
+     "lat": 35.139725,
+     "lon": 33.3418
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "B16 - John Kennedy Ave",
+     "reported": "2026-10-19 17:22:03",
+     "lat": 35.172577,
+     "lon": 33.396885
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "B16 - John Kennedy Ave",
+     "reported": "2026-10-19 17:22:03",
+     "lat": 35.172713,
+     "lon": 33.395231
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "B16 - John Kennedy Ave",
+     "reported": "2026-10-19 17:22:03",
+     "lat": 35.172713,
+     "lon": 33.395231
+    },
+    {
+     "type": "ROAD_CLOSED",
+     "subtype": null,
+     "street": "B16 - John Kennedy Ave",
+     "reported": "2026-10-19 17:22:03",
+     "lat": 35.172996,
+     "lon": 33.393214
+    }
+   ]
+  },
+  "weather_forecast": {
+   "title": "Met Department 5-day point forecast for Lefkosia (WRF 2 km, with the Cyprus Institute)",
+   "dataset_url": "https://www.data.gov.cy/el/dataset/trehoyses-problepseis-kairoy-point-values",
+   "feed_url": "https://dom.org.cy/WRF4/00Z/02/Point_Values/Point_Values_LEFKOSIA.txt",
+   "licence": "CC BY 4.0",
+   "note": "3-hourly values; rain_mm is the 3-hour rainfall. Snapshot of the 26 Nov 2026 00Z run.",
+   "fetched": "2026-11-27",
+   "run": "2026112600",
+   "items": [
+    {
+     "time": "2026-11-26_00",
+     "temp_c": 12.8,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_03",
+     "temp_c": 13.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_06",
+     "temp_c": 14.6,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_09",
+     "temp_c": 18.1,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_12",
+     "temp_c": 18.7,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_15",
+     "temp_c": 16.4,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_18",
+     "temp_c": 16.0,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-26_21",
+     "temp_c": 15.8,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_00",
+     "temp_c": 15.4,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_03",
+     "temp_c": 15.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_06",
+     "temp_c": 16.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_09",
+     "temp_c": 20.0,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_12",
+     "temp_c": 20.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_15",
+     "temp_c": 17.9,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_18",
+     "temp_c": 16.1,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-27_21",
+     "temp_c": 15.8,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_00",
+     "temp_c": 15.8,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_03",
+     "temp_c": 15.4,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_06",
+     "temp_c": 16.1,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_09",
+     "temp_c": 20.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_12",
+     "temp_c": 20.6,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_15",
+     "temp_c": 18.1,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_18",
+     "temp_c": 16.6,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-28_21",
+     "temp_c": 16.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-29_00",
+     "temp_c": 16.2,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-29_03",
+     "temp_c": 16.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-29_06",
+     "temp_c": 16.9,
+     "rain_mm": 0.1
+    },
+    {
+     "time": "2026-11-29_09",
+     "temp_c": 18.7,
+     "rain_mm": 0.1
+    },
+    {
+     "time": "2026-11-29_12",
+     "temp_c": 19.8,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-29_15",
+     "temp_c": 17.9,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-29_18",
+     "temp_c": 16.3,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-29_21",
+     "temp_c": 15.6,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-30_00",
+     "temp_c": 15.1,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-30_03",
+     "temp_c": 14.1,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-30_06",
+     "temp_c": 15.5,
+     "rain_mm": 2.6
+    },
+    {
+     "time": "2026-11-30_09",
+     "temp_c": 15.6,
+     "rain_mm": 0.2
+    },
+    {
+     "time": "2026-11-30_12",
+     "temp_c": 16.7,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-30_15",
+     "temp_c": 15.6,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-30_18",
+     "temp_c": 15.2,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-11-30_21",
+     "temp_c": 14.8,
+     "rain_mm": 0.0
+    },
+    {
+     "time": "2026-12-01_00",
+     "temp_c": 15.4,
+     "rain_mm": 0.0
+    }
+   ]
+  },
+  "bike_stations": {
+   "title": "nextbike Nicosia live stations",
+   "dataset_url": "https://traffic4cyprus.org.cy/dataset/nextbike",
+   "feed_url": "https://api.nextbike.net/maps/nextbike-live.json?city=206",
+   "licence": "CC BY 4.0 (National Access Point copy)",
+   "note": "Bikes per station at the fetch time.",
+   "fetched": "2026-11-27",
+   "items": [
+    {
+     "name": "Plateia Eleftherias / Lidras",
+     "lat": 35.169986,
+     "lon": 33.360942,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Kipos Eirinis",
+     "lat": 35.173617,
+     "lon": 33.355836,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Phaneromenis",
+     "lat": 35.17352,
+     "lon": 33.36335,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Plateia Dimarxeias",
+     "lat": 35.17399,
+     "lon": 33.36516,
+     "bikes": 3,
+     "free_racks": 0
+    },
+    {
+     "name": "Πυλη Αμμοχωστου",
+     "lat": 35.174824,
+     "lon": 33.37112,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "OXI",
+     "lat": 35.16976,
+     "lon": 33.36617,
+     "bikes": 2,
+     "free_racks": 3
+    },
+    {
+     "name": "E-bike Station Solomou",
+     "lat": 35.170085,
+     "lon": 33.358516,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Cyprus Museum",
+     "lat": 35.17184,
+     "lon": 33.3552,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Lykeio Kykkou A",
+     "lat": 35.16066,
+     "lon": 33.341847,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "European University Cyprus",
+     "lat": 35.159732,
+     "lon": 33.339518,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Leoforos Griva Digeni ",
+     "lat": 35.163609,
+     "lon": 33.3342,
+     "bikes": 2,
+     "free_racks": 1
+    },
+    {
+     "name": "12 virtual station",
+     "lat": 35.16425,
+     "lon": 33.33019,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Griva Digeni / Traffic lights 3cx",
+     "lat": 35.16609,
+     "lon": 33.31794,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "University of Nicosia",
+     "lat": 35.167072,
+     "lon": 33.315021,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "UC Hall",
+     "lat": 35.148106,
+     "lon": 33.409879,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Panepistimiou e-bike station",
+     "lat": 35.146047,
+     "lon": 33.409045,
+     "bikes": 1,
+     "free_racks": 1
+    },
+    {
+     "name": "American Academy",
+     "lat": 35.170432,
+     "lon": 33.351912,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "General Hospital",
+     "lat": 35.126469,
+     "lon": 33.374829,
+     "bikes": 3,
+     "free_racks": 0
+    },
+    {
+     "name": "Student Residences A",
+     "lat": 35.14371,
+     "lon": 33.40433,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Akadimias / Kentavrou",
+     "lat": 35.152544,
+     "lon": 33.382294,
+     "bikes": 1,
+     "free_racks": 2
+    },
+    {
+     "name": "Kerynias",
+     "lat": 35.14872,
+     "lon": 33.38887,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "Coca cola",
+     "lat": 35.168847,
+     "lon": 33.322008,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "University of Nicosia student halls",
+     "lat": 35.16799,
+     "lon": 33.317577,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "29 Virtual Station",
+     "lat": 35.13124,
+     "lon": 33.37187,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "ΔΗΜΟΤΙΚΟ ΑΘΛΗΤΙΚΟ ΚΕΝΤΡΟ ΣΤΡΟΒΟΛΟΥ",
+     "lat": 35.15083,
+     "lon": 33.35502,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Athalasas / Nikis avenue",
+     "lat": 35.145692,
+     "lon": 33.359688,
+     "bikes": 4,
+     "free_racks": 0
+    },
+    {
+     "name": "33 virtual station",
+     "lat": 35.141602,
+     "lon": 33.358444,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "34 virtual station",
+     "lat": 35.13498,
+     "lon": 33.35837,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "Stavrou",
+     "lat": 35.135129,
+     "lon": 33.354739,
+     "bikes": 2,
+     "free_racks": 3
+    },
+    {
+     "name": "Traffic Lights Kalispera",
+     "lat": 35.14026,
+     "lon": 33.3744,
+     "bikes": 1,
+     "free_racks": 3
+    },
+    {
+     "name": "37 Virtual station",
+     "lat": 35.15458,
+     "lon": 33.33861,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Prodromou - Kondylaki bus stop",
+     "lat": 35.163176,
+     "lon": 33.347896,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "39 virtual Station",
+     "lat": 35.15724,
+     "lon": 33.34517,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Cultural Center Strovolou",
+     "lat": 35.150076,
+     "lon": 33.342695,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "41 Virtual Station",
+     "lat": 35.16695,
+     "lon": 33.35477,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Astro bank / Spyrou Kyprianou",
+     "lat": 35.16303,
+     "lon": 33.35921,
+     "bikes": 5,
+     "free_racks": 0
+    },
+    {
+     "name": "43 Virtual station",
+     "lat": 35.14938,
+     "lon": 33.34951,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Athlopaidion",
+     "lat": 35.145586,
+     "lon": 33.413632,
+     "bikes": 0,
+     "free_racks": 4
+    },
+    {
+     "name": "Spyros Kyprianou park",
+     "lat": 35.15629,
+     "lon": 33.383204,
+     "bikes": 1,
+     "free_racks": 4
+    },
+    {
+     "name": "Kennedy/esperidon",
+     "lat": 35.158004,
+     "lon": 33.364195,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "Mall of Engomi",
+     "lat": 35.163244,
+     "lon": 33.317588,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "American embasy",
+     "lat": 35.16611,
+     "lon": 33.341538,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Kyriakou Matsi / Gianni Frederikou",
+     "lat": 35.178741,
+     "lon": 33.378589,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Allegra GSP Sport Center",
+     "lat": 35.113266,
+     "lon": 33.360271,
+     "bikes": 2,
+     "free_racks": 3
+    },
+    {
+     "name": "Anastasios. G. Leventis",
+     "lat": 35.145043,
+     "lon": 33.410148,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "Faculty of Engineering",
+     "lat": 35.144635,
+     "lon": 33.407316,
+     "bikes": 1,
+     "free_racks": 3
+    },
+    {
+     "name": "Σιακολειο Εκπαιδευτικο Κεντρο Υγειας",
+     "lat": 35.125639,
+     "lon": 33.379415,
+     "bikes": 2,
+     "free_racks": 1
+    },
+    {
+     "name": "Pedagogigal Academy national forest park",
+     "lat": 35.164109,
+     "lon": 33.383396,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Strovolos Town Hall",
+     "lat": 35.1441,
+     "lon": 33.343938,
+     "bikes": 1,
+     "free_racks": 2
+    },
+    {
+     "name": "Virtual station ",
+     "lat": 35.127698,
+     "lon": 33.312047,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Larnakos",
+     "lat": 35.155147,
+     "lon": 33.399033,
+     "bikes": 2,
+     "free_racks": 2
+    },
+    {
+     "name": "NEX hostel / Prodromou",
+     "lat": 35.166213,
+     "lon": 33.348731,
+     "bikes": 2,
+     "free_racks": 3
+    },
+    {
+     "name": "Makariou / Spyrou kyprianou",
+     "lat": 35.164647,
+     "lon": 33.363869,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Public works department",
+     "lat": 35.13936,
+     "lon": 33.335333,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Panepistimiou",
+     "lat": 35.147192,
+     "lon": 33.409499,
+     "bikes": 3,
+     "free_racks": 2
+    },
+    {
+     "name": "Frederick University",
+     "lat": 35.179824,
+     "lon": 33.379749,
+     "bikes": 4,
+     "free_racks": 1
+    },
+    {
+     "name": "Solomou",
+     "lat": 35.170835,
+     "lon": 33.358596,
+     "bikes": 2,
+     "free_racks": 3
+    },
+    {
+     "name": "Wargaming / virtual",
+     "lat": 35.157833,
+     "lon": 33.351611,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Πάρκο Κυκλοφοριακής Αγωγής",
+     "lat": 35.148327,
+     "lon": 33.375751,
+     "bikes": 3,
+     "free_racks": 0
+    },
+    {
+     "name": "Melisses brunch Denia",
+     "lat": 35.167111,
+     "lon": 33.14864,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "L.Lemesou- cypin",
+     "lat": 35.142387,
+     "lon": 33.374069,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "L lemesou Cyta overpass",
+     "lat": 35.147836,
+     "lon": 33.374042,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "L. Lemesou Bank of Cyprus",
+     "lat": 35.152996,
+     "lon": 33.374758,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Makariou Capital Center",
+     "lat": 35.168702,
+     "lon": 33.359478,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "National Bank of Greece",
+     "lat": 35.167698,
+     "lon": 33.360436,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "Archiep. Makariou III Ave.- Dimofontos",
+     "lat": 35.16294,
+     "lon": 33.365478,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Ministry Of Finance",
+     "lat": 35.168651,
+     "lon": 33.355187,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Parking Zinas Kanther",
+     "lat": 35.166507,
+     "lon": 33.36042,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Mnasiadou",
+     "lat": 35.166538,
+     "lon": 33.360776,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "Makariou 360",
+     "lat": 35.166916,
+     "lon": 33.361431,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Agias Elenis",
+     "lat": 35.166702,
+     "lon": 33.362538,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Stasikratous / Stefanou Koumanoudi",
+     "lat": 35.165916,
+     "lon": 33.360882,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "Leoforos Ave Alpha Bank ",
+     "lat": 35.154278,
+     "lon": 33.375378,
+     "bikes": 0,
+     "free_racks": 0
+    },
+    {
+     "name": "Kyriakou Matsi 1",
+     "lat": 35.157863,
+     "lon": 33.353902,
+     "bikes": 5,
+     "free_racks": 0
+    },
+    {
+     "name": "Kyriakou Matsi 2",
+     "lat": 35.158484,
+     "lon": 33.354362,
+     "bikes": 6,
+     "free_racks": 0
+    },
+    {
+     "name": "Kyriakou Matsi 5",
+     "lat": 35.157031,
+     "lon": 33.352573,
+     "bikes": 4,
+     "free_racks": 0
+    },
+    {
+     "name": "UNIC Medical center",
+     "lat": 35.164531,
+     "lon": 33.322964,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Bus station",
+     "lat": 35.169896,
+     "lon": 33.369187,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Nicosia City Center",
+     "lat": 35.160122,
+     "lon": 33.375064,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Opposite Metro",
+     "lat": 35.125325,
+     "lon": 33.326059,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Ioanni Kapodistria virtual station",
+     "lat": 35.121419,
+     "lon": 33.301494,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "Architecture Department - Frederick University",
+     "lat": 35.177232,
+     "lon": 33.384779,
+     "bikes": 5,
+     "free_racks": 0
+    },
+    {
+     "name": "Melina Merkouri Municipal Hall",
+     "lat": 35.175566,
+     "lon": 33.371703,
+     "bikes": 1,
+     "free_racks": 0
+    },
+    {
+     "name": "The Cyprus Institute",
+     "lat": 35.14166,
+     "lon": 33.380915,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "TFI Markets",
+     "lat": 35.16663,
+     "lon": 33.36704,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Kasteli",
+     "lat": 35.172386,
+     "lon": 33.357675,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Hilton",
+     "lat": 35.164162,
+     "lon": 33.324471,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Landmark",
+     "lat": 35.158984,
+     "lon": 33.372867,
+     "bikes": 2,
+     "free_racks": 0
+    },
+    {
+     "name": "Kyriakou Matsi Agios Dometios",
+     "lat": 35.168663,
+     "lon": 33.327316,
+     "bikes": 16,
+     "free_racks": 0
+    }
+   ]
+  },
+  "bus_stops": {
+   "title": "Bus stops (Cyprus public transport open data)",
+   "dataset_url": "https://www.motionbuscard.org.cy/opendata",
+   "feed_url": "https://www.motionbuscard.org.cy/opendata/downloadfile?file=Topology%5Cstops%5Cstops.csv&rel=True",
+   "licence": "CC BY 4.0",
+   "note": "Only the stops within 1.5 km of the demo home and the bakery are kept in the snapshot.",
+   "fetched": "2026-11-27",
+   "items": [
+    {
+     "code": "1",
+     "name": "Dionysios Solomos Square",
+     "name_el": "Πλατεία Διονυσίου Σολωμού",
+     "lat": 35.17067,
+     "lon": 33.358942
+    },
+    {
+     "code": "3",
+     "name": "Evagorou Ave. - Vasileos Pavlou",
+     "name_el": "Λεωφ. Ευαγόρου - Βασιλέως Παύλου",
+     "lat": 35.167728,
+     "lon": 33.356898
+    },
+    {
+     "code": "4",
+     "name": "Ministry of Finance",
+     "name_el": "Υπουργείο Οικονομικών",
+     "lat": 35.168626,
+     "lon": 33.354947
+    },
+    {
+     "code": "5",
+     "name": "Embassy of Greece",
+     "name_el": "Λεωφ. Λόρδου Βύρωνος",
+     "lat": 35.170638,
+     "lon": 33.354528
+    },
+    {
+     "code": "59",
+     "name": "Kinyra",
+     "name_el": "Κινύρα",
+     "lat": 35.173726,
+     "lon": 33.353179
+    },
+    {
+     "code": "73",
+     "name": "Museum - THOK",
+     "name_el": "Μουσείο - Θ.Ο.Κ",
+     "lat": 35.172673,
+     "lon": 33.355547
+    },
+    {
+     "code": "420",
+     "name": "Archiep. Makariou III Ave. - Amaldas",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Αμάλδας",
+     "lat": 35.167962,
+     "lon": 33.360072
+    },
+    {
+     "code": "421",
+     "name": "Archiep. Makariou III Ave. - Theofani Theodotou",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄- Θεοφάνη Θεοδότου",
+     "lat": 35.16779,
+     "lon": 33.360149
+    },
+    {
+     "code": "422",
+     "name": "Archiep. Makariou III Ave. - Iras",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Ήρας",
+     "lat": 35.165662,
+     "lon": 33.363181
+    },
+    {
+     "code": "423",
+     "name": "Archiep. Makariou III Ave. - Mnasiadou",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Μνασιάδου",
+     "lat": 35.166215,
+     "lon": 33.362129
+    },
+    {
+     "code": "424",
+     "name": "Archiep. Makariou III Ave. - Naxou",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Νάξου",
+     "lat": 35.162489,
+     "lon": 33.366044
+    },
+    {
+     "code": "425",
+     "name": "Archiep. Makariou III Ave. - Dimofontos",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Δημοφώντος",
+     "lat": 35.162761,
+     "lon": 33.365474
+    },
+    {
+     "code": "426",
+     "name": "Archiep. Makariou III Ave. - Ioanni Kliridi",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Ιωάννη Κληρίδη",
+     "lat": 35.161428,
+     "lon": 33.367949
+    },
+    {
+     "code": "427",
+     "name": "Archiep. Makariou III Ave. - Karpenisiou",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Καρπενησίου",
+     "lat": 35.161483,
+     "lon": 33.367609
+    },
+    {
+     "code": "428",
+     "name": "Archiep. Makariou III Ave. - Filimonos",
+     "name_el": "Λεωφ. Αρχ. Μακαρίου Γ΄ - Φιλήμωνος",
+     "lat": 35.160826,
+     "lon": 33.370066
+    },
+    {
+     "code": "429",
+     "name": "Archiep. Makariou III Ave. - Dimitriou Papanikoli",
+     "name_el": "Αρχ. Μακαρίου Γ´ - Δημήτριου Παπανικολή",
+     "lat": 35.160764,
+     "lon": 33.369857
+    },
+    {
+     "code": "6007",
+     "name": "Voulgaroktonou - Arsinois",
+     "name_el": "Βουλγαροκτόνου - Αρσινόης",
+     "lat": 35.172229,
+     "lon": 33.359432
+    },
+    {
+     "code": "6008",
+     "name": "Artemidos",
+     "name_el": "Αρτέμιδος",
+     "lat": 35.174084,
+     "lon": 33.360385
+    },
+    {
+     "code": "6009",
+     "name": "Nikokleous - Faneromeni",
+     "name_el": "Νικοκλέους - Φανερωμένη",
+     "lat": 35.173718,
+     "lon": 33.361899
+    },
+    {
+     "code": "6010",
+     "name": "Phaneromeni High School",
+     "name_el": "Γυμνάσιο Φανερωμένης",
+     "lat": 35.173433,
+     "lon": 33.363852
+    },
+    {
+     "code": "6011",
+     "name": "Dimarcheias Square - Municipal Market",
+     "name_el": "Πλατεία Δημαρχείας - Δημοτική Αγορά",
+     "lat": 35.173539,
+     "lon": 33.3646
+    },
+    {
+     "code": "6012",
+     "name": "New City Hall - Palia Ilektriki",
+     "name_el": "Νέο Δημαρχείο - Παλιά Ηλεκτρική",
+     "lat": 35.173217,
+     "lon": 33.366619
+    },
+    {
+     "code": "6013",
+     "name": "Ermou",
+     "name_el": "Ερμού",
+     "lat": 35.175792,
+     "lon": 33.367871
+    },
+    {
+     "code": "6014",
+     "name": "Polyergastiria - Chrysaliniotissa",
+     "name_el": "Πολυεργαστήρια - Χρυσαλινιώτισσα",
+     "lat": 35.175452,
+     "lon": 33.369989
+    },
+    {
+     "code": "6015",
+     "name": "Famagusta Gate",
+     "name_el": "Πύλη Αμμοχώστου",
+     "lat": 35.174682,
+     "lon": 33.371238
+    },
+    {
+     "code": "6016",
+     "name": "Nicosia Multipurpose Centre",
+     "name_el": "Πολυδύναμο Κέντρο Λευκωσίας",
+     "lat": 35.172683,
+     "lon": 33.370416
+    },
+    {
+     "code": "6017",
+     "name": "Archbishopric",
+     "name_el": "Αρχιεπισκοπή",
+     "lat": 35.17201,
+     "lon": 33.369326
+    },
+    {
+     "code": "6018",
+     "name": "Cyprus Theological School",
+     "name_el": "Θεολογική Σχολή Κύπρου",
+     "lat": 35.172458,
+     "lon": 33.367099
+    },
+    {
+     "code": "6019",
+     "name": "Tillirias Square",
+     "name_el": "Πλατεία Τυλληρίας",
+     "lat": 35.172311,
+     "lon": 33.365264
+    },
+    {
+     "code": "6022",
+     "name": "City Hall - Post Office - Library",
+     "name_el": "Δημαρχείο - Ταχυδρομείο - Βιβλιοθήκη",
+     "lat": 35.169561,
+     "lon": 33.362001
+    },
+    {
+     "code": "6023",
+     "name": "Rigainis",
+     "name_el": "Ρηγαίνης",
+     "lat": 35.170703,
+     "lon": 33.359986
+    },
+    {
+     "code": "6",
+     "name": "Chilonos - Nechrou Avenue",
+     "name_el": "Χίλωνος - Λεωφ. Νεχρού",
+     "lat": 35.17172,
+     "lon": 33.354686
+    },
+    {
+     "code": "7",
+     "name": "Iroon - Ag. Andreas Elem. School",
+     "name_el": "Ηρώων - Δημ. Σχολείο Αγ. Ανδρέα",
+     "lat": 35.17407,
+     "lon": 33.349765
+    },
+    {
+     "code": "8",
+     "name": "Iroon - Ag. Andreas Elem. School",
+     "name_el": "Ηρώων - Δημ. Σχολείο Αγ. Ανδρέα",
+     "lat": 35.174087,
+     "lon": 33.349875
+    },
+    {
+     "code": "9",
+     "name": "Ave. Ag. Pavlou - Filiou Zannetou",
+     "name_el": "Λεωφ. Αγ. Παύλου - Φίλιου Ζαννέτου",
+     "lat": 35.174874,
+     "lon": 33.34609
+    },
+    {
+     "code": "10",
+     "name": "Ave. Ag. Pavlou - Averof",
+     "name_el": "Λεωφ. Αγ. Παύλου - Αβέρωφ",
+     "lat": 35.174964,
+     "lon": 33.346112
+    },
+    {
+     "code": "60",
+     "name": "Ave. Aigyptou - Omirou Avenue",
+     "name_el": "Λεωφ. Αιγύπτου - Λεωφ. Όμηρου",
+     "lat": 35.172354,
+     "lon": 33.3566
+    },
+    {
+     "code": "74",
+     "name": "Olympic Swimming Pool",
+     "name_el": "Ολυμπιακό Κολυμβητήριο",
+     "lat": 35.172671,
+     "lon": 33.350034
+    },
+    {
+     "code": "75",
+     "name": "Olympic Swimming Pool",
+     "name_el": "Ολυμπιακό Κολυμβητήριο",
+     "lat": 35.172565,
+     "lon": 33.349221
+    },
+    {
+     "code": "76",
+     "name": "Ave. Louki Akrita - Ministry of Agriculture",
+     "name_el": "Λεωφ. Λουκή Ακρίτα - Υπουργείο Γεωργίας",
+     "lat": 35.172137,
+     "lon": 33.347747
+    },
+    {
+     "code": "77",
+     "name": "Ave. Louki Akrita - Ministry of Agriculture",
+     "name_el": "Λεωφ. Λουκή Ακρίτα - Υπουργείο Γεωργίας",
+     "lat": 35.172191,
+     "lon": 33.347583
+    },
+    {
+     "code": "79",
+     "name": "Navarinou - Nikolaou Katalanou",
+     "name_el": "Ναυαρίνου - Νικολάου Καταλάνου",
+     "lat": 35.171729,
+     "lon": 33.345264
+    },
+    {
+     "code": "130",
+     "name": "Chilonos - Michail Paridi",
+     "name_el": "Χίλωνος - Μιχαήλ Παρίδη",
+     "lat": 35.170858,
+     "lon": 33.353321
+    },
+    {
+     "code": "131",
+     "name": "Chilonos - Nechrou Avenue",
+     "name_el": "Χίλωνος - Λεωφ. Νεχρού",
+     "lat": 35.170833,
+     "lon": 33.35276
+    },
+    {
+     "code": "132",
+     "name": "Ministry of Health",
+     "name_el": "Υπουργείο Υγείας",
+     "lat": 35.169365,
+     "lon": 33.348922
+    },
+    {
+     "code": "133",
+     "name": "Ministry of Health",
+     "name_el": "Υπουργείο Υγείας",
+     "lat": 35.169294,
+     "lon": 33.348559
+    },
+    {
+     "code": "200",
+     "name": "Ave. Dimostheni Severi - Skyrou",
+     "name_el": "Λεωφ. Δημοσθένη Σεβέρη - Σκύρου",
+     "lat": 35.165661,
+     "lon": 33.354627
+    },
+    {
+     "code": "201",
+     "name": "Ave. Dimostheni Severi - Ministry of Interior",
+     "name_el": "Λεωφ. Δημοσθένη Σεβέρη - Υπουργείο Εσωτερικών",
+     "lat": 35.165643,
+     "lon": 33.354506
+    },
+    {
+     "code": "202",
+     "name": "Ave. Dimostheni Severi - Prespas",
+     "name_el": "Λεωφ. Δημοσθένη Σεβέρη - Πρέσπας",
+     "lat": 35.161597,
+     "lon": 33.353665
+    },
+    {
+     "code": "203",
+     "name": "Ave. Dimostheni Severi - Konstantinou Kanari",
+     "name_el": "Λεωφ. Δημοσθένη Σεβέρη - Κωνσταντίνου Κανάρη",
+     "lat": 35.161507,
+     "lon": 33.3535
+    },
+    {
+     "code": "204",
+     "name": "Ave. Dimostheni Severi - Nikitara",
+     "name_el": "Λεωφ. Δημοσθένη Σεβέρη - Νικηταρά",
+     "lat": 35.159804,
+     "lon": 33.353207
+    },
+    {
+     "code": "205",
+     "name": "Ave. Dimostheni Severi - Markou Mpotsari",
+     "name_el": "Λεωφ. Δημοσθένη Σεβέρη - Μάρκου Μπότσαρη",
+     "lat": 35.159705,
+     "lon": 33.353075
+    },
+    {
+     "code": "208",
+     "name": "Proedrikou Megarou - English School",
+     "name_el": "Προεδρικού Μεγάρου - Αγγλική Σχολή",
+     "lat": 35.154316,
+     "lon": 33.348824
+    },
+    {
+     "code": "209",
+     "name": "Presidential Palace",
+     "name_el": "Προεδρικό Μέγαρο",
+     "lat": 35.154442,
+     "lon": 33.348759
+    },
+    {
+     "code": "210",
+     "name": "Ave. Strovolou - Athalassas Avenue",
+     "name_el": "Λεωφ. Στροβόλου - Λεωφ. Αθαλάσσας",
+     "lat": 35.151875,
+     "lon": 33.347705
+    },
+    {
+     "code": "212",
+     "name": "Ave. Strovolou - SEK",
+     "name_el": "Λεωφ. Στροβόλου - ΣΕΚ",
+     "lat": 35.149543,
+     "lon": 33.346674
+    },
+    {
+     "code": "213",
+     "name": "Ave. Strovolou - Themidos",
+     "name_el": "Λεωφ. Στροβόλου - Θέμιδος",
+     "lat": 35.151551,
+     "lon": 33.347451
+    },
+    {
+     "code": "214",
+     "name": "Ave. Strovolou - Omirou",
+     "name_el": "Λεωφ. Στροβόλου - Ομήρου",
+     "lat": 35.146958,
+     "lon": 33.345511
+    },
+    {
+     "code": "215",
+     "name": "Ave. Strovolou - SEK",
+     "name_el": "Λεωφ. Στροβόλου - ΣΕΚ",
+     "lat": 35.149129,
+     "lon": 33.346365
+    },
+    {
+     "code": "216",
+     "name": "Strovolos City Hall",
+     "name_el": "Δημαρχείο Στροβόλου",
+     "lat": 35.144121,
+     "lon": 33.344346
+    },
+    {
+     "code": "217",
+     "name": "Ave. Strovolou - Ag. Marinas",
+     "name_el": "Λεωφ. Στροβόλου - Αγ. Μαρίνας",
+     "lat": 35.14631,
+     "lon": 33.345113
+    },
+    {
+     "code": "218",
+     "name": "Ave. Strovolou - Pythonos",
+     "name_el": "Λεωφ. Στροβόλου - Πύθωνος",
+     "lat": 35.142597,
+     "lon": 33.341332
+    },
+    {
+     "code": "219",
+     "name": "Strovolos City Hall",
+     "name_el": "Δημαρχείο Στροβόλου",
+     "lat": 35.143315,
+     "lon": 33.342465
+    },
+    {
+     "code": "220",
+     "name": "Ave. Strovolou - Kantaras",
+     "name_el": "Λεωφ. Στροβόλου - Καντάρας",
+     "lat": 35.140773,
+     "lon": 33.338799
+    },
+    {
+     "code": "221",
+     "name": "Ave. Strovolou - Ilia Venezi",
+     "name_el": "Λεωφ. Στροβόλου - Ηλία Βενέζη",
+     "lat": 35.140811,
+     "lon": 33.338196
+    },
+    {
+     "code": "222",
+     "name": "Public Works Department",
+     "name_el": "Τμήμα Δημοσίων Έργων",
+     "lat": 35.137929,
+     "lon": 33.333683
+    },
+    {
+     "code": "223",
+     "name": "Public Works Department",
+     "name_el": "Τμήμα Δημοσίων Έργων",
+     "lat": 35.138101,
+     "lon": 33.33353
+    },
+    {
+     "code": "272",
+     "name": "Tseriou - Konstantinoupoleos Avenue",
+     "name_el": "Τσερίου - Λεωφ. Κωνσταντινουπόλεως",
+     "lat": 35.13834,
+     "lon": 33.341588
+    },
+    {
+     "code": "274",
+     "name": "Tseriou - Ilektras",
+     "name_el": "Τσερίου - Ηλέκτρας",
+     "lat": 35.136142,
+     "lon": 33.34069
+    },
+    {
+     "code": "275",
+     "name": "Tseriou - Makedonias",
+     "name_el": "Τσερίου - Μακεδονίας",
+     "lat": 35.136206,
+     "lon": 33.34058
+    },
+    {
+     "code": "276",
+     "name": "Ave. Tseriou - Akamantos",
+     "name_el": "Λεωφ. Τσερίου - Ακάμαντος",
+     "lat": 35.133305,
+     "lon": 33.339394
+    },
+    {
+     "code": "277",
+     "name": "Ave. Tseriou - Praxandrou",
+     "name_el": "Λεωφ. Τσερίου - Πραξάνδρου",
+     "lat": 35.133387,
+     "lon": 33.339306
+    },
+    {
+     "code": "278",
+     "name": "Ave. Tseriou",
+     "name_el": "Λεωφ. Τσερίου",
+     "lat": 35.131566,
+     "lon": 33.338948
+    },
+    {
+     "code": "279",
+     "name": "Ave. Tseriou - Parnassou",
+     "name_el": "Λεωφ. Τσερίου - Παρνασσού",
+     "lat": 35.131233,
+     "lon": 33.33876
+    },
+    {
+     "code": "330",
+     "name": "Ave. Georgiou Griva Digeni - Themistokli Dervi",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Θεμιστοκλή Δέρβη",
+     "lat": 35.163119,
+     "lon": 33.357207
+    },
+    {
+     "code": "331",
+     "name": "Ave. Georgiou Griva Digeni - Iasonos",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Ιάσονος",
+     "lat": 35.163012,
+     "lon": 33.356844
+    },
+    {
+     "code": "332",
+     "name": "Nikis - Tzon Kennenty",
+     "name_el": "Νίκης - Τζων Κέννεντυ",
+     "lat": 35.16215,
+     "lon": 33.358707
+    },
+    {
+     "code": "333",
+     "name": "Ave. Kyriakou Matsi - Georgiou Griva Digeni Avenue",
+     "name_el": "Λεωφ. Κυριάκου Μάτση - Λεωφ. Γεωργίου Γρίβα Διγενή",
+     "lat": 35.162358,
+     "lon": 33.358576
+    },
+    {
+     "code": "334",
+     "name": "Nikis - 25 Martiou",
+     "name_el": "Νίκης - 25 Μαρτίου",
+     "lat": 35.16033,
+     "lon": 33.358227
+    },
+    {
+     "code": "335",
+     "name": "Nikis - Samou",
+     "name_el": "Νίκης - Σάμου",
+     "lat": 35.159771,
+     "lon": 33.358038
+    },
+    {
+     "code": "336",
+     "name": "Nikis - Kastoros",
+     "name_el": "Νίκης - Κάστορος",
+     "lat": 35.157535,
+     "lon": 33.357907
+    },
+    {
+     "code": "344",
+     "name": "Ave. Iosif Chr. Chatziiosif - Paraskeva Ioannou",
+     "name_el": "Λεωφ. Ιωσήφ Χατζηιωσήφ - Παρασκευά Ιωάννου",
+     "lat": 35.144339,
+     "lon": 33.359463
+    },
+    {
+     "code": "345",
+     "name": "Ave. Iosif Chr. Chatziiosif - Ave. Athalassas",
+     "name_el": "Λεωφ. Ιωσήφ Χατζηιωσήφ - Λεωφ. Αθαλάσσας",
+     "lat": 35.144069,
+     "lon": 33.359243
+    },
+    {
+     "code": "346",
+     "name": "Ave. Iosif Chr. Chatziiosif - Laodikeias",
+     "name_el": "Λεωφ. Ιωσήφ Χατζηιωσήφ - Λαοδικείας",
+     "lat": 35.14078,
+     "lon": 33.358526
+    },
+    {
+     "code": "347",
+     "name": "Ave. Iosif Chr. Chatziiosif - Perikleous",
+     "name_el": "Λεωφ. Ιωσήφ Χατζηιωσήφ - Περικλέους",
+     "lat": 35.139906,
+     "lon": 33.358247
+    },
+    {
+     "code": "390",
+     "name": "Kantaras - Vasili Chatzigianni",
+     "name_el": "Καντάρας - Βασίλη Χατζηγιάννη",
+     "lat": 35.13738,
+     "lon": 33.336535
+    },
+    {
+     "code": "391",
+     "name": "Kantaras - Kosti Palama",
+     "name_el": "Καντάρας - Κωστή Παλαμά",
+     "lat": 35.138751,
+     "lon": 33.336475
+    },
+    {
+     "code": "392",
+     "name": "Kantaras - Nikokleous",
+     "name_el": "Καντάρας - Νικοκλέους",
+     "lat": 35.135011,
+     "lon": 33.335877
+    },
+    {
+     "code": "393",
+     "name": "Kantaras - Ileias",
+     "name_el": "Καντάρας - Ηλείας",
+     "lat": 35.135164,
+     "lon": 33.335845
+    },
+    {
+     "code": "580",
+     "name": "Ave. Omirou",
+     "name_el": "Λεωφ. Ομήρου",
+     "lat": 35.170102,
+     "lon": 33.359159
+    },
+    {
+     "code": "581",
+     "name": "Eleftheria Square",
+     "name_el": "Πλατεία Ελευθερίας",
+     "lat": 35.168488,
+     "lon": 33.362051
+    },
+    {
+     "code": "582",
+     "name": "Bastion Davila",
+     "name_el": "Τάφρος Νταβίλα",
+     "lat": 35.168513,
+     "lon": 33.362875
+    },
+    {
+     "code": "583",
+     "name": "Ave. Stasinou - Arch. Makariou B Square",
+     "name_el": "Λεωφ. Στασίνου - Γέφυρα Κάννιγγος",
+     "lat": 35.168478,
+     "lon": 33.365225
+    },
+    {
+     "code": "584",
+     "name": "Ave. Stasinou - Kritis",
+     "name_el": "Λεωφ. Στασίνου - Κρήτης",
+     "lat": 35.168251,
+     "lon": 33.365828
+    },
+    {
+     "code": "585",
+     "name": "Ave. Stasinou - Arch. Makariou B Square",
+     "name_el": "Λεωφ. Στασίνου - Πλατεία Αρχ. Μακαρίου Β",
+     "lat": 35.169245,
+     "lon": 33.368237
+    },
+    {
+     "code": "586",
+     "name": "Ave. Stasinou - Alkaiou",
+     "name_el": "Λεωφ. Στασίνου - Αλκαίου",
+     "lat": 35.169056,
+     "lon": 33.36816
+    },
+    {
+     "code": "589",
+     "name": "Ave. Kallipoleos - Deligianni",
+     "name_el": "Λεωφ. Καλλιπόλεως - Δεληγιάννη",
+     "lat": 35.166026,
+     "lon": 33.371111
+    },
+    {
+     "code": "591",
+     "name": "Ave. Kallipoleos - Peiraios",
+     "name_el": "Λεωφ. Καλλιπόλεως - Πειραιώς",
+     "lat": 35.163114,
+     "lon": 33.373788
+    },
+    {
+     "code": "661",
+     "name": "Ave. Salaminos - Anoigma Kolokasi",
+     "name_el": "Λεωφ. Σαλαμίνος - Άνοιγμα Κολοκάση",
+     "lat": 35.172122,
+     "lon": 33.371029
+    },
+    {
+     "code": "662",
+     "name": "Ave. Salaminos - Anoigma Kolokasi",
+     "name_el": "Λεωφ. Σαλαμίνος - Άνοιγμα Κολοκάση",
+     "lat": 35.171049,
+     "lon": 33.370914
+    },
+    {
+     "code": "663",
+     "name": "Larnakos -Tzon Kennenty Avenue",
+     "name_el": "Λάρνακος - Λεωφ. Τζων Κέννεντυ",
+     "lat": 35.172305,
+     "lon": 33.372951
+    },
+    {
+     "code": "664",
+     "name": "Larnakos - Volonaki",
+     "name_el": "Λάρνακος - Βολονάκη",
+     "lat": 35.172215,
+     "lon": 33.37294
+    },
+    {
+     "code": "665",
+     "name": "Larnakos - Stylianou Lena",
+     "name_el": "Λάρνακος - Στυλιανού Λένα",
+     "lat": 35.170283,
+     "lon": 33.376566
+    },
+    {
+     "code": "666",
+     "name": "Larnakos - Digeni Akrita Avenue",
+     "name_el": "Λάρνακος - Λεωφ. Διγενή Ακρίτα",
+     "lat": 35.170619,
+     "lon": 33.375941
+    },
+    {
+     "code": "713",
+     "name": "Ave. Georgiou Griva Digeni - Prodromou",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Προδρόμου",
+     "lat": 35.164209,
+     "lon": 33.348252
+    },
+    {
+     "code": "714",
+     "name": "Ave. Georgiou Griva Digeni - Lordou Vyronos Avenue",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Λεωφ. Λόρδου Βύρωνος",
+     "lat": 35.163945,
+     "lon": 33.352291
+    },
+    {
+     "code": "715",
+     "name": "Ave. Georgiou Griva Digeni - Kosta Chatzopoulou",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Κώστα Χατζόπουλου",
+     "lat": 35.163577,
+     "lon": 33.354903
+    },
+    {
+     "code": "716",
+     "name": "Ave. Spyrou Kyprianou - Giannou Kranidioti",
+     "name_el": "Λεωφ. Σπύρου Κυπριανού - Γιάννου Κρανιδιώτη",
+     "lat": 35.163129,
+     "lon": 33.359854
+    },
+    {
+     "code": "717",
+     "name": "Ave. Spyrou Kyprianou - E.A.C.",
+     "name_el": "Λεωφ. Σπύρου Κυπριανού - Α.Η.Κ.",
+     "lat": 35.16398,
+     "lon": 33.361713
+    },
+    {
+     "code": "718",
+     "name": "Ave. Digeni Akrita - Kypranoros",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Κυπράνορος",
+     "lat": 35.164675,
+     "lon": 33.364593
+    },
+    {
+     "code": "719",
+     "name": "Ave. Digeni Akrita - Theodosiou",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Θεοδοσίου",
+     "lat": 35.165503,
+     "lon": 33.367979
+    },
+    {
+     "code": "720",
+     "name": "Ave. Digeni Akrita - Ag. Antonios Market",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Αγορά Αγ. Αντωνίου",
+     "lat": 35.16712,
+     "lon": 33.370149
+    },
+    {
+     "code": "721",
+     "name": "Ave. Digeni Akrita - Polykleitou",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Πολυκλείτου",
+     "lat": 35.169086,
+     "lon": 33.372904
+    },
+    {
+     "code": "722",
+     "name": "Ave. Digeni Akrita - Archemou",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Αρχέμου",
+     "lat": 35.17039,
+     "lon": 33.374139
+    },
+    {
+     "code": "723",
+     "name": "Markou Drakou - Aristeidou",
+     "name_el": "Μάρκου Δράκου - Αριστείδου",
+     "lat": 35.172684,
+     "lon": 33.375874
+    },
+    {
+     "code": "724",
+     "name": "Markou Drakou - Tzon Kennenty Avenue",
+     "name_el": "Μάρκου Δράκου - Λεωφ. Τζων Κέννεντυ",
+     "lat": 35.172639,
+     "lon": 33.375962
+    },
+    {
+     "code": "725",
+     "name": "Ag. Andreou - Praxandrou",
+     "name_el": "Αγ. Ανδρέου - Πραξάνδρου",
+     "lat": 35.174818,
+     "lon": 33.376861
+    },
+    {
+     "code": "726",
+     "name": "Ag. Andreou - Markou Drakou",
+     "name_el": "Αγ. Ανδρέου - Μάρκου Δράκου",
+     "lat": 35.174764,
+     "lon": 33.376938
+    },
+    {
+     "code": "745",
+     "name": "Ave. Digeni Akrita - Imvrou",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Ίμβρου",
+     "lat": 35.17012,
+     "lon": 33.374094
+    },
+    {
+     "code": "746",
+     "name": "Ave. Digeni Akrita - Nafpaktou",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Ναύπακτου",
+     "lat": 35.168672,
+     "lon": 33.372649
+    },
+    {
+     "code": "747",
+     "name": "Ave. Digeni Akrita - Ag. Antonios Market",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Αγορά Αγ. Αντωνίου",
+     "lat": 35.166841,
+     "lon": 33.370038
+    },
+    {
+     "code": "748",
+     "name": "Ave. Digeni Akrita - Dimitsanis",
+     "name_el": "Λεωφ. Διγενή Ακρίτα - Δημητσάνης",
+     "lat": 35.164804,
+     "lon": 33.36679
+    },
+    {
+     "code": "749",
+     "name": "Ave. Spyrou Kyprianou - E.A.C.",
+     "name_el": "Λεωφ. Σπύρου Κυπριανού - Α.Η.Κ.",
+     "lat": 35.164195,
+     "lon": 33.36245
+    },
+    {
+     "code": "750",
+     "name": "Ave. Spyrou Kyprianou - Skopa",
+     "name_el": "Λεωφ. Σπύρου Κυπριανού - Σκόπα",
+     "lat": 35.163173,
+     "lon": 33.36048
+    },
+    {
+     "code": "751",
+     "name": "Ave. Georgiou Griva Digeni - Simou Menardou",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Σίμου Μενάρδου",
+     "lat": 35.163701,
+     "lon": 33.352532
+    },
+    {
+     "code": "752",
+     "name": "Ave. Georgiou Griva Digeni - Prodromou",
+     "name_el": "Λεωφ. Γεωργίου Γρίβα Διγενή - Προδρόμου",
+     "lat": 35.164159,
+     "lon": 33.349899
+    },
+    {
+     "code": "770",
+     "name": "Ave. Salaminos - Vasileos Georgiou B Square",
+     "name_el": "Λεωφ. Σαλαμίνος - Πλατεία Βασιλέως Γεωργίου Β",
+     "lat": 35.175037,
+     "lon": 33.372997
+    },
+    {
+     "code": "771",
+     "name": "Ave. Salaminos - Aigeos",
+     "name_el": "Λεωφ. Σαλαμίνος - Αιγέως",
+     "lat": 35.174829,
+     "lon": 33.373182
+    },
+    {
+     "code": "772",
+     "name": "Ave. Pouliou Kapota - Aigeos",
+     "name_el": "Λεωφ. Πουλιού Καπότα - Αιγέως",
+     "lat": 35.176013,
+     "lon": 33.375198
+    },
+    {
+     "code": "813",
+     "name": "Prodromou - Theodorou Kolokotroni",
+     "name_el": "Προδρόμου - Θεόδωρου Κολοκοτρώνη",
+     "lat": 35.154933,
+     "lon": 33.344128
+    },
+    {
+     "code": "814",
+     "name": "Prodromou - Irodou Attikou",
+     "name_el": "Προδρόμου - Ηρώδου Αττικού",
+     "lat": 35.15479,
+     "lon": 33.343974
+    },
+    {
+     "code": "815",
+     "name": "Prodromou - Solonos",
+     "name_el": "Προδρόμου - Σόλωνος",
+     "lat": 35.152086,
+     "lon": 33.343271
+    },
+    {
+     "code": "817",
+     "name": "Strovolos Municipal Library",
+     "name_el": "Δημοτική Βιβλιοθήκη Στροβόλου",
+     "lat": 35.15042,
+     "lon": 33.342715
+    },
+    {
+     "code": "821",
+     "name": "Ave. Athalassas - 28 Oktovriou",
+     "name_el": "Λεωφ. Αθαλάσσας - 28 Οκτωβρίου",
+     "lat": 35.149635,
+     "lon": 33.348958
+    },
+    {
+     "code": "822",
+     "name": "Ave. Athalassas - Strovolou Avenue",
+     "name_el": "Λεωφ. Αθαλάσσας - Λεωφ. Στροβόλου",
+     "lat": 35.149727,
+     "lon": 33.348552
+    },
+    {
+     "code": "823",
+     "name": "Ave. Athalassas - Adamantiou Korai",
+     "name_el": "Λεωφ. Αθαλάσσας - Αδαμαντίου Κοραή",
+     "lat": 35.148818,
+     "lon": 33.351052
+    },
+    {
+     "code": "824",
+     "name": "Ave. Athalassas - Defkalionos",
+     "name_el": "Λεωφ. Αθαλάσσας - Δευκαλίωνος",
+     "lat": 35.148555,
+     "lon": 33.351369
+    },
+    {
+     "code": "825",
+     "name": "Ave. Athalassas - Ious",
+     "name_el": "Λεωφ. Αθαλάσσας - Ηούς",
+     "lat": 35.147509,
+     "lon": 33.354625
+    },
+    {
+     "code": "826",
+     "name": "Ave. Athalassas - Peiraios",
+     "name_el": "Λεωφ. Αθαλάσσας - Πειραιώς",
+     "lat": 35.14731,
+     "lon": 33.354778
+    },
+    {
+     "code": "827",
+     "name": "Ave. Athalassas - Nicosia Water Board",
+     "name_el": "Λεωφ. Αθαλάσσας - Συμβούλιο Υδατοπρομήθειας",
+     "lat": 35.146418,
+     "lon": 33.357551
+    },
+    {
+     "code": "828",
+     "name": "Ave. Athalassas - Nicosia Water Board",
+     "name_el": "Λεωφ. Αθαλάσσας - Συμβούλιο Υδατοπρομήθειας",
+     "lat": 35.146292,
+     "lon": 33.357628
+    },
+    {
+     "code": "857",
+     "name": "Metochiou - Achaion",
+     "name_el": "Μετοχίου - Αχαιών",
+     "lat": 35.168442,
+     "lon": 33.34682
+    },
+    {
+     "code": "858",
+     "name": "Metochiou - Goudiou",
+     "name_el": "Μετοχίου - Γουδίου",
+     "lat": 35.168397,
+     "lon": 33.346853
+    },
+    {
+     "code": "875",
+     "name": "Themistokleous - Mouson",
+     "name_el": "Θεμιστοκλέους - Μουσών",
+     "lat": 35.145069,
+     "lon": 33.337576
+    },
+    {
+     "code": "876",
+     "name": "Kyriakou Matsi - Veligradiou",
+     "name_el": "Κυριάκου Μάτση - Βελιγραδίου",
+     "lat": 35.146236,
+     "lon": 33.336209
+    },
+    {
+     "code": "883",
+     "name": "Makedonitissis - Amazonon",
+     "name_el": "Μακεδονιτίσσης - Αμαζόνων",
+     "lat": 35.146856,
+     "lon": 33.327154
+    },
+    {
+     "code": "885",
+     "name": "Makedonitissis - Old Strovolos Cemetery",
+     "name_el": "Μακεδονιτίσσης - Παλαιό Κοιμητήριο Στροβόλου",
+     "lat": 35.146657,
+     "lon": 33.330711
+    },
+    {
+     "code": "886",
+     "name": "Makedonitissis - Old Strovolos Cemetery",
+     "name_el": "Μακεδονιτίσσης - Παλαιό Κοιμητήριο Στροβόλου",
+     "lat": 35.146519,
+     "lon": 33.331676
+    },
+    {
+     "code": "890",
+     "name": "Arch. Kyprianou - Psaron",
+     "name_el": "Αρχ. Κυπριανού - Ψαρών",
+     "lat": 35.145089,
+     "lon": 33.340123
+    },
+    {
+     "code": "891",
+     "name": "Alexandroupoleos - Pediaios Driveway",
+     "name_el": "Αλεξανδρουπόλεως - Πεζοδρόμος Πεδιαιου",
+     "lat": 35.143717,
+     "lon": 33.340513
+    },
+    {
+     "code": "892",
+     "name": "Alexandroupoleos - Pediaios Driveway",
+     "name_el": "Αλεξανδρουπόλεως - Πεζοδρόμος Πεδιαιου",
+     "lat": 35.142761,
+     "lon": 33.340531
+    },
+    {
+     "code": "893",
+     "name": "Athinon - Orfeos",
+     "name_el": "Αθηνών - Ορφέως",
+     "lat": 35.140629,
+     "lon": 33.345242
+    },
+    {
+     "code": "894",
+     "name": "Athinon - Odysseos",
+     "name_el": "Αθηνών - Οδυσσέως",
+     "lat": 35.141216,
+     "lon": 33.344795
+    },
+    {
+     "code": "895",
+     "name": "Athinon - Lefkados",
+     "name_el": "Αθηνών - Λευκάδος",
+     "lat": 35.138811,
+     "lon": 33.347101
+    },
+    {
+     "code": "896",
+     "name": "Athinon - Irakleous",
+     "name_el": "Αθηνών - Ηρακλέους",
+     "lat": 35.138839,
+     "lon": 33.346837
+    },
+    {
+     "code": "930",
+     "name": "Prodromou - Fotiou",
+     "name_el": "Προδρόμου - Φωτίου",
+     "lat": 35.167273,
+     "lon": 33.349132
+    },
+    {
+     "code": "931",
+     "name": "Prodromou - Lampousas",
+     "name_el": "Προδρόμου - Λάμπουσας",
+     "lat": 35.168535,
+     "lon": 33.349127
+    },
+    {
+     "code": "932",
+     "name": "Ministry of Defense",
+     "name_el": "Υπουργείο Άμυνας",
+     "lat": 35.164936,
+     "lon": 33.349529
+    },
+    {
+     "code": "933",
+     "name": "Ministry of Defense",
+     "name_el": "Υπουργείο Άμυνας",
+     "lat": 35.164729,
+     "lon": 33.349539
+    },
+    {
+     "code": "934",
+     "name": "Prodromou - Kondylaki",
+     "name_el": "Προδρόμου - Κονδυλάκη",
+     "lat": 35.16311,
+     "lon": 33.348027
+    },
+    {
+     "code": "935",
+     "name": "Prodromou - Georgiou Griva Digeni Avenue",
+     "name_el": "Προδρόμου - Λεωφ. Γεωργίου Γρίβα Διγενή",
+     "lat": 35.163299,
+     "lon": 33.348094
+    },
+    {
+     "code": "940",
+     "name": "Arch. Kyprianou - Panagias Chryseleousis",
+     "name_el": "Αρχ. Κυπριανού - Παναγίας Χρυσελεούσης",
+     "lat": 35.146917,
+     "lon": 33.340965
+    },
+    {
+     "code": "941",
+     "name": "Kyriakou Matsi - Ithakis",
+     "name_el": "Κυριάκου Μάτση - Ιθάκης",
+     "lat": 35.147457,
+     "lon": 33.338069
+    },
+    {
+     "code": "942",
+     "name": "Stadiou - Keravnos Strovolou",
+     "name_el": "Σταδίου - Κεραυνός Στροβόλου",
+     "lat": 35.151015,
+     "lon": 33.339478
+    },
+    {
+     "code": "944",
+     "name": "Pythonos - Tseriou Avenue",
+     "name_el": "Πύθωνος - Λεωφ. Τσερίου",
+     "lat": 35.141216,
+     "lon": 33.3416
+    },
+    {
+     "code": "945",
+     "name": "Ave. Konstantinoupoleos - Panagioti Georgiadi",
+     "name_el": "Λεωφ. Κωνσταντινουπόλεως - Παναγιώτη Γεωργιάδη",
+     "lat": 35.135183,
+     "lon": 33.34174
+    },
+    {
+     "code": "946",
+     "name": "Ave. Konstantinoupoleos - Ariadnis",
+     "name_el": "Λεωφ. Κωνσταντινουπόλεως - Αριάδνης",
+     "lat": 35.135039,
+     "lon": 33.341673
+    },
+    {
+     "code": "947",
+     "name": "Elem. School Konstantinoupoleos",
+     "name_el": "Δημ. Σχολείο Κωνσταντινουπόλεως",
+     "lat": 35.131953,
+     "lon": 33.342703
+    },
+    {
+     "code": "948",
+     "name": "Elem. School Konstantinoupoleos",
+     "name_el": "Δημ. Σχολείο Κωνσταντινουπόλεως",
+     "lat": 35.132413,
+     "lon": 33.342431
+    },
+    {
+     "code": "970",
+     "name": "Perikleous - Eirinis",
+     "name_el": "Περικλέους - Ειρήνης",
+     "lat": 35.143753,
+     "lon": 33.346913
+    },
+    {
+     "code": "971",
+     "name": "Perikleous - Artas",
+     "name_el": "Περικλέους - Άρτας",
+     "lat": 35.143709,
+     "lon": 33.346715
+    },
+    {
+     "code": "972",
+     "name": "Perikleous - Androkleous",
+     "name_el": "Περικλέους - Ανδροκλέους",
+     "lat": 35.143212,
+     "lon": 33.350083
+    },
+    {
+     "code": "973",
+     "name": "Perikleous - Panagias Tinou",
+     "name_el": "Περικλέους - Παναγίας Τήνου",
+     "lat": 35.143149,
+     "lon": 33.349929
+    },
+    {
+     "code": "974",
+     "name": "Pefkios Georgiadis Elem. School",
+     "name_el": "Δημ. Σχολείο Πεύκιος Γεωργιάδης",
+     "lat": 35.142082,
+     "lon": 33.354085
+    },
+    {
+     "code": "975",
+     "name": "Pefkios Georgiadis Elem. School",
+     "name_el": "Δημ. Σχολείο Πεύκιος Γεωργιάδης",
+     "lat": 35.142065,
+     "lon": 33.353855
+    },
+    {
+     "code": "976",
+     "name": "Perikleous - Dervenakion",
+     "name_el": "Περικλέους - Δερβενακίων",
+     "lat": 35.141837,
+     "lon": 33.357784
+    },
+    {
+     "code": "977",
+     "name": "Perikleous - Iosif Chr. Chatziiosif Avenue",
+     "name_el": "Περικλέους - Λεωφ. Ιωσήφ Χατζηιωσήφ",
+     "lat": 35.141755,
+     "lon": 33.35808
+    },
+    {
+     "code": "1032",
+     "name": "Ave. Tzon Kennenty - Markou Drakou",
+     "name_el": "Λεωφ. Τζων Κέννεντυ - Μάρκου Δράκου",
+     "lat": 35.172078,
+     "lon": 33.376398
+    },
+    {
+     "code": "1033",
+     "name": "Ave. Tzon Kennenty - Perikleous",
+     "name_el": "Λεωφ. Τζων Κέννεντυ - Περικλέους",
+     "lat": 35.172151,
+     "lon": 33.376234
+    },
+    {
+     "code": "1040",
+     "name": "Diagorou",
+     "name_el": "Διαγόρου",
+     "lat": 35.169684,
+     "lon": 33.357236
+    },
+    {
+     "code": "1162",
+     "name": "Evzonon - Evryviadou",
+     "name_el": "Ευζωνων - Ευρυβιάδου",
+     "lat": 35.137629,
+     "lon": 33.3313
+    },
+    {
+     "code": "1163",
+     "name": "Evzonon - Evdoxias",
+     "name_el": "Ευζωνων - Ευδοξίας",
+     "lat": 35.137548,
+     "lon": 33.33131
+    },
+    {
+     "code": "1164",
+     "name": "Elaionon - Kostaki Ompasi",
+     "name_el": "Ελαιώνων - Κωστάκη Ομπάση",
+     "lat": 35.139969,
+     "lon": 33.329597
+    },
+    {
+     "code": "1165",
+     "name": "Elaionon - Evzonon",
+     "name_el": "Ελαιώνων - Ευζώνων",
+     "lat": 35.138978,
+     "lon": 33.329165
+    },
+    {
+     "code": "1166",
+     "name": "Elaionon",
+     "name_el": "Ελαιώνων",
+     "lat": 35.142939,
+     "lon": 33.331662
+    },
+    {
+     "code": "1167",
+     "name": "Elaionon - Kostaki Ompasi",
+     "name_el": "Ελαιώνων - Κυριάκου Μάτση",
+     "lat": 35.143047,
+     "lon": 33.331838
+    },
+    {
+     "code": "1207",
+     "name": "Ave. Tzon Kennenty - Epameinonda",
+     "name_el": "Λεωφ. Τζων Κέννεντυ - Επαμεινώνδα",
+     "lat": 35.158417,
+     "lon": 33.364719
+    },
+    {
+     "code": "1273",
+     "name": "Kykkou - Prodromou",
+     "name_el": "Κύκκου - Προδρόμου",
+     "lat": 35.154314,
+     "lon": 33.343016
+    },
+    {
+     "code": "1274",
+     "name": "Kykkou - Kasou",
+     "name_el": "Κύκκου - Κάσου",
+     "lat": 35.155098,
+     "lon": 33.34022
+    },
+    {
+     "code": "1340",
+     "name": "Themistokli Dervi - Florinis",
+     "name_el": "Θεμιστοκλή Δέρβη - Φλωρίνης",
+     "lat": 35.165669,
+     "lon": 33.357855
+    },
+    {
+     "code": "1383",
+     "name": "Stavrou - Sotiros",
+     "name_el": "Σταυρού - Σωτήρος",
+     "lat": 35.136435,
+     "lon": 33.351986
+    },
+    {
+     "code": "1384",
+     "name": "Stavrou - Promitheos",
+     "name_el": "Σταυρού - Προμηθέως",
+     "lat": 35.136579,
+     "lon": 33.351921
+    },
+    {
+     "code": "1385",
+     "name": "Stavrou - Arch. Leontiou",
+     "name_el": "Σταυρού - Αρχ. Λεοντίου",
+     "lat": 35.137488,
+     "lon": 33.349334
+    },
+    {
+     "code": "1386",
+     "name": "Stavrou - Aitolon",
+     "name_el": "Σταυρού - Αιτωλών",
+     "lat": 35.137524,
+     "lon": 33.349488
+    },
+    {
+     "code": "1387",
+     "name": "Themistokli Dervi - Tefkrou",
+     "name_el": "Θεμιστοκλή Δέρβη - Τεύκρου",
+     "lat": 35.164875,
+     "lon": 33.358038
+    },
+    {
+     "code": "1388",
+     "name": "Themistokli Dervi - Spyrou Kyprianou Avenue",
+     "name_el": "Θεμιστοκλή Δέρβη - Λεωφ. Σπύρου Κυπριανού",
+     "lat": 35.164314,
+     "lon": 33.35864
+    },
+    {
+     "code": "1410",
+     "name": "Elaionon - Makedonitissis",
+     "name_el": "Ελαιώνων - Μακεδονιτίσσης",
+     "lat": 35.145415,
+     "lon": 33.332956
+    },
+    {
+     "code": "1411",
+     "name": "Elaionon - Anoixeos",
+     "name_el": "Ελαιώνων - Ανοίξεως",
+     "lat": 35.14537,
+     "lon": 33.333066
+    },
+    {
+     "code": "3014",
+     "name": "Blind School Ag. Varnavas",
+     "name_el": "Σχολή Τυφλών Άγ. Βαρνάβας",
+     "lat": 35.149462,
+     "lon": 33.355918
+    },
+    {
+     "code": "3034",
+     "name": "Blind School Ag. Varnavas",
+     "name_el": "Σχολή Τυφλών Άγ. Βαρνάβας",
+     "lat": 35.149454,
+     "lon": 33.35549
+    },
+    {
+     "code": "4000",
+     "name": "Anoigma Kolokasi",
+     "name_el": "Άνοιγμα Κολοκάση",
+     "lat": 35.170395,
+     "lon": 33.369604
+    },
+    {
+     "code": "2",
+     "name": "Dionysios Solomos Square D",
+     "name_el": "Πλατεία Διονυσίου Σολωμού Δ",
+     "lat": 35.171376,
+     "lon": 33.358243
+    },
+    {
+     "code": "6081",
+     "name": "Archangelou Michail",
+     "name_el": "Ναυαρίνου - Νικολάου Σαριπόλου",
+     "lat": 35.17119,
+     "lon": 33.363162
+    },
+    {
+     "code": "4115",
+     "name": "Strovolos Station",
+     "name_el": "Σταθμός Στροβόλου",
+     "lat": 35.141112,
+     "lon": 33.337143
+    },
+    {
+     "code": "5066",
+     "name": "Patriarchou Gregoriou - Argous",
+     "name_el": "Πατριάρχου Γρηγορίου - Άργους",
+     "lat": 35.138268,
+     "lon": 33.338185
+    },
+    {
+     "code": "990",
+     "name": "Solomos Square Alighting",
+     "name_el": "Αποβίβαση Πλατεία Σολωμού",
+     "lat": 35.170392,
+     "lon": 33.358392
+    },
+    {
+     "code": "991",
+     "name": "Dionysios Solomos Square A",
+     "name_el": "Πλατεία Διονυσίου Σολωμού Α",
+     "lat": 35.170787,
+     "lon": 33.359009
+    },
+    {
+     "code": "992",
+     "name": "Dionysios Solomos Square C",
+     "name_el": "Πλατεία Διονυσίου Σολωμού Γ",
+     "lat": 35.171438,
+     "lon": 33.358375
+    },
+    {
+     "code": "3062",
+     "name": "G. Leventi - Evagorou",
+     "name_el": "Γ. Λεβέντη - Ευαγόρου",
+     "lat": 35.1694,
+     "lon": 33.358695
+    }
+   ]
+  }
+ }
+}

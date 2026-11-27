@@ -1,10 +1,19 @@
 # Brand identity
 
-Licence: CC BY-SA 4.0. Status: applied. The name is **Pyxis** and the logo is direction **A · Ingot**
+Licence: CC BY-SA 4.0. Status: applied. The name is **Pyxis** and the logo is direction **D1 · Ingot + needle** (the A · Ingot with β, α, γ Pyxidis cut out as a compass needle; plain ingot below 28px)
 (see `web/components/brand/logo.tsx`). The working name while this was drafted was "Tameio"; every rule
 below works for the final name. `brand-board.html` (and its render, `brand-board.png`) shows the three logo directions with the
 placeholder and with two example names, Ormos and Chalkos. Those two only show that the system adapts. They are
 not naming proposals.
+
+## Narrative
+
+The story behind the name lives in [`narrative.md`](narrative.md): Pyxis is the constellation of the mariner's
+compass, drawn beside the ship Argo. The business is the voyage, the owner is the captain, and Pyxis is the compass
+on board, made from the business's own data; it shows the way, and the owner decides. It sits on top of the brand
+idea below: copper is what the ship carries, the compass is how it finds its way. Use the metaphor sparingly
+(rules in `narrative.md` §5), and keep product copy plain. A constellation variant of the mark (D1, D2) is proposed
+there for the owner to choose; A · Ingot stays until then.
 
 ## 1. Brand idea
 

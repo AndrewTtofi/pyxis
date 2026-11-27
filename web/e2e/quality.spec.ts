@@ -5,7 +5,7 @@ import { axe, noOverflow } from "./helpers";
 const API = process.env.E2E_API_URL ?? "http://localhost:8000";
 
 for (const lang of ["en", "el"]) {
-  test(`landing and dashboard are accessible and don't overflow (${lang})`, async ({ page, request }) => {
+  test(`landing, Home and cash flow are accessible and don't overflow (${lang})`, async ({ page, request }) => {
     await request.post(`${API}/demo/reset`);
     await page.addInitScript((l) => localStorage.setItem("pyxis.lang", l), lang);
     await page.goto("/");
@@ -14,6 +14,13 @@ for (const lang of ["en", "el"]) {
     await axe(page);
 
     await page.getByRole("button", { name: /Connect Bank of Cyprus|Σύνδεση με Τράπεζα Κύπρου/ }).click();
+    // Home (the CFO's briefing), then the forecast and the plan on /cashflow
+    await expect(page.getByTestId("home-status")).toBeVisible({ timeout: 15_000 });
+    await page.waitForLoadState("networkidle");
+    await noOverflow(page);
+    await axe(page);
+
+    await page.goto("/cashflow");
     await expect(page.getByRole("button", { name: /Approve all|Έγκριση όλων/ })).toBeVisible({ timeout: 15_000 });
     await noOverflow(page);
     await axe(page);
@@ -27,7 +34,12 @@ for (const lang of ["en", "el"]) {
 }
 
 test("pitch deck has no overflow on any slide", async ({ page }) => {
-  for (let i = 1; i <= 11; i++) {
+  await page.goto("/pitch#1");
+  // The counter reads "1 / N": check every slide, however many the deck has.
+  const counter = await page.getByText(/^1 \/ \d+$/).textContent();
+  const total = Number(counter?.split("/")[1]);
+  expect(total).toBeGreaterThan(10);
+  for (let i = 1; i <= total; i++) {
     await page.goto(`/pitch#${i}`);
     await page.reload();
     await noOverflow(page);

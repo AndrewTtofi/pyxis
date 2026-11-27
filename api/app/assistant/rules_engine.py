@@ -11,7 +11,7 @@ from datetime import date
 from typing import Any
 
 from app.agents.text import MONTHS_EL, MONTHS_EN, day, eur
-from app.assistant import tools
+from app.assistant import jcc_tool, jinius_answers, tools
 from app.assistant.intents import (
     BUSINESS_INTENTS,
     PERSONAL_INTENTS,
@@ -74,6 +74,8 @@ CHIPS: dict[str, tuple[str, str]] = {
     "p_cut_costs": ("Where can I cut costs?", "Πού μπορώ να μειώσω κόστη;"),
     "p_laptops": ("Compare laptops", "Σύγκρινε λάπτοπ"),
     "p_car_insurance": ("Find cheaper car insurance", "Βρες φθηνότερη ασφάλεια αυτοκινήτου"),
+    "city_fees": ("What do I owe the municipality?", "Τι χρωστάω στον δήμο;"),
+    "city_weather": ("Will the weather hit my sales?", "Θα επηρεάσει ο καιρός τις πωλήσεις;"),
 }  # fmt: skip
 
 FOLLOW_UPS: dict[str, list[str]] = {
@@ -81,6 +83,7 @@ FOLLOW_UPS: dict[str, list[str]] = {
     "lowest_point": ["gap", "financing", "bills"],
     "cash_today": ["lowest", "bills", "owes"],
     "receivables": ["gap", "lowest", "bills"],
+    "payment_status": ["owes", "lowest", "gap"],
     "bills_due": ["owes", "lowest", "vat"],
     "vat": ["lowest", "bills", "gap"],
     "plan": ["approve_all", "financing", "oven"],
@@ -91,6 +94,7 @@ FOLLOW_UPS: dict[str, list[str]] = {
     "financing": ["gap", "lowest", "grow"],
     "grow": ["financing", "lowest", "oven"],
     "brief": ["gap", "owes", "bills"],
+    "city_weather": ["lowest", "city_fees", "brief"],
     "p_overview": ["p_spent", "p_save", "p_invest"],
     "p_spending": ["p_eating", "p_save", "p_subs"],
     "p_category": ["p_spent", "p_save", "p_subs"],
@@ -104,6 +108,10 @@ FOLLOW_UPS: dict[str, list[str]] = {
 }
 # Offers intents work on both sides: chips per workspace.
 OFFERS_FOLLOW_UPS: dict[str, dict[str, list[str]]] = {
+    "city_fees": {
+        "business": ["bills", "vat", "lowest"],
+        "personal": ["p_spent", "p_save", "p_subs"],
+    },
     "offers_savings": {
         "business": ["oven_price", "bills", "lowest"],
         "personal": ["p_laptops", "p_save", "p_subs"],
@@ -1185,6 +1193,54 @@ async def _offers_search(ctx: Ctx, it: Intent) -> Answer:
     return _ans("offers_search", reply, r)
 
 
+# ---- City (both sides) -----------------------------------------------------------------------
+async def _city_fees(ctx: Ctx, it: Intent) -> Answer:
+    r = tools.city_fees(ctx)
+    d, t, e = r.data, ctx.t, ctx.eur
+    household = d["payer"] == "household"
+    open_items = [i for i in d["items"] if i["status"] != "scheduled"]
+    if not d["items"]:
+        reply = t(
+            "You don't owe Nicosia Municipality anything right now.",
+            "Δεν οφείλετε τίποτα στον Δήμο Λευκωσίας αυτή τη στιγμή.",
+        )
+    elif not open_items:
+        reply = t(
+            "Everything you owe Nicosia Municipality is already scheduled through Bank of Cyprus.",
+            "Ό,τι οφείλετε στον Δήμο Λευκωσίας είναι ήδη προγραμματισμένο μέσω Τράπεζας Κύπρου.",
+        )
+    else:
+        names = join([i["name"] for i in open_items], ctx.lang)
+        due = f"{ctx.day(d['next_due'])} {d['next_due'][:4]}"
+        reply = t(
+            f"{'At home you' if household else 'You'} owe Nicosia Municipality about "
+            f"{e(d['total_cents'])}: {names}, due by {due} (estimates until the bill arrives).",
+            f"{'Για το σπίτι οφείλετε' if household else 'Οφείλετε'} στον Δήμο Λευκωσίας περίπου "
+            f"{e(d['total_cents'])}: {names}, ως τις {due} (εκτιμήσεις μέχρι να έρθει ο "
+            f"λογαριασμός).",
+        )
+        if d["next_due"] > horizon_end(ctx.today).isoformat():
+            reply += " " + t(
+                "Nothing is due in the next 90 days, so it isn't in your forecast.",
+                "Τίποτα δεν λήγει τις επόμενες 90 μέρες, γι' αυτό δεν είναι στην πρόβλεψη.",
+            )
+        reply += " " + t(
+            "Tap below to schedule it through Bank of Cyprus for the due date.",
+            "Πατήστε πιο κάτω για να το προγραμματίσετε μέσω Τράπεζας Κύπρου για την ημερομηνία λήξης.",
+        )
+    if d["not_owed"]:
+        reply += " " + t(
+            "No property tax for you: you rent, so the owner pays it.",
+            "Φόρο ακίνητης ιδιοκτησίας δεν πληρώνετε: νοικιάζετε, οπότε τον πληρώνει ο ιδιοκτήτης.",
+        )
+    return _ans("city_fees", reply, r)
+
+
+async def _city_weather(ctx: Ctx, it: Intent) -> Answer:
+    r = await tools.city_weather(ctx)
+    return _ans("city_weather", r.data["summary"], r)
+
+
 # ---- General handlers -----------------------------------------------------------------------
 async def _greeting(ctx: Ctx, it: Intent) -> Answer:
     reply = ctx.t(
@@ -1213,10 +1269,12 @@ async def _help(ctx: Ctx, it: Intent) -> Answer:
         reply = ctx.t(
             "I read your live forecast, invoices and bills: your lowest point, who owes you, "
             "what's due, VAT, financing and whether you can afford a purchase. I prepare actions "
-            "from the agents, but nothing happens until you tap to approve.",
+            "from the agents, but nothing happens until you tap to approve. Like a compass, I "
+            "show the way; you decide.",
             "Διαβάζω τη ζωντανή πρόβλεψη, τα τιμολόγια και τους λογαριασμούς σας: το χαμηλότερο "
             "σημείο, ποιος σας χρωστά, τι λήγει, ΦΠΑ, χρηματοδότηση και αν αντέχετε μια αγορά. "
-            "Ετοιμάζω ενέργειες από τους πράκτορες, αλλά τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
+            "Ετοιμάζω ενέργειες από τους πράκτορες, αλλά τίποτα δεν γίνεται χωρίς την έγκρισή σας. "
+            "Όπως μια πυξίδα, δείχνω τον δρόμο· εσείς αποφασίζετε.",
         )
     return _ans("help", reply, None, DEFAULT_CHIPS[ctx.workspace][:3], ctx.lang)
 
@@ -1247,6 +1305,7 @@ HANDLERS: dict[str, Any] = {
     "lowest_point": _lowest,
     "cash_today": _cash,
     "receivables": _receivables,
+    "payment_status": jcc_tool.handle,
     "bills_due": _bills,
     "vat": _vat,
     "plan": _plan,
@@ -1269,6 +1328,9 @@ HANDLERS: dict[str, Any] = {
     "p_afford": _p_afford,
     "offers_savings": _offers_savings,
     "offers_search": _offers_search,
+    "city_fees": _city_fees,
+    "city_weather": _city_weather,
+    **jinius_answers.HANDLERS,
     "greeting": _greeting,
     "thanks": _thanks,
     "help": _help,
@@ -1326,3 +1388,9 @@ async def starters(ctx: Ctx) -> list[str]:
     ))  # fmt: skip
     out.append(CHIPS["lowest" if f.gap_cents else "overview"][1 if lang == "el" else 0])
     return out
+
+
+# docs/ideas.md B1, B2, B4, J1: extra answers and two extra lines (app/assistant/banking_answers.py)
+from app.assistant import banking_answers  # noqa: E402
+
+banking_answers.install(HANDLERS)

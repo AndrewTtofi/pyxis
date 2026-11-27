@@ -23,6 +23,9 @@ from app.models import (
     BankConnection,
     BusinessProfile,
     GrowthState,
+    JccOrder,
+    JccState,
+    JiniusState,
     OffersState,
     PersonalState,
     PlanAdjustment,
@@ -106,7 +109,7 @@ def reject(proposal_id: int, db: DbDep) -> ProposalOut:
 @router.post("/demo/reset")
 def reset_demo(db: DbDep) -> dict[str, str]:
     """Wipe connections, proposals, plan, personal and offers state and audit (MOCK_MODE only)."""
-    if not get_settings().mock_mode:
+    if not get_settings().demo_story:  # offline demo, or the sandbox with the demo story
         raise HTTPException(status_code=403, detail="Reset is only available with demo data")
     db.execute(text("SET LOCAL pyxis.allow_audit_delete = 'on'"))
     for model in (
@@ -117,6 +120,9 @@ def reset_demo(db: DbDep) -> dict[str, str]:
         PersonalState,
         OffersState,
         GrowthState,
+        JccOrder,
+        JccState,
+        JiniusState,
         AuditLog,
     ):
         db.execute(delete(model))

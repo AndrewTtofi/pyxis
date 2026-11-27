@@ -80,7 +80,10 @@ def current_source(workspace: str) -> str:
 
 
 def is_demo_now(workspace: str) -> bool:
-    return current_source(workspace) == "demo"
+    """True while the workspace shows the demo scenario: the offline demo, or the live BoC
+    sandbox with the demo story layered on top (BOC_STORY=overlay)."""
+    source = current_source(workspace)
+    return source == "demo" or (source == "boc" and get_settings().story_overlay)
 
 
 def _row(db: Session) -> DataSourceState:

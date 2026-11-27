@@ -9,6 +9,7 @@ import type { Proposal } from "@/lib/api";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { ShowMore } from "@/components/ui/show-more";
 
 export type StatusFilter = "all" | ProposalStatus;
 export type AgentFilter = "all" | AgentName;
@@ -32,7 +33,9 @@ export function History({ proposals, error, onRetry, status, agent, onStatus, on
   const { t } = useI18n();
   const all = proposals ?? [];
   const byAgent = all.filter((p) => agent === "all" || p.agent === agent);
-  const shown = byAgent.filter((p) => status === "all" || p.status === status);
+  const filtered = byAgent.filter((p) => status === "all" || p.status === status);
+  // Suggestions that still wait for a decision come first, so "Show more" never hides one.
+  const shown = [...filtered.filter((p) => p.status === "proposed"), ...filtered.filter((p) => p.status !== "proposed")];
   // Only offer statuses that exist (plus the common ones), so the filter row stays short.
   const statuses = STATUS_OPTIONS.filter((s) => s === "proposed" || s === "executed" || s === "rejected" || all.some((p) => p.status === s));
 
@@ -86,11 +89,15 @@ export function History({ proposals, error, onRetry, status, agent, onStatus, on
           </div>
         )}
         {shown.length > 0 && (
-          <ol className="space-y-3">
-            {shown.map((p) => (
-              <HistoryItem key={p.id} p={p} busy={busy.has(p.id)} onApprove={() => onApprove(p.id)} onReject={() => onReject(p.id)} />
-            ))}
-          </ol>
+          <ShowMore
+            key={`${status}-${agent}`}
+            as="ol"
+            items={shown}
+            pageSize={3}
+            getKey={(p) => p.id}
+            className="space-y-3"
+            render={(p) => <HistoryItem p={p} busy={busy.has(p.id)} onApprove={() => onApprove(p.id)} onReject={() => onReject(p.id)} />}
+          />
         )}
       </div>
     </Section>

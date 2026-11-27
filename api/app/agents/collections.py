@@ -15,8 +15,21 @@ GREEK_CUSTOMERS = {"CUS-CAFE", "CUS-SCHOOL"}
 
 
 def pay_link(invoice_id: str, amount_cents: int) -> str:
-    """JCC payment link (stub: JCC test mode is not wired up in the hackathon build)."""
+    """Fallback when the JCC gateway could not register an order (the reminder still goes out)."""
     return f"https://pay.pyxis.example/jcc/{invoice_id}?amount={amount_cents / 100:.2f}"
+
+
+def language_for(inv) -> str:
+    return "el" if inv.customer_id in GREEK_CUSTOMERS else "en"
+
+
+def reminder_targets(ctx: Context) -> list:
+    """The overdue invoices a reminder would chase (each needs a JCC pay link)."""
+    return [
+        inv
+        for inv in ctx.inputs.invoices
+        if inv.status == InvoiceStatus.OVERDUE and inv.invoice_id not in ctx.adjustments.collections
+    ]
 
 
 def reminder_email(inv, business: str, link: str, lang: str) -> dict[str, str]:
@@ -53,15 +66,14 @@ class CollectionsAgent(Agent):
         today = ctx.inputs.today
         delays = customer_delays(ctx.inputs.invoices)
         drafts = []
-        for inv in ctx.inputs.invoices:
-            if inv.status != InvoiceStatus.OVERDUE or inv.invoice_id in ctx.adjustments.collections:
-                continue
+        for inv in reminder_targets(ctx):
             overdue_days = (today - inv.due_date).days
             usual = delays.get(inv.customer_id or "", 0)
             # A reminder with a pay link usually lands within ~10 days; habitual late payers ~2 weeks.
             expected = today + timedelta(days=14 if usual > 25 else 10)
-            lang = "el" if inv.customer_id in GREEK_CUSTOMERS else "en"
-            link = pay_link(inv.invoice_id, inv.amount_cents)
+            lang = language_for(inv)
+            # A JCC order registered for this invoice (mock gateway by default); see run_agents
+            link = ctx.pay_links.get(inv.invoice_id) or pay_link(inv.invoice_id, inv.amount_cents)
             email = reminder_email(inv, "Maria's Bakery", link, lang)
             drafts.append(
                 Draft(

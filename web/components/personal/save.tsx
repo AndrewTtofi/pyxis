@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
+import { GoalStandingOrder } from "@/components/banking/goal-standing-order";
 import { pick, type Goal, type Savings, type Suggestion } from "@/lib/personal-api";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -151,6 +152,7 @@ function GoalItem({ goal, onChange, onError }: { goal: Goal; onChange: () => Pro
       {goal.monthly_needed_cents > 0 && (
         <p className="mt-2 text-xs text-muted-foreground">{t("p.goals.monthly", { amount: money(goal.monthly_needed_cents) })}</p>
       )}
+      <GoalStandingOrder goal={goal} onDone={() => void onChange()} />
       {open ? (
         <form
           className="mt-3 flex flex-wrap items-end gap-2"

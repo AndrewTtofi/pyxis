@@ -1,0 +1,44 @@
+{
+  "numberOfTransactions": 1,
+  "numberOfValidPayments": 1,
+  "numberOfInvalidPayments": 0,
+  "totalAmountOfValidPayments": "123",
+  "massPaymentStatus": [
+    {
+      "massPayment": {
+        "debtor": {
+          "bankId": "BCYPCY2N",
+          "accountId": "351012345671"
+        },
+        "massPaymentCreditor": {
+          "bankId": "BCYPCY2N",
+          "accountId": "CY17002001280000001200527600"
+        },
+        "paymentId": "845376ee-3bd9-4065-8746-27f884996f86",
+        "chargesAccount": {
+          "bankId": "BCYPCY2N",
+          "accountId": "351012345671"
+        },
+        "amount": {
+          "amount": 123,
+          "currency": "EUR"
+        },
+        "description": {
+          "line1": "Pentadaktylos Flour",
+          "line2": "probe",
+          "line3": "",
+          "line4": ""
+        },
+        "endToEndId": "PROBE1",
+        "executionDate": "20/12/2026",
+        "valueDate": "20/12/2026"
+      },
+      "status": {
+        "code": "RJCT",
+        "description": [
+          "SUCESS"
+        ]
+      }
+    }
+  ]
+}
