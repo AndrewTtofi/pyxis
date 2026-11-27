@@ -1,24 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { useShell } from "@/components/app-shell";
 import { AuditPanel } from "@/components/audit-panel";
+import { CashflowTabs } from "@/components/cashflow/cashflow-tabs";
+import { Grow } from "@/components/financing/grow";
 import { FinancingOffer } from "@/components/financing-offer";
 import { ForecastHero, HERO_CHART_ID } from "@/components/forecast-hero";
 import { NowGrow } from "@/components/growth/now-grow";
+import { WinWinStrip } from "@/components/growth/win-win-strip";
 import { PlanPanel } from "@/components/plan-panel";
+import { SignalStrip } from "@/components/signal-strip";
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure";
 import { api, type Forecast, type Proposal } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { GROWTH_TRAJECTORY_PATH, type GrowthTrajectory } from "@/lib/growth-api";
 import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 
 /**
- * The forecast story at the top of /cashflow: the hero (90 days / 12 months), the agents' plan with
- * "Approve all", the bridge ("Apply in one tap"), "Now grow" and the win-win. `onChanged` runs after the
- * owner approves or rejects something, so the rest of the page can refetch.
+ * /cashflow: the forecast hero (headline + chart, 90 days / 12 months, with the win-win under the 12-month view)
+ * always on top, then tabs. Plan (default) holds the bridge ("Apply in one tap"), "Now grow" and the agents'
+ * plan with "Approve all"; Grow is the growth plan; Expected payments (with the what-ifs) and Activity get their
+ * content from the page. `onChanged` runs
+ * after the owner approves or rejects something, so the rest of the page can refetch.
  */
-export function ForecastOverview({ onChanged }: { onChanged?: () => void }) {
+export function ForecastOverview({
+  onChanged,
+  payments,
+  transactions,
+}: {
+  onChanged?: () => void;
+  payments: ReactNode;
+  transactions: ReactNode;
+}) {
+  const { t } = useI18n();
   const { connection: conn } = useShell();
   const connected = !!conn?.connected;
   const forecast = useApi<Forecast>(connected ? "/forecast" : null);
@@ -105,25 +122,26 @@ export function ForecastOverview({ onChanged }: { onChanged?: () => void }) {
 
   const offer = proposals?.find((p) => p.agent === "financing" && (p.status === "proposed" || p.status === "executed"));
 
+  const pending = (proposals ?? []).filter((p) => p.agent !== "financing" && p.status === "proposed").length;
+
+  if (!connected) return null;
   return (
     <>
-      {connected && (
-        <>
-          <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} path={path.data} />
-          {offer && (
-            <div className="mt-8">
-              <FinancingOffer offer={offer} busy={busy.has(offer.id)} onApply={() => approve([offer.id])} />
-            </div>
-          )}
-          {/* After the bridge: the growth package the bank funds (the demo's last beat). */}
-          {path.data && (offer?.status === "executed" || path.data.application) && path.data.loan.amount_cents > 0 && (
-            <div className="mt-6">
-              <NowGrow data={path.data} chartId={HERO_CHART_ID} />
-            </div>
-          )}
-          <div className="grid gap-10 pt-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-            <div className="flex min-w-0 flex-col gap-12">
-              <div id="plan" className="scroll-mt-6">
+      <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} path={path.data} />
+      <CashflowTabs
+        ready={!!forecast.data}
+        badges={{ plan: pending }}
+        panels={{
+          plan: (
+            <div className="flex min-w-0 flex-col gap-6">
+              {offer && <FinancingOffer offer={offer} busy={busy.has(offer.id)} onApply={() => approve([offer.id])} />}
+              {/* After the bridge: the growth package the bank funds (the demo's last beat). */}
+              {path.data && (offer?.status === "executed" || path.data.application) && path.data.loan.amount_cents > 0 && (
+                <>
+                  <NowGrow data={path.data} chartId={HERO_CHART_ID} />
+                  <WinWinStrip data={path.data} />
+                </>
+              )}
               <PlanPanel
                 proposals={proposals}
                 error={planError}
@@ -132,16 +150,29 @@ export function ForecastOverview({ onChanged }: { onChanged?: () => void }) {
                 onReject={reject}
                 onRetry={runAgents}
               />
-              </div>
             </div>
-            <div className="flex min-w-0 flex-col gap-12">
-              <div id="activity" className="scroll-mt-6">
-                <AuditPanel refreshKey={auditKey} />
-              </div>
+          ),
+          payments: (
+            <div className="space-y-4 sm:space-y-10">
+              {payments}
+              {!!forecast.data?.signals?.length && (
+                <MobileDisclosure summary={t("signal.title")}>
+                  <div className="mt-3 sm:mt-0">
+                    <SignalStrip signals={forecast.data.signals} />
+                  </div>
+                </MobileDisclosure>
+              )}
             </div>
-          </div>
-        </>
-      )}
+          ),
+          grow: <Grow compact />,
+          activity: (
+            <div className="grid gap-8 lg:grid-cols-2">
+              <AuditPanel refreshKey={auditKey} />
+              {transactions}
+            </div>
+          ),
+        }}
+      />
     </>
   );
 }

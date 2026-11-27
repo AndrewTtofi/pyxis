@@ -125,7 +125,7 @@ nonisolated struct APIClient: Sendable {
 
     static func detailEl(from data: Data) -> String? {
         guard let v = try? JSONDecoder().decode(JSONValue.self, from: data) else { return nil }
-        return v["detail"]?["el"]?.string
+        return v["detail_el"]?.string ?? v["detail"]?["el"]?.string
     }
 
     // MARK: Multipart (statement upload)

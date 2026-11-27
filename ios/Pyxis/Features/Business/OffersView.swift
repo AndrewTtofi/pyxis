@@ -42,6 +42,9 @@ private struct OffersContent: View {
             .pyxisCard()
             .accessibilityElement(children: .combine)
 
+            // Personal purchases: Jinius Marketplace offers first (cash or a Bank of Cyprus smart loan).
+            if !business { MarketplaceSection() }
+
             if let message {
                 Label(message, systemImage: "paperplane.fill")
                     .font(.subheadline)

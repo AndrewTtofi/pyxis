@@ -1,18 +1,23 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { LoadError } from "@/components/load-error";
+import { MarketplaceOffers } from "@/components/marketplace/marketplace-offers";
 import { btn, useMoney } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
 import { Paginated } from "@/components/ui/paginated";
 import { useI18n } from "@/lib/i18n";
+import { loansHref } from "@/lib/loans-api";
 import type { Messages } from "@/lib/messages/en";
 import { type OfferWorkspace, type SavingItem, type SearchResponse, type SearchResult, offersApi, tr } from "@/lib/offers-api";
 import { cn } from "@/lib/utils";
 
 import { JiniusTag, QualitySpecs, useOfferText } from "./parts";
+
+const SPREAD_MIN_CENTS = 30_000; // offer smart loans only for purchases from €300
 
 type Category = { label: keyof Messages; q: string };
 const CATEGORIES: Record<OfferWorkspace, Category[]> = {
@@ -123,8 +128,11 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
   // Open on the first category so the comparison is visible straight away.
   const first = CATEGORIES[side][0].q;
   useEffect(() => {
+    // A link can ask for a search (e.g. the assistant's "Compare prices": ?q=laptop).
+    const asked = new URLSearchParams(window.location.search).get("q")?.trim().slice(0, 100);
+    const chip = asked ? (CATEGORIES[side].find((c) => c.q === asked)?.q ?? null) : first;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load the first category once per side
-    void run(first, first);
+    void run(asked || first, chip);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per side, not on every render of run
   }, [side]);
 
@@ -212,6 +220,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
         {!busy && !res && !error && <p className="text-sm text-muted-foreground">{t("offers.search.start")}</p>}
         {res && (
           <div className={busy ? "opacity-60 transition-opacity" : undefined}>
+            {side === "personal" && <MarketplaceOffers query={res.query} className="mb-5" />}
             <p className="text-sm font-medium text-ink">
               {rows.length > 0
                 ? t("offers.search.results", { count: rows.length, query: res.query })
@@ -259,6 +268,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
                             <span className={cn("mt-1 block text-xs tabular-nums", o.unit_price_cents === cheapest ? "font-semibold text-verdigris-deep" : "text-muted-foreground")}>
                               {delta(o)}
                             </span>
+                            {side === "personal" && <SpreadLink offer={o} label={text.product(o)} />}
                           </td>
                         </tr>
                       ))}
@@ -292,6 +302,7 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
                         <span>{t("offers.col.rating")}: {rating(o)}</span>
                         <span className={o.unit_price_cents === cheapest ? "font-semibold text-verdigris-deep" : undefined}>{delta(o)}</span>
                       </p>
+                      {side === "personal" && <SpreadLink offer={o} label={text.product(o)} />}
                     </li>
                   ))}
                 </ul>
@@ -304,5 +315,19 @@ export function CompareSearch({ side, swaps }: { side: OfferWorkspace; swaps: Sa
         )}
       </div>
     </section>
+  );
+}
+
+/** Smart loans: spread a bigger personal purchase with Bank of Cyprus (pre-approval flow). */
+function SpreadLink({ offer, label }: { offer: SearchResult; label: string }) {
+  const { t } = useI18n();
+  if (offer.unit_price_cents < SPREAD_MIN_CENTS) return null;
+  return (
+    <Link
+      href={loansHref("personal", { purpose: label, amount_cents: offer.unit_price_cents, merchant: offer.supplier, offer_id: offer.id })}
+      className="mt-1.5 inline-flex min-h-8 items-center text-sm font-semibold text-verdigris-deep underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-verdigris"
+    >
+      {t("loans.entry.spread")}
+    </Link>
   );
 }

@@ -3,7 +3,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ComposedChart, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { WinWinStrip } from "@/components/growth/win-win-strip";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { GrowthTrajectory } from "@/lib/growth-api";
 import { useI18n } from "@/lib/i18n";
@@ -24,7 +23,7 @@ type Key = "asIs" | "plan" | "growth";
 
 const ts = (d: string) => new Date(`${d}T12:00:00`).getTime();
 
-/** The 12-month view of the hero chart: three month-end balance lines and the win-win under it. */
+/** The 12-month view of the hero chart: three month-end balance lines (the win-win sits on the Plan tab). */
 export function GrowthPath({ data }: { data: GrowthTrajectory }) {
   const { t, locale } = useI18n();
   const [table, setTable] = useState(false);
@@ -60,7 +59,7 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
   const xTicks = wide ? monthTicks : monthTicks.filter((_, i) => i % 2 === 1);
 
   // Direct end labels, nudged apart so they never overlap (in value units of the y-axis).
-  const height = wide ? 400 : 340;
+  const height = wide ? 300 : 230;
   const plotH = height - 28 - 30;
   const minGap = (18 / plotH) * (domain[1] - domain[0]);
   const ends = keys.map((k) => ({ k, v: last[k] })).sort((a, b) => b.v - a.v);
@@ -70,7 +69,7 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
 
   return (
     <div>
-      <div className={cn("w-full", "h-[340px] sm:h-[400px]")} role="img" aria-label={t("growth.path.chartLabel")} data-testid="growth-path-chart">
+      <div className={cn("w-full", "h-[230px] sm:h-[300px]")} role="img" aria-label={t("growth.path.chartLabel")} data-testid="growth-path-chart">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart accessibilityLayer={false} data={rows} margin={{ top: 28, right: wide ? 84 : 70, bottom: 0, left: 0 }}>
             <XAxis
@@ -160,8 +159,8 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1 text-sm text-muted-foreground">
-        <ul className="flex flex-wrap items-center gap-x-5 gap-y-1" data-testid="growth-path-legend">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-xs text-muted-foreground sm:text-sm">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5" data-testid="growth-path-legend">
           {[...keys].reverse().map((k) => (
             <li key={k} className={cn("flex items-center gap-2", k === "growth" && "font-semibold text-ink")}>
               <span
@@ -217,7 +216,6 @@ export function GrowthPath({ data }: { data: GrowthTrajectory }) {
       <p className="px-2 pt-2 text-xs text-muted-foreground">
         {t("growth.path.note", { date: formatDate(data.horizon_end, locale, "long") })}
       </p>
-      <WinWinStrip data={data} />
     </div>
   );
 }

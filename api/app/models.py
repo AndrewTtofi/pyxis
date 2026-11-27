@@ -265,6 +265,54 @@ class JccState(Base):
     )
 
 
+class PartnerItem(Base):
+    """A record in a partner's queue (app/partner, docs/partner-api.md): a loan application for
+    Bank of Cyprus, an opportunity or an order for Jinius. `data` holds only what the customer
+    consented to share; `decision` holds the partner's answer. Each partner key sees only rows
+    with its own `partner`."""
+
+    __tablename__ = "partner_item"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    partner: Mapped[str] = mapped_column(String(16), index=True)  # boc | jinius
+    kind: Mapped[str] = mapped_column(String(32), index=True)  # loan_application, opportunity
+    ref: Mapped[str] = mapped_column(String(32), unique=True)  # public reference, e.g. BOC-LOA-0001
+    workspace: Mapped[str] = mapped_column(String(16), default="business")  # business | personal
+    status: Mapped[str] = mapped_column(String(24), default="submitted", index=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    decision: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class LoanQuote(Base):
+    """A smart-loan quote (app/loans): affordability verdict, Bank of Cyprus options and the risk
+    grade the customer saw. Nothing is shared with the bank until an application is made."""
+
+    __tablename__ = "loan_quote"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace: Mapped[str] = mapped_column(String(16), default="business")
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class InventoryState(Base):
+    """Business inventory (single row), as one JSON document: equipment and assets, stock items,
+    and what the owner did about each upcoming need (app/inventory). No row means the demo
+    bakery's seeded inventory; the row is written on the first change."""
+
+    __tablename__ = "inventory_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
 # The audit log is append-only at the database level. Only the demo reset may delete, by setting
 # the session flag `pyxis.allow_audit_delete = 'on'` inside its transaction.
 AUDIT_APPEND_ONLY_SQL = """

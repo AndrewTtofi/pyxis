@@ -9,13 +9,14 @@ enum AppTab: String, Hashable { case business, personal, settings }
 /// In-app destinations reachable from lists and from the assistant's navigation actions.
 enum Route: String, Hashable, Identifiable {
     case ledger, offers, city, reports
-    case cashflow, agents, brief, alerts, afford, activity
+    case cashflow, agents, brief, alerts, afford, activity, inventory
     case importer = "import"
     case save, invest, deals, transactions
+    case loans, personalLoans = "personal-loans"
     var id: String { rawValue }
 
     /// Screens that live under the Personal tab.
-    var isPersonal: Bool { [.save, .invest, .deals, .transactions].contains(self) }
+    var isPersonal: Bool { [.save, .invest, .deals, .transactions, .personalLoans].contains(self) }
 }
 
 @Observable
@@ -62,6 +63,8 @@ final class AppModel {
     var pendingQuestion: String?
     /// A section to scroll to on the business overview (launch argument), e.g. "plan", "grow".
     var scrollTarget: String?
+    /// A purchase (or an application) the loans screen should open with (smart loans).
+    var loanRequest: LoanRequest?
 
     static let defaultBaseURL = "http://localhost:8000"
     /// Where the web callback page hands the bank's approval code back to (BOC_APP_RETURN_URLS on the API).
@@ -216,12 +219,19 @@ final class AppModel {
         case "/brief": go(.business, [.brief])
         case "/afford": go(.business, [.afford])
         case "/alerts": go(.business, [.alerts])
+        case "/inventory": go(.business, [.inventory])
         case "/import": goAnywhere(.importer)
         case "/audit", "/activity", "/settings/activity": goAnywhere(.activity)
         case "/financing":
             // No separate financing screen: the overview carries the bridge offer and "Now grow".
             go(.business, [])
             scrollTarget = anchor == "grow" ? "grow" : "offer"
+        case "/loans", "/personal/loans":
+            let items = URLComponents(string: href)?.queryItems ?? []
+            func q(_ n: String) -> String? { items.first { $0.name == n }?.value }
+            openLoans(personal: path == "/personal/loans",
+                      LoanRequest(purpose: q("purpose") ?? "", amountCents: Int(q("amount") ?? "") ?? 0,
+                                  merchant: q("merchant"), applicationId: q("application").flatMap { Int($0) }))
         case "/personal/save": go(.personal, [.save])
         case "/personal/invest": go(.personal, [.invest])
         case "/personal/offers": go(.personal, [.deals])
@@ -232,6 +242,13 @@ final class AppModel {
             go(.business, [])
             if let anchor, ["plan", "chart", "offer", "grow"].contains(anchor) { scrollTarget = anchor }
         }
+        showAssistant = false
+    }
+
+    /// Smart loans: open the loans screen on one side, optionally quoting a purchase.
+    func openLoans(personal: Bool, _ request: LoanRequest?) {
+        loanRequest = request
+        go(personal ? .personal : .business, [personal ? .personalLoans : .loans])
         showAssistant = false
     }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
@@ -26,7 +26,8 @@ import {
   type WinWinItem,
 } from "@/lib/growth-api";
 import { useI18n } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { loansHref } from "@/lib/loans-api";
+import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 const btnPrimary =
@@ -46,8 +47,10 @@ function useDebounced<T>(value: T, ms: number) {
 }
 
 /** "Grow out of it": a Bank of Cyprus equipment loan plus Jinius Marketplace and Tenders, with the
- * numbers worked out from the business's own history, and why it's good for both sides. */
-export function Grow() {
+ * numbers worked out from the business's own history, and why it's good for both sides.
+ * `compact` is the Grow tab on /cashflow: the headline, the levers, the loan and the one-tap application, without
+ * the chart (the hero's 12-month view shows it) or the win-win (on the Plan tab), and a link to the full plan. */
+export function Grow({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
   const [inputs, setInputs] = useState<GrowthInputs>(DEFAULT_GROWTH_INPUTS);
   const debounced = useDebounced(inputs, 350);
@@ -70,11 +73,16 @@ export function Grow() {
   // Arriving from the overview's "See the full plan" (/financing#grow): scroll here once it has loaded.
   const loaded = !!data;
   useEffect(() => {
-    if (loaded && window.location.hash === "#grow") document.getElementById("grow")?.scrollIntoView({ block: "start" });
-  }, [loaded]);
+    if (!compact && loaded && window.location.hash === "#grow") document.getElementById("grow")?.scrollIntoView({ block: "start" });
+  }, [loaded, compact]);
+  // Applying here also moves the hero's growth line on /cashflow (dashed "if you apply" to solid).
+  const onSent = () => {
+    void application.refresh();
+    if (compact) window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
+  };
   return (
-    <Section title={t("financing.grow.title")} subtitle={t("financing.grow.subtitle")}>
-      <div id="grow" className="scroll-mt-40" />
+    <Section title={t("financing.grow.title")} subtitle={compact ? undefined : t("financing.grow.subtitle")}>
+      {!compact && <div id="grow" className="scroll-mt-40" />}
       {plan.error && !data && <LoadError error={plan.error} onRetry={plan.refresh} />}
       {!data && !plan.error && (
         <div aria-live="polite" className="space-y-3">
@@ -85,24 +93,34 @@ export function Grow() {
       )}
       {data && (
         <div className={cn("flex min-w-0 flex-col gap-6 transition-opacity", plan.loading && "opacity-80")} aria-busy={plan.loading}>
-          <Headline plan={data} />
-          <Levers plan={data} inputs={inputs} onChange={setInputs} />
-          <div className={card}>
-            <h3 className="text-base font-semibold text-ink">{t("financing.grow.chartTitle")}</h3>
-            <p className="mb-3 mt-0.5 text-sm text-muted-foreground">{t("financing.grow.chartSubtitle")}</p>
-            <GrowChart plan={data} />
-          </div>
-          <WinWinPanel plan={data} />
-          <LoanTerms plan={data} />
-          <Apply inputs={inputs} application={application.data ?? null} onSent={() => void application.refresh()} />
-          <Disclaimer plan={data} />
+          <Headline plan={data} compact={compact} />
+          <Levers plan={data} inputs={inputs} onChange={setInputs} compact={compact} />
+          {!compact && (
+            <div className={card}>
+              <h3 className="text-base font-semibold text-ink">{t("financing.grow.chartTitle")}</h3>
+              <p className="mb-3 mt-0.5 text-sm text-muted-foreground">{t("financing.grow.chartSubtitle")}</p>
+              <GrowChart plan={data} />
+            </div>
+          )}
+          {!compact && <WinWinPanel plan={data} />}
+          <LoanTerms plan={data} compact={compact} />
+          <Apply inputs={inputs} application={application.data ?? null} onSent={onSent} />
+          {compact && (
+            <Link
+              href="/financing#grow"
+              className="inline-flex min-h-8 items-center self-start rounded font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
+            >
+              {t("growth.card.fullPlan")} →
+            </Link>
+          )}
+          <Disclaimer plan={data} compact={compact} />
         </div>
       )}
     </Section>
   );
 }
 
-function Headline({ plan }: { plan: GrowthPlan }) {
+function Headline({ plan, compact = false }: { plan: GrowthPlan; compact?: boolean }) {
   const { t, lang, locale } = useI18n();
   const money = (c: number) => formatMoney(c, locale);
   const s = plan.summary;
@@ -118,11 +136,11 @@ function Headline({ plan }: { plan: GrowthPlan }) {
   ];
   const b = plan.baseline;
   return (
-    <div className="min-w-0 rounded-2xl bg-ink p-5 text-white sm:p-6">
-      <p className="text-xl font-semibold leading-snug break-words sm:text-2xl" data-testid="growth-headline">
+    <div className={cn("min-w-0 rounded-2xl bg-ink text-white sm:p-6", compact ? "p-4" : "p-5")}>
+      <p className={cn("font-semibold leading-snug break-words sm:text-2xl", compact ? "text-lg" : "text-xl")} data-testid="growth-headline">
         {lang === "el" ? plan.headline_el : plan.headline}
       </p>
-      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className={cn("grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-5", compact ? "mt-3 gap-y-2" : "mt-5 gap-y-4")}>
         {kpis.map((k) => (
           <div key={k.label} className="min-w-0">
             <dt className="text-sm break-words text-white/80">{k.label}</dt>
@@ -147,7 +165,17 @@ function Headline({ plan }: { plan: GrowthPlan }) {
   );
 }
 
-function Levers({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: GrowthInputs; onChange: (i: GrowthInputs) => void }) {
+function Levers({
+  plan,
+  inputs,
+  onChange,
+  compact,
+}: {
+  plan: GrowthPlan;
+  inputs: GrowthInputs;
+  onChange: (i: GrowthInputs) => void;
+  compact: boolean;
+}) {
   const { t } = useI18n();
   const byId = Object.fromEntries(plan.levers.map((l) => [l.id, l])) as Record<string, GrowthLever>;
   return (
@@ -155,10 +183,11 @@ function Levers({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: GrowthIn
       <h3 className="mb-3 text-base font-semibold text-ink">{t("financing.grow.levers")}</h3>
       <ul className="grid min-w-0 gap-4 lg:grid-cols-3">
         {LEVER_IDS.filter((id) => byId[id]).map((id) => (
-          <LeverCard key={id} lever={byId[id]} inputs={inputs} onChange={onChange} peakShare={plan.baseline.peak_share_pct} />
+          <LeverCard key={id} lever={byId[id]} inputs={inputs} onChange={onChange} peakShare={plan.baseline.peak_share_pct} compact={compact} />
         ))}
       </ul>
-      <CounterCard plan={plan} inputs={inputs} onChange={onChange} />
+      {/* The optional second counter and the shop draft live on the full plan (/financing#grow). */}
+      {!compact && <CounterCard plan={plan} inputs={inputs} onChange={onChange} />}
     </div>
   );
 }
@@ -243,7 +272,19 @@ function CounterCard({ plan, inputs, onChange }: { plan: GrowthPlan; inputs: Gro
   );
 }
 
-function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever; inputs: GrowthInputs; onChange: (i: GrowthInputs) => void; peakShare: number }) {
+function LeverCard({
+  lever,
+  inputs,
+  onChange,
+  peakShare,
+  compact = false,
+}: {
+  lever: GrowthLever;
+  inputs: GrowthInputs;
+  onChange: (i: GrowthInputs) => void;
+  peakShare: number;
+  compact?: boolean;
+}) {
   const { t, lang, locale } = useI18n();
   const uid = useId();
   const on = lever.id === "counter" ? inputs.counter : inputs.include[lever.id];
@@ -270,9 +311,19 @@ function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever;
         />
         {t("financing.grow.include")}
       </label>
-      <MobileDisclosure summary={t("financing.grow.details")} className="mt-2">
-        <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
-      </MobileDisclosure>
+      {compact ? (
+        <details className="group mt-2">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-verdigris [&::-webkit-details-marker]:hidden">
+            <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+            {t("financing.grow.details")}
+          </summary>
+          <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
+        </details>
+      ) : (
+        <MobileDisclosure summary={t("financing.grow.details")} className="mt-2">
+          <p className="text-sm break-words text-ink">{el ? lever.detail_el : lever.detail}</p>
+        </MobileDisclosure>
+      )}
 
       {lever.id === "oven" && (
         <div className="mt-3">
@@ -296,7 +347,7 @@ function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever;
             className="mt-1 w-full accent-[#1b6a60]"
             aria-describedby={`${uid}-uplift-hint`}
           />
-          <p id={`${uid}-uplift-hint`} className="mt-1 text-xs text-muted-foreground">
+          <p id={`${uid}-uplift-hint`} className={cn("mt-1 text-xs text-muted-foreground", compact && "sr-only sm:not-sr-only sm:block")}>
             {t("financing.grow.upliftHint", { share: Math.round(peakShare) })}
           </p>
         </div>
@@ -324,10 +375,10 @@ function LeverCard({ lever, inputs, onChange, peakShare }: { lever: GrowthLever;
             className="mt-1 min-h-10 w-full max-w-40 rounded-xl border border-input bg-card px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris"
             aria-describedby={`${uid}-mkt-hint`}
           />
-          <p id={`${uid}-mkt-hint`} className="mt-1 text-xs text-muted-foreground">
+          <p id={`${uid}-mkt-hint`} className={cn("mt-1 text-xs text-muted-foreground", compact && "sr-only sm:not-sr-only sm:block")}>
             {t("financing.grow.marketplaceHint")}
           </p>
-          <JiniusShopButton className="mt-3" />
+          {!compact && <JiniusShopButton className="mt-3" />}
         </div>
       )}
 
@@ -384,7 +435,7 @@ function WinWinPanel({ plan }: { plan: GrowthPlan }) {
   );
 }
 
-function LoanTerms({ plan }: { plan: GrowthPlan }) {
+function LoanTerms({ plan, compact = false }: { plan: GrowthPlan; compact?: boolean }) {
   const { t, lang, locale } = useI18n();
   const l = plan.loan;
   const money = (c: number) => formatMoney(c, locale);
@@ -401,14 +452,19 @@ function LoanTerms({ plan }: { plan: GrowthPlan }) {
     [t("financing.grow.loan.rate"), t("financing.aprValue", { apr: formatRate(l.apr, locale) })],
     [t("financing.grow.loan.term"), t("financing.months", { count: l.term_months })],
     [t("financing.grow.loan.monthly"), money(l.monthly_cents)],
-    [t("financing.grow.loan.interest"), money(l.total_interest_cents)],
-    [t("financing.grow.loan.first"), l.first_repayment_date ? formatDate(l.first_repayment_date, locale, "long") : "–"],
+    // The compact view (the Grow tab on /cashflow) keeps the four terms that decide; the full plan has all six.
+    ...(compact
+      ? []
+      : ([
+          [t("financing.grow.loan.interest"), money(l.total_interest_cents)],
+          [t("financing.grow.loan.first"), l.first_repayment_date ? formatDate(l.first_repayment_date, locale, "long") : "–"],
+        ] as [string, string][])),
   ];
   return (
     <div className={card}>
       <h3 className="text-base font-semibold text-ink">{t("financing.grow.loan")}</h3>
       <p className="mt-0.5 text-sm text-muted-foreground">{lang === "el" ? l.product_el : l.product}</p>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className={cn("mt-3 grid grid-cols-2 gap-x-4 gap-y-3", compact ? "sm:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-6")}>
         {rows.map(([k, v]) => (
           <div key={k} className="min-w-0">
             <dt className="text-sm break-words text-muted-foreground">{k}</dt>
@@ -416,6 +472,11 @@ function LoanTerms({ plan }: { plan: GrowthPlan }) {
           </div>
         ))}
       </dl>
+      {plan.levers.some((lv) => lv.id === "oven" && lv.included) && (
+        <Link href={loansHref("business", { purpose: t("loans.entry.oven"), amount_cents: l.amount_cents })} className={cn(btnSecondary, "mt-4")}>
+          {t("loans.entry.preapprove")}
+        </Link>
+      )}
     </div>
   );
 }
@@ -479,7 +540,7 @@ function Apply({ inputs, application, onSent }: { inputs: GrowthInputs; applicat
   );
 }
 
-function Disclaimer({ plan }: { plan: GrowthPlan }) {
+function Disclaimer({ plan, compact = false }: { plan: GrowthPlan; compact?: boolean }) {
   const { lang } = useI18n();
-  return <p className="text-sm text-muted-foreground">{lang === "el" ? plan.disclaimer_el : plan.disclaimer}</p>;
+  return <p className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>{lang === "el" ? plan.disclaimer_el : plan.disclaimer}</p>;
 }

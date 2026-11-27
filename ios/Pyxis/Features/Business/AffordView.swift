@@ -106,6 +106,14 @@ struct AffordView: View {
                 ForEach(Array((app.lang == .el ? a.reasonsEl : a.reasonsEn).enumerated()), id: \.offset) { _, r in
                     Label(r, systemImage: "circle.fill").labelStyle(BulletLabel()).font(.subheadline).foregroundStyle(Color.ink)
                 }
+                if a.verdict != "yes" {
+                    // Smart loans: the Bank of Cyprus options and pre-approval for this purchase.
+                    Button(app.t("loans.entry.options")) {
+                        app.openLoans(personal: false, LoanRequest(purpose: a.label, amountCents: a.amountCents))
+                    }
+                    .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                    .accessibilityIdentifier("affordLoanOptions")
+                }
             }
             .pyxisCard()
 

@@ -65,6 +65,17 @@ class Settings(BaseSettings):
     public_web_url: str = "http://localhost:3000"
     public_api_url: str = "http://localhost:8000"
 
+    # Partner API (/partner/v1, app/partner, docs/partner-api.md): one key per partner, sent as
+    # X-Partner-Key. Empty = the dev default while MOCK_MODE is on, disabled otherwise.
+    partner_boc_key: str = ""
+    partner_jinius_key: str = ""
+    # Optional webhooks, POSTed when an item arrives (HMAC-SHA256 over the body with the key)
+    partner_boc_webhook_url: str = ""
+    partner_jinius_webhook_url: str = ""
+    # Demo data only: the mock partner decides automatically this many seconds after submission
+    # (unless an officer has opened the item in the portal). <= 0 decides at once; -1 = never.
+    partner_auto_decision_s: float = 4.0
+
     # LLM
     llm_provider: str = ""
     llm_api_key: str = ""

@@ -347,18 +347,54 @@ BUSINESS_INTENTS = (
     "payment_status",
     "jinius_invite", "jinius_tenders", "jinius_shop",
     "einvoice", "utility_bills", "payroll",
+    "opportunities", "inventory",
 )  # fmt: skip
 PERSONAL_INTENTS = (
     "p_overview", "p_spending", "p_category", "p_subscriptions", "p_savings", "p_safety_net",
     "p_goals", "p_invest", "p_goal_create", "p_afford", "p_bills",
+    "marketplace",
 )  # fmt: skip
 # Both sides: cost cuts (cheaper same-quality suppliers) and price comparison.
 OFFERS_INTENTS = ("offers_savings", "offers_search")
-GENERAL_INTENTS = ("greeting", "thanks", "help", "switch_workspace", "unknown")
+# Both sides: smart loans (app/loans): a pre-approval quote and the application's status.
+LOAN_INTENTS = ("loan_quote", "loan_status")
+GENERAL_INTENTS = (
+    "greeting", "thanks", "help", "switch_workspace", "unknown", "next_actions",
+)  # fmt: skip
 # Both sides: what the business or household owes Nicosia Municipality.
 CITY_INTENTS = ("city_fees", "city_weather")
 
 P = {
+    # Inventory (app/inventory): "what needs servicing?", "do I need to reorder flour?",
+    # "should I replace the oven?", "τι χρειάζεται συντήρηση;", "να αλλάξω τον φούρνο;"
+    "inventory": r"\bneeds? servic|\bservic(e|ing) (due|my|the)\b|\bmaintenance\b|\breorder|"
+    r"\b(order|buy) more (flour|semolina|butter|eggs|sugar|boxes)\b|"
+    r"\brun(ning)? out of (flour|semolina|butter|eggs|sugar|boxes|stock)\b|\binventory\b|"
+    r"\b(stock|equipment) (levels?|left|check)\b|\bmy (stock|equipment)\b|\bwarranty\b|"
+    r"\breplac\w* (the |my )?(oven|mixer|fridge|van|proofer|proofing|pos|terminal|equipment)\b|"
+    r"\bnew (oven|mixer|fridge|van)\b.*\b(need|should|time)\b|"
+    r"συντηρησ|\bσερβισ|αναπαραγγελ|ξαναπαραγγειλ|παραγγειλ\w* (ξανα )?(αλευρ|σιμιγδαλ|βουτυρ|αυγ|ζαχαρ|κουτι)|"
+    r"\bαποθεμα|\bεξοπλισμ|\bεγγυησ|"
+    r"(αλλαξω|αντικαταστησω|αντικατασταση|αλλαγη) (τον |το |τη |την )?(φουρν|ζυμωτ|ψυγει|βαν|θαλαμ|τερματικ)",
+    # Smart loans (app/loans): "how's my loan application?", "τι έγινε με την αίτηση δανείου;"
+    "loan_status": r"\b(loan|pre-?approval) application|\bmy application\b|"
+    r"\bhow('s| is) my (loan|application)\b|\bdid the bank (answer|decide|reply)\b|"
+    r"\bαιτησ\w* (μου )?(για )?(δανει|προεγκρισ)|\b(τι εγινε|πωσ παει) (με )?(την |τη )?αιτηση",
+    # "Can I get a loan for a €2,500 laptop?", "pre-approve me", "Μπορώ να πάρω δάνειο για…"
+    "loan_quote": r"\bpre-?approv|\b(get|take|need|want)( out)? (a )?loan (for|to buy)\b|"
+    r"\b(loan|borrow\w*) for (a|an|the|my)\b|\bcan i (get|borrow|take)( out)? (a )?loan\b|"
+    r"\bπροεγκρι|\bδανει\w* για\b|\b(παρω|παρουμε|παρει) δανειο\b",
+    # Next best actions (app/actions): "what should I do next?", "τι να κάνω τώρα;"
+    "next_actions": r"\b(do|doing) next\b|\bnext (best )?(moves?|steps?|actions?)\b|\bwhat now\b|"
+    r"\bbest moves?\b|\bτι (να |πρεπει να |θα πρεπε να )?κανω τωρα\b|\bεπομεν\w* (βημα|κινησ)|"
+    r"\bκαλυτερ\w* κινησ",
+    # Jinius sales opportunities (app/opportunities): "any new orders?", "υπάρχουν νέες παραγγελίες;"
+    "opportunities": r"\bnew orders?\b|\bany orders\b|\border requests?\b|\b(sales )?opportunit|"
+    r"\bνε(εσ|α) παραγγελι|\bπαραγγελιεσ\b|\bευκαιρι\w* (πωλησ|στο jinius)|\bευκαιριεσ\b",
+    # A personal purchase (Jinius Marketplace offers first): "I want to buy a laptop"
+    "want_buy": r"\b(want|like|need|planning|going|looking|thinking of|plan) to buy\b|"
+    r"\b(buy|buying|get) (a|an|me a|myself a|new)\b|\bθελω να (αγορασω|παρω)\b|"
+    r"\bσκεφτομαι να (αγορασω|παρω)\b|\bψαχνω\b",
     # docs/ideas.md J1, B2, B4: Jinius e-invoicing for public customers, utility bills, payroll.
     "einvoice": r"\be-?invoic|\bgovernment\b.*\bpa(y|id)|\bpublic (sector|bod)|"
     r"\b(get )?paid (sooner|faster|quicker)\b|\bschool\b.*\bpa(y|id)|"
@@ -508,12 +544,23 @@ def detect(raw: str, workspace: str, today: date, lang: str = "en") -> Intent:
         return it("approve_all")
     if _has(P["run_agents"], text):
         return it("run_agents")
+    if _has(P["next_actions"], text):
+        return it("next_actions")
+    if _has(P["loan_status"], text) and not s["amount_cents"]:
+        return it("loan_status")
+    if _has(P["loan_quote"], text) and (s["amount_cents"] or _has(r"pre-?approv|προεγκρι", text)):
+        return it("loan_quote")
     if not personal and _has(P["einvoice"], text) and not s["amount_cents"]:
         return it("einvoice")
     if _has(P["utility"], text) and _has(P["pay_word"], text) and not _has(P["what_if"], text):
         return it("p_bills" if personal else "utility_bills")
     if not personal and _has(P["payroll"], text) and not s["amount_cents"]:
         return it("payroll")
+    if not personal and _has(P["opportunities"], text) and not s["amount_cents"]:
+        return it("opportunities")
+    if personal and not s["amount_cents"] and _marketplace_item(text):
+        if _has(P["want_buy"], text) or _has(P["afford"], text):
+            return it("marketplace", query=raw)
     if not personal:
         for key in ("jinius_invite", "jinius_tenders", "jinius_shop"):
             if _has(P[key], text):
@@ -527,6 +574,8 @@ def detect(raw: str, workspace: str, today: date, lang: str = "en") -> Intent:
         and not _has(P["safety_net"], text)
     ):
         return it("city_weather")
+    if not personal and _has(P["inventory"], text) and not s["amount_cents"]:
+        return it("inventory", **inventory_slots(text))
     if _has(P["what_if"], text) and s["amount_cents"]:
         return it("what_if", sign=_what_if_sign(text))
     if not personal and (_has(P["grow"], text) or _has(P["oven_loan"], text)):
@@ -588,6 +637,40 @@ def detect(raw: str, workspace: str, today: date, lang: str = "en") -> Intent:
     if _has(P["what_if"], text):
         return it("what_if", sign=_what_if_sign(text))
     return it("unknown")
+
+
+INVENTORY_ASSETS = {
+    "oven": r"\bovens?\b|φουρν", "mixer": r"\bmixer|ζυμωτ", "fridge": r"\bfridge|ψυγει|βιτριν",
+    "van": r"\bvan\b|\bβαν\b", "proofer": r"\bproof|ωριμανσ", "pos": r"\bpos\b|terminal|τερματικ",
+}  # fmt: skip
+INVENTORY_STOCK = {
+    "flour": r"\bflour|αλευρ", "semolina": r"semolina|σιμιγδαλ", "butter": r"\bbutter|βουτυρ",
+    "eggs": r"\beggs?\b|\bαυγ", "sugar": r"\bsugar|ζαχαρ", "packaging": r"\bbox(es)?\b|κουτι",
+}  # fmt: skip
+
+
+def inventory_slots(text: str) -> dict:
+    """What the inventory question is about: servicing, a reorder, a replacement, or everything."""
+    asset = next((k for k, p in INVENTORY_ASSETS.items() if _has(p, text)), None)
+    stock = next((k for k, p in INVENTORY_STOCK.items() if _has(p, text)), None)
+    if stock or _has(
+        r"reorder|order more|run(ning)? out|αναπαραγγελ|παραγγειλ|stock\b|αποθεμα", text
+    ):
+        topic = "reorder"
+    elif _has(r"replac|new (oven|mixer|fridge|van)|αλλαξω|αντικατ|αλλαγη", text):
+        topic = "replace"
+    elif _has(r"servic|maintenance|warranty|συντηρησ|σερβισ|εγγυησ", text):
+        topic = "service"
+    else:
+        topic = "overview"
+    return {"inv_topic": topic, "inv_asset": asset, "inv_stock": stock}
+
+
+def _marketplace_item(text: str) -> str | None:
+    """A Jinius Marketplace category in the text (laptop, phone, bike...)."""
+    from app.opportunities import marketplace  # lazy: marketplace imports normalise()
+
+    return marketplace.detect_category(text)
 
 
 def _offers_intent(text: str, workspace: str) -> tuple[str, str | None] | None:

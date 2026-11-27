@@ -122,11 +122,17 @@ def apply_adjustment(
         )
     elif kind == "financing_repayment" and on_date:
         adj.extra.append((on_date, amount, label or "Bank of Cyprus loan repayment", "financing"))
+    elif kind == "loan" and on_date and amount:
+        # An accepted smart loan (app/loans): payout, the purchase it paid, each repayment.
+        adj.extra.append((on_date, amount, label or "Bank of Cyprus loan", "financing"))
     elif kind == "bill_paid" and ref_id:
         adj.paid_bills.add(ref_id)
     elif kind == "one_off" and on_date and amount:
         # An owner's what-if: a single extra payment in (positive) or out (negative).
         adj.extra.append((on_date, amount, label or "One-off", "one_off"))
+    elif kind == "opportunity" and on_date and amount:
+        # A Jinius order the owner took after Jinius approved it (app/opportunities).
+        adj.extra.append((on_date, amount, label or "Jinius order", "opportunity"))
     elif kind == "revenue_uplift" and on_date:
         adj.revenue_uplift[on_date] = 1 + amount / 10_000  # amount in basis points
     return adj

@@ -52,6 +52,16 @@ struct BusinessOverviewView: View {
                     PlanSection(model: model)
                         .id("plan")
 
+                    // Jinius order requests, shown to the owner first (sent to Jinius only with consent).
+                    OpportunitiesSection()
+                        .id("opportunities")
+
+                    // Bank of Cyprus and Jinius services beyond the plan, the bridge offer and "Now grow".
+                    NextMovesSection(workspace: "business", exclude: { [showGrowth = model.showGrowth] a in
+                        a.isPlan || (showGrowth && a.kind == "growth_loan")
+                    })
+                    .id("moves")
+
                     BusinessMoreLinks()
 
                     if let f = model.forecast {
@@ -245,6 +255,8 @@ private struct BusinessMoreLinks: View {
                 link(.cashflow, "nav.cashflow", "chart.line.uptrend.xyaxis")
                 Divider().padding(.leading, 52)
                 link(.ledger, "nav.ledger", "doc.text")
+                Divider().padding(.leading, 52)
+                link(.inventory, "nav.inventory", "shippingbox")
                 Divider().padding(.leading, 52)
                 link(.agents, "nav.agents", "person.3")
                 Divider().padding(.leading, 52)

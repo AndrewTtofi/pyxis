@@ -11,7 +11,7 @@ from datetime import date
 from typing import Any
 
 from app.agents.text import MONTHS_EL, MONTHS_EN, day, eur
-from app.assistant import jcc_tool, jinius_answers, tools
+from app.assistant import jcc_tool, jinius_answers, loan_answers, opportunity_answers, tools
 from app.assistant.intents import (
     BUSINESS_INTENTS,
     PERSONAL_INTENTS,
@@ -76,6 +76,7 @@ CHIPS: dict[str, tuple[str, str]] = {
     "p_car_insurance": ("Find cheaper car insurance", "Βρες φθηνότερη ασφάλεια αυτοκινήτου"),
     "city_fees": ("What do I owe the municipality?", "Τι χρωστάω στον δήμο;"),
     "city_weather": ("Will the weather hit my sales?", "Θα επηρεάσει ο καιρός τις πωλήσεις;"),
+    "next": ("What should I do next?", "Τι να κάνω τώρα;"),
 }  # fmt: skip
 
 FOLLOW_UPS: dict[str, list[str]] = {
@@ -87,12 +88,12 @@ FOLLOW_UPS: dict[str, list[str]] = {
     "bills_due": ["owes", "lowest", "vat"],
     "vat": ["lowest", "bills", "gap"],
     "plan": ["approve_all", "financing", "oven"],
-    "approve_all": ["financing", "lowest", "oven"],
+    "approve_all": ["next", "financing", "lowest"],
     "run_agents": ["gap", "approve_all", "lowest"],
     "afford": ["oven_split", "gap", "financing"],
     "what_if": ["lowest", "gap", "oven"],
     "financing": ["gap", "lowest", "grow"],
-    "grow": ["financing", "lowest", "oven"],
+    "grow": ["next", "financing", "lowest"],
     "brief": ["gap", "owes", "bills"],
     "city_weather": ["lowest", "city_fees", "brief"],
     "p_overview": ["p_spent", "p_save", "p_invest"],
@@ -101,7 +102,7 @@ FOLLOW_UPS: dict[str, list[str]] = {
     "p_subscriptions": ["p_save", "p_spent", "p_safety"],
     "p_savings": ["p_safety", "p_goal", "p_invest"],
     "p_safety_net": ["p_save", "p_invest", "p_goals"],
-    "p_goals": ["p_goal", "p_save", "p_safety"],
+    "p_goals": ["next", "p_goal", "p_save"],
     "p_invest": ["p_safety", "p_goal", "p_save"],
     "p_goal_create": ["p_goals", "p_save", "p_invest"],
     "p_afford": ["p_spent", "p_save", "p_safety"],
@@ -1292,6 +1293,30 @@ async def _switch(ctx: Ctx, it: Intent) -> Answer:
     return Answer("switch_workspace", reply, [], [action], chips(keys, ctx.lang))
 
 
+async def _next_actions(ctx: Ctx, it: Intent) -> Answer:
+    """The top three next best actions (app/actions), each one tap away."""
+    r = await tools.next_actions(ctx)
+    keys = (
+        ["overview", "gap", "grow"]
+        if ctx.workspace == "business"
+        else ["p_save", "p_goals", "p_invest"]
+    )
+    acts = r.data["actions"]
+    if not acts:
+        reply = ctx.t(
+            "Nothing needs you right now: your plan is in place. I'll tell you when something does.",
+            "Τίποτα δεν χρειάζεται την προσοχή σας τώρα: το πλάνο σας ισχύει. Θα σας πω όταν "
+            "χρειαστεί κάτι.",
+        )
+        return _ans("next_actions", reply, None, keys, ctx.lang)
+    lines = [
+        f"{n}. {a['title']}" + (f" ({a['benefit']})" if a["benefit"] else "")
+        for n, a in enumerate(acts, start=1)
+    ]
+    head = ctx.t("Your next best moves:", "Οι επόμενες καλύτερες κινήσεις σας:")
+    return _ans("next_actions", "\n".join([head, *lines]), r, keys, ctx.lang)
+
+
 async def _unknown(ctx: Ctx, it: Intent) -> Answer:
     reply = ctx.t(
         "I can't do that yet. Here are some things I can answer:",
@@ -1331,10 +1356,13 @@ HANDLERS: dict[str, Any] = {
     "city_fees": _city_fees,
     "city_weather": _city_weather,
     **jinius_answers.HANDLERS,
+    **opportunity_answers.HANDLERS,
+    **loan_answers.HANDLERS,
     "greeting": _greeting,
     "thanks": _thanks,
     "help": _help,
     "switch_workspace": _switch,
+    "next_actions": _next_actions,
     "unknown": _unknown,
 }
 
@@ -1394,3 +1422,9 @@ async def starters(ctx: Ctx) -> list[str]:
 from app.assistant import banking_answers  # noqa: E402
 
 banking_answers.install(HANDLERS)
+opportunity_answers.install(HANDLERS)
+
+# Equipment and stock (app/inventory): servicing, reorders, replacements
+from app.assistant import inventory_answers  # noqa: E402
+
+HANDLERS.update(inventory_answers.HANDLERS)

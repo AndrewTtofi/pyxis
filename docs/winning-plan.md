@@ -5,7 +5,7 @@ by an Evaluation Committee on an online form. Committee includes Bank of Cyprus,
 Cyprus, JCC, Cytabusiness, Jinius, Kyndryl, IBM and Crowdpolicy. Prizes: €7k / €4k / €2k, plus **Best use
 of the Jinius APIs (+€2k)** and **Best Smart Cities idea, by Nicosia Municipality (+€1k)**.
 
-Not published yet (ask the organisers on site): pitch and Q&A length, code freeze time, where to submit,
+Confirmed: **the pitch is 4 minutes** (demo included; see `docs/demo-script.md`). Not published yet (ask the organisers on site): Q&A length, code freeze time, where to submit,
 whether the demo must be live.
 
 ## The eleven criteria

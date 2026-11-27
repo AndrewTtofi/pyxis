@@ -19,6 +19,11 @@ import * as banking from "./pages/banking";
 import * as jinius from "./pages/jinius";
 import * as pay from "./pages/pay";
 import * as home from "./pages/home";
+import * as landing from "./pages/landing";
+import * as actions from "./pages/actions";
+import * as inventory from "./pages/inventory";
+import * as opportunities from "./pages/opportunities";
+import * as loans from "./pages/loans";
 
 
 export const el: Messages = {
@@ -42,6 +47,11 @@ export const el: Messages = {
   ...jinius.el,
   ...pay.el,
   ...home.el,
+  ...landing.el,
+  ...actions.el,
+  ...inventory.el,
+  ...opportunities.el,
+  ...loans.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",

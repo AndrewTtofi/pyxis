@@ -1,4 +1,20 @@
-# The 3-minute demo
+# The 4-minute pitch
+
+**Confirmed: the pitch is 4 minutes in total**, demo included. Q&A length still to confirm on site.
+
+| Time | Beat | What's on screen | Say (short) |
+| --- | --- | --- | --- |
+| 0:00–0:25 | Problem | Deck: title, then problem | "Maria's bakery is busy. In February VAT, a big flour order and two late customers land in the same week. She finds out when a payment bounces, and so does the bank." |
+| 0:25–0:35 | What Pyxis is | Landing page | "Pyxis is the AI CFO that runs on Bank of Cyprus and Jinius." |
+| 0:35–2:40 | **Live demo** | The app (script below, about 2 minutes) | Connect → CFO briefing → Cash flow: the dip → approve the plan → bridge → **Now grow** → 12-month line rises → ask in Greek by voice |
+| 2:40–3:25 | Why Bank of Cyprus and Jinius win | Deck: "Why Bank of Cyprus and Jinius need Pyxis" | Early warning, right-sized lending at 13× cover, payments on BoC's paid APIs, deposits; Jinius e-invoicing, tenders, marketplace, suppliers invited. Next best moves turn that into actions customers take. |
+| 3:25–3:45 | Smart Nicosia + trust | Deck: city slide, trust slide | "City data moves money: roadworks, events, fees. And nothing moves without the owner's tap; every action is audited." |
+| 3:45–4:00 | Close | Deck: close | "Maria found out in December, not February. Pyxis shows the way; she decides." |
+
+Rule of thumb: if the demo runs long, cut the voice question first, then Smart Nicosia; never cut the
+plan approval, the bridge or the growth line.
+
+# The demo (about 2 minutes of the 4)
 
 Persona: **Maria, who owns a bakery in Nicosia.** Demo data is pinned to 27 November 2026, so every
 run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (runs in CI).

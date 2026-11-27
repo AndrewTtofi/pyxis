@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import type { Signal } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -7,11 +9,12 @@ import { cn } from "@/lib/utils";
 
 export function SignalStrip({ signals }: { signals: Signal[] }) {
   const { t, lang, locale } = useI18n();
+  const titleId = useId();
   if (!signals.length) return null;
   const pct = (u: number) => `${u > 0 ? "+" : "−"}${Math.round(Math.abs(u) * 100)}%`;
   return (
-    <section aria-labelledby="signal-title" className="mt-6 border-l-2 border-verdigris pl-4">
-      <h2 id="signal-title" className="text-sm font-semibold text-ink">
+    <section aria-labelledby={titleId} className="border-l-2 border-verdigris pl-4">
+      <h2 id={titleId} className="text-sm font-semibold text-ink">
         {t("signal.title")}
       </h2>
       <p className="text-sm text-muted-foreground">

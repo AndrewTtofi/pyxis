@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { WhatIfEffect } from "@/components/cashflow/cashflow-summary";
 import { planRowText } from "@/components/cashflow/labels";
 import { Button } from "@/components/ui/button";
 import { type Cashflow, cashflowApi, type PlanRow, type WhatIfKind } from "@/lib/cashflow-api";
@@ -37,14 +38,14 @@ function parseEuros(text: string): number {
 }
 
 export function WhatIfPanel({ data, onChanged }: { data: Cashflow; onChanged: () => Promise<void> }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [status, setStatus] = useState("");
   const mine = data.adjustments.filter((a) => a.source === "user");
   const plan = data.adjustments.filter((a) => a.source === "agent" && PLAN_KINDS.has(a.kind));
 
   return (
-    <div className="min-w-0 space-y-8">
-      <section aria-labelledby="whatif-title" className="rounded-lg border border-border bg-card p-4 sm:p-5">
+    <div className="grid min-w-0 gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
+      <section aria-labelledby="whatif-title" className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5">
         <h2 id="whatif-title" className="text-lg font-semibold text-ink">
           {t("cashflow.whatif.title")}
         </h2>
@@ -58,52 +59,58 @@ export function WhatIfPanel({ data, onChanged }: { data: Cashflow; onChanged: ()
         />
       </section>
 
-      <section aria-labelledby="whatif-yours">
-        <h2 id="whatif-yours" className="text-lg font-semibold text-ink">
-          {t("cashflow.whatif.yours")}
-        </h2>
-        {mine.length === 0 ? (
-          <p className="mt-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-            {t("cashflow.whatif.yoursEmpty")}
-          </p>
-        ) : (
-          <ShowMore
-            items={mine}
-            pageSize={5}
-            getKey={(row) => row.id}
-            className="mt-2 space-y-2"
-            render={(row) => (
-              <MyWhatIf
-                row={row}
-                onRemoved={async () => {
-                  await onChanged();
-                  setStatus(t("cashflow.whatif.removed"));
-                }}
-              />
-            )}
-          />
-        )}
-      </section>
+      <div className="min-w-0 space-y-6 sm:space-y-8">
+        <WhatIfEffect s={data.summary} />
+        <section aria-labelledby="whatif-yours">
+          <h2 id="whatif-yours" className="text-lg font-semibold text-ink">
+            {t("cashflow.whatif.yours")}
+          </h2>
+          {mine.length === 0 ? (
+            <p className="mt-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+              {t("cashflow.whatif.effectNone", {
+              amount: formatMoney(data.summary.lowest_balance_cents, locale),
+              date: formatDate(data.summary.lowest_date, locale),
+            })}
+            </p>
+          ) : (
+            <ShowMore
+              items={mine}
+              pageSize={5}
+              getKey={(row) => row.id}
+              className="mt-2 space-y-2"
+              render={(row) => (
+                <MyWhatIf
+                  row={row}
+                  onRemoved={async () => {
+                    await onChanged();
+                    setStatus(t("cashflow.whatif.removed"));
+                  }}
+                />
+              )}
+            />
+          )}
+        </section>
 
-      <section aria-labelledby="whatif-plan">
-        <h2 id="whatif-plan" className="text-lg font-semibold text-ink">
-          {t("cashflow.plan.title")}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t("cashflow.plan.subtitle")}</p>
-        {plan.length === 0 ? (
-          <p className="mt-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-            {t("cashflow.plan.empty")}
-          </p>
-        ) : (
-          <ShowMore
-            items={plan}
-            pageSize={5}
-            getKey={(row) => row.id}
-            className="mt-2 divide-y divide-border rounded-lg border border-border bg-card"
-            render={(row) => <PlanItem row={row} />}
-          />
-        )}
-      </section>
+        <section aria-labelledby="whatif-plan">
+          <h2 id="whatif-plan" className="text-lg font-semibold text-ink">
+            {t("cashflow.plan.title")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t("cashflow.plan.subtitle")}</p>
+          {plan.length === 0 ? (
+            <p className="mt-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+              {t("cashflow.plan.empty")}
+            </p>
+          ) : (
+            <ShowMore
+              items={plan}
+              pageSize={3}
+              getKey={(row) => row.id}
+              className="mt-2 divide-y divide-border rounded-lg border border-border bg-card"
+              render={(row) => <PlanItem row={row} />}
+            />
+          )}
+        </section>
+      </div>
 
       <p className="sr-only" role="status" aria-live="polite">
         {status}

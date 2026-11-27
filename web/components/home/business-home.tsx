@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { NextMoves, useNotNow } from "@/components/actions/next-moves";
 import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { LoadError } from "@/components/load-error";
+import { HomeOpportunities } from "@/components/opportunities/opportunities-list";
+import { OPPORTUNITIES_PATH, type OpportunitiesResponse } from "@/lib/opportunities-api";
 import { btn } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
+import { isPlanAction, type NextActions, nextActionsPath } from "@/lib/actions-api";
 import { api, type Forecast, type Proposal } from "@/lib/api";
 import { type CityOverview, cityPaths } from "@/lib/city-api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -63,6 +67,11 @@ export function BusinessHome() {
   const city = useApi<CityOverview>(cityPaths.overview(lang));
   const profile = useApi<Profile>("/profile");
   const sources = useApi<{ business: { source: string } }>("/import/status");
+  const moves = useApi<NextActions>(nextActionsPath("business", lang));
+  const [tabChoice, setTabChoice] = useState<HomeTab | null>(null);
+  const opps = useApi<OpportunitiesResponse>(OPPORTUNITIES_PATH);
+  const oppCount = opps.data?.open;
+  const notNow = useNotNow();
 
   const [proposals, setProposals] = useState<Proposal[]>();
   const [planError, setPlanError] = useState<Error>();
@@ -139,6 +148,9 @@ export function BusinessHome() {
     ? t("home.status.short", { date: longDate(addDays(s.first_negative_date ?? s.lowest_date, -1)), amount: money(s.gap_cents) })
     : t("home.status.ok", { amount: money(s.lowest_balance_cents), date: longDate(s.lowest_date) });
   const n = open.length;
+  // Bank of Cyprus and Jinius services beyond the plan (the plan's own steps are the decisions).
+  const extra = moves.data ? { ...moves.data, actions: moves.data.actions.filter((a) => !isPlanAction(a) && !notNow.hidden.includes(a.id)) } : undefined;
+  const tab = tabChoice ?? (n > 0 || !extra?.actions.length ? "decisions" : "moves");
   const second = short
     ? n > 0
       ? t(n === 1 ? "home.status.planDecision" : "home.status.planDecisions", { count: n })
@@ -365,29 +377,55 @@ export function BusinessHome() {
       />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
-        <BriefingSection
-          id="home-decisions"
-          title={t("home.decisions.title")}
-          count={n}
-          action={
-            <Link href="/cashflow#plan" className={btn.link}>
-              {t("home.decisions.all")}
-            </Link>
-          }
-        >
-          {planError && !proposals ? (
-            <LoadError error={planError} onRetry={runAgents} />
+        {/* Decisions and next best moves share one place (tabs), so Home stays about one screen. */}
+        <div className="min-w-0" role="tabpanel" id="home-tabpanel" aria-labelledby={`home-${tab}`}>
+          {tab === "decisions" ? (
+            <BriefingSection
+              id="home-decisions"
+              title={t("home.decisions.title")}
+              count={n}
+              action={
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <HomeTabs tab={tab} onChange={setTabChoice} decisions={n} moves={extra?.actions.length} opps={oppCount} />
+                  <Link href="/cashflow#plan" className={btn.link}>
+                    {t("home.decisions.all")}
+                  </Link>
+                </div>
+              }
+            >
+              {planError && !proposals ? (
+                <LoadError error={planError} onRetry={runAgents} />
+              ) : (
+                <Decisions
+                  open={open}
+                  busy={busy}
+                  onApprove={approve}
+                  title={title}
+                  money={money}
+                  via={(p) => t(AGENT_VIA[p.agent])}
+                />
+              )}
+            </BriefingSection>
+          ) : tab === "opps" ? (
+            <BriefingSection
+              id="home-opps"
+              title={t("opps.homeTitle")}
+              count={oppCount}
+              action={<HomeTabs tab={tab} onChange={setTabChoice} decisions={n} moves={extra?.actions.length} opps={oppCount} />}
+            >
+              <HomeOpportunities bare />
+            </BriefingSection>
           ) : (
-            <Decisions
-              open={open}
-              busy={busy}
-              onApprove={approve}
-              title={title}
-              money={money}
-              via={(p) => t(AGENT_VIA[p.agent])}
-            />
+            <BriefingSection
+              id="home-moves"
+              title={t("moves.title")}
+              count={extra?.actions.length}
+              action={<HomeTabs tab={tab} onChange={setTabChoice} decisions={n} moves={extra?.actions.length} opps={oppCount} />}
+            >
+              <NextMoves workspace="business" data={extra} bare notNow={notNow} testId="home-next-moves" />
+            </BriefingSection>
           )}
-        </BriefingSection>
+        </div>
 
         <BriefingSection id="home-numbers" title={t("home.metrics.title")}>
           <MetricList metrics={metrics} />
@@ -399,6 +437,61 @@ export function BusinessHome() {
       </div>
 
       <Partners />
+    </div>
+  );
+}
+
+type HomeTab = "decisions" | "moves" | "opps";
+
+/** Tabs in the left column of Home: the plan's decisions, the next best moves and Jinius opportunities. */
+function HomeTabs({
+  tab,
+  onChange,
+  decisions,
+  moves,
+  opps,
+}: {
+  tab: HomeTab;
+  onChange: (tab: HomeTab) => void;
+  decisions: number;
+  moves?: number;
+  opps?: number;
+}) {
+  const { t } = useI18n();
+  const tabs: [HomeTab, string, number | undefined][] = [
+    ["decisions", t("moves.tab.decisions"), decisions],
+    ["moves", t("moves.tab.moves"), moves],
+    ["opps", t("opps.homeTitle"), opps],
+  ];
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const i = tabs.findIndex(([id]) => id === tab);
+    const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length][0];
+    onChange(next);
+    requestAnimationFrame(() => document.getElementById(`home-tab-${next}`)?.focus());
+  };
+  return (
+    <div role="tablist" aria-label={t("moves.tabsLabel")} className="inline-flex rounded-xl border border-border bg-card p-0.5" onKeyDown={onKey}>
+      {tabs.map(([id, label, count]) => (
+        <button
+          key={id}
+          id={`home-tab-${id}`}
+          type="button"
+          role="tab"
+          aria-selected={tab === id}
+          aria-controls="home-tabpanel"
+          tabIndex={tab === id ? 0 : -1}
+          onClick={() => onChange(id)}
+          className={cn(
+            "inline-flex min-h-8 items-center gap-1.5 rounded-[0.6rem] px-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verdigris",
+            tab === id ? "bg-ink text-white" : "text-muted-foreground hover:text-ink",
+          )}
+        >
+          {label}
+          {count !== undefined && <span className="tabular-nums">{count}</span>}
+        </button>
+      ))}
     </div>
   );
 }

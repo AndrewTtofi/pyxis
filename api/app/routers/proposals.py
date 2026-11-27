@@ -23,10 +23,13 @@ from app.models import (
     BankConnection,
     BusinessProfile,
     GrowthState,
+    InventoryState,
     JccOrder,
     JccState,
     JiniusState,
+    LoanQuote,
     OffersState,
+    PartnerItem,
     PersonalState,
     PlanAdjustment,
     Proposal,
@@ -120,9 +123,12 @@ def reset_demo(db: DbDep) -> dict[str, str]:
         PersonalState,
         OffersState,
         GrowthState,
+        InventoryState,
         JccOrder,
         JccState,
         JiniusState,
+        PartnerItem,  # the partner queues (loan applications, Jinius items)
+        LoanQuote,
         AuditLog,
     ):
         db.execute(delete(model))

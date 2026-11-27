@@ -49,15 +49,15 @@ export function NowGrow({ data, chartId }: { data: GrowthTrajectory; chartId: st
   return (
     <section
       aria-labelledby="now-grow-title"
-      className="rounded-lg border-2 border-verdigris bg-card px-5 py-6 sm:px-8 sm:py-7"
+      className="rounded-lg border-2 border-verdigris bg-card px-4 py-5 sm:px-8 sm:py-7"
       data-testid="now-grow"
     >
       <p className="text-sm font-semibold tracking-wide text-verdigris-deep uppercase">{t("growth.card.eyebrow")}</p>
-      <h2 id="now-grow-title" className="mt-1 text-2xl leading-snug font-bold text-ink sm:text-3xl">
+      <h2 id="now-grow-title" className="mt-1 text-xl leading-snug font-bold text-ink sm:text-3xl">
         {t("growth.card.title")}
       </h2>
-      <p className="mt-2 text-base text-muted-foreground">{t("growth.card.lead")}</p>
-      <ul className="mt-3 space-y-1.5 text-base text-ink">
+      <p className="mt-2 text-sm text-muted-foreground sm:text-base">{t("growth.card.lead")}</p>
+      <ul className="mt-3 space-y-1.5 text-sm text-ink sm:text-base">
         {LEVER_IDS.filter((id) => data.levers.includes(id)).map((id) => (
           <li key={id} className="flex gap-2">
             <span aria-hidden className="font-bold text-verdigris-deep">
@@ -72,11 +72,11 @@ export function NowGrow({ data, chartId }: { data: GrowthTrajectory; chartId: st
         ))}
       </ul>
 
-      <dl className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border sm:mt-5">
         {stats.map((st) => (
-          <div key={st.label} className="min-w-0 bg-verdigris/8 px-4 py-3">
-            <dd className="text-2xl font-bold text-verdigris-deep tabular-nums sm:text-3xl">{st.value}</dd>
-            <dt className="text-sm text-ink">{st.label}</dt>
+          <div key={st.label} className="min-w-0 bg-verdigris/8 px-2.5 py-2 sm:px-4 sm:py-3">
+            <dd className="text-base font-bold text-ink tabular-nums sm:text-3xl sm:text-verdigris-deep">{st.value}</dd>
+            <dt className="text-xs text-ink sm:text-sm">{st.label}</dt>
           </div>
         ))}
       </dl>

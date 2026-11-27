@@ -588,6 +588,8 @@ async def afford(
         )
     if any(a.kind == "financing" for a in out.alternatives) or out.already_short:
         actions.append(nav(ctx.t("See financing", "Δείτε τη χρηματοδότηση"), "/financing"))
+    if out.verdict != "yes":
+        actions.append(loan_options_nav(ctx, out.label, amount_cents))
     actions.append(nav(ctx.t("Open Can I afford it?", "Άνοιγμα «Μπορώ να το αντέξω;»"), "/afford"))
     return ToolResult(data, cards, actions)
 
@@ -801,6 +803,14 @@ def personal_overview(ctx: Ctx) -> ToolResult:
     ]
     actions = [nav(ctx.t("Open personal overview", "Άνοιγμα προσωπικής επισκόπησης"), "/personal")]
     return ToolResult(data, cards, actions)
+
+
+def loan_options_nav(ctx: Ctx, label: str, amount_cents: int) -> dict:
+    """Smart loans (app/loans): the Bank of Cyprus options and pre-approval for this purchase."""
+    from app.assistant.loan_answers import quote_href
+
+    return nav(ctx.t("See loan options", "Δείτε επιλογές δανείου"),
+               quote_href(ctx, label, amount_cents))  # fmt: skip
 
 
 def personal_spending(ctx: Ctx, category: str | None = None) -> ToolResult:
@@ -1185,6 +1195,8 @@ def personal_afford(ctx: Ctx, label: str, amount_cents: int) -> ToolResult:
         }
     ]
     actions = [nav(ctx.t("Open personal overview", "Άνοιγμα προσωπικής επισκόπησης"), "/personal")]
+    if verdict != "yes":
+        actions.insert(0, loan_options_nav(ctx, label, amount_cents))
     return ToolResult(data, cards, actions)
 
 
@@ -1392,6 +1404,10 @@ async def growth(ctx: Ctx) -> ToolResult:
                 body={"levers": list(LEVERS)},
             )
         )
+    actions.append(
+        nav(ctx.t("Get pre-approved for the oven", "Προέγκριση για τον φούρνο"),
+            f"/loans?purpose={ctx.t('Deck oven', 'Φούρνος')}&amount={loan.amount_cents}")
+    )  # fmt: skip
     actions.append(nav(ctx.t("See the full plan", "Δείτε όλο το πλάνο"), "/financing#grow"))
     return ToolResult(data, cards, actions)
 
@@ -1502,3 +1518,42 @@ async def city_weather(ctx: Ctx) -> ToolResult:
     return ToolResult(
         data, cards, [nav(ctx.t("See the city page", "Δείτε τη σελίδα της πόλης"), "/city")]
     )
+
+
+async def next_actions(ctx: Ctx, limit: int = 3) -> ToolResult:
+    """The top next best actions (app/actions): Bank of Cyprus, Jinius and JCC steps that help
+    this customer now, free fixes before loans, each one tap away (the owner confirms)."""
+    from app.actions import engine as actions_engine
+
+    ws = "personal" if ctx.workspace == "personal" else "business"
+    lang = "el" if ctx.lang == "el" else "en"
+    out = await actions_engine.next_actions(ctx.db, ctx.bank, ctx.jinius, ws, lang, limit=limit)
+    acts = [
+        nav(a.cta, a.href)
+        if a.href
+        else call(a.title, a.path or "", a.done, a.body, a.method or "POST")
+        for a in out.actions
+    ]
+    cards = (
+        [
+            list_card(
+                ctx.t("Next best moves", "Επόμενες καλύτερες κινήσεις"),
+                [item(a.title, a.why, a.amount_cents) for a in out.actions],
+            )
+        ]
+        if out.actions
+        else []
+    )
+    data = {
+        "actions": [
+            {
+                "title": a.title,
+                "why": a.why,
+                "partner": a.partner,
+                "benefit": a.benefit_label,
+                "due_date": a.due_date.isoformat() if a.due_date else None,
+            }
+            for a in out.actions
+        ]
+    }
+    return ToolResult(data=data, cards=cards, actions=acts)

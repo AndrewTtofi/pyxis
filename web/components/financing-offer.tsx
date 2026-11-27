@@ -14,12 +14,12 @@ export function FinancingOffer({ offer, busy, onApply }: { offer: Proposal; busy
   return (
     <section
       aria-labelledby="financing-title"
-      className="relative overflow-hidden rounded-lg bg-ink px-5 py-6 text-white sm:px-8 sm:py-7"
+      className="relative overflow-hidden rounded-lg bg-ink px-4 py-5 text-white sm:px-8 sm:py-7"
     >
       <div className="relative flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
           <p className="text-sm font-medium text-[#9fd4cb]">{t("financing.eyebrow")}</p>
-          <h2 id="financing-title" className="mt-1 text-2xl leading-snug font-bold sm:text-3xl">
+          <h2 id="financing-title" className="mt-1 text-xl leading-snug font-bold sm:text-3xl">
             {approved
               ? t("financing.approved", {
                   amount: formatMoney(Number(offer.result.amount_cents ?? p.amount_cents), locale),

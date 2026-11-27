@@ -3,6 +3,7 @@
 import { PageHeader } from "@/components/app-shell";
 import { JiniusSupplierInvites } from "@/components/jinius/supplier-invites";
 import { LoadError } from "@/components/load-error";
+import { MarketplaceOrders } from "@/components/marketplace/marketplace-offers";
 import { Skeleton } from "@/components/section";
 import { useI18n } from "@/lib/i18n";
 import { type OfferWorkspace, type SavingsResponse, offersApi } from "@/lib/offers-api";
@@ -38,6 +39,7 @@ export function OffersView({ side }: { side: OfferWorkspace }) {
         )}
         <CompareSearch side={side} swaps={savings.data?.items ?? []} />
         {business && <JiniusSupplierInvites />}
+        {!business && <MarketplaceOrders />}
       </div>
     </>
   );

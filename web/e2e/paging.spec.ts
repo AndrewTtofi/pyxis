@@ -27,15 +27,18 @@ test("offers show a few swaps, then load more and move focus to the first new on
   await axe(page);
 });
 
-test("cash-flow events are paginated", async ({ page }) => {
-  await page.goto("/cashflow");
-  const nav = page.getByRole("navigation", { name: "Pagination" }).first();
+test("cash-flow events are paginated", async ({ page }, info) => {
+  // The expected payments live on the cash-flow page's "Payments" tab.
+  await page.goto("/cashflow#payments");
+  await expect(page.getByRole("tab", { name: "Payments" })).toHaveAttribute("aria-selected", "true");
+  const nav = page.getByRole("tabpanel", { name: "Payments" }).getByRole("navigation", { name: "Pagination" });
   await expect(nav).toBeVisible({ timeout: 15_000 });
-  await expect(nav.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("button", { name: "Previous page" })).toBeDisabled();
-  await nav.getByRole("button", { name: "Page 2" }).click();
-  await expect(nav.getByRole("button", { name: "Page 2" })).toHaveAttribute("aria-current", "page");
-  await expect(nav).toContainText(/16–30 of \d+/);
+  await nav.getByRole("button", { name: "Page 2", exact: true }).click();
+  await expect(nav.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "page");
+  // 10 rows a page on a desktop, 5 on a phone.
+  await expect(nav).toContainText(info.project.name === "mobile" ? /6–10 of \d+/ : /11–20 of \d+/);
   await axe(page);
 });
 

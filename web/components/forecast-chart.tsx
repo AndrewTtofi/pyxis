@@ -72,7 +72,7 @@ export function ForecastChart({
   const monthTicks = rows.filter((r) => r.date.endsWith("-01")).map((r) => r.date);
 
   return (
-    <div className="h-[340px] w-full sm:h-[400px]" role="img" aria-label={t("forecast.chartLabel")}>
+    <div className="h-[230px] w-full sm:h-[300px]" role="img" aria-label={t("forecast.chartLabel")}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={rows} margin={{ top: 28, right: 12, bottom: 0, left: 0 }}>
           <defs>

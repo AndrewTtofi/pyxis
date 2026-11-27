@@ -54,10 +54,14 @@ TOOL_INTENT = {
     "cost_savings": "offers_savings",
     "city_fees": "city_fees",
     "city_weather": "city_weather",
+    "next_actions": "next_actions",
+    "loan_quote": "loan_quote",
+    "loan_status": "loan_status",
 }
 BUSINESS_TOOLS = {
     "forecast_summary", "receivables", "payment_status", "bills_due", "vat", "gap_plan", "run_agents_button",
     "afford_check", "what_if_preview", "financing", "weekly_brief", "growth_plan", "city_weather",
+    "inventory_needs",
 }  # fmt: skip
 PERSONAL_TOOLS = {
     "personal_overview", "personal_spending", "personal_subscriptions", "personal_savings",
@@ -70,6 +74,58 @@ _AMOUNT = {"type": "integer", "description": "Amount in euro cents (€3,000 = 3
 _DATE = {"type": "string", "description": "ISO date YYYY-MM-DD."}
 
 TOOL_SPECS: list[dict[str, Any]] = [
+    {
+        "name": "inventory_needs",
+        "description": (
+            "Equipment and stock: services due, repairs under warranty, equipment to replace (the "
+            "deck oven, same price and loan as the growth plan) and stock to reorder, each with a "
+            "date, a cost, a cash check against the forecast, a plain sentence and its one main "
+            "action (warranty claim, Jinius Tenders quote, pay from cash, or a Bank of Cyprus loan "
+            "on the Inventory page). Also every stock item's days of cover and next delivery."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string", "enum": ["overview", "service", "reorder", "replace"]},
+                "asset": {
+                    "type": "string",
+                    "enum": ["oven", "mixer", "fridge", "van", "proofer", "pos"],
+                },
+                "stock": {
+                    "type": "string",
+                    "enum": ["flour", "semolina", "butter", "eggs", "sugar", "packaging"],
+                },
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "loan_quote",
+        "description": (
+            "Smart loan pre-approval check for a purchase (business or personal side): first "
+            "whether paying cash keeps the safety buffer and which free fixes come first, then 2-3 "
+            "indicative Bank of Cyprus loan options with the monthly payment and the cash-flow "
+            "risk grade A-E with reasons. Saves and shares nothing; applying needs the consent "
+            "screen the reply links to."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "purpose": {"type": "string", "description": "What the loan is for."},
+                "amount_cents": _AMOUNT,
+            },
+            "required": ["purpose", "amount_cents"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "loan_status",
+        "description": (
+            "The customer's Bank of Cyprus loan applications on this side: status, the bank's "
+            "decision (amount, term, rate, conditions, expiry) and an accept button for an offer."
+        ),
+        "input_schema": _NONE,
+    },
     {
         "name": "city_weather",
         "description": (
@@ -179,6 +235,16 @@ TOOL_SPECS: list[dict[str, Any]] = [
             "How the business can grow: the Bank of Cyprus growth package (equipment loan for a new "
             "oven, Jinius Marketplace shop, Jinius Tenders suppliers) with year-1 extra cash, "
             "repayments, coverage and the oven's payback, plus an apply action (owner confirms)."
+        ),
+        "input_schema": _NONE,
+    },
+    {
+        "name": "next_actions",
+        "description": (
+            "What the customer should do next: the ranked next best actions (Bank of Cyprus loans, "
+            "batch and payroll payments, bills, savings and standing orders; Jinius e-invoices, "
+            "tenders, invitations and the Marketplace shop; JCC pay links), free fixes before "
+            "loans, each with its euro benefit and a one-tap action the owner confirms."
         ),
         "input_schema": _NONE,
     },
@@ -337,6 +403,23 @@ async def run_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
         return await tools.plan(ctx)
     if name == "run_agents_button":
         return await tools.run_agents(ctx)
+    if name == "inventory_needs":
+        from app.assistant import inventory_answers
+
+        return await inventory_answers.inventory_tool(
+            ctx, str(args.get("topic") or "overview"), args.get("asset"), args.get("stock")
+        )
+    if name in ("loan_quote", "loan_status"):
+        from app.assistant import loan_answers
+
+        if name == "loan_status":
+            return loan_answers.loan_status_tool(ctx)
+        amount = int(args["amount_cents"])
+        if not 0 < amount <= 50_000_000:
+            raise ValueError("amount out of range")
+        return await loan_answers.loan_quote_tool(
+            ctx, str(args.get("purpose", ""))[:120] or "Purchase", amount
+        )
     if name == "afford_check":
         return await tools.afford(
             ctx,
@@ -356,6 +439,8 @@ async def run_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
         return await tools.growth(ctx)
     if name == "weekly_brief":
         return await tools.weekly_brief(ctx)
+    if name == "next_actions":
+        return await tools.next_actions(ctx)
     if name == "personal_overview":
         return tools.personal_overview(ctx)
     if name == "personal_spending":

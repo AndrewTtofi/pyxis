@@ -18,6 +18,11 @@ import * as banking from "./pages/banking";
 import * as jinius from "./pages/jinius";
 import * as pay from "./pages/pay";
 import * as home from "./pages/home";
+import * as landing from "./pages/landing";
+import * as actions from "./pages/actions";
+import * as inventory from "./pages/inventory";
+import * as opportunities from "./pages/opportunities";
+import * as loans from "./pages/loans";
 
 export const en = {
   ...shell.en,
@@ -40,6 +45,11 @@ export const en = {
   ...jinius.en,
   ...pay.en,
   ...home.en,
+  ...landing.en,
+  ...actions.en,
+  ...inventory.en,
+  ...opportunities.en,
+  ...loans.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",

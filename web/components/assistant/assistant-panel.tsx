@@ -69,6 +69,13 @@ const ALLOWED_ACTIONS: [string, RegExp][] = [
   ["POST", /^\/banking\/(einvoice\/[\w-]+|utilities\/[\w-]+\/pay|payroll\/\d{4}-\d{2}-\d{2})$/],
   ["POST", /^\/personal\/goals\/\d+\/standing-order$/],
   ["POST", /^\/personal\/bills\/[\w-]+\/pay$/],
+  // Smart loans: accept a Bank of Cyprus offer (app/loans); applying needs the consent screen
+  ["POST", /^\/loans\/applications\/\d+\/accept$/],
+  // Jinius sales opportunities (consent to send, take an approved order) and Marketplace purchases
+  ["POST", /^\/opportunities\/[\w-]+\/(accept|confirm|dismiss)$/],
+  ["POST", /^\/marketplace\/orders$/],
+  // Inventory: pay a need from cash (timed by the Payments agent), claim a warranty repair, Jinius quote or order
+  ["POST", /^\/inventory\/needs\/[\w-]+\/(pay|claim|tender|order)$/],
 ];
 
 function isAllowed(method: string, path: string): boolean {

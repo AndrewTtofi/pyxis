@@ -1,0 +1,98 @@
+{
+  "_note": "Mock Jinius sales opportunities for the demo business (CC BY-SA 4.0). Buyers are fictional except the demo scenario's own customer (Ledra Avenue Hotel). Dates are day offsets from the as-of date; amounts are integer cents. app/opportunities/feed.py turns them into opportunities.",
+  "spare_hours_week": 24,
+  "opportunities": [
+    {
+      "id": "opp-xmas-catering",
+      "kind": "marketplace_order",
+      "channel": "Jinius Marketplace",
+      "channel_el": "Jinius Marketplace",
+      "title": "Christmas-week catering for an office in Nicosia",
+      "title_el": "Catering εβδομάδας Χριστουγέννων για γραφείο στη Λευκωσία",
+      "summary": "40 catering trays and 10 Christmas boxes for a staff party, delivered 21 to 23 December.",
+      "summary_el": "40 δίσκοι catering και 10 χριστουγεννιάτικα κουτιά για εορταστική εκδήλωση προσωπικού, παράδοση 21 έως 23 Δεκεμβρίου.",
+      "buyer": {
+        "name": "Aglantzia Software Studio",
+        "type": "private",
+        "city": "Nicosia",
+        "on_jinius": true,
+        "rating": 4.8,
+        "orders_on_jinius": 26
+      },
+      "received_offset": -1,
+      "expires_offset": 6,
+      "deliveries": [
+        {"offset": 25, "value_cents": 185000, "pay_after_days": 14, "label": "Christmas catering", "label_el": "Catering Χριστουγέννων"}
+      ],
+      "cost_pct": 38,
+      "cost_lead_days": 3,
+      "hours_per_delivery": 14,
+      "review": "auto",
+      "requested_terms": {"payment_days": 14, "channel": "Jinius Marketplace escrow"},
+      "auto_terms": {"payment_days": 7, "fee_pct": 0, "notes": "Marketplace escrow pays 7 days after delivery", "notes_el": "Η μεσεγγύηση του Marketplace πληρώνει 7 ημέρες μετά την παράδοση"}
+    },
+    {
+      "id": "opp-canteen-tender",
+      "kind": "tender",
+      "channel": "Jinius Tenders",
+      "channel_el": "Διαγωνισμοί Jinius",
+      "title": "Public-sector tender: school canteen supply, January to March",
+      "title_el": "Δημόσιος διαγωνισμός: προμήθεια σχολικών κυλικείων, Ιανουάριος έως Μάρτιος",
+      "summary": "Bread and pastries for three Nicosia school canteens, invoiced monthly by Jinius e-invoice and paid within 20 days.",
+      "summary_el": "Ψωμί και αρτοσκευάσματα για τρία σχολικά κυλικεία της Λευκωσίας, με μηνιαίο ηλεκτρονικό τιμολόγιο Jinius και πληρωμή εντός 20 ημερών.",
+      "buyer": {
+        "name": "Nicosia district school canteens (tender JT-1182)",
+        "type": "public",
+        "city": "Nicosia",
+        "on_jinius": true,
+        "rating": null,
+        "orders_on_jinius": 0
+      },
+      "received_offset": -2,
+      "expires_offset": 12,
+      "deliveries": [
+        {"offset": 65, "value_cents": 260000, "pay_after_days": 20, "label": "School canteens, January", "label_el": "Σχολικά κυλικεία, Ιανουάριος"},
+        {"offset": 93, "value_cents": 260000, "pay_after_days": 20, "label": "School canteens, February", "label_el": "Σχολικά κυλικεία, Φεβρουάριος"},
+        {"offset": 121, "value_cents": 260000, "pay_after_days": 20, "label": "School canteens, March", "label_el": "Σχολικά κυλικεία, Μάρτιος"}
+      ],
+      "cost_pct": 44,
+      "cost_lead_days": 27,
+      "hours_per_delivery": 18,
+      "review": "manual",
+      "requested_terms": {"payment_days": 20, "channel": "Jinius e-invoice (public sector)"}
+    },
+    {
+      "id": "opp-hotel-credit",
+      "kind": "credit_terms",
+      "channel": "Jinius trade credit",
+      "channel_el": "Εμπορική πίστωση Jinius",
+      "title": "Ledra Avenue Hotel asks for 30-day credit on a new weekly order",
+      "title_el": "Το Ledra Avenue Hotel ζητά πίστωση 30 ημερών για νέα εβδομαδιαία παραγγελία",
+      "summary": "Breakfast pastries every Monday for six weeks from 7 December, paid 30 days after each delivery.",
+      "summary_el": "Αρτοσκευάσματα πρωινού κάθε Δευτέρα για έξι εβδομάδες από τις 7 Δεκεμβρίου, με πληρωμή 30 ημέρες μετά από κάθε παράδοση.",
+      "buyer": {
+        "name": "Ledra Avenue Hotel",
+        "type": "private",
+        "city": "Nicosia",
+        "on_jinius": true,
+        "rating": 4.2,
+        "orders_on_jinius": 41
+      },
+      "received_offset": 0,
+      "expires_offset": 5,
+      "deliveries": [
+        {"offset": 10, "value_cents": 72000, "pay_after_days": 30, "label": "Hotel breakfast order", "label_el": "Παραγγελία πρωινού ξενοδοχείου"},
+        {"offset": 17, "value_cents": 72000, "pay_after_days": 30, "label": "Hotel breakfast order", "label_el": "Παραγγελία πρωινού ξενοδοχείου"},
+        {"offset": 24, "value_cents": 72000, "pay_after_days": 30, "label": "Hotel breakfast order", "label_el": "Παραγγελία πρωινού ξενοδοχείου"},
+        {"offset": 31, "value_cents": 72000, "pay_after_days": 30, "label": "Hotel breakfast order", "label_el": "Παραγγελία πρωινού ξενοδοχείου"},
+        {"offset": 38, "value_cents": 72000, "pay_after_days": 30, "label": "Hotel breakfast order", "label_el": "Παραγγελία πρωινού ξενοδοχείου"},
+        {"offset": 45, "value_cents": 72000, "pay_after_days": 30, "label": "Hotel breakfast order", "label_el": "Παραγγελία πρωινού ξενοδοχείου"}
+      ],
+      "cost_pct": 36,
+      "cost_lead_days": 2,
+      "hours_per_delivery": 6,
+      "review": "manual",
+      "requested_terms": {"payment_days": 30, "credit_limit_cents": 288000, "channel": "Jinius trade credit"}
+    }
+  ]
+}

@@ -8,17 +8,21 @@ import type { CashEvent, PlanRow } from "@/lib/cashflow-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
+import { useMediaQuery, SM_UP } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 type Direction = "all" | "in" | "out";
 
-const PAGE = 15;
+// Fewer rows per page on a phone, where each payment wraps onto two or three lines.
+const PAGE = 10;
+const PAGE_PHONE = 5;
 
 export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRow[] }) {
   const { t, lang, locale } = useI18n();
   const [direction, setDirection] = useState<Direction>("all");
   const [category, setCategory] = useState("all");
   const selectId = useId();
+  const pageSize = useMediaQuery(SM_UP) ? PAGE : PAGE_PHONE;
 
   const categories = useMemo(() => {
     const seen = new Map<string, string>();
@@ -104,7 +108,7 @@ export function EventsList({ events, plan }: { events: CashEvent[]; plan: PlanRo
           {t("cashflow.events.empty")}
         </p>
       ) : (
-        <Paginated key={`${direction}-${category}`} items={shown} pageSize={PAGE} className="mt-3">
+        <Paginated key={`${direction}-${category}`} items={shown} pageSize={pageSize} className="mt-3">
           {(page) => (
             <div className="space-y-5">
               {byMonth(page).map((m) => (

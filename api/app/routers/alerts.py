@@ -25,6 +25,7 @@ from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jcc import service as jcc_service
 from app.integrations.jinius.base import InvoiceStatus, JiniusClient
 from app.models import BankConnection, BusinessProfile, Proposal
+from app.opportunities import service as opportunities
 from app.routers.bank import _bank_error, latest_connection
 from app.routers.forecast import first_below
 
@@ -383,6 +384,13 @@ async def get_alerts(
     )
     # Card payments customers made through JCC pay links or the counter QR (last 7 days)
     paid = [AlertOut(**a) for a in jcc_service.payment_alerts(db, inputs.today)]
+    # Bank of Cyprus answers to smart-loan applications, waiting for the customer (app/loans)
+    from app.loans import service as loans
+
+    loans.settle_due(db)
+    paid += [AlertOut(**a) for a in loans.decision_alerts(db, inputs.today)]
+    # Jinius's answers on opportunities the owner sent (app/opportunities)
+    paid += [AlertOut(**a) for a in opportunities.result_alerts(db, inputs.today)]
     if paid:
         alerts = sorted(alerts + paid, key=lambda a: (SEVERITY_ORDER[a.severity], a.date, a.id))
     return AlertsOut(today=inputs.today, alerts=alerts)

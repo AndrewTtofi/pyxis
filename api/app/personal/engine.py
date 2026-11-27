@@ -218,7 +218,7 @@ def upcoming(
 ) -> list[dict]:
     """Scheduled payments (and the salary) in the next `days` days, soonest first."""
     if sc is not None and not sc.demo:
-        return _upcoming_detected(sc, state, days)
+        return _with_loans(_upcoming_detected(sc, state, days), today, state, days)
     end = today + timedelta(days=days)
     items: list[tuple[date, str, str, int]] = []
     for back in (0, -1, -2):
@@ -244,7 +244,25 @@ def upcoming(
         for d, en, el, c in sorted(items, key=lambda i: (i[0], i[1]))
         if today < d <= end
     ]
-    return rows
+    return _with_loans(rows, today, state, days)
+
+
+def _with_loans(rows: list[dict], today: date, state: dict, days: int) -> list[dict]:
+    """Repayments of Bank of Cyprus loans the person accepted in Pyxis (app/loans), if any."""
+    end = today + timedelta(days=days)
+    extra = []
+    for loan in state.get("loans", []):
+        first = date.fromisoformat(loan["first_date"])
+        for n in range(int(loan["term_months"])):
+            m = first.month - 1 + n
+            d = date(first.year + m // 12, m % 12 + 1, 1)
+            d = min(d.replace(day=1) + timedelta(days=first.day - 1), month_end(d))
+            if today < d <= end:
+                extra.append({"date": d.isoformat(), "label": loan["label"],
+                              "label_el": loan["label_el"], "amount_cents": -loan["monthly_cents"]})  # fmt: skip
+    if not extra:
+        return rows
+    return sorted(rows + extra, key=lambda r: (r["date"], r["label"]))
 
 
 def _upcoming_detected(sc: PersonalScenario, state: dict, days: int) -> list[dict]:

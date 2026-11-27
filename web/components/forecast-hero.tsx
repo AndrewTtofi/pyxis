@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ForecastChart } from "@/components/forecast-chart";
 import { GrowthPath } from "@/components/growth/growth-path";
 import { LoadError } from "@/components/load-error";
-import { SignalStrip } from "@/components/signal-strip";
 import { Skeleton } from "@/components/section";
 import type { Forecast } from "@/lib/api";
 import type { GrowthTrajectory } from "@/lib/growth-api";
@@ -45,11 +44,11 @@ export function ForecastHero({
   const longDate = (d: string) => formatDate(d, locale, "long").replace(/ \d{4}$/, "");
 
   return (
-    <section aria-labelledby="forecast-headline" className="pt-8">
+    <section aria-labelledby="forecast-headline" className="pt-4 sm:pt-6">
       <h1
         id="forecast-headline"
         className={cn(
-          "headline-flair max-w-4xl text-3xl leading-tight font-bold sm:text-5xl",
+          "headline-flair max-w-4xl text-[1.75rem] leading-tight font-bold sm:text-5xl",
           short ? "text-ink" : "text-verdigris-deep",
         )}
       >
@@ -63,7 +62,7 @@ export function ForecastHero({
           t("forecast.ok")
         )}
       </h1>
-      <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-lg">
         {short && planHelped
           ? t("forecast.shortAfterPlan", { before: money(s.baseline_gap_cents) })
           : short
@@ -77,7 +76,7 @@ export function ForecastHero({
         <p
           data-testid="buffer-summary"
           className={cn(
-            "mt-3 flex max-w-2xl items-start gap-2 text-base font-medium",
+            "mt-2 flex max-w-2xl items-start gap-2 text-sm font-medium sm:text-base",
             belowBuffer ? "text-carob-deep" : "text-verdigris-deep",
           )}
         >
@@ -94,7 +93,7 @@ export function ForecastHero({
 
       <dl
         className={cn(
-          "mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border",
+          "mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border",
           // No empty grey cell when a stat is hidden (e.g. nothing overdue any more).
           "[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1",
           2 + (s.at_risk_cents > 0 ? 1 : 0) + (s.vat ? 1 : 0) === 3 ? "md:grid-cols-3" : "md:grid-cols-4",
@@ -110,9 +109,9 @@ export function ForecastHero({
         {s.vat && <Stat label={t("forecast.vatDue", { date: formatDate(s.vat.due, locale) })} value={money(s.vat.amount_cents)} />}
       </dl>
 
-      <div id={HERO_CHART_ID} className="mt-6 scroll-mt-24 rounded-2xl border border-border bg-card px-2 pt-4 pb-3 sm:px-5">
+      <div id={HERO_CHART_ID} className="mt-4 scroll-mt-24 rounded-2xl border border-border bg-card px-2 pt-3 pb-2 sm:px-5 sm:pt-4">
         {path && (
-          <div role="group" aria-label={t("growth.view.label")} className="mb-3 flex px-2" data-testid="chart-view">
+          <div role="group" aria-label={t("growth.view.label")} className="mb-2 flex px-2" data-testid="chart-view">
             <div className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5">
               {(["days", "months"] as const).map((v) => (
                 <button
@@ -142,8 +141,8 @@ export function ForecastHero({
           showBaseline={planHelped}
           bufferCents={buffer}
         />
-        <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-1 text-sm text-muted-foreground">
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-xs text-muted-foreground sm:text-sm">
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-0.5 w-5 bg-ink" />
               {t("forecast.balance")}
@@ -180,14 +179,14 @@ export function ForecastHero({
         </>
         )}
       </div>
-      <SignalStrip signals={forecast.signals ?? []} />
-      <p className="mt-4 text-xs text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
     </section>
   );
 }
 
 function WhyLine({ why }: { why: GrowthTrajectory["why"] }) {
   const { t, locale } = useI18n();
+  const [open, setOpen] = useState(false);
   const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(2026, why.busiest_month - 1, 15));
   const vars = {
     month: month.charAt(0).toUpperCase() + month.slice(1),
@@ -195,27 +194,38 @@ function WhyLine({ why }: { why: GrowthTrajectory["why"] }) {
     peak: Math.round(why.peak_share_pct),
   };
   return (
-    <p data-testid="why-dip" className="mt-3 max-w-3xl text-base leading-relaxed text-ink">
-      {why.big_bill_cents && why.big_bill_date && why.vat_cents && why.vat_date
-        ? t("growth.why", {
-            ...vars,
-            bill: formatMoney(why.big_bill_cents, locale),
-            billDate: formatDate(why.big_bill_date, locale),
-            vat: formatMoney(why.vat_cents, locale),
-            vatDate: formatDate(why.vat_date, locale),
-          })
-        : t("growth.whyNoBill", vars)}
-    </p>
+    <div className="mt-2 max-w-3xl">
+      {/* On a phone the reason is clamped to two lines (the full text is still read out), with "Read more". */}
+      <p data-testid="why-dip" className={cn("text-sm leading-relaxed text-ink sm:line-clamp-none sm:text-base", !open && "line-clamp-2")}>
+        {why.big_bill_cents && why.big_bill_date && why.vat_cents && why.vat_date
+          ? t("growth.why", {
+              ...vars,
+              bill: formatMoney(why.big_bill_cents, locale),
+              billDate: formatDate(why.big_bill_date, locale),
+              vat: formatMoney(why.vat_cents, locale),
+              vatDate: formatDate(why.vat_date, locale),
+            })
+          : t("growth.whyNoBill", vars)}
+      </p>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline sm:hidden"
+      >
+        {open ? t("cashflow.why.less") : t("cashflow.why.more")}
+      </button>
+    </div>
   );
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" | "warn" }) {
   return (
-    <div className="min-w-0 bg-card px-4 py-3.5 sm:px-5 sm:py-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+    <div className="min-w-0 bg-card px-3 py-2 sm:px-5 sm:py-3">
+      <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
       <dd
         className={cn(
-          "mt-0.5 text-xl font-semibold tabular-nums sm:text-2xl",
+          "mt-0.5 text-lg font-semibold tabular-nums sm:text-2xl",
           tone === "bad" ? "text-shortfall" : tone === "warn" ? "text-[#8a5a00]" : "text-ink",
         )}
       >

@@ -7,6 +7,7 @@ import { AffordChart } from "@/components/afford/afford-chart";
 import { Button } from "@/components/ui/button";
 import { type AffordQuery, type AffordResult, type Alternative, type Verdict, affordApi } from "@/lib/afford-api";
 import { formatDate, formatMoney } from "@/lib/format";
+import { loansHref } from "@/lib/loans-api";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +78,14 @@ export const AffordAnswer = forwardRef<HTMLHeadingElement, { result: AffordResul
           </dl>
 
           <AddToCashflow key={`${r.label}-${r.amount_cents}-${r.payments[0]?.date}-${r.instalments}`} result={r} />
+          {r.verdict !== "yes" && (
+            <Link
+              href={loansHref("business", { purpose: r.label, amount_cents: r.amount_cents })}
+              className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 text-base font-semibold text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+            >
+              {t("loans.entry.options")}
+            </Link>
+          )}
         </section>
 
         <section aria-labelledby="afford-chart-title">

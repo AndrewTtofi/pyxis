@@ -127,10 +127,13 @@ struct RouteView: View {
         case .agents: AgentsView()
         case .brief: BriefView()
         case .alerts: AlertsView()
+        case .inventory: InventoryView()
         case .afford: AffordView()
         case .activity: ActivityView()
         case .importer: ImportView()
         case .transactions: TransactionsView()
+        case .loans: LoansView(workspace: "business")
+        case .personalLoans: LoansView(workspace: "personal")
         }
     }
 }

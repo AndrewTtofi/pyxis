@@ -8,7 +8,8 @@ import "./globals.css";
 const commissioner = Commissioner({
   variable: "--font-sans",
   subsets: ["latin", "greek"],
-  axes: ["FLAR"],
+  // FLAR (flared terminals) for headlines; VOLM (volume) only for the landing's display type.
+  axes: ["FLAR", "VOLM"],
 });
 
 export const metadata: Metadata = {

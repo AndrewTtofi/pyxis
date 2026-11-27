@@ -1,0 +1,233 @@
+// The public front page (before a bank is connected). Keys are prefixed "landing.".
+// Bank of Cyprus and Jinius are named as plain text: no logos, no implied endorsement.
+export const en = {
+  "landing.nav.label": "Pyxis home",
+  "landing.cta.connect": "Connect Bank of Cyprus",
+  "landing.cta.demo": "Try the demo",
+  "landing.cta.upload": "Upload statement",
+
+  "landing.hero.title": "The AI CFO that runs on Bank of Cyprus and Jinius.",
+  "landing.hero.body":
+    "Pyxis reads your bank account and your invoices, sees a cash gap weeks before it arrives, and lines up the fix. Nothing moves until you approve.",
+  "landing.hero.runsOn": "Runs on",
+  "landing.hero.bocNote": "balances, statements, payments",
+  "landing.hero.jiniusNote": "invoices, bills, marketplace",
+
+  "landing.chat.label": "Example: Maria, who runs a bakery in Nicosia, asks Pyxis about February",
+  "landing.chat.owner": "Maria · bakery owner",
+  "landing.chat.question": "Θα μου φτάσουν τα μετρητά μέχρι τον Φεβρουάριο;",
+  "landing.chat.questionGloss": "“Will my cash last until February?” Ask in Greek or English.",
+  "landing.chat.typing": "Pyxis is writing",
+  "landing.chat.answer":
+    "Until 10 February. Then you'd be up to €8,900 short for about two weeks, because the flour order and VAT land together. It's growth, not decline.",
+  "landing.chat.source": "From your Bank of Cyprus statements and Jinius invoices",
+  "landing.chat.chartLabel": "Cash over the next 90 days: it dips below zero from 10 to 24 February",
+  "landing.chat.today": "Today",
+  "landing.chat.gap": "10 Feb",
+  "landing.chat.proposes": "Pyxis proposes",
+  "landing.chat.action1": "Chase Ledra Avenue Hotel via Jinius",
+  "landing.chat.action1Note": "€2,960, 8 days late · reminder with a JCC pay link",
+  "landing.chat.action2": "Pay suppliers as one Bank of Cyprus batch",
+  "landing.chat.action2Note": "Timed for after the hotel pays",
+  "landing.chat.approve": "Approve",
+  "landing.chat.notNow": "Not now",
+  "landing.chat.approved": "Approved in this example. Try the demo to see the whole flow.",
+  "landing.chat.dismissed": "Fine. Pyxis will ask again if the gap grows.",
+
+  "landing.disclaimer": "Built for BoC Fintech Hackathon 7.0 on Bank of Cyprus and Jinius APIs.",
+
+  "landing.how.title": "How it works",
+  "landing.how.body": "Four steps, and the last one is always yours.",
+  "landing.how.1.title": "Connect Bank of Cyprus",
+  "landing.how.1.body": "Give read access to your account through Open Banking. Pyxis pulls balances and six months of statements.",
+  "landing.how.2.title": "Bring in Jinius",
+  "landing.how.2.body": "Your invoices and supplier bills become dates on the forecast: who pays when, and what goes out.",
+  "landing.how.3.title": "Your finance team gets to work",
+  "landing.how.3.body": "Five agents watch the next 90 days and propose concrete moves, with what each one does to your lowest point.",
+  "landing.how.4.title": "You approve",
+  "landing.how.4.body": "One tap and it's done: a Jinius reminder, a Bank of Cyprus batch, a loan application. Every step is logged.",
+
+  "landing.boc.name": "Bank of Cyprus",
+  "landing.boc.title": "Built on Bank of Cyprus",
+  "landing.boc.body":
+    "Your account is the source of truth. Pyxis reads it with your consent and acts through the bank's own APIs, so the money never leaves the bank you already trust.",
+  "landing.boc.ob.title": "Open Banking",
+  "landing.boc.ob.body": "Balances and statements through the PSD2 Accounts API, with consent you can revoke at any time.",
+  "landing.boc.pay.title": "Supplier runs in one batch",
+  "landing.boc.pay.body": "Approve the run once and it goes out as a single signed B2B payment, on the day your forecast says is safe.",
+  "landing.boc.loan.title": "Loans that pay for themselves",
+  "landing.boc.loan.body":
+    "When growth needs cash, Pyxis sizes the loan from your own forecast. In the demo, a €6,500 oven pays for itself in nine months.",
+
+  "landing.jinius.title": "Runs on Jinius",
+  "landing.jinius.body":
+    "Your invoices, bills and marketplace already live on Jinius, the Bank of Cyprus business platform. Pyxis turns them into cash on a calendar.",
+  "landing.jinius.invoice.title": "E-invoicing",
+  "landing.jinius.invoice.body": "Every invoice becomes expected cash on the day that customer usually pays, not the day it's due.",
+  "landing.jinius.tender.title": "Tenders",
+  "landing.jinius.tender.body": "See whether your cash can carry a public tender before you bid.",
+  "landing.jinius.public.title": "Paid in 20 days",
+  "landing.jinius.public.body": "Public-sector buyers on Jinius pay within 20 days, and the forecast counts on it.",
+  "landing.jinius.market.title": "Marketplace",
+  "landing.jinius.market.body": "Your supplier bills, compared with same-quality offers on the Jinius marketplace.",
+
+  "landing.team.title": "A finance team of five",
+  "landing.team.body": "Each agent looks after one thing and speaks up only when it has something you can decide.",
+  "landing.team.collections": "Collections",
+  "landing.team.collectionsSays": "Ledra Avenue Hotel is 8 days late with €2,960. Send a reminder with a pay link?",
+  "landing.team.payments": "Payments",
+  "landing.team.paymentsSays": "Pay the three supplier bills on 12 February as one batch, after the hotel pays?",
+  "landing.team.compliance": "Compliance",
+  "landing.team.complianceSays": "VAT of €3,665 is due on 10 February. Set it aside from December's takings?",
+  "landing.team.financing": "Financing",
+  "landing.team.financingSays": "€3,500 of short-term cover closes what's left of the gap. Apply in one tap?",
+  "landing.team.procurement": "Procurement",
+  "landing.team.procurementSays": "The same flour costs less from another supplier on the Jinius marketplace. Ask for a quote?",
+
+  "landing.partners.title": "With help from the city and your card payments",
+  "landing.partners.nicosia": "Smart Nicosia",
+  "landing.partners.nicosiaBody": "Events and footfall from Nicosia's open data adjust your sales forecast, week by week.",
+  "landing.partners.jcc": "JCC",
+  "landing.partners.jccBody": "Every reminder carries a JCC card-payment link, so a customer can pay in one tap.",
+
+  "landing.trust.title": "Pyxis shows the way. You decide.",
+  "landing.trust.body":
+    "Pyxis is the constellation of the mariner's compass, drawn beside the ship Argo. A compass doesn't sail the ship; the captain does.",
+  "landing.trust.approve.title": "Approval on every action",
+  "landing.trust.approve.body": "Agents only propose. No payment, reminder or application goes out until you say so.",
+  "landing.trust.audit.title": "An audit log you can't edit",
+  "landing.trust.audit.body": "Every proposal, approval and payment is written to an append-only log you can export.",
+  "landing.trust.consent.title": "Consent you can take back",
+  "landing.trust.consent.body": "Revoke bank access from Settings or from Bank of Cyprus at any time. Pyxis stops reading at once.",
+
+  "landing.home.title": "For your household too",
+  "landing.home.body":
+    "Switch to the personal side for spending, saving and investing. In the demo household, Pyxis found €1,914 a year, one approval at a time.",
+  "landing.home.gym": "You haven't been to the gym since June. Cancel the membership?",
+  "landing.home.twice": "Your streaming subscription was billed twice this month. Ask for a refund?",
+  "landing.home.roundups": "Round up card payments into savings?",
+  "landing.home.idle": "Cash sitting idle above your safety fund could earn interest in a deposit. Move it?",
+
+  "landing.start.title": "See your next 90 days",
+  "landing.start.body": "Connect your account, or try Maria's bakery first. It takes about a minute either way.",
+  "landing.start.connect": "Connect your Bank of Cyprus account",
+
+  "landing.footer.licence": "Code and designs under CC BY-SA 4.0.",
+  "landing.footer.notOfficial": "Pyxis is not an official Bank of Cyprus, Jinius, JCC or Nicosia Municipality product.",
+};
+
+export const el: typeof en = {
+  "landing.nav.label": "Αρχική Pyxis",
+  "landing.cta.connect": "Σύνδεση με Τράπεζα Κύπρου",
+  "landing.cta.demo": "Δοκιμάστε την επίδειξη",
+  "landing.cta.upload": "Ανέβασμα κίνησης",
+
+  "landing.hero.title": "Η οικονομική διευθύντρια με AI που δουλεύει με Τράπεζα Κύπρου και Jinius.",
+  "landing.hero.body":
+    "Η Pyxis διαβάζει τον λογαριασμό και τα τιμολόγιά σας, βλέπει ένα κενό στα ταμειακά εβδομάδες πριν έρθει και ετοιμάζει τη λύση. Τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
+  "landing.hero.runsOn": "Δουλεύει με",
+  "landing.hero.bocNote": "υπόλοιπα, κινήσεις, πληρωμές",
+  "landing.hero.jiniusNote": "τιμολόγια, λογαριασμοί, marketplace",
+
+  "landing.chat.label": "Παράδειγμα: η Μαρία, που έχει φούρνο στη Λευκωσία, ρωτά την Pyxis για τον Φεβρουάριο",
+  "landing.chat.owner": "Μαρία · ιδιοκτήτρια φούρνου",
+  "landing.chat.question": "Θα μου φτάσουν τα μετρητά μέχρι τον Φεβρουάριο;",
+  "landing.chat.questionGloss": "",
+  "landing.chat.typing": "Η Pyxis γράφει",
+  "landing.chat.answer":
+    "Μέχρι τις 10 Φεβρουαρίου. Μετά θα σας λείπουν έως €8.900 για περίπου δύο εβδομάδες, γιατί η παραγγελία αλευριού και ο ΦΠΑ πέφτουν μαζί. Είναι ανάπτυξη, όχι πτώση.",
+  "landing.chat.source": "Από τις κινήσεις σας στην Τράπεζα Κύπρου και τα τιμολόγιά σας στο Jinius",
+  "landing.chat.chartLabel": "Τα ταμειακά τις επόμενες 90 μέρες: πέφτουν κάτω από το μηδέν από τις 10 έως τις 24 Φεβρουαρίου",
+  "landing.chat.today": "Σήμερα",
+  "landing.chat.gap": "10 Φεβ",
+  "landing.chat.proposes": "Η Pyxis προτείνει",
+  "landing.chat.action1": "Υπενθύμιση στο Ledra Avenue Hotel μέσω Jinius",
+  "landing.chat.action1Note": "€2.960, 8 μέρες καθυστέρηση · με σύνδεσμο πληρωμής JCC",
+  "landing.chat.action2": "Πληρωμή προμηθευτών σε μία παρτίδα της Τράπεζας Κύπρου",
+  "landing.chat.action2Note": "Αφού πληρώσει το ξενοδοχείο",
+  "landing.chat.approve": "Έγκριση",
+  "landing.chat.notNow": "Όχι τώρα",
+  "landing.chat.approved": "Εγκρίθηκε σε αυτό το παράδειγμα. Δοκιμάστε την επίδειξη για να δείτε όλη τη ροή.",
+  "landing.chat.dismissed": "Εντάξει. Η Pyxis θα ρωτήσει ξανά αν το κενό μεγαλώσει.",
+
+  "landing.disclaimer": "Φτιάχτηκε για το BoC Fintech Hackathon 7.0 με τα API της Τράπεζας Κύπρου και του Jinius.",
+
+  "landing.how.title": "Πώς δουλεύει",
+  "landing.how.body": "Τέσσερα βήματα, και το τελευταίο είναι πάντα δικό σας.",
+  "landing.how.1.title": "Σύνδεση με Τράπεζα Κύπρου",
+  "landing.how.1.body": "Δίνετε πρόσβαση ανάγνωσης στον λογαριασμό σας μέσω Open Banking. Η Pyxis φέρνει υπόλοιπα και κινήσεις έξι μηνών.",
+  "landing.how.2.title": "Τα τιμολόγια από το Jinius",
+  "landing.how.2.body": "Τα τιμολόγια και οι λογαριασμοί προμηθευτών γίνονται ημερομηνίες στην πρόβλεψη: ποιος πληρώνει πότε, και τι φεύγει.",
+  "landing.how.3.title": "Η οικονομική σας ομάδα ξεκινά",
+  "landing.how.3.body": "Πέντε πράκτορες παρακολουθούν τις επόμενες 90 μέρες και προτείνουν συγκεκριμένες κινήσεις, με το τι κερδίζετε από την καθεμία.",
+  "landing.how.4.title": "Εσείς εγκρίνετε",
+  "landing.how.4.body": "Με ένα άγγιγμα γίνεται: υπενθύμιση μέσω Jinius, παρτίδα πληρωμών της Τράπεζας Κύπρου, αίτηση δανείου. Όλα καταγράφονται.",
+
+  "landing.boc.name": "Τράπεζα Κύπρου",
+  "landing.boc.title": "Πάνω στην Τράπεζα Κύπρου",
+  "landing.boc.body":
+    "Ο λογαριασμός σας είναι η πηγή της αλήθειας. Η Pyxis τον διαβάζει με τη συγκατάθεσή σας και ενεργεί μέσα από τα API της ίδιας της τράπεζας, οπότε τα χρήματα δεν φεύγουν ποτέ από την τράπεζα που ήδη εμπιστεύεστε.",
+  "landing.boc.ob.title": "Open Banking",
+  "landing.boc.ob.body": "Υπόλοιπα και κινήσεις μέσω του PSD2 Accounts API, με συγκατάθεση που ανακαλείτε όποτε θέλετε.",
+  "landing.boc.pay.title": "Πληρωμές προμηθευτών σε μία παρτίδα",
+  "landing.boc.pay.body": "Εγκρίνετε μία φορά και φεύγει μία υπογεγραμμένη πληρωμή B2B, τη μέρα που η πρόβλεψη λέει ότι είναι ασφαλές.",
+  "landing.boc.loan.title": "Δάνεια που αποπληρώνονται μόνα τους",
+  "landing.boc.loan.body":
+    "Όταν η ανάπτυξη χρειάζεται μετρητά, η Pyxis υπολογίζει το δάνειο από τη δική σας πρόβλεψη. Στην επίδειξη, ένας φούρνος €6.500 αποπληρώνεται σε εννέα μήνες.",
+
+  "landing.jinius.title": "Δουλεύει με Jinius",
+  "landing.jinius.body":
+    "Τα τιμολόγια, οι λογαριασμοί και το marketplace σας είναι ήδη στο Jinius, την επιχειρηματική πλατφόρμα της Τράπεζας Κύπρου. Η Pyxis τα κάνει μετρητά σε ημερολόγιο.",
+  "landing.jinius.invoice.title": "Ηλεκτρονική τιμολόγηση",
+  "landing.jinius.invoice.body": "Κάθε τιμολόγιο γίνεται αναμενόμενη είσπραξη τη μέρα που συνήθως πληρώνει ο πελάτης, όχι τη μέρα που λήγει.",
+  "landing.jinius.tender.title": "Διαγωνισμοί",
+  "landing.jinius.tender.body": "Δείτε αν τα ταμειακά σας αντέχουν έναν δημόσιο διαγωνισμό πριν κάνετε προσφορά.",
+  "landing.jinius.public.title": "Πληρωμή σε 20 μέρες",
+  "landing.jinius.public.body": "Οι δημόσιοι φορείς στο Jinius πληρώνουν μέσα σε 20 μέρες, και η πρόβλεψη το υπολογίζει.",
+  "landing.jinius.market.title": "Marketplace",
+  "landing.jinius.market.body": "Οι λογαριασμοί των προμηθευτών σας, δίπλα σε προσφορές ίδιας ποιότητας στο marketplace του Jinius.",
+
+  "landing.team.title": "Μια οικονομική ομάδα πέντε ατόμων",
+  "landing.team.body": "Κάθε πράκτορας φροντίζει ένα πράγμα και μιλά μόνο όταν έχει κάτι που μπορείτε να αποφασίσετε.",
+  "landing.team.collections": "Εισπράξεις",
+  "landing.team.collectionsSays": "Το Ledra Avenue Hotel καθυστερεί 8 μέρες €2.960. Να στείλουμε υπενθύμιση με σύνδεσμο πληρωμής;",
+  "landing.team.payments": "Πληρωμές",
+  "landing.team.paymentsSays": "Να πληρωθούν οι τρεις λογαριασμοί προμηθευτών στις 12 Φεβρουαρίου σε μία παρτίδα, αφού πληρώσει το ξενοδοχείο;",
+  "landing.team.compliance": "Συμμόρφωση",
+  "landing.team.complianceSays": "ΦΠΑ €3.665 πληρωτέος στις 10 Φεβρουαρίου. Να τον βάλουμε στην άκρη από τις εισπράξεις του Δεκεμβρίου;",
+  "landing.team.financing": "Χρηματοδότηση",
+  "landing.team.financingSays": "Βραχυπρόθεσμη κάλυψη €3.500 κλείνει ό,τι μένει από το κενό. Αίτηση με ένα άγγιγμα;",
+  "landing.team.procurement": "Προμήθειες",
+  "landing.team.procurementSays": "Το ίδιο αλεύρι κοστίζει λιγότερο από άλλον προμηθευτή στο marketplace του Jinius. Να ζητήσουμε προσφορά;",
+
+  "landing.partners.title": "Με τη βοήθεια της πόλης και των πληρωμών με κάρτα",
+  "landing.partners.nicosia": "Smart Nicosia",
+  "landing.partners.nicosiaBody": "Εκδηλώσεις και κίνηση από τα ανοιχτά δεδομένα της Λευκωσίας προσαρμόζουν την πρόβλεψη πωλήσεων, εβδομάδα με εβδομάδα.",
+  "landing.partners.jcc": "JCC",
+  "landing.partners.jccBody": "Κάθε υπενθύμιση έχει σύνδεσμο πληρωμής με κάρτα της JCC, για να πληρώνει ο πελάτης με ένα άγγιγμα.",
+
+  "landing.trust.title": "Η Pyxis δείχνει τον δρόμο. Εσείς αποφασίζετε.",
+  "landing.trust.body":
+    "Η Πυξίς είναι ο αστερισμός της πυξίδας του ναυτικού, δίπλα στο πλοίο Αργώ. Η πυξίδα δεν οδηγεί το πλοίο· το οδηγεί ο καπετάνιος.",
+  "landing.trust.approve.title": "Έγκριση σε κάθε ενέργεια",
+  "landing.trust.approve.body": "Οι πράκτορες μόνο προτείνουν. Καμία πληρωμή, υπενθύμιση ή αίτηση δεν φεύγει αν δεν το πείτε εσείς.",
+  "landing.trust.audit.title": "Αρχείο ενεργειών που δεν αλλάζει",
+  "landing.trust.audit.body": "Κάθε πρόταση, έγκριση και πληρωμή γράφεται σε αρχείο που μόνο προστίθεται και μπορείτε να εξαγάγετε.",
+  "landing.trust.consent.title": "Συγκατάθεση που παίρνετε πίσω",
+  "landing.trust.consent.body": "Ανακαλέστε την πρόσβαση από τις Ρυθμίσεις ή από την Τράπεζα Κύπρου όποτε θέλετε. Η Pyxis σταματά αμέσως.",
+
+  "landing.home.title": "Και για το νοικοκυριό σας",
+  "landing.home.body":
+    "Περάστε στην προσωπική πλευρά για έξοδα, αποταμίευση και επενδύσεις. Στο νοικοκυριό της επίδειξης, η Pyxis βρήκε €1.914 τον χρόνο, μία έγκριση τη φορά.",
+  "landing.home.gym": "Δεν έχετε πάει στο γυμναστήριο από τον Ιούνιο. Να ακυρώσουμε τη συνδρομή;",
+  "landing.home.twice": "Η συνδρομή streaming χρεώθηκε δύο φορές αυτόν τον μήνα. Να ζητήσουμε επιστροφή;",
+  "landing.home.roundups": "Να στρογγυλοποιούνται οι πληρωμές με κάρτα και η διαφορά να πηγαίνει στην αποταμίευση;",
+  "landing.home.idle": "Τα μετρητά πάνω από το ταμείο ασφαλείας μένουν αδρανή. Να πάνε σε προθεσμιακή;",
+
+  "landing.start.title": "Δείτε τις επόμενες 90 μέρες σας",
+  "landing.start.body": "Συνδέστε τον λογαριασμό σας ή δοκιμάστε πρώτα τον φούρνο της Μαρίας. Θέλει περίπου ένα λεπτό.",
+  "landing.start.connect": "Σύνδεση του λογαριασμού σας στην Τράπεζα Κύπρου",
+
+  "landing.footer.licence": "Κώδικας και σχέδια με άδεια CC BY-SA 4.0.",
+  "landing.footer.notOfficial": "Η Pyxis δεν είναι επίσημο προϊόν της Τράπεζας Κύπρου, του Jinius, της JCC ή του Δήμου Λευκωσίας.",
+};

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { NextMoves } from "@/components/actions/next-moves";
 import { btn } from "@/components/personal/ui";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -192,6 +193,14 @@ export function PersonalBriefing({ data }: { data: PersonalOverview }) {
           <MetricList metrics={metrics} />
         </BriefingSection>
       </div>
+
+      {/* Savings suggestions are in the decisions above; here: standing orders, bills, investing. */}
+      <NextMoves
+        workspace="personal"
+        filter={(a) => !a.id.startsWith("suggestion:")}
+        className="mt-8"
+        testId="p-home-next-moves"
+      />
 
       <div className="mt-8">
         <TeamList id="p-home-team" title={t("home.p.team.title")} members={team} />

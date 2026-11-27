@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { LoadError } from "@/components/load-error";
+import { OpportunitiesSection } from "@/components/opportunities/opportunities-list";
 import { btn, useMoney } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
 import { formatDate } from "@/lib/format";
@@ -30,6 +31,7 @@ export function JiniusActivityView() {
   return (
     <div className="flex max-w-5xl min-w-0 flex-col gap-10">
       <JiniusMockBadge className="-mt-4 self-start" />
+      <OpportunitiesSection />
       <Invoices data={data} />
       <PublicSector data={data} />
       <div className="grid gap-4 md:grid-cols-3">

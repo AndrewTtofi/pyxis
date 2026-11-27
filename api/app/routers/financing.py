@@ -46,6 +46,15 @@ INVOICE_FEE_RATE = 0.015  # service fee on the invoice value
 INVOICE_APR = 0.08  # discount charge on the advance until the customer pays
 INVOICE_DAYS = 45  # assumed time until the overdue customers pay
 STEP = 50_000  # amounts are offered in €500 steps
+# Indicative personal products for smart loans (app/loans): a Bank of Cyprus consumer loan and
+# 0% card instalments at participating merchants (illustrative, not offers).
+PERSONAL_LOAN_APR = 0.079
+PERSONAL_LOAN_TERMS = (24, 36)
+CARD_INSTALMENT_MONTHS = 6
+CARD_INSTALMENT_MAX_CENTS = 300_000  # 0% instalments only up to €3,000
+# Business working-capital line (smart loans): 12 months at the overdraft rate
+WORKING_CAPITAL_LINE_APR = OVERDRAFT_APR
+WORKING_CAPITAL_LINE_TERM = 12
 BUFFER = 1.15  # +15% on top of the gap, as the Financing agent does
 
 

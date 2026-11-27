@@ -5,9 +5,11 @@ import { useState } from "react";
 import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
 import { Button } from "@/components/ui/button";
+import { ShowMore } from "@/components/ui/show-more";
 import type { Proposal } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { useMediaQuery, SM_UP } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -22,6 +24,8 @@ type Props = {
 export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry }: Props) {
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useState(false);
+  // Two proposals at a time on a phone, three on wider screens ("Approve all" still approves every one).
+  const pageSize = useMediaQuery(SM_UP) ? 3 : 2;
   const actions = (proposals ?? []).filter((p) => p.agent !== "financing");
   const pending = actions.filter((p) => p.status === "proposed");
   const done = actions.filter((p) => p.status !== "proposed");
@@ -49,24 +53,28 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
       {proposals && pending.length === 0 && done.length === 0 && (
         <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">{t("plan.empty")}</p>
       )}
-      <ol className="space-y-3">
-        {pending.map((p) => (
-          <ProposalCard key={p.id} p={p} busy={busy.has(p.id)} onApprove={() => onApprove([p.id])} onReject={() => onReject(p.id)} />
-        ))}
-      </ol>
+      {pending.length > 0 && (
+        <ShowMore
+          as="ol"
+          items={pending}
+          pageSize={pageSize}
+          getKey={(p) => p.id}
+          className="space-y-3"
+          render={(p) => <ProposalCard p={p} busy={busy.has(p.id)} onApprove={() => onApprove([p.id])} onReject={() => onReject(p.id)} />}
+        />
+      )}
       {done.length > 0 && (
         <div className="mt-4">
-          {pending.length > 0 ? (
-            <button
-              type="button"
-              className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
-              onClick={() => setShowHistory((v) => !v)}
-              aria-expanded={showHistory}
-            >
-              {t("plan.history", { count: done.length })}
-            </button>
-          ) : null}
-          {(showHistory || pending.length === 0) && (
+          {/* Approved moves stay one tap away, so the page stays short once everything is done. */}
+          <button
+            type="button"
+            className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            onClick={() => setShowHistory((v) => !v)}
+            aria-expanded={showHistory}
+          >
+            {t("plan.history", { count: done.length })}
+          </button>
+          {showHistory && (
             <ol className="mt-3 space-y-2">
               {done.map((p) => (
                 <DoneRow key={p.id} p={p} />
@@ -82,6 +90,7 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
 function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boolean; onApprove: () => void; onReject: () => void }) {
   const { t, lang, locale } = useI18n();
   const [preview, setPreview] = useState(false);
+  const [payments, setPayments] = useState(false);
   const email = p.payload?.email as { subject: string; body: string } | undefined;
 
   return (
@@ -103,7 +112,17 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
       </p>
 
       {p.kind === "payments.batch" && Array.isArray(p.payload.payments) && (
-        <ul className="mt-3 divide-y divide-border rounded-md border border-border text-sm">
+        <button
+          type="button"
+          className="mt-2 inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+          onClick={() => setPayments((v) => !v)}
+          aria-expanded={payments}
+        >
+          {payments ? t("cashflow.planCard.hidePayments") : t("cashflow.planCard.showPayments", { count: p.payload.payments.length })}
+        </button>
+      )}
+      {payments && p.kind === "payments.batch" && Array.isArray(p.payload.payments) && (
+        <ul className="mt-2 divide-y divide-border rounded-md border border-border text-sm">
           {p.payload.payments.map((x: { bill_id: string; supplier: string; amount_cents: number; execution_date: string }) => (
             <li key={x.bill_id} className="flex items-center gap-3 px-3 py-2">
               <span className="w-14 shrink-0 text-xs text-muted-foreground">{formatDate(x.execution_date, locale)}</span>
@@ -115,7 +134,7 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
       )}
 
       {email && (
-        <div className="mt-3">
+        <div className="mt-2">
           <button
             type="button"
             className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
@@ -133,7 +152,7 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button onClick={onApprove} disabled={busy}>
           {busy ? t("plan.working") : t("plan.approve")}
         </Button>

@@ -7,6 +7,7 @@ uses, so the numbers on paper match the app. Fonts are DejaVu Sans (embedded, co
 from __future__ import annotations
 
 import io
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -142,6 +143,7 @@ class Meta:
     period: str
     generated: str
     demo: bool
+    title: str | None = None  # replaces "Business report" under the logo (e.g. a loan pack)
 
 
 class _NumberedCanvas(pdfcanvas.Canvas):
@@ -214,7 +216,7 @@ def _first_header(c: pdfcanvas.Canvas, m: Meta) -> None:
     c.drawString(MARGIN + 13.5 * mm, top - 8.2 * mm, "Pyxis")
     c.setFont(FONT, 8.5)
     c.setFillColor(MUTED)
-    c.drawString(MARGIN + 13.5 * mm, top - 12.4 * mm, t(m.lang, "doc_title"))
+    c.drawString(MARGIN + 13.5 * mm, top - 12.4 * mm, m.title or t(m.lang, "doc_title"))
 
     right = PAGE_W - MARGIN
     c.setFillColor(INK)
@@ -238,6 +240,12 @@ def _first_header(c: pdfcanvas.Canvas, m: Meta) -> None:
 
 
 # ---- Building blocks ---------------------------------------------------------------------
+def building_blocks() -> dict:
+    """What add-on pages (lender pack, loan application) use to look like the report."""
+    return {"section": _section, "table": _table, "tiles": _tiles, "plain": plain,
+            "content_w": CONTENT_W}  # fmt: skip
+
+
 def plain(text: str) -> str:
     """Data (customer and supplier names, from Jinius or an uploaded statement) as literal
     Paragraph text. Paragraph parses markup: `<img src>` would read a local file or fetch a URL,
@@ -582,8 +590,12 @@ def render(
     generated: date,
     demo: bool,
     lender: object | None = None,
+    prelude: Callable[[dict, dict], list] | None = None,
+    title: str | None = None,
 ) -> bytes:
-    """`lender` (a `lender.LenderPack`) appends the lender pages (B9, ?kind=lender)."""
+    """`lender` (a `lender.LenderPack`) appends the lender pages (B9, ?kind=lender). `prelude`
+    returns flowables put first (a loan application, app/loans/pack.py), given the styles and
+    the building blocks; `title` replaces "Business report" in the header."""
     _register_fonts()
     s = _styles()
     k = rep.key
@@ -591,9 +603,11 @@ def render(
     period = (
         f"{long_date(months[0].start, lang)} – {long_date(months[-1].end, lang)}" if months else ""
     )
-    meta = Meta(lang, business, account, period, long_date(generated, lang), demo)
+    meta = Meta(lang, business, account, period, long_date(generated, lang), demo, title)
 
     story: list = []
+    if prelude is not None:
+        story += prelude(s, building_blocks())
 
     # Key figures
     story += [Spacer(1, 1 * mm)]
@@ -905,9 +919,7 @@ def render(
     if lender is not None:
         from app.reports_pdf import lender as lender_pages
 
-        helpers = {"section": _section, "table": _table, "tiles": _tiles, "plain": plain,
-                   "content_w": CONTENT_W}  # fmt: skip
-        story += lender_pages.story(lender, lang, s, helpers)  # type: ignore[arg-type]
+        story += lender_pages.story(lender, lang, s, building_blocks())  # type: ignore[arg-type]
 
     buf = io.BytesIO()
     bottom = 17 * mm

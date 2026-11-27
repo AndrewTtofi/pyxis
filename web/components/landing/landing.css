@@ -1,0 +1,130 @@
+/* The landing's display voice: Commissioner at full flare and volume (the app keeps the quieter cut). */
+.landing-display {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-weight: 800;
+  letter-spacing: -0.026em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.landing-display-soft {
+  font-variation-settings: "FLAR" 80, "VOLM" 60;
+  font-weight: 760;
+  letter-spacing: -0.028em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+/*
+ * One orchestrated hero sequence. Every element's resting style is its final state; the animation only
+ * plays *from* the hidden state, so with reduced motion (animation: none) the page shows the end result.
+ * --d is each element's start time.
+ */
+.landing-fade {
+  animation: fade 900ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+.landing-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 1300ms cubic-bezier(0.5, 0, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.landing-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star 700ms cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.landing-stage {
+  animation: stage 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* "Pyxis is writing": shown, then gone before the answer lands in the same place. */
+.landing-typing {
+  opacity: 0;
+  animation: typing 1000ms ease both;
+  animation-delay: var(--d, 0ms);
+}
+
+.landing-dot {
+  animation: dot 900ms ease-in-out infinite;
+}
+.landing-dot:nth-child(2) {
+  animation-delay: 150ms;
+}
+.landing-dot:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.landing-gap-fill {
+  animation: fade 500ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes star {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-60deg);
+  }
+}
+
+@keyframes stage {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes typing {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-fade,
+  .landing-draw,
+  .landing-star,
+  .landing-stage,
+  .landing-typing,
+  .landing-dot,
+  .landing-gap-fill {
+    animation: none !important;
+  }
+}

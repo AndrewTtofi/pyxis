@@ -12,6 +12,7 @@ struct PersonalOverviewView: View {
                     accounts(o)
                     month(o)
                     insights(o)
+                    NextMovesSection(workspace: "personal")
                     links
                     upcoming(o)
                 }

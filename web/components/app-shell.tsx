@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Mail,
   Menu,
+  Package,
   PiggyBank,
   Receipt,
   Settings,
@@ -79,6 +80,7 @@ const BUSINESS: NavGroup[] = [
       { href: "/invoices", label: "nav.ledger", icon: FileText },
       { href: "/agents", label: "nav.agents", icon: Bot },
       { href: "/jinius", label: "nav.jinius", icon: Waypoints },
+      { href: "/inventory", label: "nav.inventory", icon: Package },
     ],
   },
   {

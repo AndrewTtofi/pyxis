@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import type { CashWeek } from "@/lib/cashflow-api";
@@ -18,6 +18,7 @@ type Row = CashWeek & { inE: number; outE: number; closingE: number };
 
 export function WeeklyView({ weeks }: { weeks: CashWeek[] }) {
   const { t, locale } = useI18n();
+  const [table, setTable] = useState(false);
   const rows: Row[] = useMemo(
     () => weeks.map((w) => ({ ...w, inE: w.in_cents / 100, outE: w.out_cents / 100, closingE: w.closing_cents / 100 })),
     [weeks],
@@ -42,7 +43,7 @@ export function WeeklyView({ weeks }: { weeks: CashWeek[] }) {
             {t("cashflow.weeks.legendBalance")}
           </li>
         </ul>
-        <div className="h-[260px] w-full sm:h-[300px]" role="img" aria-label={t("cashflow.weeks.chartLabel")}>
+        <div className="h-[220px] w-full sm:h-[240px]" role="img" aria-label={t("cashflow.weeks.chartLabel")}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="22%" stackOffset="sign">
               <CartesianGrid vertical={false} stroke={INK} strokeOpacity={0.07} />
@@ -117,58 +118,70 @@ export function WeeklyView({ weeks }: { weeks: CashWeek[] }) {
             </ComposedChart>
           </ResponsiveContainer>
         </div>
+        <div className="flex justify-end px-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setTable((v) => !v)}
+            className="inline-flex min-h-8 items-center text-sm font-medium text-verdigris-deep underline-offset-2 hover:underline"
+            aria-expanded={table}
+          >
+            {table ? t("cashflow.weeks.hideTable") : t("cashflow.weeks.showTable")}
+          </button>
+        </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        <table className="w-full table-fixed text-xs sm:text-sm">
-          <caption className="sr-only">{t("cashflow.weeks.caption")}</caption>
-          <colgroup>
-            <col className="w-[28%] sm:w-[34%]" />
-            <col />
-            <col />
-            <col className="w-[30%] sm:w-[26%]" />
-          </colgroup>
-          <thead className="bg-muted/60 text-left text-xs text-muted-foreground sm:text-sm">
-            <tr>
-              <th scope="col" className="px-1.5 py-2 font-medium sm:px-4">{t("cashflow.weeks.week")}</th>
-              <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">{t("cashflow.weeks.in")}</th>
-              <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">{t("cashflow.weeks.out")}</th>
-              <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">{t("cashflow.weeks.closing")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {weeks.map((w) => (
-              <tr key={w.start} className={w.short ? "shadow-[inset_3px_0_0_var(--shortfall)]" : undefined}>
-                <th scope="row" className="px-1.5 py-2 text-left align-top font-medium text-ink sm:px-4">
-                  <span className="sm:hidden">{formatDate(w.start, locale)}</span>
-                  <span className="hidden sm:inline">
-                    {t("cashflow.weeks.range", { start: formatDate(w.start, locale), end: formatDate(w.end, locale) })}
-                  </span>
-                  {w.short && (
-                    <span className="mt-0.5 block text-xs font-normal text-ink">
-                      {t("cashflow.weeks.dips", { amount: formatMoney(w.lowest_cents, locale), date: formatDate(w.lowest_date, locale) })}
-                    </span>
-                  )}
-                </th>
-                <td className="px-1.5 py-2 text-right align-top tabular-nums text-verdigris-deep sm:px-4">
-                  {formatMoney(w.in_cents, locale)}
-                </td>
-                <td className="px-1.5 py-2 text-right align-top tabular-nums text-ink sm:px-4">
-                  {formatMoney(Math.abs(w.out_cents), locale)}
-                </td>
-                <td
-                  className={cn(
-                    "px-1.5 py-2 text-right align-top font-semibold tabular-nums sm:px-4",
-                    w.closing_cents < 0 ? "text-shortfall" : "text-ink",
-                  )}
-                >
-                  {formatMoney(w.closing_cents, locale)}
-                </td>
+      {table && (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <table className="w-full table-fixed text-xs sm:text-sm">
+            <caption className="sr-only">{t("cashflow.weeks.caption")}</caption>
+            <colgroup>
+              <col className="w-[28%] sm:w-[34%]" />
+              <col />
+              <col />
+              <col className="w-[30%] sm:w-[26%]" />
+            </colgroup>
+            <thead className="bg-muted/60 text-left text-xs text-muted-foreground sm:text-sm">
+              <tr>
+                <th scope="col" className="px-1.5 py-2 font-medium sm:px-4">{t("cashflow.weeks.week")}</th>
+                <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">{t("cashflow.weeks.in")}</th>
+                <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">{t("cashflow.weeks.out")}</th>
+                <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">{t("cashflow.weeks.closing")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {weeks.map((w) => (
+                <tr key={w.start} className={w.short ? "shadow-[inset_3px_0_0_var(--shortfall)]" : undefined}>
+                  <th scope="row" className="px-1.5 py-2 text-left align-top font-medium text-ink sm:px-4">
+                    <span className="sm:hidden">{formatDate(w.start, locale)}</span>
+                    <span className="hidden sm:inline">
+                      {t("cashflow.weeks.range", { start: formatDate(w.start, locale), end: formatDate(w.end, locale) })}
+                    </span>
+                    {w.short && (
+                      <span className="mt-0.5 block text-xs font-normal text-ink">
+                        {t("cashflow.weeks.dips", { amount: formatMoney(w.lowest_cents, locale), date: formatDate(w.lowest_date, locale) })}
+                      </span>
+                    )}
+                  </th>
+                  <td className="px-1.5 py-2 text-right align-top tabular-nums text-verdigris-deep sm:px-4">
+                    {formatMoney(w.in_cents, locale)}
+                  </td>
+                  <td className="px-1.5 py-2 text-right align-top tabular-nums text-ink sm:px-4">
+                    {formatMoney(Math.abs(w.out_cents), locale)}
+                  </td>
+                  <td
+                    className={cn(
+                      "px-1.5 py-2 text-right align-top font-semibold tabular-nums sm:px-4",
+                      w.closing_cents < 0 ? "text-shortfall" : "text-ink",
+                    )}
+                  >
+                    {formatMoney(w.closing_cents, locale)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

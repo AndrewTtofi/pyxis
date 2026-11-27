@@ -5,7 +5,9 @@ from fastapi.responses import JSONResponse
 from app import db, sources
 from app.config import get_settings
 from app.funds import LocalizedError
+from app.partner import PARTNER_TAG_META
 from app.routers import (
+    actions,
     afford,
     alerts,
     assistant,
@@ -20,10 +22,15 @@ from app.routers import (
     growth,
     importer,
     inbox,
+    inventory,
     jcc,
     jinius,
     ledger,
+    loans,
     offers,
+    opportunities,
+    partner_boc,
+    partner_jinius,
     personal,
     profile,
     proposals,
@@ -32,7 +39,7 @@ from app.routers import (
 
 settings = get_settings()
 
-app = FastAPI(title="Pyxis API", version="0.1.0")
+app = FastAPI(title="Pyxis API", version="0.1.0", openapi_tags=[PARTNER_TAG_META])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -142,3 +149,10 @@ app.include_router(banking.router)
 app.include_router(city.router)
 app.include_router(jcc.router)
 app.include_router(jinius.router)
+app.include_router(actions.router)
+app.include_router(inventory.router)
+app.include_router(opportunities.router)
+app.include_router(opportunities.market)
+app.include_router(partner_jinius.router)
+app.include_router(loans.router)
+app.include_router(partner_boc.router)

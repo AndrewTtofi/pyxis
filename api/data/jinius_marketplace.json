@@ -1,0 +1,28 @@
+{
+  "_note": "Mock Jinius Marketplace listings for personal purchases (CC BY-SA 4.0). Every merchant is fictional and every price invented. Amounts are integer cents. Used by app/opportunities/marketplace.py until the Jinius API is shared.",
+  "listings": [
+    {"id": "jm-laptop-aero14", "category": "laptop", "title": "Aero 14 laptop, 16 GB RAM, 512 GB SSD", "title_el": "Φορητός Aero 14, 16 GB RAM, 512 GB SSD", "merchant": "Ledra Tech House", "merchant_city": "Nicosia", "price_cents": 89900, "delivery_days": 2, "delivery_fee_cents": 0, "rating": 4.7, "reviews": 312, "zero_pct_months": 0},
+    {"id": "jm-laptop-studio15", "category": "laptop", "title": "Studio 15 laptop, 32 GB RAM, 1 TB SSD", "title_el": "Φορητός Studio 15, 32 GB RAM, 1 TB SSD", "merchant": "Kyrenia Gate Electronics", "merchant_city": "Nicosia", "price_cents": 134900, "delivery_days": 3, "delivery_fee_cents": 0, "rating": 4.6, "reviews": 128, "zero_pct_months": 0},
+    {"id": "jm-laptop-book13", "category": "laptop", "title": "Book 13 student laptop, 8 GB RAM, 256 GB SSD", "title_el": "Φορητός Book 13 για φοιτητές, 8 GB RAM, 256 GB SSD", "merchant": "Larnaca Digital", "merchant_city": "Larnaca", "price_cents": 54900, "delivery_days": 4, "delivery_fee_cents": 900, "rating": 4.3, "reviews": 87, "zero_pct_months": 0},
+    {"id": "jm-phone-nova", "category": "phone", "title": "Nova 9 smartphone, 256 GB", "title_el": "Κινητό Nova 9, 256 GB", "merchant": "Ledra Tech House", "merchant_city": "Nicosia", "price_cents": 79900, "delivery_days": 1, "delivery_fee_cents": 0, "rating": 4.8, "reviews": 540, "zero_pct_months": 0},
+    {"id": "jm-phone-lite", "category": "phone", "title": "Lite 6 smartphone, 128 GB", "title_el": "Κινητό Lite 6, 128 GB", "merchant": "Paphos Mobile Corner", "merchant_city": "Paphos", "price_cents": 32900, "delivery_days": 3, "delivery_fee_cents": 500, "rating": 4.4, "reviews": 203, "zero_pct_months": 0},
+    {"id": "jm-phone-pro", "category": "phone", "title": "Pro 9 smartphone, 512 GB", "title_el": "Κινητό Pro 9, 512 GB", "merchant": "Kyrenia Gate Electronics", "merchant_city": "Nicosia", "price_cents": 124900, "delivery_days": 2, "delivery_fee_cents": 0, "rating": 4.7, "reviews": 166, "zero_pct_months": 0},
+    {"id": "jm-washer-8kg", "category": "washing_machine", "title": "Washing machine, 8 kg, A class", "title_el": "Πλυντήριο ρούχων, 8 κιλά, κατηγορία A", "merchant": "Troodos Home Appliances", "merchant_city": "Limassol", "price_cents": 52900, "delivery_days": 5, "delivery_fee_cents": 2500, "rating": 4.5, "reviews": 98, "zero_pct_months": 0},
+    {"id": "jm-fridge-combi", "category": "fridge", "title": "Fridge freezer, 360 litres, no frost", "title_el": "Ψυγειοκαταψύκτης 360 λίτρων, no frost", "merchant": "Troodos Home Appliances", "merchant_city": "Limassol", "price_cents": 74900, "delivery_days": 5, "delivery_fee_cents": 2500, "rating": 4.4, "reviews": 61, "zero_pct_months": 0},
+    {"id": "jm-coffee-bean", "category": "coffee_machine", "title": "Bean-to-cup coffee machine", "title_el": "Αυτόματη μηχανή καφέ με μύλο", "merchant": "Makariou Kitchen Store", "merchant_city": "Nicosia", "price_cents": 41900, "delivery_days": 2, "delivery_fee_cents": 0, "rating": 4.6, "reviews": 144, "zero_pct_months": 0},
+    {"id": "jm-sofa-3seat", "category": "sofa", "title": "Three-seat sofa, linen, grey", "title_el": "Τριθέσιος καναπές, λινό ύφασμα, γκρι", "merchant": "Larnaca Living Furniture", "merchant_city": "Larnaca", "price_cents": 109000, "delivery_days": 10, "delivery_fee_cents": 4000, "rating": 4.5, "reviews": 52, "zero_pct_months": 0},
+    {"id": "jm-desk-oak", "category": "desk", "title": "Oak home-office desk, 140 cm", "title_el": "Δρύινο γραφείο για το σπίτι, 140 εκ.", "merchant": "Larnaca Living Furniture", "merchant_city": "Larnaca", "price_cents": 38900, "delivery_days": 7, "delivery_fee_cents": 2000, "rating": 4.3, "reviews": 37, "zero_pct_months": 0},
+    {"id": "jm-bike-ebike", "category": "bike", "title": "City e-bike, 70 km range", "title_el": "Ηλεκτρικό ποδήλατο πόλης, αυτονομία 70 χλμ.", "merchant": "Paphos Pedal Works", "merchant_city": "Paphos", "price_cents": 159000, "delivery_days": 6, "delivery_fee_cents": 0, "rating": 4.7, "reviews": 75, "zero_pct_months": 0},
+    {"id": "jm-bike-city", "category": "bike", "title": "City bike, 7 gears", "title_el": "Ποδήλατο πόλης, 7 ταχύτητες", "merchant": "Paphos Pedal Works", "merchant_city": "Paphos", "price_cents": 42900, "delivery_days": 4, "delivery_fee_cents": 0, "rating": 4.5, "reviews": 120, "zero_pct_months": 0}
+  ],
+  "categories": {
+    "laptop": {"label": "laptops", "label_el": "φορητοί υπολογιστές", "pattern": "\\blaptops?\\b|\\bnotebooks?\\b|\\bmacbook|\\bcomputer\\b|\\bλαπτοπ|\\bλαπ τοπ|\\bφορητ\\w*|\\bυπολογιστ"},
+    "phone": {"label": "phones", "label_el": "κινητά", "pattern": "\\b(smart)?phones?\\b|\\bmobile\\b(?! plan)|\\biphone|\\bκινητο\\b|\\bκινητα\\b|\\bτηλεφωνο\\b|\\bsmartphone"},
+    "washing_machine": {"label": "washing machines", "label_el": "πλυντήρια", "pattern": "\\bwashing machines?\\b|\\bwashers?\\b|\\bπλυντηρι"},
+    "fridge": {"label": "fridges", "label_el": "ψυγεία", "pattern": "\\bfridges?\\b|\\brefrigerators?\\b|\\bfreezers?\\b|\\bψυγει|\\bκαταψυκτ"},
+    "coffee_machine": {"label": "coffee machines", "label_el": "μηχανές καφέ", "pattern": "\\bcoffee (machine|maker)s?\\b|\\bespresso\\b|\\bμηχαν\\w* καφε|\\bκαφετιερ"},
+    "sofa": {"label": "sofas", "label_el": "καναπέδες", "pattern": "\\bsofas?\\b|\\bcouch(es)?\\b|\\bκαναπ"},
+    "desk": {"label": "desks", "label_el": "γραφεία", "pattern": "\\bdesks?\\b|\\bγραφειο\\b|\\bγραφεια\\b"},
+    "bike": {"label": "bikes", "label_el": "ποδήλατα", "pattern": "\\b(e-?)?bikes?\\b|\\bbicycles?\\b|\\bcycle\\b|\\bποδηλατ"}
+  }
+}
