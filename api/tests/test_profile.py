@@ -99,7 +99,7 @@ def test_consent_details(client):
 def test_export_contains_profile_proposals_and_audit(client):
     connect(client)
     client.put("/profile", json=VALID)
-    res = client.get("/profile/export")
+    res = client.post("/profile/export")
     assert res.status_code == 200
     assert "attachment" in res.headers["content-disposition"]
     data = res.json()

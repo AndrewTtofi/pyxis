@@ -151,8 +151,14 @@ def _plan(db: Session) -> tuple[Adjustments, dict[str, PlanAdjustment]]:
     ).all()
     for row in rows:
         apply_adjustment(adj, row.kind, row.ref_id, row.on_date, row.amount_cents, row.label)
+        # Prefer the agent's row (the reminder really went out) over a later what-if.
         if row.kind == "collection" and row.ref_id:
-            collections[row.ref_id] = row
+            if (
+                row.source == "agent"
+                or collections.get(row.ref_id) is None
+                or collections[row.ref_id].source != "agent"
+            ):
+                collections[row.ref_id] = row
     return adj, collections
 
 

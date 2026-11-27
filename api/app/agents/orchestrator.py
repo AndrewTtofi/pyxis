@@ -51,7 +51,7 @@ async def build_context(
     db: Session, bank: BankClient, jinius: JiniusClient, subscription_id: str
 ) -> Context:
     inputs = await service.gather(subscription_id, bank, jinius)
-    adj = service.adjustments_from_db(db, inputs)
+    adj = service.agent_adjustments(db, inputs)
     return Context(
         db=db,
         settings=get_settings(),

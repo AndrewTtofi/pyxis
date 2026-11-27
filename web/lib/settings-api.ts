@@ -73,7 +73,7 @@ export async function saveProfile(body: ProfileInput): Promise<Profile> {
 
 /** Fetch the export and hand it to the browser as a file download. */
 export async function downloadMyData(): Promise<void> {
-  const res = await fetch(`${API_URL}/profile/export`, { cache: "no-store" });
+  const res = await fetch(`${API_URL}/profile/export`, { method: "POST", cache: "no-store" });
   if (!res.ok) throw new ApiError(res.status, `Export failed (${res.status})`);
   const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "tameio-data.json";
   const url = URL.createObjectURL(await res.blob());

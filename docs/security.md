@@ -74,6 +74,24 @@ Independent review of the whole repository and git history. Severity is for a pu
 | F15 | Info | No rate limiting | Mitigated by basic auth; add Caddy rate limits in production |
 | F16 | Info | Personal data (customer emails, IBANs) in proposals/audit, no retention policy | Demo data is fictional (`.example`). Before the pilot: retention policy, minimise audit details, DPIA |
 
+## Second review: the full app (27 Nov 2026, afternoon)
+
+Independent review of everything added for the nine new pages (`git diff 15d11bc..`): cash flow
+what-ifs, invoices, agents, afford, reports, financing, brief, profile/settings, alerts. Checked clean:
+CSRF guard covers every new write; `PUT /profile` accepts only declared, bounded fields; what-ifs can't
+create or delete agent rows; inputs bounded (dates within the horizon, amounts ≤ €10m, 1–12 instalments,
+string lengths); `/afford/check` is stateless and ~15 ms; no `dangerouslySetInnerHTML`, every `href`
+from the API is a fixed internal path; the CSV export contains only dates and numbers.
+
+| ID | Severity | Finding | Status |
+| --- | --- | --- | --- |
+| S1 | Medium | Owner what-ifs fed the agents as facts: a what-if could suppress a real reminder, drop a bill from the payment run, or remove a financing offer for a gap that still exists | **Fixed**: agents plan only against executed agent rows (`service.agent_adjustments`); what-ifs affect the forecast views. Test: `test_what_ifs_do_not_change_what_the_agents_propose` |
+| S2 | Low | No cap on what-ifs; every forecast run re-applies them | **Fixed**: max 50 active (409). Test: `test_what_ifs_are_capped` |
+| S3 | Low | `GET /profile/export` wrote to the audit log, so a cross-site `<img>` could add entries | **Fixed**: export is a `POST` behind the CSRF guard. Test: `test_export_is_not_a_get` |
+| S4 | Low | Financing "without the loan" view still counted loan repayments | **Fixed**: payout and repayments excluded together |
+| S5 | Info | Data export contained the full bank subscription id | **Fixed**: masked, as in the UI |
+| S6 | Info | A later what-if on a chased invoice hid "reminder sent" on the invoices page | **Fixed**: the agent's row wins for reminder status |
+
 ## Before going live with real bank data
 
 1. Accounts, sessions and roles; every route authenticated (roadmap #7).

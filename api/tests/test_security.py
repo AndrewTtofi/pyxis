@@ -92,3 +92,42 @@ def test_failed_execution_does_not_leak_bank_details(client, monkeypatch):
     # A failed payment is not re-proposed automatically (it may have reached the bank)
     ids = [p["id"] for p in client.post("/agents/run").json() if p["kind"] == "payments.batch"]
     assert ids == [batch["id"]]
+
+
+def test_what_ifs_do_not_change_what_the_agents_propose(client):
+    """Owner what-ifs are hypothetical: they must not suppress a real reminder or payment move."""
+    connect(client)
+    before = {p["kind"] for p in client.post("/agents/run").json()}
+    client.post("/demo/reset")
+    connect(client)
+    opts = client.get("/cashflow").json()
+    overdue = next(i for i in opts["invoices"] if i["status"] == "overdue")
+    client.post(
+        "/cashflow/what-ifs",
+        json={"kind": "collection", "ref_id": overdue["id"], "on_date": "2026-12-01"},
+    )
+    client.post(
+        "/cashflow/what-ifs",
+        json={
+            "kind": "one_off",
+            "label": "Lottery win",
+            "amount_cents": 5_000_000,
+            "on_date": "2026-12-01",
+        },
+    )
+    after = {p["kind"] for p in client.post("/agents/run").json()}
+    assert before == after
+
+
+def test_what_ifs_are_capped(client):
+    from app.routers.cashflow import MAX_WHAT_IFS  # noqa: PLC0415
+
+    connect(client)
+    body = {"kind": "one_off", "label": "x", "amount_cents": -100, "on_date": "2026-12-01"}
+    for _ in range(MAX_WHAT_IFS):
+        assert client.post("/cashflow/what-ifs", json=body).status_code == 201
+    assert client.post("/cashflow/what-ifs", json=body).status_code == 409
+
+
+def test_export_is_not_a_get(client):
+    assert client.get("/profile/export").status_code == 405

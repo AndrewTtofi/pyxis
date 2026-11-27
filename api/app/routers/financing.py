@@ -360,7 +360,9 @@ async def get_financing(db: DbDep, bank: BankDep, jinius: JiniusDep) -> Financin
         raise _bank_error(e) from e
     today = inputs.today
     rows = service.active_adjustments(db)
-    without_adj = service.adjustments_from_rows(inputs, [r for r in rows if r.kind != "financing"])
+    without_adj = service.adjustments_from_rows(
+        inputs, [r for r in rows if r.kind not in ("financing", "financing_repayment")]
+    )
     without = service.run(inputs, without_adj)
     baseline = service.run(inputs, service.baseline_adjustments(db, inputs))
 

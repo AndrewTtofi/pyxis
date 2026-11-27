@@ -84,6 +84,15 @@ def adjustments_from_db(db: Session, inputs: Inputs) -> Adjustments:
     return adjustments_from_rows(inputs, active_adjustments(db))
 
 
+def agent_adjustments(db: Session, inputs: Inputs) -> Adjustments:
+    """What the agents plan against: Tameio's executed plan only, never the owner's what-ifs.
+
+    What-ifs are hypothetical; they must not stop a reminder, hide a bill from the payment run or
+    remove a financing offer for a gap that still exists in reality.
+    """
+    return adjustments_from_rows(inputs, active_adjustments(db, source="agent"))
+
+
 def baseline_adjustments(db: Session, inputs: Inputs) -> Adjustments:
     """The forecast "without Tameio's plan": keeps the owner's own what-ifs, drops agent moves."""
     return adjustments_from_rows(inputs, active_adjustments(db, source="user"))

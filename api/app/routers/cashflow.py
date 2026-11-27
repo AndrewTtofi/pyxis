@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import audit
@@ -25,6 +26,8 @@ from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus, JiniusClient
 from app.models import PlanAdjustment
 from app.routers.bank import _bank_error, active_connection
+
+MAX_WHAT_IFS = 50  # what-ifs are re-applied on every forecast run
 
 router = APIRouter(prefix="/cashflow", tags=["cashflow"])
 
@@ -392,6 +395,16 @@ def _describe(body: WhatIfIn, inputs: service.Inputs) -> tuple[str, str, str]:
 
 @router.post("/what-ifs", response_model=Adjustment, status_code=201)
 async def add_what_if(body: WhatIfIn, db: DbDep, bank: BankDep, jinius: JiniusDep) -> Adjustment:
+    active_user = db.scalar(
+        select(func.count())
+        .select_from(PlanAdjustment)
+        .where(PlanAdjustment.active.is_(True), PlanAdjustment.source == "user")
+    )
+    if (active_user or 0) >= MAX_WHAT_IFS:
+        raise HTTPException(
+            status_code=409,
+            detail=f"You can have up to {MAX_WHAT_IFS} what-ifs. Remove one to add another.",
+        )
     inputs = await _gather(db, bank, jinius)
     last = inputs.today + timedelta(days=HORIZON_DAYS - 1)
     if not inputs.today <= body.on_date <= last:

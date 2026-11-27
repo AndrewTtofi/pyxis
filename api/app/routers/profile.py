@@ -210,7 +210,7 @@ def consent(db: DbDep) -> ConsentDetails:
     )
 
 
-@router.get("/profile/export")
+@router.post("/profile/export")
 def export(db: DbDep) -> JSONResponse:
     """Everything Tameio stores about the business, as one JSON file (no bank tokens exist)."""
     conn = latest_connection(db)
@@ -224,7 +224,7 @@ def export(db: DbDep) -> JSONResponse:
         else {
             "provider": conn.provider,
             "status": conn.status,
-            "subscription_id": conn.subscription_id,
+            "subscription_id": _mask(conn.subscription_id),
             "account_ids": conn.account_ids,
             "created_at": conn.created_at.isoformat(),
         },
