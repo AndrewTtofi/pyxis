@@ -2,17 +2,25 @@
 
 **Confirmed: the pitch is 4 minutes in total**, demo included. Q&A length still to confirm on site.
 
-| Time | Beat | What's on screen | Say (short) |
-| --- | --- | --- | --- |
-| 0:00–0:25 | Problem | Deck: title, then problem | "Maria's bakery is busy and profitable: about €23,000 a year on €300,000 of sales. But in February VAT, the quarterly flour order and two late customers land in the same week, right after the 13th salary. She finds out when a payment bounces, and so does the bank." |
-| 0:25–0:35 | What Pyxis is | Landing page | "Pyxis is the AI CFO that runs on Bank of Cyprus and Jinius." |
-| 0:35–2:40 | **Live demo** | The app (script below, about 2 minutes) | Connect → CFO briefing → Cash flow: the dip → approve the plan → bridge → **Now grow** → 12-month line rises → ask in Greek by voice |
-| 2:40–3:25 | Why Bank of Cyprus and Jinius win | Deck: "Why Bank of Cyprus and Jinius need Pyxis" | Early warning, right-sized lending at more than 12× cover, payments on BoC's paid APIs, deposits; Jinius e-invoicing, tenders, marketplace, suppliers invited. Next best moves turn that into actions customers take. |
-| 3:25–3:45 | Smart Nicosia + trust | Deck: city slide, trust slide | "City data moves money: roadworks, events, fees. And nothing moves without the owner's tap; every action is audited." |
-| 3:45–4:00 | Close | Deck: close | "Maria found out in December, not February. Pyxis shows the way; she decides." |
+Investor-style: the opportunity for SMEs, Bank of Cyprus and Jinius. No ask. Deck: `/pitch` (press **n** for notes
+with timings); slide list and sources in `docs/pitch-brief.md`.
 
-Rule of thumb: if the demo runs long, cut the voice question first, then Smart Nicosia; never cut the
-plan approval, the bridge or the growth line.
+| Time | Slide | Say (short) |
+| --- | --- | --- |
+| 0:00–0:20 | 1. Hook | "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, and it makes money for the SME, the bank and Jinius at the same time." |
+| 0:20–0:45 | 2. Problem | "SMEs don't run out of profit, they run out of timing: VAT, a big supplier order and late payers in the same week. The owner finds out when a payment bounces; the bank finds out last." |
+| 0:45–1:10 | 3. Product | "A CFO in your pocket: sees cash problems 75 days ahead, fixes them with your yes, turns them into growth. Greek, voice, one tap." |
+| 1:10–2:10 | 4. **Live proof** (60 s in the app) | Connect → Home: fine until 11 February → Cash flow: €4,607 short → **Approve all** → €668 → **Apply in one tap** (€1,000 bridge) → **Now grow**: +€19,087 in year one, oven pays for itself in 9 months → apply |
+| 2:10–2:45 | 5. Three winners | SME +€19,087; Bank of Cyprus right-sized loans at 12× cover, salary accounts, payments on its APIs, mortgage and car leads; Jinius e-invoicing, tenders, marketplace with BoC instalments, suppliers invited |
+| 2:45–3:05 | 6. Business model | "Three revenue lines from one SME: subscription, revenue share on BoC loans and payments, Jinius fees. Households and staff free." |
+| 3:05–3:20 | 7. Distribution | "Our partners hand us our customers, because every Pyxis action earns for them." |
+| 3:20–3:35 | 8. Market | "64,586 SMEs in Cyprus, 780,630 in Greece, 25.8 million in the EU, on the same rails: PSD2 and e-invoicing." |
+| 3:35–3:48 | 9. Why now | "Open banking works: a dozen BoC operations already run in the sandbox. E-invoicing becomes law. AI can act. Built in 48 hours; next a pilot, the live Jinius API, every BoC business client." |
+| 3:48–4:00 | 10. Close | "Maria found out in December, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them." |
+
+Rule of thumb: the live part is 60 seconds. If it runs long, skip the voice question and the growth application
+(say the number instead); never cut the plan approval, the bridge or the +€19,087 line. The full click-through
+below (about 2–3 minutes) is for rehearsal, the backup video and Q&A.
 
 # The demo (about 2 minutes of the 4)
 
