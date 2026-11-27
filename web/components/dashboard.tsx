@@ -8,16 +8,19 @@ import { useShell } from "@/components/app-shell";
 import { AuditPanel } from "@/components/audit-panel";
 import { ConnectPanel } from "@/components/connect-panel";
 import { FinancingOffer } from "@/components/financing-offer";
-import { ForecastHero } from "@/components/forecast-hero";
+import { ForecastHero, HERO_CHART_ID } from "@/components/forecast-hero";
+import { NowGrow } from "@/components/growth/now-grow";
 import { PlanPanel } from "@/components/plan-panel";
 import { TransactionsPanel } from "@/components/transactions-panel";
 import { api, type Forecast, type Proposal } from "@/lib/api";
-import { useApi } from "@/lib/use-api";
+import { GROWTH_TRAJECTORY_PATH, type GrowthTrajectory } from "@/lib/growth-api";
+import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 
 export function Dashboard() {
   const { connection: conn, refreshConnection } = useShell();
   const connected = !!conn?.connected;
   const forecast = useApi<Forecast>(connected ? "/forecast" : null);
+  const path = useApi<GrowthTrajectory>(connected ? GROWTH_TRAJECTORY_PATH : null);
 
   const [proposals, setProposals] = useState<Proposal[]>();
   const [planError, setPlanError] = useState<Error>();
@@ -40,7 +43,7 @@ export function Dashboard() {
   }, [connected, runAgents]);
 
   const afterChange = useCallback(async () => {
-    await forecast.refresh();
+    await Promise.all([forecast.refresh(), path.refresh()]);
     try {
       setProposals(await api.get<Proposal[]>("/proposals"));
     } catch (e) {
@@ -48,7 +51,7 @@ export function Dashboard() {
     }
     setAuditKey((k) => k + 1);
     window.dispatchEvent(new Event(ALERTS_REFRESH_EVENT));
-  }, [forecast]);
+  }, [forecast, path]);
 
   const approve = useCallback(
     async (ids: number[]) => {
@@ -91,10 +94,20 @@ export function Dashboard() {
     await refreshConnection();
   }, [refreshConnection]);
 
+  // The assistant approved something: show the new plan state.
+  useEffect(() => {
+    const onChange = () => {
+      api.get<Proposal[]>("/proposals").then(setProposals, setPlanError);
+      setAuditKey((k) => k + 1);
+    };
+    window.addEventListener(DATA_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, onChange);
+  }, []);
+
   useEffect(() => {
     const onReset = () => setProposals(undefined);
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, []);
 
   const offer = proposals?.find((p) => p.agent === "financing" && (p.status === "proposed" || p.status === "executed"));
@@ -104,10 +117,16 @@ export function Dashboard() {
       {conn && !conn.connected && <ConnectPanel />}
       {connected && (
         <>
-          <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} />
+          <ForecastHero forecast={forecast.data} error={forecast.error} onRetry={forecast.refresh} path={path.data} />
           {offer && (
             <div className="mt-8">
               <FinancingOffer offer={offer} busy={busy.has(offer.id)} onApply={() => approve([offer.id])} />
+            </div>
+          )}
+          {/* After the bridge: the growth package the bank funds (the demo's last beat). */}
+          {path.data && (offer?.status === "executed" || path.data.application) && path.data.loan.amount_cents > 0 && (
+            <div className="mt-6">
+              <NowGrow data={path.data} chartId={HERO_CHART_ID} />
             </div>
           )}
           <div className="grid gap-10 pt-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">

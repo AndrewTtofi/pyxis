@@ -14,6 +14,8 @@ export type ProfileInput = {
   brief_weekday: number;
   alert_shortfall: boolean;
   alert_overdue: boolean;
+  /** "business" | "personal" | "both" (docs/offers-api.md, section 2). Optional until every API has it. */
+  account_type?: "business" | "personal" | "both";
 };
 
 export type Profile = ProfileInput & { name_el: string; saved: boolean; updated_at: string | null };
@@ -67,7 +69,7 @@ async function putProfile(body: ProfileInput): Promise<Profile> {
 
 export async function saveProfile(body: ProfileInput): Promise<Profile> {
   const saved = await putProfile(body);
-  window.dispatchEvent(new Event("tameio:alerts-refresh"));
+  window.dispatchEvent(new Event("pyxis:alerts-refresh"));
   return saved;
 }
 
@@ -75,7 +77,7 @@ export async function saveProfile(body: ProfileInput): Promise<Profile> {
 export async function downloadMyData(): Promise<void> {
   const res = await fetch(`${API_URL}/profile/export`, { method: "POST", cache: "no-store" });
   if (!res.ok) throw new ApiError(res.status, `Export failed (${res.status})`);
-  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "tameio-data.json";
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "pyxis-data.json";
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;

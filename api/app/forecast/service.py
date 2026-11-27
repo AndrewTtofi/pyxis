@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,6 +16,7 @@ from app.config import get_settings
 from app.data import load_data
 from app.forecast.engine import Adjustments, Forecast, build_forecast
 from app.integrations.bank.base import Account, BankClient, Transaction
+from app.integrations.bank.imported import ImportedBankClient
 from app.integrations.jinius.base import Bill, Invoice, JiniusClient
 from app.models import PlanAdjustment
 from app.signals.smart_nicosia import Signal, daily_uplift, signals_for
@@ -33,12 +35,17 @@ class Inputs:
     vat_calendar: list[dict]
     revenue_uplift: dict[date, float] = field(default_factory=dict)
     signals: list[Signal] = field(default_factory=list)
+    # True when the history is an uploaded statement (docs/own-data.md)
+    imported: bool = False
 
 
 async def gather(subscription_id: str, bank: BankClient, jinius: JiniusClient) -> Inputs:
     settings = get_settings()
     today = settings.today()
+    imported = isinstance(bank, ImportedBankClient)
     accounts = await bank.list_accounts(subscription_id)
+    if not accounts:
+        raise HTTPException(status_code=409, detail="No bank account to forecast")
     account = next((a for a in accounts if a.type.upper() == "CURRENT"), accounts[0])
     balance = await bank.get_balance(subscription_id, account.account_id)
     history = await bank.list_transactions(
@@ -48,11 +55,13 @@ async def gather(subscription_id: str, bank: BankClient, jinius: JiniusClient) -
         signals_for(
             settings.business_sector, settings.business_city, today, today + timedelta(days=90)
         )
-        if settings.smart_city_signal
+        # The footfall signal belongs to the demo bakery's sector and city.
+        if settings.smart_city_signal and not imported
         else []
     )
     return Inputs(
         today=today,
+        imported=imported,
         signals=signals,
         revenue_uplift=daily_uplift(signals),
         account=account,
@@ -80,12 +89,12 @@ def adjustments_from_rows(inputs: Inputs, rows: list[PlanAdjustment]) -> Adjustm
 
 
 def adjustments_from_db(db: Session, inputs: Inputs) -> Adjustments:
-    """Everything the forecast must respect: Tameio's executed plan and the owner's what-ifs."""
+    """Everything the forecast must respect: Pyxis's executed plan and the owner's what-ifs."""
     return adjustments_from_rows(inputs, active_adjustments(db))
 
 
 def agent_adjustments(db: Session, inputs: Inputs) -> Adjustments:
-    """What the agents plan against: Tameio's executed plan only, never the owner's what-ifs.
+    """What the agents plan against: Pyxis's executed plan only, never the owner's what-ifs.
 
     What-ifs are hypothetical; they must not stop a reminder, hide a bill from the payment run or
     remove a financing offer for a gap that still exists in reality.
@@ -94,7 +103,7 @@ def agent_adjustments(db: Session, inputs: Inputs) -> Adjustments:
 
 
 def baseline_adjustments(db: Session, inputs: Inputs) -> Adjustments:
-    """The forecast "without Tameio's plan": keeps the owner's own what-ifs, drops agent moves."""
+    """The forecast "without Pyxis's plan": keeps the owner's own what-ifs, drops agent moves."""
     return adjustments_from_rows(inputs, active_adjustments(db, source="user"))
 
 
@@ -141,4 +150,5 @@ def run(inputs: Inputs, adj: Adjustments | None = None) -> Forecast:
         bills=inputs.bills,
         vat_calendar=inputs.vat_calendar,
         adjustments=adj,
+        imported=inputs.imported,
     )

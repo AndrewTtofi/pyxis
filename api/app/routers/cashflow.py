@@ -465,7 +465,7 @@ def remove_what_if(adjustment_id: int, db: DbDep) -> Adjustment:
     if row is None or not row.active:
         raise HTTPException(status_code=404, detail="What-if not found")
     if row.source != "user":
-        raise HTTPException(status_code=403, detail="This change is part of Tameio's approved plan")
+        raise HTTPException(status_code=403, detail="This change is part of Pyxis's approved plan")
     row.active = False
     when_en = day(row.on_date) if row.on_date else ""
     when_el = day(row.on_date, "el") if row.on_date else ""

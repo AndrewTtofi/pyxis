@@ -127,7 +127,7 @@ class MockBankClient(BankClient):
     async def submit_bulk_payment(
         self, payments: list[PaymentRequest], subscription_id: str | None = None
     ) -> BulkPaymentResult:
-        batch_id = f"TAMEIO{uuid4().hex[:8].upper()}"
+        batch_id = f"PYXIS{uuid4().hex[:8].upper()}"
         return BulkPaymentResult(
             batch_id=batch_id,
             status=PaymentStatus.PENDING,

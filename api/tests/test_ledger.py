@@ -1,4 +1,4 @@
-"""Invoices & bills page: Jinius data overlaid with Tameio's plan state."""
+"""Invoices & bills page: Jinius data overlaid with Pyxis's plan state."""
 
 from datetime import date
 

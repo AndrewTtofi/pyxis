@@ -20,7 +20,7 @@ check on the landing page, the dashboard, the financing state with the table ope
 | 1 | Visual | Pink band above zero across the whole chart: the SVG gradient used the padded axis domain, not the shape's bounding box | Split offsets computed from the data range (fill and stroke separately) |
 | 2 | Visual | Odd y-axis ticks (€23k, €15k, €6k…) | "Nice" scale: 1/2/2.5/5 × 10ⁿ steps, always including 0 |
 | 3 | Visual | Lowest-point label clipped at the right edge on mobile and colliding with the x-axis | Label placed left of the dot |
-| 4 | Visual | After approving the plan, the sub-headline still said "Tameio has found ways…" | New copy: "Your plan cut the gap from €8,897. Bank of Cyprus can cover the rest." |
+| 4 | Visual | After approving the plan, the sub-headline still said "Pyxis has found ways…" | New copy: "Your plan cut the gap from €8,897. Bank of Cyprus can cover the rest." |
 | 5 | Visual | Financing card repeated the loan terms twice | Terms only in the dedicated line |
 | 6 | Visual | Greek money formatted two ways ("€2.000" from the API, "2.000 €" in the UI) and "6.9%" | Server-side Greek formatting matches `Intl` el-CY ("2.000 €", "6,9%") |
 | 7 | Visual | VAT estimate jumped when a reminder was approved (receipts counted as new sales) | Receipts for already-issued invoices excluded from the VAT base |

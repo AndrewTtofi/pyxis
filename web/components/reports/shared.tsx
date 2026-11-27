@@ -7,12 +7,12 @@ import type { Messages } from "@/lib/messages/en";
 import { cn } from "@/lib/utils";
 
 // Same colours as the rest of the app: verdigris = money in, slate = money out, ink = result.
-export const INK = "#0f2a44";
+export const INK = "#0b2a30";
 export const VERDIGRIS = "#2b8a7e";
 export const VERDIGRIS_DEEP = "#1f6b62";
 export const OUT = "#9aabbc";
 export const OUT_DEEP = "#5f7488";
-export const AXIS = "#4f6478";
+export const AXIS = "#4b6166";
 export const GRID_OPACITY = 0.07;
 
 export type T = (key: keyof Messages, vars?: Record<string, string | number>) => string;

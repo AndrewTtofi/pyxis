@@ -31,8 +31,8 @@ function CashflowPage() {
 
   useEffect(() => {
     const onReset = () => void refresh();
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, [refresh]);
 
   if (cf.error && !cf.data) return <LoadError error={cf.error} onRetry={refresh} />;

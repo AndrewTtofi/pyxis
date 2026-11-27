@@ -1,4 +1,4 @@
-"""The weekly brief: the short Monday-morning note Tameio sends the owner.
+"""The weekly brief: the short Monday-morning note Pyxis sends the owner.
 
 Deterministic and bilingual (EN/EL). It reads the same numbers as the rest of the app (the
 forecast with the approved plan applied, Jinius invoices and bills, pending proposals, the Smart
@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app import sources
 from app.agents.text import MONTHS_EN, day, eur
 from app.demo.scenario import build_scenario
 from app.forecast import service
@@ -219,6 +220,8 @@ def business_profile(db: Session, today: date, lang: Lang) -> Who:
     except SQLAlchemyError:  # table not migrated yet: fall back to the demo business
         db.rollback()
     biz = build_scenario(today).business
+    if not sources.is_demo_now("business"):  # real data: never the demo bakery's names
+        biz = {"name": "", "name_el": "", "owner": ""}
     fallback_name = biz["name_el"] if lang == "el" else biz["name"]
     if profile is None:
         return Who(fallback_name, biz["owner"], None, None, True, 0)
@@ -412,19 +415,21 @@ def compose(
             lang,
             f"Good morning {who.owner_name},",
             f"Καλημέρα {GREEK_NAMES.get(who.owner_name, who.owner_name)},",
-        ),
+        )
+        if who.owner_name
+        else _t(lang, "Good morning,", "Καλημέρα,"),
         intro=intro,
         sections=sections,
         signoff=[
             _t(lang, "Have a good week,", "Καλή εβδομάδα,"),
-            _t(lang, "Tameio, your finance assistant", "Tameio, ο οικονομικός σας βοηθός"),
+            _t(lang, "Pyxis, your finance assistant", "Pyxis, η οικονομική σας βοηθός"),
         ],
         footer=_t(
             lang,
-            f"Based on your Bank of Cyprus account, your Jinius invoices and bills, and Tameio's "
+            f"Based on your Bank of Cyprus account, your Jinius invoices and bills, and Pyxis's "
             f"90-day forecast as of {day(today)}. Nothing is paid or sent without your approval.",
             f"Με βάση τον λογαριασμό σας στην Τράπεζα Κύπρου, τα τιμολόγια και τους λογαριασμούς "
-            f"σας στο Jinius και την πρόβλεψη 90 ημερών του Tameio στις {day(today, 'el')}. "
+            f"σας στο Jinius και την πρόβλεψη 90 ημερών της Pyxis στις {day(today, 'el')}. "
             f"Τίποτα δεν πληρώνεται ούτε στέλνεται χωρίς την έγκρισή σας.",
         ),
         delivery=_delivery(who, lang),
@@ -537,8 +542,8 @@ def _intro(
             follow.append(
                 _t(
                     lang,
-                    "Open your plan and Tameio will suggest how to close it.",
-                    "Ανοίξτε το πλάνο σας και το Tameio θα προτείνει πώς να καλυφθεί.",
+                    "Open your plan and Pyxis will suggest how to close it.",
+                    "Ανοίξτε το πλάνο σας και η Pyxis θα προτείνει πώς να καλυφθεί.",
                 )
             )
         paras.append(" ".join(follow))

@@ -35,8 +35,8 @@ export function AgentsView() {
 
   useEffect(() => {
     const onReset = () => void refreshAll();
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, [refreshAll]);
 
   const run = useCallback(async () => {

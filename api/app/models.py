@@ -127,13 +127,90 @@ class BusinessProfile(Base):
     brief_weekday: Mapped[int] = mapped_column(Integer, default=0)  # 0 = Monday
     alert_shortfall: Mapped[bool] = mapped_column(Boolean, default=True)
     alert_overdue: Mapped[bool] = mapped_column(Boolean, default=True)
+    # What the owner manages here: "business", "personal" or "both" (the demo default).
+    account_type: Mapped[str] = mapped_column(String(16), default="both", server_default="both")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
 
 
+class PersonalState(Base):
+    """The owner's personal-finance choices (single row): decided suggestions, goals, moves,
+    holdings and the invest profile, as one JSON document. The demo data itself is generated
+    (`app/personal/scenario.py`); this row holds only what the user changed."""
+
+    __tablename__ = "personal_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class OffersState(Base):
+    """Cost-cut decisions (single row): which supplier switches were requested (a quote request
+    through Jinius Tenders) or dismissed, as one JSON document. Offers themselves come from the
+    offers provider; this row holds only what the user decided."""
+
+    __tablename__ = "offers_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class GrowthState(Base):
+    """The growth-plan application (single row), as one JSON document: which levers, the figures
+    the owner saw, and its status. It never touches the forecast, the plan or the bridge offer."""
+
+    __tablename__ = "growth_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class DataSourceState(Base):
+    """Where each workspace's data comes from (single row), as one JSON document:
+    `{"business": {"source": "demo" | "boc" | "import", ...}, "personal": {...}}`.
+    See docs/own-data.md. No key for a workspace means its default (demo in MOCK_MODE)."""
+
+    __tablename__ = "data_source_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class ImportedTransaction(Base):
+    """One transaction from an uploaded Bank of Cyprus statement (CSV or OFX)."""
+
+    __tablename__ = "imported_transaction"
+
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
+    workspace: Mapped[str] = mapped_column(String(16), index=True)  # business | personal
+    account: Mapped[str] = mapped_column(String(64))
+    seq: Mapped[int] = mapped_column(Integer, default=0)  # order within the file
+    on_date: Mapped[date] = mapped_column("date", Date, index=True)
+    amount_cents: Mapped[int] = mapped_column(BigInteger)  # signed: negative = money out
+    balance_cents: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), default="EUR")
+    description: Mapped[str] = mapped_column(Text, default="")
+    counterparty: Mapped[str] = mapped_column(String(200), default="")
+    category: Mapped[str] = mapped_column(String(32), default="other")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 # The audit log is append-only at the database level. Only the demo reset may delete, by setting
-# the session flag `tameio.allow_audit_delete = 'on'` inside its transaction.
+# the session flag `tameio.allow_audit_delete = 'on'` inside its transaction (internal name kept
+# from before the rename: changing it would need a migration).
 AUDIT_APPEND_ONLY_SQL = """
 CREATE OR REPLACE FUNCTION audit_log_append_only() RETURNS trigger AS $$
 BEGIN

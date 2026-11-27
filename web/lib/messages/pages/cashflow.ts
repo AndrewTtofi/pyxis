@@ -2,7 +2,7 @@
 export const en = {
   "cashflow.title": "Cash flow",
   "cashflow.subtitle":
-    "Every payment Tameio expects in and out over the next 90 days, where each number comes from, and what happens if something changes.",
+    "Every payment Pyxis expects in and out over the next 90 days, where each number comes from, and what happens if something changes.",
 
   // Summary
   "cashflow.summary.today": "Cash today",
@@ -45,7 +45,7 @@ export const en = {
   "cashflow.events.count": "{count} payments, {amount} in total",
   "cashflow.events.empty": "Nothing matches these filters.",
   "cashflow.events.range": "{start} to {end}",
-  "cashflow.events.changedPlan": "Date from Tameio's plan",
+  "cashflow.events.changedPlan": "Date from Pyxis's plan",
   "cashflow.events.changedWhatIf": "Date from your what-if",
   "cashflow.events.sentToBank": "Payment already sent to the bank",
   "cashflow.events.showAll": "Show all {count} payments",
@@ -74,7 +74,7 @@ export const en = {
   "cashflow.origin.bill": "Supplier bill",
   "cashflow.origin.vat": "VAT estimate",
   "cashflow.origin.rule": "Cyprus payroll calendar",
-  "cashflow.origin.plan": "Tameio's plan",
+  "cashflow.origin.plan": "Pyxis's plan",
   "cashflow.origin.what_if": "Your what-if",
 
   // Labels the engine writes in English, re-worded per language
@@ -93,14 +93,14 @@ export const en = {
   // What-ifs
   "cashflow.whatif.title": "Try a what-if",
   "cashflow.whatif.subtitle":
-    "Tell Tameio something it can't see in your books. The forecast, the overview and the agents all use it until you remove it.",
+    "Tell Pyxis something it can't see in your books. The forecast, the overview and the agents all use it until you remove it.",
   "cashflow.whatif.kindLabel": "What changes?",
   "cashflow.whatif.kind.collection": "A customer will pay",
   "cashflow.whatif.kind.bill_date": "Pay a bill on another day",
   "cashflow.whatif.kind.one_off": "A one-off payment",
   "cashflow.whatif.invoice": "Invoice",
   "cashflow.whatif.invoiceOption": "{customer}, invoice {number}, {amount}",
-  "cashflow.whatif.invoiceExpected": "Tameio expects it on {date}.",
+  "cashflow.whatif.invoiceExpected": "Pyxis expects it on {date}.",
   "cashflow.whatif.invoiceAtRisk": "Overdue, so the forecast doesn't count it yet.",
   "cashflow.whatif.invoiceLater": "Not expected within the next 90 days.",
   "cashflow.whatif.paidOn": "Paid on",
@@ -137,7 +137,7 @@ export const en = {
   "cashflow.whatif.desc.out": "{label}: {amount} going out on {date}",
 
   // Agent-made adjustments (read only)
-  "cashflow.plan.title": "From Tameio's plan",
+  "cashflow.plan.title": "From Pyxis's plan",
   "cashflow.plan.subtitle": "Moves you approved on the overview. The forecast includes them.",
   "cashflow.plan.empty": "Nothing approved yet.",
   "cashflow.plan.desc.collection": "Reminder sent for {label}, expected on {date}",
@@ -150,7 +150,7 @@ export const en = {
 export const el: Record<keyof typeof en, string> = {
   "cashflow.title": "Ταμειακές ροές",
   "cashflow.subtitle":
-    "Κάθε είσπραξη και πληρωμή που περιμένει το Tameio τις επόμενες 90 ημέρες, από πού προκύπτει κάθε ποσό και τι αλλάζει αν κάτι πάει αλλιώς.",
+    "Κάθε είσπραξη και πληρωμή που περιμένει η Pyxis τις επόμενες 90 ημέρες, από πού προκύπτει κάθε ποσό και τι αλλάζει αν κάτι πάει αλλιώς.",
 
   "cashflow.summary.today": "Ταμείο σήμερα",
   "cashflow.summary.in": "Εισπράξεις 90 ημερών",
@@ -190,7 +190,7 @@ export const el: Record<keyof typeof en, string> = {
   "cashflow.events.count": "{count} κινήσεις, σύνολο {amount}",
   "cashflow.events.empty": "Δεν υπάρχει κάτι με αυτά τα φίλτρα.",
   "cashflow.events.range": "{start} έως {end}",
-  "cashflow.events.changedPlan": "Ημερομηνία από το πλάνο του Tameio",
+  "cashflow.events.changedPlan": "Ημερομηνία από το πλάνο της Pyxis",
   "cashflow.events.changedWhatIf": "Ημερομηνία από δικό σας σενάριο",
   "cashflow.events.sentToBank": "Η πληρωμή έχει σταλεί στην τράπεζα",
   "cashflow.events.showAll": "Εμφάνιση και των {count} κινήσεων",
@@ -219,7 +219,7 @@ export const el: Record<keyof typeof en, string> = {
   "cashflow.origin.bill": "Λογαριασμός προμηθευτή",
   "cashflow.origin.vat": "Εκτίμηση ΦΠΑ",
   "cashflow.origin.rule": "Κυπριακό ημερολόγιο μισθοδοσίας",
-  "cashflow.origin.plan": "Πλάνο του Tameio",
+  "cashflow.origin.plan": "Πλάνο της Pyxis",
   "cashflow.origin.what_if": "Δικό σας σενάριο",
 
   "cashflow.label.card_sales": "Πωλήσεις με κάρτα",
@@ -236,14 +236,14 @@ export const el: Record<keyof typeof en, string> = {
 
   "cashflow.whatif.title": "Δοκιμάστε ένα σενάριο",
   "cashflow.whatif.subtitle":
-    "Πείτε στο Tameio κάτι που δεν φαίνεται στα βιβλία σας. Η πρόβλεψη, η επισκόπηση και οι βοηθοί το λαμβάνουν υπόψη μέχρι να το αφαιρέσετε.",
+    "Πείτε στην Pyxis κάτι που δεν φαίνεται στα βιβλία σας. Η πρόβλεψη, η επισκόπηση και οι βοηθοί το λαμβάνουν υπόψη μέχρι να το αφαιρέσετε.",
   "cashflow.whatif.kindLabel": "Τι αλλάζει;",
   "cashflow.whatif.kind.collection": "Ένας πελάτης θα πληρώσει",
   "cashflow.whatif.kind.bill_date": "Πληρωμή λογαριασμού άλλη μέρα",
   "cashflow.whatif.kind.one_off": "Έκτακτη είσπραξη ή πληρωμή",
   "cashflow.whatif.invoice": "Τιμολόγιο",
   "cashflow.whatif.invoiceOption": "{customer}, τιμολόγιο {number}, {amount}",
-  "cashflow.whatif.invoiceExpected": "Το Tameio το περιμένει στις {date}.",
+  "cashflow.whatif.invoiceExpected": "Η Pyxis το περιμένει στις {date}.",
   "cashflow.whatif.invoiceAtRisk": "Είναι ληξιπρόθεσμο, οπότε η πρόβλεψη δεν το υπολογίζει ακόμη.",
   "cashflow.whatif.invoiceLater": "Δεν αναμένεται μέσα στις επόμενες 90 ημέρες.",
   "cashflow.whatif.paidOn": "Ημερομηνία πληρωμής",
@@ -279,7 +279,7 @@ export const el: Record<keyof typeof en, string> = {
   "cashflow.whatif.desc.in": "{label}: είσπραξη {amount} στις {date}",
   "cashflow.whatif.desc.out": "{label}: πληρωμή {amount} στις {date}",
 
-  "cashflow.plan.title": "Από το πλάνο του Tameio",
+  "cashflow.plan.title": "Από το πλάνο της Pyxis",
   "cashflow.plan.subtitle": "Κινήσεις που εγκρίνατε στην επισκόπηση. Η πρόβλεψη τις περιλαμβάνει.",
   "cashflow.plan.empty": "Δεν έχετε εγκρίνει κάτι ακόμη.",
   "cashflow.plan.desc.collection": "Στάλθηκε υπενθύμιση για {label}, αναμένεται στις {date}",

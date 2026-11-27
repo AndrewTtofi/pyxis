@@ -1,0 +1,123 @@
+// Messages for the growth story on the overview (why the dip, the 12-month view, "Now grow", win-win).
+// Keys are prefixed "growth." to avoid clashes.
+export const en = {
+  "growth.why":
+    "This dip comes from growth, not decline. {month} is your best month ({uplift}% busier than a normal one), Fridays and Saturdays already bring in {peak}% of the week's sales with the oven at full capacity, and the quarterly flour order ({bill}, {billDate}) and VAT ({vat}, {vatDate}) fall due before your customers pay.",
+  "growth.whyNoBill":
+    "This dip comes from growth, not decline. {month} is your best month ({uplift}% busier than a normal one), Fridays and Saturdays already bring in {peak}% of the week's sales with the oven at full capacity, and bills fall due before your customers pay.",
+
+  "growth.view.label": "Chart period",
+  "growth.view.days": "Next 90 days",
+  "growth.view.months": "Next 12 months",
+
+  "growth.path.title": "Your cash over the next 12 months",
+  "growth.path.chartLabel": "Month-end cash balance for the next 12 months: as it is, with Pyxis's plan and with the growth package",
+  "growth.path.asIs": "As it is",
+  "growth.path.plan": "With Pyxis's plan",
+  "growth.path.growth": "With the growth package",
+  "growth.path.ifApply": "if you apply",
+  "growth.path.note":
+    "Until {date} from the daily forecast; after that, month by month from your own history and seasonality. The growth line adds the package's extra cash after its loan repayments.",
+  "growth.path.showTable": "Show as table",
+  "growth.path.hideTable": "Hide table",
+  "growth.path.colDate": "Date",
+
+  "growth.ww.title": "Everyone wins",
+  "growth.ww.you": "For you",
+  "growth.ww.bank": "For Bank of Cyprus",
+  "growth.ww.jinius": "For Jinius",
+  "growth.ww.net": "{amount} more cash in year 1, after repayments",
+  "growth.ww.noShortfall": "No February shortfall",
+  "growth.ww.oven": "A {amount} oven of your own",
+  "growth.ww.lending": "{amount} new lending, repayments covered {cover}×",
+  "growth.ww.lendingNoCover": "{amount} new lending",
+  "growth.ww.interest": "{amount} interest income over the loans",
+  "growth.ww.deposits": "{amount} more kept in deposits",
+  "growth.ww.merchant": "A new merchant on Jinius Marketplace",
+  "growth.ww.marketplace": "{amount} in marketplace payments in year 1",
+
+  "growth.card.eyebrow": "Now grow",
+  "growth.card.title": "Bank of Cyprus growth package",
+  "growth.card.lead": "February is covered. Now turn your busiest days into growth:",
+  "growth.card.oven": "A {amount} equipment loan for a new oven: {months} months, {monthly} a month",
+  "growth.card.marketplace": "Your own Jinius Marketplace shop for office trays and Christmas boxes",
+  "growth.card.suppliers": "Cheaper, same-quality suppliers through Jinius Tenders",
+  "growth.card.net": "more cash in year 1",
+  "growth.card.payback": "the oven pays for itself",
+  "growth.card.paybackValue": "{months} months",
+  "growth.card.cover": "repayments covered",
+  "growth.card.apply": "Apply for the growth package",
+  "growth.card.confirm":
+    "We'll send your plan to Bank of Cyprus. A business banker will call you within 2 working days; nothing changes in your account until you sign.",
+  "growth.card.send": "Send the application",
+  "growth.card.cancel": "Cancel",
+  "growth.card.sending": "Sending…",
+  "growth.card.sent": "Application sent",
+  "growth.card.sentBody": "A Bank of Cyprus business banker will call you within 2 working days.",
+  "growth.card.ref": "Reference {ref}",
+  "growth.card.seeChart": "See it on the chart",
+  "growth.card.fullPlan": "See the full plan",
+  "growth.card.error": "That didn't go through. Please try again.",
+  "growth.card.indicative": "Indicative terms; the lending decision is made by Bank of Cyprus.",
+};
+
+export const el: Record<keyof typeof en, string> = {
+  "growth.why":
+    "Η βουτιά αυτή έρχεται από την ανάπτυξη, όχι από πτώση. Ο {month} είναι ο καλύτερός σας μήνας ({uplift}% περισσότερη κίνηση από έναν κανονικό), οι Παρασκευές και τα Σάββατα φέρνουν ήδη το {peak}% των πωλήσεων της εβδομάδας με τον φούρνο στο όριό του, και η τριμηνιαία παραγγελία αλευριού ({bill}, {billDate}) και ο ΦΠΑ ({vat}, {vatDate}) πληρώνονται πριν σας πληρώσουν οι πελάτες σας.",
+  "growth.whyNoBill":
+    "Η βουτιά αυτή έρχεται από την ανάπτυξη, όχι από πτώση. Ο {month} είναι ο καλύτερός σας μήνας ({uplift}% περισσότερη κίνηση από έναν κανονικό), οι Παρασκευές και τα Σάββατα φέρνουν ήδη το {peak}% των πωλήσεων της εβδομάδας με τον φούρνο στο όριό του, και οι λογαριασμοί πληρώνονται πριν σας πληρώσουν οι πελάτες σας.",
+
+  "growth.view.label": "Περίοδος γραφήματος",
+  "growth.view.days": "Επόμενες 90 μέρες",
+  "growth.view.months": "Επόμενοι 12 μήνες",
+
+  "growth.path.title": "Τα μετρητά σας τους επόμενους 12 μήνες",
+  "growth.path.chartLabel": "Υπόλοιπο στο τέλος κάθε μήνα για τους επόμενους 12 μήνες: όπως είναι, με το πλάνο της Pyxis και με το πακέτο ανάπτυξης",
+  "growth.path.asIs": "Όπως είναι",
+  "growth.path.plan": "Με το πλάνο της Pyxis",
+  "growth.path.growth": "Με το πακέτο ανάπτυξης",
+  "growth.path.ifApply": "αν κάνετε αίτηση",
+  "growth.path.note":
+    "Μέχρι τις {date} από την ημερήσια πρόβλεψη· μετά, μήνα με μήνα από το δικό σας ιστορικό και την εποχικότητα. Η γραμμή ανάπτυξης προσθέτει τα επιπλέον μετρητά του πακέτου μετά τις δόσεις του δανείου.",
+  "growth.path.showTable": "Εμφάνιση σε πίνακα",
+  "growth.path.hideTable": "Απόκρυψη πίνακα",
+  "growth.path.colDate": "Ημερομηνία",
+
+  "growth.ww.title": "Κερδίζουν όλοι",
+  "growth.ww.you": "Για εσάς",
+  "growth.ww.bank": "Για την Τράπεζα Κύπρου",
+  "growth.ww.jinius": "Για το Jinius",
+  "growth.ww.net": "{amount} περισσότερα μετρητά τον 1ο χρόνο, μετά τις δόσεις",
+  "growth.ww.noShortfall": "Κανένα έλλειμμα τον Φεβρουάριο",
+  "growth.ww.oven": "Ένας φούρνος {amount}, δικός σας",
+  "growth.ww.lending": "{amount} νέα δάνεια, δόσεις καλυμμένες {cover} φορές",
+  "growth.ww.lendingNoCover": "{amount} νέα δάνεια",
+  "growth.ww.interest": "{amount} έσοδα από τόκους",
+  "growth.ww.deposits": "{amount} περισσότερα σε καταθέσεις",
+  "growth.ww.merchant": "Ένας νέος έμπορος στο Jinius Marketplace",
+  "growth.ww.marketplace": "{amount} σε πληρωμές μέσω marketplace τον 1ο χρόνο",
+
+  "growth.card.eyebrow": "Τώρα, ανάπτυξη",
+  "growth.card.title": "Πακέτο ανάπτυξης Τράπεζας Κύπρου",
+  "growth.card.lead": "Ο Φεβρουάριος καλύφθηκε. Τώρα κάντε τις πιο γεμάτες μέρες σας ανάπτυξη:",
+  "growth.card.oven": "Δάνειο εξοπλισμού {amount} για νέο φούρνο: {months} μήνες, {monthly} τον μήνα",
+  "growth.card.marketplace": "Δικό σας κατάστημα στο Jinius Marketplace για δίσκους γραφείου και χριστουγεννιάτικα κουτιά",
+  "growth.card.suppliers": "Φθηνότεροι προμηθευτές ίδιας ποιότητας μέσω Jinius Tenders",
+  "growth.card.net": "περισσότερα μετρητά τον 1ο χρόνο",
+  "growth.card.payback": "ο φούρνος αποπληρώνεται",
+  "growth.card.paybackValue": "{months} μήνες",
+  "growth.card.cover": "κάλυψη των δόσεων",
+  "growth.card.apply": "Αίτηση για το πακέτο ανάπτυξης",
+  "growth.card.confirm":
+    "Θα στείλουμε το πλάνο σας στην Τράπεζα Κύπρου. Ένας σύμβουλος επιχειρήσεων θα σας τηλεφωνήσει μέσα σε 2 εργάσιμες μέρες· τίποτα δεν αλλάζει στον λογαριασμό σας μέχρι να υπογράψετε.",
+  "growth.card.send": "Αποστολή αίτησης",
+  "growth.card.cancel": "Ακύρωση",
+  "growth.card.sending": "Αποστολή…",
+  "growth.card.sent": "Η αίτηση στάλθηκε",
+  "growth.card.sentBody": "Ένας σύμβουλος επιχειρήσεων της Τράπεζας Κύπρου θα σας τηλεφωνήσει μέσα σε 2 εργάσιμες μέρες.",
+  "growth.card.ref": "Αριθμός αναφοράς {ref}",
+  "growth.card.seeChart": "Δείτε το στο γράφημα",
+  "growth.card.fullPlan": "Δείτε όλο το πλάνο",
+  "growth.card.error": "Δεν ολοκληρώθηκε. Δοκιμάστε ξανά.",
+  "growth.card.indicative": "Ενδεικτικοί όροι· την απόφαση δανειοδότησης την παίρνει η Τράπεζα Κύπρου.",
+};

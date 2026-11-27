@@ -1,6 +1,6 @@
 # Architecture
 
-Tameio is a single-tenant web app: a Next.js front end, a FastAPI back end, Postgres, and
+Pyxis is a single-tenant web app: a Next.js front end, a FastAPI back end, Postgres, and
 integrations behind interfaces that can switch to demo data (`MOCK_MODE`).
 
 ```mermaid
@@ -116,7 +116,7 @@ Rules the orchestrator enforces:
 - One folder per page under `components/` (`cashflow/`, `ledger/`, `agents/`, `afford/`, `reports/`,
   `financing/`, `brief/`, `settings/`, `alerts/`), each with its own `lib/<page>-api.ts` and
   `lib/messages/pages/<page>.ts` (EN + EL), so pages stay independent.
-- Pages listen for the `tameio:reset` event (demo reset) and the bell for `tameio:alerts-refresh`.
+- Pages listen for the `pyxis:reset` event (demo reset) and the bell for `pyxis:alerts-refresh`.
 - `app/pitch/`: the pitch deck, served by the app itself.
 
 ## Modes

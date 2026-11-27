@@ -71,7 +71,7 @@ def test_batch_payment_is_submitted_to_the_bank(client):
     batch = by_kind(client.post("/agents/run").json())["payments.batch"]
     result = client.post(f"/proposals/{batch['id']}/approve").json()["result"]
     assert result["payment_count"] == len(batch["payload"]["payments"])
-    assert result["batch_id"].startswith("TAMEIO")
+    assert result["batch_id"].startswith("PYXIS")
 
 
 def test_reject_and_double_approve(client):

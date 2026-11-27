@@ -46,8 +46,8 @@ function AffordPage() {
       setHistory([]);
       void refresh();
     };
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, [refresh]);
 
   const check = useCallback(

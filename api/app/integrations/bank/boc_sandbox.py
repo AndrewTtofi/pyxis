@@ -178,7 +178,7 @@ class BocSandboxClient(BankClient):
                 "details": True,
                 "checkFundsAvailability": True,
             },
-            # Payments the owner approves in Tameio (supplier runs); capped, not open-ended.
+            # Payments the owner approves in Pyxis (supplier runs); capped, not open-ended.
             "payments": {"limit": 100, "currency": "EUR", "amount": 50000},
         }
         data = await self._request(
@@ -377,7 +377,7 @@ class BocSandboxClient(BankClient):
         """B2B mass payment: sign the batch in the sandbox, then POST /v1/massPayments."""
         if not payments:
             raise ValueError("A bulk payment needs at least one payment")
-        filename = f"TAMEIO{int(time.time())}"
+        filename = f"PYXIS{int(time.time())}"
         rows = []
         for i, pay in enumerate(payments, start=1):
             when = p.format_date(pay.execution_date or date.today())

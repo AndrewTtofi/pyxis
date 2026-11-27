@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, text
 from sqlalchemy.orm import Session
 
-from app import audit
+from app import audit, sources
 from app.agents import orchestrator
 from app.agents.orchestrator import ProposalError
 from app.config import get_settings
@@ -18,7 +18,16 @@ from app.integrations.bank.base import BankClient
 from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jinius.base import JiniusClient
-from app.models import AuditLog, BankConnection, BusinessProfile, PlanAdjustment, Proposal
+from app.models import (
+    AuditLog,
+    BankConnection,
+    BusinessProfile,
+    GrowthState,
+    OffersState,
+    PersonalState,
+    PlanAdjustment,
+    Proposal,
+)
 from app.routers.bank import _bank_error, active_connection
 
 router = APIRouter(tags=["agents"])
@@ -96,12 +105,22 @@ def reject(proposal_id: int, db: DbDep) -> ProposalOut:
 
 @router.post("/demo/reset")
 def reset_demo(db: DbDep) -> dict[str, str]:
-    """Wipe connections, proposals, plan and audit so the demo can start again (MOCK_MODE only)."""
+    """Wipe connections, proposals, plan, personal and offers state and audit (MOCK_MODE only)."""
     if not get_settings().mock_mode:
         raise HTTPException(status_code=403, detail="Reset is only available with demo data")
     db.execute(text("SET LOCAL tameio.allow_audit_delete = 'on'"))
-    for model in (PlanAdjustment, Proposal, BankConnection, BusinessProfile, AuditLog):
+    for model in (
+        PlanAdjustment,
+        Proposal,
+        BankConnection,
+        BusinessProfile,
+        PersonalState,
+        OffersState,
+        GrowthState,
+        AuditLog,
+    ):
         db.execute(delete(model))
+    sources.clear_imports(db)  # uploaded statements too: back to the demo for both sides
     audit.record(
         db,
         actor="system",
@@ -112,4 +131,5 @@ def reset_demo(db: DbDep) -> dict[str, str]:
     db.commit()
     factory.get_bank_client.cache_clear()
     factory.get_jinius_client.cache_clear()
+    factory.get_offers_provider.cache_clear()
     return {"status": "reset"}

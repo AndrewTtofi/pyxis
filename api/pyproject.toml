@@ -6,10 +6,13 @@ requires-python = ">=3.12,<3.13"
 license = "CC-BY-SA-4.0"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.14.0",
     "fastapi>=0.165.0",
     "httpx>=0.28.1",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
+    "python-multipart>=0.0.34",
+    "reportlab>=5.1.2",
     "sqlalchemy>=2.1.9",
     "statsmodels>=0.15.0",
     "uvicorn[standard]>=0.54.0",
@@ -17,6 +20,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pypdf>=7.2.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
@@ -37,4 +41,10 @@ testpaths = ["tests"]
 [tool.ruff.lint.per-file-ignores]
 "alembic/versions/*" = ["E501"]
 "app/demo/scenario.py" = ["E501"]
+"app/personal/scenario.py" = ["E501"]
+"app/personal/engine.py" = ["E501"]  # bilingual prose templates
 "app/agents/*.py" = ["E501"]  # bilingual prose templates
+"app/assistant/*.py" = ["E501"]
+"app/importer/*.py" = ["E501"]  # bilingual messages and regexes
+"app/routers/importer.py" = ["E501"]
+"app/categorise/*.py" = ["E501"]  # keyword regexes  # bilingual reply templates and tool descriptions

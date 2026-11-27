@@ -1,7 +1,7 @@
 """ "Can I afford it?": a stateless check of one purchase against the live 90-day forecast.
 
 The owner names a purchase, an amount and when (one payment, or N monthly instalments).
-We run the forecast exactly as the rest of the app sees it (Tameio's approved plan plus the
+We run the forecast exactly as the rest of the app sees it (Pyxis's approved plan plus the
 owner's what-ifs), add the purchase as extra outflows, and compare. Nothing is saved: the
 "Add to my cash flow" button on the page uses POST /cashflow/what-ifs for that.
 
@@ -355,23 +355,23 @@ async def check(body: AffordIn, db: DbDep, bank: BankDep, jinius: JiniusDep) -> 
     if beyond:
         reasons_en.append(
             f"{len(beyond)} of the {len(payments)} payments fall after {day(end)}, beyond the "
-            "90 days Tameio can see, so they aren't part of this check."
+            "90 days Pyxis can see, so they aren't part of this check."
         )
         reasons_el.append(
             f"{len(beyond)} από τις {len(payments)} δόσεις πέφτουν μετά τις {day(end, 'el')}, "
-            "πέρα από τις 90 μέρες που βλέπει το Tameio, γι' αυτό δεν μετράνε σε αυτόν τον έλεγχο."
+            "πέρα από τις 90 μέρες που βλέπει η Pyxis, γι' αυτό δεν μετράνε σε αυτόν τον έλεγχο."
         )
     plan = any(r.source != "user" for r in rows)
     mine = any(r.source == "user" for r in rows)
     incl_en = {
-        (True, True): ", including Tameio's approved plan and your what-ifs.",
-        (True, False): ", including Tameio's approved plan.",
+        (True, True): ", including Pyxis's approved plan and your what-ifs.",
+        (True, False): ", including Pyxis's approved plan.",
         (False, True): ", including your what-ifs.",
         (False, False): ".",
     }[(plan, mine)]
     incl_el = {
-        (True, True): ", μαζί με το εγκεκριμένο πλάνο του Tameio και τα σενάριά σας.",
-        (True, False): ", μαζί με το εγκεκριμένο πλάνο του Tameio.",
+        (True, True): ", μαζί με το εγκεκριμένο πλάνο της Pyxis και τα σενάριά σας.",
+        (True, False): ", μαζί με το εγκεκριμένο πλάνο της Pyxis.",
         (False, True): ", μαζί με τα σενάριά σας.",
         (False, False): ".",
     }[(plan, mine)]

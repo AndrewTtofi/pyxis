@@ -2,10 +2,10 @@
 // The brief's own text (subject, paragraphs, sections) is written server-side in EN or EL.
 export const en = {
   "brief.title": "Weekly brief",
-  "brief.subtitle": "The short note Tameio sends you every week, written from your latest numbers. Here is a preview.",
+  "brief.subtitle": "The short note Pyxis sends you every week, written from your latest numbers. Here is a preview.",
   "brief.weeks": "Choose a week",
   "brief.from": "From",
-  "brief.fromName": "Tameio, your finance assistant",
+  "brief.fromName": "Pyxis, your finance assistant",
   "brief.to": "To",
   "brief.date": "Date",
   "brief.subject": "Subject",
@@ -29,10 +29,10 @@ export const en = {
 
 export const el: Record<keyof typeof en, string> = {
   "brief.title": "Εβδομαδιαία ενημέρωση",
-  "brief.subtitle": "Το σύντομο σημείωμα που σας στέλνει το Tameio κάθε εβδομάδα, με τα πιο πρόσφατα στοιχεία σας. Δείτε πώς θα είναι.",
+  "brief.subtitle": "Το σύντομο σημείωμα που σας στέλνει η Pyxis κάθε εβδομάδα, με τα πιο πρόσφατα στοιχεία σας. Δείτε πώς θα είναι.",
   "brief.weeks": "Επιλέξτε εβδομάδα",
   "brief.from": "Από",
-  "brief.fromName": "Tameio, ο οικονομικός σας βοηθός",
+  "brief.fromName": "Pyxis, η οικονομική σας βοηθός",
   "brief.to": "Προς",
   "brief.date": "Ημερομηνία",
   "brief.subject": "Θέμα",

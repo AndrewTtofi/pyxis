@@ -8,6 +8,12 @@ import * as reports from "./pages/reports";
 import * as financing from "./pages/financing";
 import * as alerts from "./pages/alerts";
 import * as afford from "./pages/afford";
+import * as personal from "./pages/personal";
+import * as assistant from "./pages/assistant";
+import * as offers from "./pages/offers";
+import * as importPage from "./pages/import";
+import * as city from "./pages/city";
+import * as growth from "./pages/growth";
 
 export const en = {
   ...shell.en,
@@ -20,45 +26,59 @@ export const en = {
   ...financing.en,
   ...alerts.en,
   ...afford.en,
+  ...personal.en,
+  ...assistant.en,
+  ...offers.en,
+  ...importPage.en,
+  ...city.en,
+  ...growth.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",
   "mode.sandbox": "Demo data",
   "mode.sandboxHint": "Showing sample data. Live bank calls are off.",
   "mode.live": "BoC sandbox",
+  "mode.statement": "Your statement",
 
   "connect.title": "See your cash 90 days ahead",
   "connect.body":
-    "Connect your Bank of Cyprus account and Jinius. Tameio reads your transactions and invoices, spots a cash shortfall weeks early, and proposes how to close it. Nothing moves without your approval.",
+    "Connect your Bank of Cyprus account and Jinius. Pyxis reads your transactions and invoices, spots a cash shortfall weeks early, and proposes how to close it. Nothing moves without your approval.",
+  "connect.manage.title": "What do you want to manage? (optional)",
+  "connect.manage.business": "My business",
+  "connect.manage.businessNote": "Cash flow, invoices, suppliers",
+  "connect.manage.personal": "My personal money",
+  "connect.manage.personalNote": "Spending, saving, investing",
+  "connect.manage.both": "Both",
+  "connect.manage.bothNote": "Switch between them any time",
   "connect.bank": "Connect Bank of Cyprus",
   "connect.connecting": "Opening Bank of Cyprus…",
-  "connect.consentNote": "Tameio reads balances and transactions, and can only send a payment after you approve it. You can revoke access at any time.",
+  "connect.consentNote": "Pyxis reads balances and transactions, and can only send a payment after you approve it. You can revoke access at any time.",
   "connect.failed": "Bank of Cyprus didn't respond. Try again, or switch on demo data.",
 
   "callback.working": "Finishing your Bank of Cyprus connection…",
   "callback.failed": "The connection wasn't completed: {reason}",
   "callback.missingCode": "Bank of Cyprus didn't return an approval code. Start the connection again.",
-  "callback.back": "Back to Tameio",
+  "callback.back": "Back to Pyxis",
 
   "accounts.title": "Accounts",
   "accounts.available": "Available",
-  "accounts.empty": "No accounts were shared with Tameio.",
+  "accounts.empty": "No accounts were shared with Pyxis.",
   "tx.title": "Recent transactions",
   "tx.empty": "No transactions in this period.",
 
   "audit.title": "Activity",
-  "audit.subtitle": "Every action Tameio or you take is recorded here.",
+  "audit.subtitle": "Every action Pyxis or you take is recorded here.",
   "audit.empty": "No activity yet.",
   "audit.actor.user": "You",
-  "audit.actor.system": "Tameio",
+  "audit.actor.system": "Pyxis",
 
   "settings.revoke": "Disconnect bank",
-  "settings.revokeConfirm": "Disconnect Bank of Cyprus? Tameio will stop reading your accounts.",
+  "settings.revokeConfirm": "Disconnect Bank of Cyprus? Pyxis will stop reading your accounts.",
 
   "forecast.short": "You'll be {amount} short on {date}.",
   "forecast.ok": "Your cash stays above zero for the next 90 days.",
   "forecast.okLow": "Lowest point: {amount} on {date}.",
-  "forecast.shortSub": "Unless something changes, your current account goes below zero on {date}. Tameio has found ways to close most of the gap.",
+  "forecast.shortSub": "Unless something changes, your current account goes below zero on {date}. Pyxis has found ways to close most of the gap.",
   "forecast.closedSub": "The plan you approved keeps your account positive. Without it you would have been {amount} short.",
   "forecast.shortAfterPlan": "Your plan cut the gap from {before}. Bank of Cyprus can cover the rest.",
   "forecast.cashToday": "Cash today",
@@ -76,7 +96,7 @@ export const en = {
   "forecast.colBalance": "Balance",
   "forecast.colWhat": "What happens",
   "forecast.asOf": "Forecast from {date}, based on 6 months of transactions, open invoices, bills and the VAT calendar.",
-  "plan.title": "Tameio's plan",
+  "plan.title": "Pyxis's plan",
   "plan.subtitle": "Your agents found these moves. Nothing happens until you approve it.",
   "plan.thinking": "Your agents are reviewing invoices, bills and deadlines…",
   "plan.empty": "Nothing needs your attention right now.",
@@ -92,6 +112,7 @@ export const en = {
   "plan.agent.payments": "Payments",
   "plan.agent.compliance": "Compliance",
   "plan.agent.financing": "Financing",
+  "plan.agent.procurement": "Procurement",
   "plan.status.executed": "Done",
   "plan.status.rejected": "Dismissed",
   "plan.status.failed": "Failed",
@@ -115,6 +136,9 @@ export const en = {
   "signal.sample": "Sample footfall data.",
   "connect.jinius": "Jinius",
   "connect.jiniusDemo": "Invoices and marketplace sales from demo data",
+  "connect.statementRow": "No Open Banking access yet?",
+  "connect.statementRowBody": "Upload your Bank of Cyprus statement (1bank export) and see your own numbers in a minute.",
+  "connect.statement": "Upload statement",
   "connect.jiniusKey": "Connected with your Jinius API key",
   "connect.jiniusMissing": "Add your Jinius API key to import invoices",
   "connect.bankRow": "Bank of Cyprus",

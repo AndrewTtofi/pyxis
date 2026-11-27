@@ -1,4 +1,4 @@
-"""Weekly brief: the Monday-morning note Tameio sends the owner (previewed in the app)."""
+"""Weekly brief: the Monday-morning note Pyxis sends the owner (previewed in the app)."""
 
 from typing import Annotated, Literal
 

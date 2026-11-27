@@ -3,7 +3,7 @@
 export const en = {
   "agents.title": "Your finance team",
   "agents.subtitle":
-    "Four agents keep an eye on your cash every day. They suggest, you decide: nothing happens without your approval.",
+    "Five agents keep an eye on your cash and costs every day. They suggest, you decide: nothing happens without your approval.",
   "agents.run": "Run agents now",
   "agents.running": "Checking…",
   "agents.run.none": "All checked. Nothing new right now.",
@@ -31,6 +31,10 @@ export const en = {
   "agents.role.payments": "Pays suppliers at the right moment",
   "agents.role.compliance": "Keeps you ready for VAT",
   "agents.role.financing": "Finds cover if cash still runs short",
+  "agents.role.procurement": "Finds cheaper suppliers of the same quality",
+  "agents.watches.procurement": "supplier bills and recurring costs, against same-quality offers on the Jinius marketplace.",
+  "agents.can.procurement": "switching to a same-quality supplier on the Jinius marketplace, and requesting a quote through Jinius Tenders after you approve.",
+  "agents.never.procurement": "order or pay anything, or ask for a quote without your approval.",
   "agents.watchesLabel": "Keeps an eye on",
   "agents.canLabel": "Can suggest",
   "agents.neverLabel": "Will never",
@@ -107,7 +111,7 @@ export const en = {
 export const el: Record<keyof typeof en, string> = {
   "agents.title": "Η οικονομική σας ομάδα",
   "agents.subtitle":
-    "Τέσσερις βοηθοί παρακολουθούν καθημερινά τα ταμειακά σας. Εκείνοι προτείνουν, εσείς αποφασίζετε: τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
+    "Πέντε βοηθοί παρακολουθούν καθημερινά τα ταμειακά και τα κόστη σας. Εκείνοι προτείνουν, εσείς αποφασίζετε: τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
   "agents.run": "Νέος έλεγχος τώρα",
   "agents.running": "Γίνεται έλεγχος…",
   "agents.run.none": "Ο έλεγχος ολοκληρώθηκε. Τίποτα νέο προς το παρόν.",
@@ -135,6 +139,10 @@ export const el: Record<keyof typeof en, string> = {
   "agents.role.payments": "Πληρώνει τους προμηθευτές την κατάλληλη στιγμή",
   "agents.role.compliance": "Σας προετοιμάζει για τον ΦΠΑ",
   "agents.role.financing": "Βρίσκει κάλυψη αν τα μετρητά δεν φτάνουν",
+  "agents.role.procurement": "Βρίσκει φθηνότερους προμηθευτές ίδιας ποιότητας",
+  "agents.watches.procurement": "τους λογαριασμούς των προμηθευτών και τα σταθερά έξοδα, σε σύγκριση με προσφορές ίδιας ποιότητας στο marketplace του Jinius.",
+  "agents.can.procurement": "αλλαγή σε προμηθευτή ίδιας ποιότητας στο marketplace του Jinius και αίτημα προσφοράς μέσω Jinius Tenders αφού εγκρίνετε.",
+  "agents.never.procurement": "παραγγείλει ή πληρώσει οτιδήποτε ή ζητήσει προσφορά χωρίς την έγκρισή σας.",
   "agents.watchesLabel": "Παρακολουθεί",
   "agents.canLabel": "Μπορεί να προτείνει",
   "agents.neverLabel": "Ποτέ δεν θα",

@@ -23,9 +23,9 @@ const slides: Slide[] = [
     dark: true,
     body: (
       <>
-        <p className="text-lg font-semibold text-[#9fd4cb] sm:text-xl">Tameio (ταμείο): the till</p>
+        <p className="text-lg font-semibold text-sea sm:text-xl">Pyxis (πυξίς): the compass for your money</p>
         <Big className="mt-4 max-w-5xl">Maria found out in December, not February.</Big>
-        <Lead>An AI finance team for every Cypriot small business: it sees the cash crunch 60 days early and fixes it with Bank of Cyprus.</Lead>
+        <Lead>Pyxis turns a cash squeeze into growth the bank funds: an AI finance team for every Cypriot small business that sees the crunch 60 days early, closes it, and then shows how a Bank of Cyprus loan pays for itself.</Lead>
       </>
     ),
     notes: "Open with the close line, then tell the story that earns it. Introduce yourself and the team in one sentence.",
@@ -55,8 +55,10 @@ const slides: Slide[] = [
           <Step n={2} t="Cash-flow crystal ball" d="90 days ahead, with the shortfall marked in red and every euro explained." />
           <Step n={3} t="Autopilot agents" d="Chase invoices, time supplier payments, set aside VAT. One tap to approve." />
           <Step n={4} t="Just-in-time financing" d="If a gap remains, Bank of Cyprus offers to cover it, before it happens." />
-          <Step n={5} t="Smart Nicosia signal" d="City footfall adjusts expected sales: Christmas market week, roadworks." />
-          <Step n={6} t="Trust layer" d="Nothing moves without approval. Every action audited. Consent revocable." />
+          <Step n={5} t="Ask Pyxis" d="Talk or type, in Greek or English. It answers from your own data and prepares the next step." />
+          <Step n={6} t="Personal money too" d="The same compass at home: spending, savings found, goals, an investing plan." />
+          <Step n={7} t="Smart Nicosia signal" d="City footfall adjusts expected sales: Christmas market week, roadworks." />
+          <Step n={8} t="Trust layer" d="Nothing moves without approval. Every action audited. Consent revocable." />
         </ol>
       </>
     ),
@@ -68,13 +70,50 @@ const slides: Slide[] = [
     body: (
       <>
         <Big>Live demo</Big>
-        <Lead>Maria&rsquo;s bakery on Onasagorou Street. Forecast from 27 November.</Lead>
+        <Lead>Maria&rsquo;s bakery on Onasagorou Street. A February squeeze caused by growth, closed in two taps, then a growth package the bank funds: +€20,448 in year 1.</Lead>
         <Link href="/" className="mt-10 inline-flex h-14 items-center rounded-md bg-white px-8 text-lg font-semibold text-ink">
-          Open Tameio
+          Open Pyxis
         </Link>
       </>
     ),
-    notes: "Follow docs/demo-script.md. Reset first: POST /api/demo/reset. Backup video in the next tab.",
+    notes:
+      "Follow docs/demo-script.md. Reset first: POST /api/demo/reset. Backup video in the next tab. The beats: the gap and why (growth, not decline) → approve the plan → the bridge → Now grow: apply for the growth package → the 12-month line rises → everyone wins.",
+  },
+  {
+    id: "ask",
+    dark: true,
+    body: (
+      <>
+        <H>Ask it out loud. In Greek.</H>
+        <p className="mt-8 max-w-4xl text-2xl leading-snug text-sea sm:text-3xl">&ldquo;Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;&rdquo;</p>
+        <Lead className="text-lg sm:text-xl">
+          &ldquo;Not yet: the flour bill on 18 February would leave you €2,435 short. Up to €500 is safe now, or €3,500 more financing makes it comfortable.&rdquo; With the chart, and a button for the next step.
+        </Lead>
+        <div className="mt-10 grid max-w-5xl gap-6 text-lg sm:grid-cols-3">
+          <Tile t="Grounded" d="Every number comes from the same forecast as the pages. No made-up figures." />
+          <Tile t="Agentic, with a leash" d="It prepares actions; the owner taps to approve; the audit log records both." />
+          <Tile t="Works offline" d="A bilingual rules engine answers without the internet. Claude adds open conversation when a key is set." />
+        </div>
+      </>
+    ),
+    notes:
+      "Innovation and social impact. Ask the oven question with the microphone in Greek (after the plan and the loan in the demo). Mention older owners who would rather speak than type. Voice uses the browser's own speech, so there is no extra cost.",
+  },
+  {
+    id: "personal",
+    body: (
+      <>
+        <H>The same compass at home</H>
+        <Lead>Maria the person, not the bakery: one switch, the same bank connection.</Lead>
+        <div className="mt-10 grid max-w-5xl gap-8 sm:grid-cols-3">
+          <Fact n="€1,914" label="a year Pyxis found: an unused gym, Netflix billed twice, round-ups, idle cash" source="Demo household, approved one tap at a time" />
+          <Fact n="3 months" label="safety net tracked, with goals she can fund from the assistant" source="" />
+          <Fact n="1 plan" label="cautious, balanced or growth: a mix, a projection and BoC products, labelled not advice" source="" />
+        </div>
+      </>
+    ),
+    notes:
+      "Hits two published themes word for word: Personal Finance Management with Open Banking APIs, and Inclusive Fintech & Financial Wellbeing. Switch to Personal in the demo and approve one saving.",
   },
   {
     id: "app",
@@ -89,7 +128,7 @@ const slides: Slide[] = [
           <Tile t="Financing" d="The offer, its schedule, the options compared." />
           <Tile t="Weekly brief & alerts" d="Monday note and a bell for what needs you now." />
         </div>
-        <p className="mt-8 max-w-4xl text-base opacity-70">Plus reports and settings. Ten pages, English and Greek, every chart with a table view.</p>
+        <p className="mt-8 max-w-4xl text-base opacity-70">Plus reports, settings and four personal pages. English and Greek, every chart with a table view, the brief and reminders shareable to WhatsApp, Viber and email.</p>
       </>
     ),
     notes: "Only if time allows; otherwise keep for Q&A. Demo-script.md has a 15-second tour per page.",
@@ -104,13 +143,15 @@ const slides: Slide[] = [
           <Tile t="B2B mass payments" d="The supplier run is signed and submitted to /v1/massPayments in the sandbox." />
           <Tile t="Jinius" d="Invoices, supplier bills and marketplace sales feed the forecast and the agents." />
           <Tile t="Forecasting" d="Holt-Winters on deseasonalised sales, recurring-cost detection, customer payment behaviour, Cyprus VAT calendar, 13th salary." />
+          <Tile t="Open to other teams" d="Every feature is a documented REST endpoint (OpenAPI at /docs). The assistant's tools are a plug-in point: another team's service becomes one more thing Pyxis can answer." />
+          <Tile t="Social sharing" d="The weekly brief and payment reminders go out by WhatsApp, Viber or email in one tap, with no paid messaging API." />
         </div>
         <p className="mt-8 max-w-4xl text-base opacity-70">
           FastAPI, Postgres, Next.js; every integration behind an interface with a demo-data fallback so the demo never depends on Wi-Fi.
         </p>
       </>
     ),
-    notes: "Technical soundness criterion. Mention 118 API tests and 18 browser tests that run the demo and audit every page.",
+    notes: "Technical soundness, open APIs and complementarity. Mention 235 API tests and 24 browser tests that run the demo and audit every page for accessibility in both languages.",
   },
   {
     id: "trust",
@@ -133,43 +174,68 @@ const slides: Slide[] = [
     dark: true,
     body: (
       <>
-        <H>Every feature ends in a Bank of Cyprus product</H>
+        <H>Pyxis turns a cash squeeze into growth the bank funds</H>
         <div className="mt-10 grid max-w-5xl gap-8 sm:grid-cols-3">
-          <Fact dark n="Lending" label="Qualified working-capital leads, sized to the gap, at the moment of need" source="" />
+          <Fact dark n="13×" label="Repayments covered by the extra cash: a €6,500 oven loan that pays for itself in 9 months (+€20,448 for Maria in year 1)" source="Demo bakery, estimated from her own account history" />
+          <Fact dark n="Lending" label="Bridge first, then growth: working-capital and equipment loans sized to the customer's own cash flow" source="" />
           <Fact dark n="Payments" label="Supplier runs on B2B mass payments; customer collections through JCC" source="" />
           <Fact dark n="Jinius" label="A reason for every SME to put invoices and bills on Jinius" source="" />
+          <Fact dark n="Deposits" label="Savings moved into BoC accounts and goals from the personal side" source="" />
+          <Fact dark n="Investing" label="Households matched to BoC investment products at the moment they have spare cash" source="" />
         </div>
-        <Lead className="text-lg sm:text-xl">Business model: a monthly fee per business (bundled for BoC business clients), plus a share of loans originated.</Lead>
+        <Lead className="text-lg sm:text-xl">Business model: a monthly fee per business (bundled for BoC clients), free for households, plus a share of loans, deposits and investment flows.</Lead>
       </>
     ),
-    notes: "This is the slide that wins over the bank. Judges from BoC should see a sales channel, not just an app.",
+    notes:
+      "This is the slide that wins over the bank. Judges from BoC should see a sales channel, not just an app: the free fixes come first, so the bank lends less at lower risk, then funds growth with repayments covered 13 times, and keeps the extra cash in deposits. Jinius gains a merchant (€9,900 of marketplace payments in year 1).",
+  },
+  {
+    id: "disciplines",
+    body: (
+      <>
+        <H>Six disciplines behind one answer</H>
+        <div className="mt-10 grid max-w-5xl gap-6 text-lg sm:grid-cols-3">
+          <Tile t="Statistics" d="Seasonal forecasting of sales and how each customer really pays." />
+          <Tile t="Behavioural finance" d="Nudges, round-ups and goals that make saving the default." />
+          <Tile t="Urban data" d="Nicosia footfall moves expected sales for city-centre shops." />
+          <Tile t="Tax and regulation" d="Cyprus VAT calendar, 13th salary, PSD2 consent rules." />
+          <Tile t="Language and access" d="Greek first, voice in and out, screen-reader tested pages." />
+          <Tile t="Software and AI" d="Agents, a tool-using assistant and an audit trail you can trust." />
+        </div>
+      </>
+    ),
+    notes: "Interdisciplinary criterion. Name who on the team brings which discipline.",
   },
   {
     id: "criteria",
     body: (
       <>
-        <H>How Tameio meets the criteria</H>
-        <table className="mt-8 w-full max-w-5xl text-left text-base sm:text-lg">
+        <H>How Pyxis meets all eleven criteria</H>
+        <table className="mt-6 w-full max-w-5xl text-left text-sm sm:text-base">
           <tbody>
             {[
-              ["Themes", "SMEs, open banking, RegTech (VAT), smart cities, AI"],
-              ["Open APIs", "BoC PSD2 + B2B payments, Jinius, JCC, Nicosia footfall"],
-              ["Innovation", "Agents that act, with approval, instead of a dashboard that only reports"],
-              ["Technical soundness", "Real sandbox client, signed mass payments, tested end to end"],
-              ["Data visualisation", "The 90-day timeline with the gap in red, before/after the plan"],
-              ["Commercial potential", "Lending leads, Jinius growth, SaaS fee"],
-              ["Social impact", "Keeps small businesses alive; Greek-language first-class"],
+              ["1 · Goals and specifications", "SMEs, open banking, RegTech, smart cities, AI; personal finance and financial wellbeing"],
+              ["2 · Value chain", "Business stays afloat, household saves, BoC lends and gains deposits, Jinius and JCC gain users"],
+              ["3 · Complementarity", "Open REST API; other teams' services plug into the assistant as tools"],
+              ["4 · Social media and open APIs", "BoC PSD2 + B2B payments, Jinius, JCC, Nicosia data; share to WhatsApp, Viber, email"],
+              ["5 · Innovation", "A conversational CFO that acts, with approval, in Greek or English, by voice"],
+              ["6 · Technical soundness", "Real sandbox client, signed mass payments, 259 automated tests, offline fallback"],
+              ["7 · Data visualisation", "Live charts in every answer; forecast, spending and investing charts, each with a table"],
+              ["8 · Interdisciplinary", "Statistics, behavioural finance, urban data, tax rules, accessibility and language"],
+              ["9 · Feasibility", "Built on BoC's API store; audit log; deploy config ready"],
+              ["10 · Commercial potential", "Lending leads, SaaS fee, deposits, investment products"],
+              ["11 · Social impact", "Keeps small businesses alive; voice and plain Greek for older owners; healthier household finances"],
             ].map(([k, v]) => (
               <tr key={k} className="border-t border-border">
-                <th className="py-3 pr-6 align-top font-semibold whitespace-nowrap">{k}</th>
-                <td className="py-3 opacity-80">{v}</td>
+                <th className="py-2 pr-6 align-top font-semibold sm:whitespace-nowrap">{k}</th>
+                <td className="py-2 opacity-80">{v}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </>
     ),
-    notes: "Leave on screen during Q&A if asked about criteria.",
+    notes: "All eleven criteria from the Terms, section 9, in their order. Leave on screen during Q&A.",
   },
   {
     id: "roadmap",
@@ -193,7 +259,7 @@ const slides: Slide[] = [
       <>
         <Big className="max-w-5xl">Maria found out in December, not February.</Big>
         <Lead>Multiply that by Cyprus&rsquo;s tens of thousands of small businesses.</Lead>
-        <p className="mt-12 text-lg opacity-70">Tameio, BoC Fintech Hackathon 7.0. Open source under CC BY-SA 4.0.</p>
+        <p className="mt-12 text-lg opacity-70">Pyxis, BoC Fintech Hackathon 7.0. Open source under CC BY-SA 4.0.</p>
       </>
     ),
     notes: "Stop talking. Smile. Take questions.",
@@ -203,7 +269,7 @@ const slides: Slide[] = [
 function Fact({ n, label, source, dark }: { n: string; label: string; source: string; dark?: boolean }) {
   return (
     <div>
-      <p className={cn("text-5xl font-bold sm:text-6xl", dark ? "text-[#9fd4cb]" : "text-verdigris-deep")}>{n}</p>
+      <p className={cn("text-5xl font-bold sm:text-6xl", dark ? "text-sea" : "text-verdigris-deep")}>{n}</p>
       <p className="mt-2 text-lg leading-snug sm:text-xl">{label}</p>
       {source && <p className="mt-1 text-sm opacity-60">{source}</p>}
     </div>

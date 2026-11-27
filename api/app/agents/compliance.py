@@ -30,13 +30,13 @@ class ComplianceAgent(Agent):
                 rationale=(
                     f"Your {vat['period']} VAT return and payment are due in {days_left} days. "
                     f"The estimate uses your effective rate over the last quarters ({pct(rate)}) on "
-                    f"{eur(vat['revenue_cents'])} of sales this quarter. Tameio will remind you a week before."
+                    f"{eur(vat['revenue_cents'])} of sales this quarter. Pyxis will remind you a week before."
                 ),
                 rationale_el=(
                     f"Η δήλωση και η πληρωμή ΦΠΑ για το {vat['period']} λήγουν σε {days_left} μέρες. "
                     f"Η εκτίμηση βασίζεται στον πραγματικό σας συντελεστή των τελευταίων τριμήνων "
                     f"({pct(rate, 'el')}) επί πωλήσεων {eur(vat['revenue_cents'], 'el')} αυτό το τρίμηνο. "
-                    f"Το Tameio θα σας το θυμίσει μία εβδομάδα πριν."
+                    f"Η Pyxis θα σας το θυμίσει μία εβδομάδα πριν."
                 ),
                 payload={**vat, "days_left": days_left},
                 adjustments=[

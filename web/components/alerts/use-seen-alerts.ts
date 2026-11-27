@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "tameio.alerts.seen";
+const STORAGE_KEY = "pyxis.alerts.seen";
 
 function load(): string[] {
   try {

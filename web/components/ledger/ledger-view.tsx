@@ -24,8 +24,8 @@ export function LedgerView() {
 
   useEffect(() => {
     const onReset = () => void refresh();
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, [refresh]);
 
   if (error && !data) return <LoadError error={error} onRetry={refresh} />;

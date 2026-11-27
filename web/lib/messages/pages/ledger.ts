@@ -1,7 +1,7 @@
 // Messages for the /invoices page (invoices and bills). Keys are prefixed "ledger." to avoid clashes.
 export const en = {
   "ledger.title": "Invoices and bills",
-  "ledger.subtitle": "Who owes you, and whom you owe. Straight from Jinius, with Tameio's plan on top.",
+  "ledger.subtitle": "Who owes you, and whom you owe. Straight from Jinius, with Pyxis's plan on top.",
   "ledger.sourceDemo": "Demo data, shaped like Jinius",
   "ledger.sourceLive": "From Jinius",
 
@@ -67,13 +67,13 @@ export const en = {
   "ledger.detail.goesOut": "Goes out {date}",
   "ledger.detail.moved": "Was due {date}, still within terms",
 
-  "ledger.suggest.collections.reminder": "Tameio suggests a reminder with a pay link.",
-  "ledger.suggest.payments.reschedule": "Tameio suggests paying this a few days later.",
-  "ledger.suggest.payments.batch": "Tameio suggests paying this in the next batch.",
+  "ledger.suggest.collections.reminder": "Pyxis suggests a reminder with a pay link.",
+  "ledger.suggest.payments.reschedule": "Pyxis suggests paying this a few days later.",
+  "ledger.suggest.payments.batch": "Pyxis suggests paying this in the next batch.",
   "ledger.review": "Review in the plan",
 
   "ledger.customersTitle": "How your customers pay",
-  "ledger.customersSubtitle": "Based on paid invoices. Tameio uses this to date the money in your forecast.",
+  "ledger.customersSubtitle": "Based on paid invoices. Pyxis uses this to date the money in your forecast.",
   "ledger.usualLate.one": "Usually pays 1 day late",
   "ledger.usualLate.other": "Usually pays {count} days late",
   "ledger.usualOnTime": "Usually pays on time",
@@ -93,7 +93,7 @@ export const en = {
 
 export const el: Record<keyof typeof en, string> = {
   "ledger.title": "Τιμολόγια και λογαριασμοί",
-  "ledger.subtitle": "Ποιος σας χρωστά και σε ποιον χρωστάτε. Απευθείας από το Jinius, μαζί με το πλάνο του Tameio.",
+  "ledger.subtitle": "Ποιος σας χρωστά και σε ποιον χρωστάτε. Απευθείας από το Jinius, μαζί με το πλάνο της Pyxis.",
   "ledger.sourceDemo": "Δοκιμαστικά δεδομένα, όπως του Jinius",
   "ledger.sourceLive": "Από το Jinius",
 
@@ -159,13 +159,13 @@ export const el: Record<keyof typeof en, string> = {
   "ledger.detail.goesOut": "Φεύγει στις {date}",
   "ledger.detail.moved": "Έληγε {date}, παραμένει εντός όρων",
 
-  "ledger.suggest.collections.reminder": "Το Tameio προτείνει υπενθύμιση με σύνδεσμο πληρωμής.",
-  "ledger.suggest.payments.reschedule": "Το Tameio προτείνει να πληρωθεί λίγες μέρες αργότερα.",
-  "ledger.suggest.payments.batch": "Το Tameio προτείνει να πληρωθεί στην επόμενη δέσμη.",
+  "ledger.suggest.collections.reminder": "Η Pyxis προτείνει υπενθύμιση με σύνδεσμο πληρωμής.",
+  "ledger.suggest.payments.reschedule": "Η Pyxis προτείνει να πληρωθεί λίγες μέρες αργότερα.",
+  "ledger.suggest.payments.batch": "Η Pyxis προτείνει να πληρωθεί στην επόμενη δέσμη.",
   "ledger.review": "Δείτε το στο πλάνο",
 
   "ledger.customersTitle": "Πώς πληρώνουν οι πελάτες σας",
-  "ledger.customersSubtitle": "Με βάση τα εξοφλημένα τιμολόγια. Έτσι το Tameio υπολογίζει πότε θα μπουν τα χρήματα στην πρόβλεψη.",
+  "ledger.customersSubtitle": "Με βάση τα εξοφλημένα τιμολόγια. Έτσι η Pyxis υπολογίζει πότε θα μπουν τα χρήματα στην πρόβλεψη.",
   "ledger.usualLate.one": "Συνήθως πληρώνει με 1 μέρα καθυστέρηση",
   "ledger.usualLate.other": "Συνήθως πληρώνει με {count} μέρες καθυστέρηση",
   "ledger.usualOnTime": "Συνήθως πληρώνει στην ώρα του",

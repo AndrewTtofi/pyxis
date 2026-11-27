@@ -46,12 +46,12 @@ export function AlertsBell() {
   }, [pathname, refresh]);
   useEffect(() => {
     const again = () => void refresh();
-    window.addEventListener("tameio:reset", again);
+    window.addEventListener("pyxis:reset", again);
     window.addEventListener(ALERTS_REFRESH_EVENT, again);
     window.addEventListener("focus", again);
     const timer = window.setInterval(again, REFRESH_MS);
     return () => {
-      window.removeEventListener("tameio:reset", again);
+      window.removeEventListener("pyxis:reset", again);
       window.removeEventListener(ALERTS_REFRESH_EVENT, again);
       window.removeEventListener("focus", again);
       window.clearInterval(timer);

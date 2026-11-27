@@ -21,6 +21,7 @@ def test_summary_is_empty_before_any_run(client):
         "payments",
         "compliance",
         "financing",
+        "procurement",  # listed, never proposes (its output is /offers/savings)
     ]
     assert summary["added_cents"] == 0
     assert summary["last_activity_at"] is None
@@ -71,7 +72,7 @@ def test_history_is_newest_first_and_filters(client):
     executed = client.get("/agents/history", params={"status": "executed"}).json()
     assert [p["id"] for p in executed] == [batch["id"]]
     result = executed[0]["result"]
-    assert result["batch_id"].startswith("TAMEIO")
+    assert result["batch_id"].startswith("PYXIS")
     assert executed[0]["decided_at"] and executed[0]["executed_at"]
 
     payments = client.get("/agents/history", params={"agent": "payments"}).json()

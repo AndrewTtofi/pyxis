@@ -47,6 +47,8 @@ export type Connection = {
   subscription_id: string | null;
   account_count: number;
   mock_mode: boolean;
+  /** "bank" (a consent) or "import" (an uploaded statement); null when not connected. */
+  source?: "bank" | "import" | null;
 };
 
 export type Account = { account_id: string; iban: string | null; name: string; type: string; currency: string };
@@ -105,7 +107,7 @@ export type Integrations = { mock_mode: boolean; bank: string; jinius: "demo" | 
 
 export type Proposal = {
   id: number;
-  agent: "collections" | "payments" | "compliance" | "financing";
+  agent: "collections" | "payments" | "compliance" | "financing" | "procurement";
   kind: string;
   status: "proposed" | "approved" | "executed" | "rejected" | "failed";
   title: string;

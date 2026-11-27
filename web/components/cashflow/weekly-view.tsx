@@ -8,11 +8,11 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const INK = "#0f2a44";
+const INK = "#0b2a30";
 const VERDIGRIS = "#2b8a7e";
 const OUT = "#9aabbc";
-const SHORTFALL = "#d23f3f";
-const AXIS = "#4f6478";
+const SHORTFALL = "#c93a3a";
+const AXIS = "#4b6166";
 
 type Row = CashWeek & { inE: number; outE: number; closingE: number };
 

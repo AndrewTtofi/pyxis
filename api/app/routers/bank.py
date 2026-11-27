@@ -9,11 +9,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit
+from app import audit, sources
 from app.config import get_settings
 from app.db import get_db
 from app.integrations.bank.base import Account, Balance, BankClient, ConsentStatus, Transaction
 from app.integrations.bank.boc_sandbox import BankApiError
+from app.integrations.bank.imported import IMPORT_SUBSCRIPTION
 from app.integrations.factory import get_bank_client
 from app.models import BankConnection
 
@@ -40,6 +41,8 @@ class ConnectionOut(BaseModel):
     subscription_id: str | None = None
     account_count: int = 0
     mock_mode: bool
+    # "bank" (a consent), "import" (an uploaded statement) or None when not connected
+    source: str | None = None
 
 
 class AccountWithBalance(BaseModel):
@@ -51,7 +54,23 @@ def latest_connection(db: Session) -> BankConnection | None:
     return db.scalars(select(BankConnection).order_by(BankConnection.id.desc()).limit(1)).first()
 
 
-def active_connection(db: Session) -> BankConnection:
+def imported_connection(db: Session, workspace: str) -> BankConnection | None:
+    """A transient (never saved) connection for a workspace whose data is an uploaded statement."""
+    ws = sources.workspace_state(db, workspace)
+    if ws["source"] != "import":
+        return None
+    return BankConnection(
+        provider="import",
+        subscription_id=IMPORT_SUBSCRIPTION,
+        status=ConsentStatus.ACTIVE,
+        account_ids=list(ws.get("accounts") or {}),
+    )
+
+
+def active_connection(db: Session, workspace: str = "business") -> BankConnection:
+    imported = imported_connection(db, workspace)
+    if imported is not None:
+        return imported
     conn = latest_connection(db)
     if conn is None or conn.status != ConsentStatus.ACTIVE:
         raise HTTPException(status_code=409, detail="No active bank connection")
@@ -150,7 +169,17 @@ def _aware(dt: datetime) -> datetime:
 
 @router.get("/status", response_model=ConnectionOut)
 def status(db: DbDep) -> ConnectionOut:
-    return _connection_out(latest_connection(db))
+    """Connected when a bank consent is active, or when a workspace's data was imported
+    (business first; personal counts only when no bank is linked)."""
+    conn = latest_connection(db)
+    for workspace in ("business", "personal"):
+        imported = imported_connection(db, workspace)
+        if imported is not None and (
+            workspace == "business" or conn is None or conn.status != ConsentStatus.ACTIVE
+        ):
+            return _connection_out(imported).model_copy(update={"source": "import"})
+    out = _connection_out(conn)
+    return out.model_copy(update={"source": "bank"}) if out.connected else out
 
 
 @router.delete("/connection", response_model=ConnectionOut)

@@ -19,4 +19,4 @@ export type Alert = {
 export type AlertsResponse = { today: string; alerts: Alert[] };
 
 /** Pages can dispatch this window event after changing data (e.g. approving a proposal). */
-export const ALERTS_REFRESH_EVENT = "tameio:alerts-refresh";
+export const ALERTS_REFRESH_EVENT = "pyxis:alerts-refresh";

@@ -4,7 +4,7 @@ import { api, type Proposal } from "@/lib/api";
 export type AgentName = Proposal["agent"];
 export type ProposalStatus = Proposal["status"];
 
-export const AGENT_NAMES: AgentName[] = ["collections", "payments", "compliance", "financing"];
+export const AGENT_NAMES: AgentName[] = ["collections", "payments", "compliance", "financing", "procurement"];
 
 export type StatusCounts = Record<ProposalStatus, number>;
 
@@ -52,5 +52,5 @@ export const agentsApi = {
 };
 
 function refreshAlerts() {
-  window.dispatchEvent(new Event("tameio:alerts-refresh"));
+  window.dispatchEvent(new Event("pyxis:alerts-refresh"));
 }

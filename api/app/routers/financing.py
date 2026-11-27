@@ -55,7 +55,7 @@ class Situation(BaseModel):
     lowest_balance_cents: int
     lowest_date: date
     first_negative_date: date | None
-    baseline_gap_cents: int  # without any of Tameio's actions
+    baseline_gap_cents: int  # without any of Pyxis's actions
     closed_by_plan_cents: int
     pending_actions: int
     gap_if_pending_approved_cents: int

@@ -16,7 +16,7 @@ GREEK_CUSTOMERS = {"CUS-CAFE", "CUS-SCHOOL"}
 
 def pay_link(invoice_id: str, amount_cents: int) -> str:
     """JCC payment link (stub: JCC test mode is not wired up in the hackathon build)."""
-    return f"https://pay.tameio.example/jcc/{invoice_id}?amount={amount_cents / 100:.2f}"
+    return f"https://pay.pyxis.example/jcc/{invoice_id}?amount={amount_cents / 100:.2f}"
 
 
 def reminder_email(inv, business: str, link: str, lang: str) -> dict[str, str]:

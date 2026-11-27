@@ -15,17 +15,21 @@ from collections import defaultdict
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app import audit, reports_pdf
+from app.config import get_settings
 from app.db import get_db
 from app.forecast import service
-from app.forecast.engine import categorise, customer_delays
+from app.forecast.engine import Forecast, categorise, customer_delays
 from app.integrations.bank.base import BankClient, Transaction
 from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jinius.base import Invoice, InvoiceStatus, JiniusClient
 from app.routers.cashflow import _gather
+from app.routers.profile import _current, _out
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -387,13 +391,65 @@ def build_report(inputs: service.Inputs, expected: list[tuple[date, int]]) -> Re
     )
 
 
-# ---- Endpoint -------------------------------------------------------------------------
-@router.get("", response_model=ReportsOut)
-async def get_reports(db: DbDep, bank: BankDep, jinius: JiniusDep) -> ReportsOut:
+# ---- Endpoints ------------------------------------------------------------------------
+async def _report(
+    db: Session, bank: BankClient, jinius: JiniusClient
+) -> tuple[service.Inputs, Forecast, ReportsOut]:
+    """The page's report plus the forecast it used (the dashboard's: plan and what-ifs)."""
     inputs = await _gather(db, bank, jinius)
     month_end = next_month(inputs.today) - timedelta(days=1)
     forecast = service.run(inputs, service.adjustments_from_db(db, inputs))
     expected = [
         (e.date, e.amount_cents) for e in forecast.events if inputs.today <= e.date <= month_end
     ]
-    return build_report(inputs, expected)
+    return inputs, forecast, build_report(inputs, expected)
+
+
+@router.get("", response_model=ReportsOut)
+async def get_reports(db: DbDep, bank: BankDep, jinius: JiniusDep) -> ReportsOut:
+    return (await _report(db, bank, jinius))[2]
+
+
+@router.get(
+    "/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+async def get_reports_pdf(
+    db: DbDep,
+    bank: BankDep,
+    jinius: JiniusDep,
+    lang: Annotated[Literal["en", "el"], Query()] = "en",
+) -> Response:
+    """The same report as a printable A4 PDF (with the 90-day outlook), in English or Greek."""
+
+    inputs, forecast, report = await _report(db, bank, jinius)
+    profile = _out(_current(db))
+    name = (profile.name_el if lang == "el" and profile.name_el else profile.name) or ""
+    account = inputs.account.iban or inputs.account.name or ""
+    settings = get_settings()
+    pdf = reports_pdf.render(
+        report,
+        forecast,
+        lang=lang,
+        business=name,
+        account=account,
+        generated=settings.today(),
+        demo=settings.mock_mode,
+    )
+    audit.record(
+        db,
+        actor="user",
+        action="reports.export_pdf",
+        entity_type="report",
+        summary="Downloaded the business report as a PDF",
+        summary_el="Λήψη της αναφοράς της επιχείρησης σε PDF",
+        details={"lang": lang, "bytes": len(pdf)},
+    )
+    db.commit()
+    stamp = settings.today().isoformat()
+    return Response(
+        pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="pyxis-report-{stamp}.pdf"'},
+    )

@@ -7,7 +7,7 @@ import { en, type Messages } from "@/lib/messages/en";
 
 export type Lang = "en" | "el";
 const dictionaries: Record<Lang, Messages> = { en, el };
-const STORAGE_KEY = "tameio.lang";
+const STORAGE_KEY = "pyxis.lang";
 
 type Ctx = {
   lang: Lang;

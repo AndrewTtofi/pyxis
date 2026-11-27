@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/app-shell";
 import { FinancingOffer } from "@/components/financing-offer";
+import { Grow } from "@/components/financing/grow";
 import { LenderView } from "@/components/financing/lender-view";
 import { NoOfferYet, OfferDetails } from "@/components/financing/offer-details";
 import { Options } from "@/components/financing/options";
@@ -42,8 +43,8 @@ export function FinancingView() {
   const { refresh } = fin;
   useEffect(() => {
     const onReset = () => void sync().then(refresh);
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, [sync, refresh]);
 
   const data = fin.data;
@@ -99,6 +100,8 @@ export function FinancingView() {
           ) : (
             data.situation.gap_cents > 0 && <NoOfferYet s={data.situation} />
           )}
+
+          <Grow />
 
           <Options options={data.options} gapCents={data.situation.gap_cents} defaultAmount={defaultAmount} covered={data.offer?.status === "executed"} />
           <LenderView lender={data.lender} noGap={data.situation.gap_cents === 0} />

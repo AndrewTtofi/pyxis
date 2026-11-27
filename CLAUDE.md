@@ -1,6 +1,6 @@
-# Tameio — project instructions for Claude Code
+# Pyxis — project instructions for Claude Code
 
-Tameio is an agentic AI CFO for Cypriot small businesses, built for BoC Fintech Hackathon 7.0
+Pyxis is an agentic AI CFO for Cypriot small businesses, built for BoC Fintech Hackathon 7.0
 (27–29 Nov 2026, IDEA Innovation Center, Nicosia). The full product concept is in `CONCEPT.md`. Read it first.
 
 ## Hard constraints

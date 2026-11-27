@@ -50,9 +50,20 @@ class Settings(BaseSettings):
     watsonx_project_id: str = ""
     watsonx_url: str = ""
 
-    def today(self) -> date:
+    # Assistant ("Ask"): "rules" (default, offline) or "claude" (needs ANTHROPIC_API_KEY; falls
+    # back to rules on any error or after assistant_timeout_s seconds).
+    assistant_engine: str = "rules"
+    anthropic_api_key: str = ""
+    assistant_model: str = "claude-opus-5-5"
+    assistant_timeout_s: float = 8.0
+
+    def today(self, workspace: str = "business") -> date:
+        """The pinned demo date while that workspace shows demo data; otherwise the real date."""
         if self.mock_mode and self.demo_today:
-            return self.demo_today
+            from app.sources import is_demo_now
+
+            if is_demo_now(workspace):
+                return self.demo_today
         return date.today()
 
     @property

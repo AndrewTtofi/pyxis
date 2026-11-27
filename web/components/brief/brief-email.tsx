@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import type { Brief, BriefItem, BriefSection, BriefTone } from "@/lib/brief-api";
+import { ShareBar } from "@/components/share/share-bar";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +91,17 @@ export function BriefEmail({ brief }: { brief: Brief }) {
       <footer className="border-t border-border px-4 py-4 text-xs leading-relaxed text-muted-foreground sm:px-8">
         {brief.footer}
       </footer>
+      <ShareBar
+        className="border-t border-border px-4 py-3 sm:px-8"
+        subject={brief.subject}
+        text={[
+          brief.greeting,
+          ...brief.sections.map((sec) =>
+            [sec.title, ...sec.items.map((it) => `- ${it.text}${it.amount ? ` (${it.amount})` : ""}`)].join("\n"),
+          ),
+          brief.signoff.join("\n"),
+        ].join("\n\n")}
+      />
     </article>
   );
 }

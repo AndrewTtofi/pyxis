@@ -139,7 +139,7 @@ def test_after_the_plan_small_is_tight_and_big_is_not_yet_with_alternatives(clie
     assert big["short_cents"] == 650_000 - low
     assert f"short on {date.fromisoformat(big['worst']['date']).day} February" in big["detail_en"]
     kinds = {a["kind"]: a for a in big["alternatives"]}
-    # Nothing fits comfortably in 90 days, so Tameio says how much extra cash would.
+    # Nothing fits comfortably in 90 days, so Pyxis says how much extra cash would.
     fin = kinds["financing"]
     assert fin["amount_cents"] >= 650_000 - low + 100_000 - 100
     assert fin["amount_cents"] % 10_000 == 0
@@ -155,7 +155,7 @@ def test_a_comfortable_purchase_is_a_yes(client):
     d = check(client, label="New deck oven", amount_cents=650_000, start_date="2026-12-15")
     assert d["verdict"] == "yes" and d["alternatives"] == []
     assert d["headline_en"] == "Yes, you can afford it."
-    assert d["reasons_en"][-1].endswith("including Tameio's approved plan and your what-ifs.")
+    assert d["reasons_en"][-1].endswith("including Pyxis's approved plan and your what-ifs.")
     assert d["earliest_comfortable_date"] == d["today"]
 
 

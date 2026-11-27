@@ -1,6 +1,6 @@
 # Security
 
-Tameio proposes payments on a business's bank account, so the trust layer is part of the product.
+Pyxis proposes payments on a business's bank account, so the trust layer is part of the product.
 This page covers the threat model, the controls, and the audit done on 27 Nov 2026, with the status
 of every finding. Regression tests for the fixes are in `api/tests/test_security.py`.
 

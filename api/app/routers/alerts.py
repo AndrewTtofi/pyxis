@@ -141,11 +141,11 @@ def _buffer(fc: Forecast, buffer: int, today: date) -> AlertOut | None:
         low, low_day = fc.lowest_balance_cents, fc.lowest_date
         body = (
             f"It gets down to {eur(low)} on {day(low_day)}: still above zero, but less than "
-            "the cushion you asked Tameio to keep."
+            "the cushion you asked Pyxis to keep."
         )
         body_el = (
             f"Φτάνει τα {eur(low, 'el')} στις {day(low_day, 'el')}: πάνω από το μηδέν, αλλά "
-            "λιγότερα από το περιθώριο που ζητήσατε να κρατά το Tameio."
+            "λιγότερα από το περιθώριο που ζητήσατε να κρατά η Pyxis."
         )
     return AlertOut(
         id=f"buffer:{buffer}:{below.isoformat()}",
@@ -225,8 +225,8 @@ def _vat(fc: Forecast, today: date) -> AlertOut | None:
         severity="warning",
         title=f"VAT for {vat_period(period, 'en')} is due on {day(due)}",
         title_el=f"Ο ΦΠΑ του {vat_period(period, 'el')} πληρώνεται έως τις {day(due, 'el')}",
-        body=f"Tameio estimates about {eur(amount)}, due in {days_text(left, 'en')}.",
-        body_el=(f"Το Tameio υπολογίζει περίπου {eur(amount, 'el')}, σε {days_text(left, 'el')}."),
+        body=f"Pyxis estimates about {eur(amount)}, due in {days_text(left, 'en')}.",
+        body_el=(f"Η Pyxis υπολογίζει περίπου {eur(amount, 'el')}, σε {days_text(left, 'el')}."),
         date=due,
         amount_cents=amount,
         href="/cashflow",
@@ -314,11 +314,11 @@ def _consent(conn: BankConnection, now: datetime) -> AlertOut | None:
         title_el=f"Η σύνδεση με την τράπεζα λήγει στις {day(exp, 'el')}",
         body=(
             f"Bank permission lasts {CONSENT_VALID_DAYS} days and you have "
-            f"{days_text(left, 'en')} left. Renew it so Tameio keeps seeing your accounts."
+            f"{days_text(left, 'en')} left. Renew it so Pyxis keeps seeing your accounts."
         ),
         body_el=(
             f"Η άδεια προς την τράπεζα ισχύει {CONSENT_VALID_DAYS} μέρες και απομένουν "
-            f"{days_text(left, 'el')}. Ανανεώστε την για να συνεχίσει το Tameio να βλέπει "
+            f"{days_text(left, 'el')}. Ανανεώστε την για να συνεχίσει η Pyxis να βλέπει "
             "τους λογαριασμούς σας."
         ),
         date=exp,

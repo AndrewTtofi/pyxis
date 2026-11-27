@@ -1,0 +1,50 @@
+"use client";
+
+import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { pick, type Category, type PersonalTransaction } from "@/lib/personal-api";
+import { cn } from "@/lib/utils";
+
+import { CategoryIcon, useMoney } from "./ui";
+
+function prettify(key: string) {
+  const s = key.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Bank-statement style list: icon, merchant, category, date, amount. */
+export function TransactionList({
+  transactions,
+  categories,
+}: {
+  transactions: PersonalTransaction[];
+  categories: Category[];
+}) {
+  const { t, lang, locale } = useI18n();
+  const money = useMoney();
+  const labels = new Map(categories.map((c) => [c.key, pick(c, "label", lang)]));
+  if (transactions.length === 0) return <p className="text-sm text-muted-foreground">{t("p.tx.empty")}</p>;
+  return (
+    <ul className="divide-y divide-border">
+      {transactions.map((tx) => (
+        <li key={tx.id} className="flex items-center gap-3 py-2.5">
+          <CategoryIcon category={tx.category} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-ink">{tx.merchant}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {labels.get(tx.category) ?? prettify(tx.category)}, {formatDate(tx.date, locale)}
+            </p>
+          </div>
+          <span
+            className={cn(
+              "shrink-0 text-sm font-semibold tabular-nums",
+              tx.amount_cents > 0 ? "text-verdigris-deep" : "text-ink",
+            )}
+          >
+            {money(tx.amount_cents, { sign: tx.amount_cents > 0, precise: true })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

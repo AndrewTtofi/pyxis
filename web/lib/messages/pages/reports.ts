@@ -51,6 +51,9 @@ export const en = {
   "reports.monthly.expectedRow": "Still expected this month",
   "reports.monthly.tableLabel": "Money in, money out and result per month",
   "reports.monthly.csv": "Download CSV",
+  "reports.pdf.download": "Download PDF",
+  "reports.pdf.busy": "Preparing PDF…",
+  "reports.pdf.error": "Couldn't create the PDF. Please try again.",
 
   // Where the money goes
   "reports.spending.title": "Where the money goes",
@@ -189,6 +192,9 @@ export const el: Record<keyof typeof en, string> = {
   "reports.monthly.expectedRow": "Αναμένονται ακόμη αυτόν τον μήνα",
   "reports.monthly.tableLabel": "Χρήματα που μπήκαν, βγήκαν και αποτέλεσμα ανά μήνα",
   "reports.monthly.csv": "Λήψη CSV",
+  "reports.pdf.download": "Λήψη PDF",
+  "reports.pdf.busy": "Ετοιμάζεται το PDF…",
+  "reports.pdf.error": "Δεν ήταν δυνατή η δημιουργία του PDF. Δοκιμάστε ξανά.",
 
   "reports.spending.title": "Πού πηγαίνουν τα χρήματα",
   "reports.spending.takeaway": "Το μεγαλύτερο έξοδο ({period}): {cat}, με {share} όλων των πληρωμών σας.",

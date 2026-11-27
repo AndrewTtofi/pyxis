@@ -20,7 +20,7 @@ router = APIRouter(tags=["agents"])
 
 DbDep = Annotated[Session, Depends(get_db)]
 
-AgentName = Literal["collections", "payments", "compliance", "financing"]
+AgentName = Literal["collections", "payments", "compliance", "financing", "procurement"]
 Status = Literal["proposed", "approved", "executed", "rejected", "failed"]
 STATUSES: tuple[str, ...] = ("proposed", "approved", "executed", "rejected", "failed")
 

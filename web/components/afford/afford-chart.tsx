@@ -8,11 +8,11 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const INK = "#0f2a44";
+const INK = "#0b2a30";
 const CURRENT = "#7d93a8";
-const SHORTFALL = "#d23f3f";
+const SHORTFALL = "#c93a3a";
 const CAROB = "#c98a1b";
-const AXIS = "#4f6478";
+const AXIS = "#4b6166";
 
 type Row = { date: string; current: number; with: number; paid: number };
 

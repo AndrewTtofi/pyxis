@@ -350,7 +350,7 @@ function downloadCsv(months: ReportMonth[]) {
   const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `tameio-monthly-${months[0]?.month ?? ""}-to-${months.at(-1)?.month ?? ""}.csv`;
+  a.download = `pyxis-monthly-${months[0]?.month ?? ""}-to-${months.at(-1)?.month ?? ""}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

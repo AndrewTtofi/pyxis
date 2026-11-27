@@ -62,7 +62,12 @@ CATEGORY_RULES: list[tuple[str, str]] = [
 ]
 
 
+KNOWN_CATEGORIES = frozenset(c for _, c in CATEGORY_RULES) | {"supplier", "other_income"}
+
+
 def categorise(tx: Transaction) -> str:
+    if tx.category in KNOWN_CATEGORIES:  # imported statements arrive already categorised
+        return tx.category
     text = tx.description.lower()
     for pattern, category in CATEGORY_RULES:
         if re.search(pattern, text):
@@ -135,31 +140,44 @@ def _last_working_day(year: int, month: int) -> date:
 
 
 # --- 1. Revenue ------------------------------------------------------------------
-def forecast_card_sales(history: list[Transaction], start: date, days: int) -> list[int]:
+FLAT_SEASON = dict.fromkeys(range(1, 13), 1.0)  # no sector profile (imported statements)
+
+
+def forecast_card_sales(
+    history: list[Transaction], start: date, days: int, season: dict[int, float] | None = None
+) -> list[int]:
     by_day: dict[date, int] = defaultdict(int)
     for tx in history:
         if categorise(tx) == "card_sales":
             # Settlements arrive the day after the sale; model the sale day.
             by_day[tx.posting_date - timedelta(days=1)] += tx.amount_cents
     # The revenue model doesn't depend on the plan, so agents simulating many plans reuse it.
-    return list(_card_sales_cached(tuple(sorted(by_day.items())), start, days))
+    season_key = tuple(sorted((season or SECTOR_SEASON).items()))
+    return list(_card_sales_cached(tuple(sorted(by_day.items())), start, days, season_key))
 
 
 @lru_cache(maxsize=32)
 def _card_sales_cached(
-    series_items: tuple[tuple[date, int], ...], start: date, days: int
+    series_items: tuple[tuple[date, int], ...],
+    start: date,
+    days: int,
+    season_key: tuple[tuple[int, float], ...] = (),
 ) -> tuple[int, ...]:
-    return tuple(_fit_card_sales(dict(series_items), start, days))
+    season = dict(season_key) or SECTOR_SEASON
+    return tuple(_fit_card_sales(dict(series_items), start, days, season))
 
 
-def _fit_card_sales(by_day: dict[date, int], start: date, days: int) -> list[int]:
+def _fit_card_sales(
+    by_day: dict[date, int], start: date, days: int, season: dict[int, float] | None = None
+) -> list[int]:
+    profile = season or SECTOR_SEASON
     if not by_day:
         return [0] * days
     first, last = min(by_day), max(by_day)
     series = []
     d = first
     while d <= last:
-        series.append(by_day.get(d, 0) / SECTOR_SEASON[d.month])
+        series.append(by_day.get(d, 0) / profile[d.month])
         d += timedelta(days=1)
 
     level_by_dow: list[float]
@@ -196,8 +214,39 @@ def _fit_card_sales(by_day: dict[date, int], start: date, days: int) -> list[int
     for i in range(days):
         day = start + timedelta(days=i)
         base = out_base[i] if out_base else level_by_dow[day.weekday()]
-        out.append(int(max(base, 0) * SECTOR_SEASON[day.month]))
+        out.append(int(max(base, 0) * profile[day.month]))
     return out
+
+
+OTHER_INCOME_WEEKS = 12
+
+
+def other_income_events(history: list[Transaction], start: date, end: date) -> list[Event]:
+    """Imported statements have no invoices: money in that isn't card sales or cash (transfers
+    from customers, other receipts) is projected at its recent weekly average, once a week on the
+    weekday it usually arrives."""
+    since = start - timedelta(weeks=OTHER_INCOME_WEEKS)
+    txs = [
+        t
+        for t in history
+        if t.amount_cents > 0
+        and since <= t.posting_date < start
+        and categorise(t) in ("customer_receipt", "other_income")
+    ]
+    if not txs:
+        return []
+    first = min(t.posting_date for t in history)
+    weeks = max(1, min(OTHER_INCOME_WEEKS, ((start - max(first, since)).days + 6) // 7))
+    weekly = sum(t.amount_cents for t in txs) // weeks
+    if weekly <= 0:
+        return []
+    weekday = statistics.mode(t.posting_date.weekday() for t in txs)
+    d = start + timedelta(days=(weekday - start.weekday()) % 7)
+    events = []
+    while d <= end:
+        events.append(Event(d, weekly, "Other money in (average)", "other_income", "forecast"))
+        d += timedelta(days=7)
+    return events
 
 
 def cash_ratio(history: list[Transaction]) -> float:
@@ -450,11 +499,14 @@ def build_forecast(
     vat_calendar: list[dict],
     adjustments: Adjustments | None = None,
     horizon_days: int = HORIZON_DAYS,
+    imported: bool = False,
 ) -> Forecast:
+    """`imported`: the history is an uploaded statement with no invoices behind it, so no bakery
+    seasonality, and other money in is projected from its recent average."""
     adj = adjustments or Adjustments()
     start, end = today, today + timedelta(days=horizon_days - 1)
 
-    card = forecast_card_sales(history, start, horizon_days)
+    card = forecast_card_sales(history, start, horizon_days, FLAT_SEASON if imported else None)
     ratio = cash_ratio(history)
     revenue_by_day: dict[date, int] = {}
     events: list[Event] = []
@@ -473,6 +525,8 @@ def build_forecast(
             revenue_by_day[day] = revenue_by_day.get(day, 0) + cash
             week_card = 0
 
+    if imported:
+        events += other_income_events(history, start, end)
     recurring = detect_recurring(history, today)
     events += project_recurring(recurring, start, end, bills)
     events += thirteenth_salary(recurring, start, end)

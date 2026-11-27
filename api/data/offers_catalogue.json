@@ -1,0 +1,1802 @@
+{
+ "_note": "Demo catalogue for Pyxis. Every supplier name is fictional and every price is invented (except the 'current' entries, which reproduce the demo scenario's own bills and statement). CC BY-SA 4.0.",
+ "offers": [
+  {
+   "id": "flour-t55-akamas",
+   "supplier": "Akamas Mills",
+   "supplier_city": "Paphos",
+   "category": "flour",
+   "product": "Wheat flour type 55, 25 kg",
+   "product_el": "Αλεύρι τύπου 55, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2240,
+   "quality": {
+    "grade": "T55",
+    "protein_pct": 11.4,
+    "certs": [
+     "ISO 22000",
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 10,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "flour-t55-larnaca-bay",
+   "supplier": "Larnaca Bay Flour",
+   "supplier_city": "Larnaca",
+   "category": "flour",
+   "product": "Wheat flour type 55, 25 kg",
+   "product_el": "Αλεύρι τύπου 55, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2350,
+   "quality": {
+    "grade": "T55",
+    "protein_pct": 11.5,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 1,
+   "min_order_units": 10,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "flour-t55-marathasa",
+   "supplier": "Marathasa Milling",
+   "supplier_city": "Limassol",
+   "category": "flour",
+   "product": "Wheat flour type 55, 25 kg",
+   "product_el": "Αλεύρι τύπου 55, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2310,
+   "quality": {
+    "grade": "T55",
+    "protein_pct": 11.2,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 3,
+   "min_order_units": 20,
+   "rating": 4.3,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "flour-t55-mesaoria",
+   "supplier": "Mesaoria Grain Co",
+   "supplier_city": "Larnaca",
+   "category": "flour",
+   "product": "Wheat flour type 55, 25 kg",
+   "product_el": "Αλεύρι τύπου 55, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2090,
+   "quality": {
+    "grade": "T55",
+    "protein_pct": 10.2,
+    "certs": [],
+    "origin": "UA"
+   },
+   "delivery_days": 5,
+   "min_order_units": 40,
+   "rating": 3.9,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "flour-t65-tylliria",
+   "supplier": "Tylliria Flour",
+   "supplier_city": "Paphos",
+   "category": "flour",
+   "product": "Wheat flour type 65, 25 kg",
+   "product_el": "Αλεύρι τύπου 65, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2050,
+   "quality": {
+    "grade": "T65",
+    "protein_pct": 11.8,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 3,
+   "min_order_units": 10,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "flour-ww-akamas",
+   "supplier": "Akamas Mills",
+   "supplier_city": "Paphos",
+   "category": "flour",
+   "product": "Wholemeal flour, 25 kg",
+   "product_el": "Αλεύρι ολικής άλεσης, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2600,
+   "quality": {
+    "grade": "Wholemeal",
+    "grade_el": "Ολικής άλεσης",
+    "protein_pct": 12.5,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 10,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "semolina-akamas",
+   "supplier": "Akamas Mills",
+   "supplier_city": "Paphos",
+   "category": "semolina",
+   "product": "Fine semolina, 25 kg",
+   "product_el": "Σιμιγδάλι ψιλό, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2590,
+   "quality": {
+    "grade": "Fine",
+    "grade_el": "Ψιλό",
+    "protein_pct": 12.0,
+    "certs": [
+     "ISO 22000",
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 10,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "semolina-mesaoria",
+   "supplier": "Mesaoria Grain Co",
+   "supplier_city": "Larnaca",
+   "category": "semolina",
+   "product": "Fine semolina, 25 kg",
+   "product_el": "Σιμιγδάλι ψιλό, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2390,
+   "quality": {
+    "grade": "Fine",
+    "grade_el": "Ψιλό",
+    "protein_pct": 11.0,
+    "certs": [],
+    "origin": "TR"
+   },
+   "delivery_days": 5,
+   "min_order_units": 40,
+   "rating": 3.8,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "semolina-marathasa",
+   "supplier": "Marathasa Milling",
+   "supplier_city": "Limassol",
+   "category": "semolina",
+   "product": "Fine semolina, 25 kg",
+   "product_el": "Σιμιγδάλι ψιλό, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2690,
+   "quality": {
+    "grade": "Fine",
+    "grade_el": "Ψιλό",
+    "protein_pct": 12.1,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 3,
+   "min_order_units": 20,
+   "rating": 4.3,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "sugar-dromolaxia",
+   "supplier": "Dromolaxia Sugar Traders",
+   "supplier_city": "Larnaca",
+   "category": "sugar",
+   "product": "White sugar, 25 kg",
+   "product_el": "Λευκή ζάχαρη, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2150,
+   "quality": {
+    "grade": "EU2",
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "EU"
+   },
+   "delivery_days": 2,
+   "min_order_units": 10,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "sugar-mesaoria",
+   "supplier": "Mesaoria Grain Co",
+   "supplier_city": "Larnaca",
+   "category": "sugar",
+   "product": "White sugar, 25 kg",
+   "product_el": "Λευκή ζάχαρη, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2080,
+   "quality": {
+    "grade": "EU2",
+    "certs": [],
+    "origin": "EU"
+   },
+   "delivery_days": 5,
+   "min_order_units": 40,
+   "rating": 3.9,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "sugar-salt-lake",
+   "supplier": "Salt Lake Provisions",
+   "supplier_city": "Larnaca",
+   "category": "sugar",
+   "product": "White sugar, 25 kg",
+   "product_el": "Λευκή ζάχαρη, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2290,
+   "quality": {
+    "grade": "EU2",
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "EU"
+   },
+   "delivery_days": 1,
+   "min_order_units": 5,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "butter-82-machairas",
+   "supplier": "Machairas Creamery",
+   "supplier_city": "Nicosia",
+   "category": "butter",
+   "product": "Butter 82% fat, 1 kg block",
+   "product_el": "Βούτυρο 82% λιπαρά, πλάκα 1 κιλού",
+   "unit": "kg",
+   "unit_el": "κιλό",
+   "unit_price_cents": 840,
+   "quality": {
+    "grade": "82% fat",
+    "grade_el": "82% λιπαρά",
+    "fat_pct": 82,
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 20,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "butter-82-pitsilia",
+   "supplier": "Pitsilia Butter Co",
+   "supplier_city": "Limassol",
+   "category": "butter",
+   "product": "Butter 82% fat, 1 kg block",
+   "product_el": "Βούτυρο 82% λιπαρά, πλάκα 1 κιλού",
+   "unit": "kg",
+   "unit_el": "κιλό",
+   "unit_price_cents": 880,
+   "quality": {
+    "grade": "82% fat",
+    "grade_el": "82% λιπαρά",
+    "fat_pct": 82,
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 10,
+   "rating": 4.8,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "butter-80-paralimni",
+   "supplier": "Paralimni Dairy Imports",
+   "supplier_city": "Famagusta",
+   "category": "butter",
+   "product": "Butter 80% fat, 1 kg block",
+   "product_el": "Βούτυρο 80% λιπαρά, πλάκα 1 κιλού",
+   "unit": "kg",
+   "unit_el": "κιλό",
+   "unit_price_cents": 720,
+   "quality": {
+    "grade": "80% fat",
+    "grade_el": "80% λιπαρά",
+    "fat_pct": 80,
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "EU"
+   },
+   "delivery_days": 4,
+   "min_order_units": 50,
+   "rating": 4.1,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "eggs-m-kokkinochoria",
+   "supplier": "Kokkinochoria Farms",
+   "supplier_city": "Famagusta",
+   "category": "eggs",
+   "product": "Eggs class A, medium, tray of 30",
+   "product_el": "Αυγά κατηγορίας Α, μεσαία, θήκη 30 τεμαχίων",
+   "unit": "tray",
+   "unit_el": "θήκη",
+   "unit_price_cents": 405,
+   "quality": {
+    "grade": "Class A, M",
+    "grade_el": "Κατηγορία Α, M",
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 1,
+   "min_order_units": 20,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "eggs-m-avdimou",
+   "supplier": "Avdimou Poultry",
+   "supplier_city": "Limassol",
+   "category": "eggs",
+   "product": "Eggs class A, medium, tray of 30",
+   "product_el": "Αυγά κατηγορίας Α, μεσαία, θήκη 30 τεμαχίων",
+   "unit": "tray",
+   "unit_el": "θήκη",
+   "unit_price_cents": 420,
+   "quality": {
+    "grade": "Class A, M",
+    "grade_el": "Κατηγορία Α, M",
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 1,
+   "min_order_units": 10,
+   "rating": 4.7,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "eggs-s-orini",
+   "supplier": "Orini Eggs",
+   "supplier_city": "Nicosia",
+   "category": "eggs",
+   "product": "Eggs class A, small, tray of 30",
+   "product_el": "Αυγά κατηγορίας Α, μικρά, θήκη 30 τεμαχίων",
+   "unit": "tray",
+   "unit_el": "θήκη",
+   "unit_price_cents": 360,
+   "quality": {
+    "grade": "Class A, S",
+    "grade_el": "Κατηγορία Α, S",
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 30,
+   "rating": 4.2,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "yeast-fermento",
+   "supplier": "Fermento Kypros",
+   "supplier_city": "Limassol",
+   "category": "yeast",
+   "product": "Dry baker's yeast, 500 g",
+   "product_el": "Ξηρή μαγιά αρτοποιίας, 500 γρ.",
+   "unit": "pack",
+   "unit_el": "συσκευασία",
+   "unit_price_cents": 320,
+   "quality": {
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "EU"
+   },
+   "delivery_days": 2,
+   "min_order_units": 10,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "yeast-lefka",
+   "supplier": "Lefka Bake Supplies",
+   "supplier_city": "Nicosia",
+   "category": "yeast",
+   "product": "Dry baker's yeast, 500 g",
+   "product_el": "Ξηρή μαγιά αρτοποιίας, 500 γρ.",
+   "unit": "pack",
+   "unit_el": "συσκευασία",
+   "unit_price_cents": 295,
+   "quality": {
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "EU"
+   },
+   "delivery_days": 3,
+   "min_order_units": 20,
+   "rating": 4.3,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "sesame-lefka",
+   "supplier": "Lefka Bake Supplies",
+   "supplier_city": "Nicosia",
+   "category": "sesame",
+   "product": "Hulled sesame seeds, 1 kg",
+   "product_el": "Αποφλοιωμένο σουσάμι, 1 κιλό",
+   "unit": "kg",
+   "unit_el": "κιλό",
+   "unit_price_cents": 610,
+   "quality": {
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "IN"
+   },
+   "delivery_days": 3,
+   "min_order_units": 10,
+   "rating": 4.3,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "sesame-salt-lake",
+   "supplier": "Salt Lake Provisions",
+   "supplier_city": "Larnaca",
+   "category": "sesame",
+   "product": "Hulled sesame seeds, 1 kg",
+   "product_el": "Αποφλοιωμένο σουσάμι, 1 κιλό",
+   "unit": "kg",
+   "unit_el": "κιλό",
+   "unit_price_cents": 640,
+   "quality": {
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "ET"
+   },
+   "delivery_days": 1,
+   "min_order_units": 5,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "boxes-athienou",
+   "supplier": "Athienou Paperworks",
+   "supplier_city": "Larnaca",
+   "category": "packaging",
+   "product": "Cake boxes, food-grade card, pack of 100",
+   "product_el": "Κουτιά γλυκών από χαρτόνι τροφίμων, πακέτο 100",
+   "unit": "pack",
+   "unit_el": "πακέτο",
+   "unit_price_cents": 3220,
+   "quality": {
+    "grade": "Food-grade card",
+    "grade_el": "Χαρτόνι τροφίμων",
+    "certs": [
+     "FSC"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 3,
+   "min_order_units": 5,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "boxes-polis",
+   "supplier": "Polis Pack",
+   "supplier_city": "Paphos",
+   "category": "packaging",
+   "product": "Cake boxes, food-grade card, pack of 100",
+   "product_el": "Κουτιά γλυκών από χαρτόνι τροφίμων, πακέτο 100",
+   "unit": "pack",
+   "unit_el": "πακέτο",
+   "unit_price_cents": 2990,
+   "quality": {
+    "grade": "Food-grade card",
+    "grade_el": "Χαρτόνι τροφίμων",
+    "certs": [],
+    "origin": "CN"
+   },
+   "delivery_days": 10,
+   "min_order_units": 20,
+   "rating": 4.0,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "boxes-deryneia",
+   "supplier": "Deryneia Cartons",
+   "supplier_city": "Famagusta",
+   "category": "packaging",
+   "product": "Cake boxes, food-grade card, pack of 100",
+   "product_el": "Κουτιά γλυκών από χαρτόνι τροφίμων, πακέτο 100",
+   "unit": "pack",
+   "unit_el": "πακέτο",
+   "unit_price_cents": 3400,
+   "quality": {
+    "grade": "Food-grade card",
+    "grade_el": "Χαρτόνι τροφίμων",
+    "certs": [
+     "FSC"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 5,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "bags-athienou",
+   "supplier": "Athienou Paperworks",
+   "supplier_city": "Larnaca",
+   "category": "packaging",
+   "product": "Paper bread bags, pack of 1,000",
+   "product_el": "Χάρτινες σακούλες ψωμιού, πακέτο 1.000",
+   "unit": "pack",
+   "unit_el": "πακέτο",
+   "unit_price_cents": 4800,
+   "quality": {
+    "certs": [
+     "FSC"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 3,
+   "min_order_units": 2,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "bags-polis",
+   "supplier": "Polis Pack",
+   "supplier_city": "Paphos",
+   "category": "packaging",
+   "product": "Paper bread bags, pack of 1,000",
+   "product_el": "Χάρτινες σακούλες ψωμιού, πακέτο 1.000",
+   "unit": "pack",
+   "unit_el": "πακέτο",
+   "unit_price_cents": 4400,
+   "quality": {
+    "certs": [],
+    "origin": "CN"
+   },
+   "delivery_days": 10,
+   "min_order_units": 5,
+   "rating": 4.0,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-service-lefkara",
+   "supplier": "Lefkara Oven Care",
+   "supplier_city": "Larnaca",
+   "category": "oven_service",
+   "product": "Deck oven service visit",
+   "product_el": "Επίσκεψη συντήρησης φούρνου δαπέδου",
+   "unit": "visit",
+   "unit_el": "επίσκεψη",
+   "unit_price_cents": 58500,
+   "quality": {
+    "certs": [
+     "Authorised technician"
+    ]
+   },
+   "delivery_days": 5,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-service-kalavasos",
+   "supplier": "Kalavasos Kitchen Systems",
+   "supplier_city": "Limassol",
+   "category": "oven_service",
+   "product": "Deck oven service visit",
+   "product_el": "Επίσκεψη συντήρησης φούρνου δαπέδου",
+   "unit": "visit",
+   "unit_el": "επίσκεψη",
+   "unit_price_cents": 61000,
+   "quality": {
+    "certs": [
+     "Authorised technician"
+    ]
+   },
+   "delivery_days": 7,
+   "min_order_units": 1,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-service-dali",
+   "supplier": "Dali Technical Services",
+   "supplier_city": "Nicosia",
+   "category": "oven_service",
+   "product": "Deck oven service visit",
+   "product_el": "Επίσκεψη συντήρησης φούρνου δαπέδου",
+   "unit": "visit",
+   "unit_el": "επίσκεψη",
+   "unit_price_cents": 52000,
+   "quality": {
+    "certs": []
+   },
+   "delivery_days": 3,
+   "min_order_units": 1,
+   "rating": 3.9,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "card-fees-amathus",
+   "supplier": "Amathus Payments",
+   "supplier_city": "Limassol",
+   "category": "card_fees",
+   "product": "Card terminal plan (monthly)",
+   "product_el": "Πρόγραμμα τερματικού καρτών (μηνιαίο)",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 1990,
+   "quality": {
+    "certs": [
+     "PCI DSS"
+    ]
+   },
+   "delivery_days": 7,
+   "min_order_units": 1,
+   "rating": 4.2,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "card-fees-pafos",
+   "supplier": "Pafos Pay Terminals",
+   "supplier_city": "Paphos",
+   "category": "card_fees",
+   "product": "Card terminal plan (monthly)",
+   "product_el": "Πρόγραμμα τερματικού καρτών (μηνιαίο)",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 2290,
+   "quality": {
+    "certs": [
+     "PCI DSS"
+    ]
+   },
+   "delivery_days": 5,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-deck-2-akamas",
+   "supplier": "Akamas Ovens",
+   "supplier_city": "Paphos",
+   "category": "oven",
+   "product": "Electric deck oven, 2 decks",
+   "product_el": "Ηλεκτρικός φούρνος δαπέδου, 2 θάλαμοι",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 245000,
+   "quality": {
+    "grade": "Deck",
+    "grade_el": "Δαπέδου",
+    "decks": 2,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 10,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-conv-5-lefka",
+   "supplier": "Lefka Bake Supplies",
+   "supplier_city": "Nicosia",
+   "category": "oven",
+   "product": "Convection oven, 5 trays",
+   "product_el": "Αερόθερμος φούρνος, 5 ταψιά",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 219000,
+   "quality": {
+    "grade": "Convection",
+    "grade_el": "Αερόθερμος",
+    "trays": 5,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 14,
+   "min_order_units": 1,
+   "rating": 3.8,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-conv-10-troulloi",
+   "supplier": "Troulloi Bakery Equipment",
+   "supplier_city": "Larnaca",
+   "category": "oven",
+   "product": "Convection oven, 10 trays",
+   "product_el": "Αερόθερμος φούρνος, 10 ταψιά",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 289000,
+   "quality": {
+    "grade": "Convection",
+    "grade_el": "Αερόθερμος",
+    "trays": 10,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 12,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-conv-8-kalavasos",
+   "supplier": "Kalavasos Kitchen Systems",
+   "supplier_city": "Limassol",
+   "category": "oven",
+   "product": "Convection oven, 8 trays",
+   "product_el": "Αερόθερμος φούρνος, 8 ταψιά",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 319000,
+   "quality": {
+    "grade": "Convection",
+    "grade_el": "Αερόθερμος",
+    "trays": 8,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 10,
+   "min_order_units": 1,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-deck-3-kalavasos",
+   "supplier": "Kalavasos Kitchen Systems",
+   "supplier_city": "Limassol",
+   "category": "oven",
+   "product": "Electric deck oven, 3 decks",
+   "product_el": "Ηλεκτρικός φούρνος δαπέδου, 3 θάλαμοι",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 465000,
+   "quality": {
+    "grade": "Deck",
+    "grade_el": "Δαπέδου",
+    "decks": 3,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 21,
+   "min_order_units": 1,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-deck-4-orites",
+   "supplier": "Orites Industrial",
+   "supplier_city": "Paphos",
+   "category": "oven",
+   "product": "Electric deck oven, 4 decks",
+   "product_el": "Ηλεκτρικός φούρνος δαπέδου, 4 θάλαμοι",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 650000,
+   "quality": {
+    "grade": "Deck",
+    "grade_el": "Δαπέδου",
+    "decks": 4,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 30,
+   "min_order_units": 1,
+   "rating": 4.7,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "oven-deck-2-troulloi",
+   "supplier": "Troulloi Bakery Equipment",
+   "supplier_city": "Larnaca",
+   "category": "oven",
+   "product": "Electric deck oven, 2 decks",
+   "product_el": "Ηλεκτρικός φούρνος δαπέδου, 2 θάλαμοι",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 268000,
+   "quality": {
+    "grade": "Deck",
+    "grade_el": "Δαπέδου",
+    "decks": 2,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 12,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "mixer-spiral-40-lefka",
+   "supplier": "Lefka Bake Supplies",
+   "supplier_city": "Nicosia",
+   "category": "mixer",
+   "product": "Spiral dough mixer, 40 L",
+   "product_el": "Ζυμωτήριο σπιράλ, 40 λίτρα",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 189000,
+   "quality": {
+    "grade": "Spiral",
+    "grade_el": "Σπιράλ",
+    "capacity_l": 40,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 7,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "mixer-spiral-60-troulloi",
+   "supplier": "Troulloi Bakery Equipment",
+   "supplier_city": "Larnaca",
+   "category": "mixer",
+   "product": "Spiral dough mixer, 60 L",
+   "product_el": "Ζυμωτήριο σπιράλ, 60 λίτρα",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 279000,
+   "quality": {
+    "grade": "Spiral",
+    "grade_el": "Σπιράλ",
+    "capacity_l": 60,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 10,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "mixer-planetary-20-kalavasos",
+   "supplier": "Kalavasos Kitchen Systems",
+   "supplier_city": "Limassol",
+   "category": "mixer",
+   "product": "Planetary mixer, 20 L",
+   "product_el": "Πλανητικό μίξερ, 20 λίτρα",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 99000,
+   "quality": {
+    "grade": "Planetary",
+    "grade_el": "Πλανητικό",
+    "capacity_l": 20,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 7,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "mixer-spiral-80-orites",
+   "supplier": "Orites Industrial",
+   "supplier_city": "Paphos",
+   "category": "mixer",
+   "product": "Spiral dough mixer, 80 L",
+   "product_el": "Ζυμωτήριο σπιράλ, 80 λίτρα",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 395000,
+   "quality": {
+    "grade": "Spiral",
+    "grade_el": "Σπιράλ",
+    "capacity_l": 80,
+    "certs": [
+     "CE"
+    ]
+   },
+   "delivery_days": 21,
+   "min_order_units": 1,
+   "rating": 4.7,
+   "workspace": "business",
+   "source": "demo",
+   "marketplace": "jinius"
+  },
+  {
+   "id": "laptop-14-akrotiri",
+   "supplier": "Akrotiri Digital",
+   "supplier_city": "Limassol",
+   "category": "laptop",
+   "product": "14-inch laptop, 16 GB RAM, 512 GB SSD",
+   "product_el": "Λάπτοπ 14 ιντσών, 16 GB RAM, 512 GB SSD",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 69900,
+   "quality": {
+    "grade": "14-inch",
+    "grade_el": "14 ιντσών",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "laptop-14-kiti",
+   "supplier": "Kiti Computers",
+   "supplier_city": "Larnaca",
+   "category": "laptop",
+   "product": "14-inch laptop, 16 GB RAM, 512 GB SSD",
+   "product_el": "Λάπτοπ 14 ιντσών, 16 GB RAM, 512 GB SSD",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 74900,
+   "quality": {
+    "grade": "14-inch",
+    "grade_el": "14 ιντσών",
+    "ram_gb": 16,
+    "storage_gb": 512,
+    "certs": []
+   },
+   "delivery_days": 1,
+   "min_order_units": 1,
+   "rating": 4.6,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "laptop-14-pomos",
+   "supplier": "Pomos Electronics",
+   "supplier_city": "Paphos",
+   "category": "laptop",
+   "product": "14-inch laptop, 8 GB RAM, 256 GB SSD",
+   "product_el": "Λάπτοπ 14 ιντσών, 8 GB RAM, 256 GB SSD",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 64900,
+   "quality": {
+    "grade": "14-inch",
+    "grade_el": "14 ιντσών",
+    "ram_gb": 8,
+    "storage_gb": 256,
+    "certs": []
+   },
+   "delivery_days": 3,
+   "min_order_units": 1,
+   "rating": 4.1,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "laptop-15-akrotiri",
+   "supplier": "Akrotiri Digital",
+   "supplier_city": "Limassol",
+   "category": "laptop",
+   "product": "15-inch laptop, 32 GB RAM, 1 TB SSD",
+   "product_el": "Λάπτοπ 15 ιντσών, 32 GB RAM, 1 TB SSD",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 99900,
+   "quality": {
+    "grade": "15-inch",
+    "grade_el": "15 ιντσών",
+    "ram_gb": 32,
+    "storage_gb": 1024,
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.7,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "phone-128-akrotiri",
+   "supplier": "Akrotiri Digital",
+   "supplier_city": "Limassol",
+   "category": "phone",
+   "product": "Smartphone, 128 GB",
+   "product_el": "Smartphone, 128 GB",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 39900,
+   "quality": {
+    "storage_gb": 128,
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "phone-128-pomos",
+   "supplier": "Pomos Electronics",
+   "supplier_city": "Paphos",
+   "category": "phone",
+   "product": "Smartphone, 128 GB",
+   "product_el": "Smartphone, 128 GB",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 37900,
+   "quality": {
+    "storage_gb": 128,
+    "certs": []
+   },
+   "delivery_days": 3,
+   "min_order_units": 1,
+   "rating": 4.2,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "phone-256-kiti",
+   "supplier": "Kiti Computers",
+   "supplier_city": "Larnaca",
+   "category": "phone",
+   "product": "Smartphone, 256 GB",
+   "product_el": "Smartphone, 256 GB",
+   "unit": "unit",
+   "unit_el": "τεμάχιο",
+   "unit_price_cents": 54900,
+   "quality": {
+    "storage_gb": 256,
+    "certs": []
+   },
+   "delivery_days": 1,
+   "min_order_units": 1,
+   "rating": 4.6,
+   "workspace": "both",
+   "source": "demo"
+  },
+  {
+   "id": "mobile-20-kyma",
+   "supplier": "Kyma Mobile",
+   "supplier_city": "Nicosia",
+   "category": "mobile_plan",
+   "product": "Mobile plan, 20 GB 5G data, unlimited calls",
+   "product_el": "Πρόγραμμα κινητής, 20 GB 5G, απεριόριστες κλήσεις",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 1500,
+   "quality": {
+    "grade": "5G",
+    "data_gb": 20,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "mobile-20-aera",
+   "supplier": "Aera Telecom",
+   "supplier_city": "Limassol",
+   "category": "mobile_plan",
+   "product": "Mobile plan, 20 GB 5G data, unlimited calls",
+   "product_el": "Πρόγραμμα κινητής, 20 GB 5G, απεριόριστες κλήσεις",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 1700,
+   "quality": {
+    "grade": "5G",
+    "data_gb": 20,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "mobile-50-kyma",
+   "supplier": "Kyma Mobile",
+   "supplier_city": "Nicosia",
+   "category": "mobile_plan",
+   "product": "Mobile plan, 50 GB 5G data, unlimited calls",
+   "product_el": "Πρόγραμμα κινητής, 50 GB 5G, απεριόριστες κλήσεις",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 2200,
+   "quality": {
+    "grade": "5G",
+    "data_gb": 50,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "mobile-10-aera",
+   "supplier": "Aera Telecom",
+   "supplier_city": "Limassol",
+   "category": "mobile_plan",
+   "product": "Mobile plan, 10 GB 5G data, unlimited calls",
+   "product_el": "Πρόγραμμα κινητής, 10 GB 5G, απεριόριστες κλήσεις",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 1200,
+   "quality": {
+    "grade": "5G",
+    "data_gb": 10,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "car-tp-pentelia",
+   "supplier": "Pentelia Direct Insurance",
+   "supplier_city": "Nicosia",
+   "category": "insurance_car",
+   "product": "Car insurance, third party, fire & theft",
+   "product_el": "Ασφάλεια αυτοκινήτου, έναντι τρίτων, πυρός και κλοπής",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 41500,
+   "quality": {
+    "grade": "Third party, fire & theft",
+    "grade_el": "Έναντι τρίτων, πυρός και κλοπής",
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "car-tp-halcyon",
+   "supplier": "Halcyon Motor Cover",
+   "supplier_city": "Limassol",
+   "category": "insurance_car",
+   "product": "Car insurance, third party, fire & theft",
+   "product_el": "Ασφάλεια αυτοκινήτου, έναντι τρίτων, πυρός και κλοπής",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 44000,
+   "quality": {
+    "grade": "Third party, fire & theft",
+    "grade_el": "Έναντι τρίτων, πυρός και κλοπής",
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "car-comp-pentelia",
+   "supplier": "Pentelia Direct Insurance",
+   "supplier_city": "Nicosia",
+   "category": "insurance_car",
+   "product": "Car insurance, comprehensive",
+   "product_el": "Ασφάλεια αυτοκινήτου, μικτή",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 69000,
+   "quality": {
+    "grade": "Comprehensive",
+    "grade_el": "Μικτή",
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "home-80-aphrodite",
+   "supplier": "Aphrodite Mutual",
+   "supplier_city": "Paphos",
+   "category": "insurance_home",
+   "product": "Home insurance, building and contents up to €80,000",
+   "product_el": "Ασφάλεια κατοικίας, κτίριο και περιεχόμενο έως 80.000 €",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 22800,
+   "quality": {
+    "grade": "Building + contents",
+    "grade_el": "Κτίριο και περιεχόμενο",
+    "cover_eur": 80000,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "home-80-halcyon",
+   "supplier": "Halcyon Home Cover",
+   "supplier_city": "Limassol",
+   "category": "insurance_home",
+   "product": "Home insurance, building and contents up to €80,000",
+   "product_el": "Ασφάλεια κατοικίας, κτίριο και περιεχόμενο έως 80.000 €",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 24500,
+   "quality": {
+    "grade": "Building + contents",
+    "grade_el": "Κτίριο και περιεχόμενο",
+    "cover_eur": 80000,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "home-50-aphrodite",
+   "supplier": "Aphrodite Mutual",
+   "supplier_city": "Paphos",
+   "category": "insurance_home",
+   "product": "Home insurance, building and contents up to €50,000",
+   "product_el": "Ασφάλεια κατοικίας, κτίριο και περιεχόμενο έως 50.000 €",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 17900,
+   "quality": {
+    "grade": "Building + contents",
+    "grade_el": "Κτίριο και περιεχόμενο",
+    "cover_eur": 50000,
+    "certs": []
+   },
+   "delivery_days": 0,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "groceries-agora",
+   "supplier": "Agora Fresh Market",
+   "supplier_city": "Nicosia",
+   "category": "groceries",
+   "product": "Weekly basket, 48 everyday items, home delivery",
+   "product_el": "Εβδομαδιαίο καλάθι, 48 προϊόντα καθημερινής χρήσης, παράδοση στο σπίτι",
+   "unit": "basket",
+   "unit_el": "καλάθι",
+   "unit_price_cents": 7690,
+   "quality": {
+    "grade": "Everyday basket",
+    "grade_el": "Καθημερινό καλάθι",
+    "items": 48,
+    "certs": []
+   },
+   "delivery_days": 1,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "groceries-lemoni",
+   "supplier": "Lemoni Grocers",
+   "supplier_city": "Strovolos",
+   "category": "groceries",
+   "product": "Weekly basket, 48 everyday items",
+   "product_el": "Εβδομαδιαίο καλάθι, 48 προϊόντα καθημερινής χρήσης",
+   "unit": "basket",
+   "unit_el": "καλάθι",
+   "unit_price_cents": 7990,
+   "quality": {
+    "grade": "Everyday basket",
+    "grade_el": "Καθημερινό καλάθι",
+    "items": 48,
+    "certs": []
+   },
+   "delivery_days": 1,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "personal",
+   "source": "demo"
+  },
+  {
+   "id": "groceries-kalopanagiotis",
+   "supplier": "Kalopanagiotis Organics",
+   "supplier_city": "Nicosia",
+   "category": "groceries",
+   "product": "Organic weekly basket, 48 items",
+   "product_el": "Βιολογικό εβδομαδιαίο καλάθι, 48 προϊόντα",
+   "unit": "basket",
+   "unit_el": "καλάθι",
+   "unit_price_cents": 9900,
+   "quality": {
+    "grade": "Organic basket",
+    "grade_el": "Βιολογικό καλάθι",
+    "items": 48,
+    "certs": [
+     "EU organic"
+    ]
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.7,
+   "workspace": "personal",
+   "source": "demo"
+  }
+ ],
+ "current": [
+  {
+   "id": "cur-flour-t55",
+   "supplier": "Pentadaktylos Flour Mills Ltd",
+   "supplier_city": "Nicosia",
+   "category": "flour",
+   "product": "Wheat flour type 55, 25 kg",
+   "product_el": "Αλεύρι τύπου 55, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2400,
+   "quality": {
+    "grade": "T55",
+    "protein_pct": 11.5,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 2380,
+   "label": "flour T55",
+   "label_el": "αλεύρι τύπου 55",
+   "basis": "80 sacks every two weeks (bill €1,920) + 75 in each quarterly bulk order",
+   "basis_el": "80 σακιά κάθε δύο εβδομάδες (λογαριασμός 1.920 €) + 75 σε κάθε τριμηνιαία παραγγελία",
+   "current": true
+  },
+  {
+   "id": "cur-semolina",
+   "supplier": "Pentadaktylos Flour Mills Ltd",
+   "supplier_city": "Nicosia",
+   "category": "semolina",
+   "product": "Fine semolina, 25 kg",
+   "product_el": "Σιμιγδάλι ψιλό, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2750,
+   "quality": {
+    "grade": "Fine",
+    "grade_el": "Ψιλό",
+    "protein_pct": 12.0,
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 480,
+   "label": "semolina",
+   "label_el": "σιμιγδάλι",
+   "basis": "120 sacks in each quarterly bulk order (€3,300)",
+   "basis_el": "120 σακιά σε κάθε τριμηνιαία παραγγελία (3.300 €)",
+   "current": true
+  },
+  {
+   "id": "cur-sugar",
+   "supplier": "Pentadaktylos Flour Mills Ltd",
+   "supplier_city": "Nicosia",
+   "category": "sugar",
+   "product": "White sugar, 25 kg",
+   "product_el": "Λευκή ζάχαρη, 25 κιλά",
+   "unit": "sack",
+   "unit_el": "σακί",
+   "unit_price_cents": 2200,
+   "quality": {
+    "grade": "EU2",
+    "certs": [
+     "ISO 22000"
+    ],
+    "origin": "EU"
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.5,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 600,
+   "label": "sugar",
+   "label_el": "ζάχαρη",
+   "basis": "150 sacks in each quarterly bulk order (€3,300)",
+   "basis_el": "150 σακιά σε κάθε τριμηνιαία παραγγελία (3.300 €)",
+   "current": true
+  },
+  {
+   "id": "cur-butter",
+   "supplier": "Troodos Dairy Co-op",
+   "supplier_city": "Nicosia",
+   "category": "butter",
+   "product": "Butter 82% fat, 1 kg block",
+   "product_el": "Βούτυρο 82% λιπαρά, πλάκα 1 κιλού",
+   "unit": "kg",
+   "unit_el": "κιλό",
+   "unit_price_cents": 900,
+   "quality": {
+    "grade": "82% fat",
+    "grade_el": "82% λιπαρά",
+    "fat_pct": 82,
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.7,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 1560,
+   "label": "butter",
+   "label_el": "βούτυρο",
+   "basis": "30 kg a week (€270 of the weekly dairy bill of about €485)",
+   "basis_el": "30 κιλά την εβδομάδα (270 € από τον εβδομαδιαίο λογαριασμό γαλακτοκομικών, περίπου 485 €)",
+   "current": true
+  },
+  {
+   "id": "cur-eggs",
+   "supplier": "Troodos Dairy Co-op",
+   "supplier_city": "Nicosia",
+   "category": "eggs",
+   "product": "Eggs class A, medium, tray of 30",
+   "product_el": "Αυγά κατηγορίας Α, μεσαία, θήκη 30 τεμαχίων",
+   "unit": "tray",
+   "unit_el": "θήκη",
+   "unit_price_cents": 430,
+   "quality": {
+    "grade": "Class A, M",
+    "grade_el": "Κατηγορία Α, M",
+    "certs": [
+     "HACCP"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.6,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 2600,
+   "label": "eggs",
+   "label_el": "αυγά",
+   "basis": "50 trays a week (€215 of the weekly dairy bill)",
+   "basis_el": "50 θήκες την εβδομάδα (215 € από τον εβδομαδιαίο λογαριασμό γαλακτοκομικών)",
+   "current": true
+  },
+  {
+   "id": "cur-boxes",
+   "supplier": "Lemesos Packaging Ltd",
+   "supplier_city": "Limassol",
+   "category": "packaging",
+   "product": "Cake boxes, food-grade card, pack of 100",
+   "product_el": "Κουτιά γλυκών από χαρτόνι τροφίμων, πακέτο 100",
+   "unit": "pack",
+   "unit_el": "πακέτο",
+   "unit_price_cents": 3500,
+   "quality": {
+    "grade": "Food-grade card",
+    "grade_el": "Χαρτόνι τροφίμων",
+    "certs": [
+     "FSC"
+    ],
+    "origin": "CY"
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 120,
+   "label": "cake boxes",
+   "label_el": "κουτιά γλυκών",
+   "basis": "10 packs a month (monthly invoice €350)",
+   "basis_el": "10 πακέτα τον μήνα (μηνιαίο τιμολόγιο 350 €)",
+   "current": true
+  },
+  {
+   "id": "cur-oven-service",
+   "supplier": "Kition Oven Services",
+   "supplier_city": "Larnaca",
+   "category": "oven_service",
+   "product": "Deck oven service visit",
+   "product_el": "Επίσκεψη συντήρησης φούρνου δαπέδου",
+   "unit": "visit",
+   "unit_el": "επίσκεψη",
+   "unit_price_cents": 64000,
+   "quality": {
+    "certs": [
+     "Authorised technician"
+    ]
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.4,
+   "workspace": "business",
+   "source": "demo",
+   "units_per_year": 4,
+   "label": "oven deck service",
+   "label_el": "συντήρηση φούρνου",
+   "basis": "A service visit every quarter (bill €640)",
+   "basis_el": "Μία επίσκεψη συντήρησης κάθε τρίμηνο (λογαριασμός 640 €)",
+   "current": true
+  },
+  {
+   "id": "cur-mobile",
+   "supplier": "Epic",
+   "supplier_city": "Nicosia",
+   "category": "mobile_plan",
+   "product": "Mobile plan, 20 GB 5G data, unlimited calls",
+   "product_el": "Πρόγραμμα κινητής, 20 GB 5G, απεριόριστες κλήσεις",
+   "unit": "month",
+   "unit_el": "μήνας",
+   "unit_price_cents": 0,
+   "quality": {
+    "grade": "5G",
+    "data_gb": 20,
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.2,
+   "workspace": "personal",
+   "source": "demo",
+   "units_per_year": 12,
+   "label": "mobile plan",
+   "label_el": "πρόγραμμα κινητής",
+   "basis": "Monthly direct debit on your current account",
+   "basis_el": "Μηνιαία πάγια εντολή από τον τρεχούμενο λογαριασμό",
+   "derive": "mobile_plan",
+   "current": true
+  },
+  {
+   "id": "cur-groceries",
+   "supplier": "Your usual supermarkets",
+   "supplier_city": "Nicosia",
+   "category": "groceries",
+   "product": "Weekly basket, about 48 everyday items",
+   "product_el": "Εβδομαδιαίο καλάθι, περίπου 48 προϊόντα καθημερινής χρήσης",
+   "unit": "basket",
+   "unit_el": "καλάθι",
+   "unit_price_cents": 0,
+   "quality": {
+    "grade": "Everyday basket",
+    "grade_el": "Καθημερινό καλάθι",
+    "items": 48,
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.3,
+   "workspace": "personal",
+   "source": "demo",
+   "units_per_year": 52,
+   "label": "weekly groceries",
+   "label_el": "εβδομαδιαία ψώνια",
+   "basis": "Your average weekly supermarket spending over the last 3 months",
+   "basis_el": "Ο μέσος όρος των εβδομαδιαίων αγορών σας στο σούπερ μάρκετ τους τελευταίους 3 μήνες",
+   "derive": "groceries",
+   "current": true
+  },
+  {
+   "id": "cur-car-insurance",
+   "supplier": "Kerynia Shield Insurance",
+   "supplier_city": "Nicosia",
+   "category": "insurance_car",
+   "product": "Car insurance, third party, fire & theft",
+   "product_el": "Ασφάλεια αυτοκινήτου, έναντι τρίτων, πυρός και κλοπής",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 48000,
+   "quality": {
+    "grade": "Third party, fire & theft",
+    "grade_el": "Έναντι τρίτων, πυρός και κλοπής",
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.2,
+   "workspace": "personal",
+   "source": "demo",
+   "units_per_year": 1,
+   "label": "car insurance",
+   "label_el": "ασφάλεια αυτοκινήτου",
+   "basis": "Annual premium (renews in March)",
+   "basis_el": "Ετήσιο ασφάλιστρο (ανανέωση τον Μάρτιο)",
+   "current": true
+  },
+  {
+   "id": "cur-home-insurance",
+   "supplier": "Kerynia Shield Insurance",
+   "supplier_city": "Nicosia",
+   "category": "insurance_home",
+   "product": "Home insurance, building and contents up to €80,000",
+   "product_el": "Ασφάλεια κατοικίας, κτίριο και περιεχόμενο έως 80.000 €",
+   "unit": "year",
+   "unit_el": "έτος",
+   "unit_price_cents": 26000,
+   "quality": {
+    "grade": "Building + contents",
+    "grade_el": "Κτίριο και περιεχόμενο",
+    "cover_eur": 80000,
+    "certs": []
+   },
+   "delivery_days": 2,
+   "min_order_units": 1,
+   "rating": 4.2,
+   "workspace": "personal",
+   "source": "demo",
+   "units_per_year": 1,
+   "label": "home insurance",
+   "label_el": "ασφάλεια κατοικίας",
+   "basis": "Annual premium (renews in June)",
+   "basis_el": "Ετήσιο ασφάλιστρο (ανανέωση τον Ιούνιο)",
+   "current": true
+  }
+ ]
+}

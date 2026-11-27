@@ -7,9 +7,9 @@ import type { PathPoint } from "@/lib/financing-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
-const INK = "#0f2a44";
+const INK = "#0b2a30";
 const VERDIGRIS = "#1f6b62";
-const SHORTFALL = "#d23f3f";
+const SHORTFALL = "#c93a3a";
 
 /** The forecast with and without the loan, from a few weeks before the payout to the horizon. */
 export function EffectChart({ path, payoutDate }: { path: PathPoint[]; payoutDate: string }) {
@@ -33,10 +33,10 @@ export function EffectChart({ path, payoutDate }: { path: PathPoint[]; payoutDat
               tickFormatter={(d: string) => formatDate(d, locale)}
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "#4f6478", fontSize: 12 }}
+              tick={{ fill: "#4b6166", fontSize: 12 }}
               minTickGap={16}
             />
-            <YAxis width={64} tickLine={false} axisLine={false} tick={{ fill: "#4f6478", fontSize: 12 }} tickFormatter={fmt} />
+            <YAxis width={64} tickLine={false} axisLine={false} tick={{ fill: "#4b6166", fontSize: 12 }} tickFormatter={fmt} />
             <ReferenceLine y={0} stroke={INK} strokeOpacity={0.35} />
             <Line
               dataKey="without"

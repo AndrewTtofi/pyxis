@@ -2,7 +2,7 @@
 export const en = {
   "afford.title": "Can I afford it?",
   "afford.subtitle":
-    "Tell Tameio what you want to spend and when. It checks it against your live 90-day forecast straight away. Nothing is saved unless you choose to.",
+    "Tell Pyxis what you want to spend and when. It checks it against your live 90-day forecast straight away. Nothing is saved unless you choose to.",
 
   "afford.ask.label": "Ask in your own words",
   "afford.ask.placeholder": "e.g. €6,500 oven in January",
@@ -48,7 +48,7 @@ export const en = {
   "afford.stat.on": "on {date}",
   "afford.stat.floor": "Comfortable means at least",
   "afford.stat.floorBuffer": "your safety buffer",
-  "afford.stat.floorDefault": "Tameio's minimum",
+  "afford.stat.floorDefault": "Pyxis's minimum",
 
   "afford.chart.title": "Your balance, before and after",
   "afford.chart.label":
@@ -75,7 +75,7 @@ export const en = {
 
   "afford.add.button": "Add to my cash flow",
   "afford.add.adding": "Adding…",
-  "afford.add.hint": "Saves it as a what-if, so your forecast and Tameio's agents plan around it. You can remove it any time.",
+  "afford.add.hint": "Saves it as a what-if, so your forecast and Pyxis's agents plan around it. You can remove it any time.",
   "afford.add.done": "Added to your cash flow.",
   "afford.add.doneMany": "Added {n} payments to your cash flow.",
   "afford.add.skipped": "{n} later payments fall after {date}, outside the forecast, so they weren't added.",
@@ -92,7 +92,7 @@ export const en = {
 export const el: Record<keyof typeof en, string> = {
   "afford.title": "Μπορώ να το αντέξω;",
   "afford.subtitle":
-    "Πείτε στο Tameio τι θέλετε να ξοδέψετε και πότε. Το ελέγχει αμέσως με τη ζωντανή πρόβλεψη 90 ημερών. Τίποτα δεν αποθηκεύεται, εκτός αν το επιλέξετε.",
+    "Πείτε στην Pyxis τι θέλετε να ξοδέψετε και πότε. Το ελέγχει αμέσως με τη ζωντανή πρόβλεψη 90 ημερών. Τίποτα δεν αποθηκεύεται, εκτός αν το επιλέξετε.",
 
   "afford.ask.label": "Ρωτήστε με δικά σας λόγια",
   "afford.ask.placeholder": "π.χ. φούρνος 6.500 € τον Ιανουάριο",
@@ -138,7 +138,7 @@ export const el: Record<keyof typeof en, string> = {
   "afford.stat.on": "στις {date}",
   "afford.stat.floor": "Άνετα σημαίνει τουλάχιστον",
   "afford.stat.floorBuffer": "το αποθεματικό ασφαλείας σας",
-  "afford.stat.floorDefault": "το ελάχιστο του Tameio",
+  "afford.stat.floorDefault": "το ελάχιστο της Pyxis",
 
   "afford.chart.title": "Το υπόλοιπό σας, πριν και μετά",
   "afford.chart.label":
@@ -166,7 +166,7 @@ export const el: Record<keyof typeof en, string> = {
   "afford.add.button": "Προσθήκη στις ταμειακές ροές",
   "afford.add.adding": "Γίνεται προσθήκη…",
   "afford.add.hint":
-    "Αποθηκεύεται ως σενάριο, ώστε η πρόβλεψη και οι βοηθοί του Tameio να το λαμβάνουν υπόψη. Μπορείτε να το αφαιρέσετε όποτε θέλετε.",
+    "Αποθηκεύεται ως σενάριο, ώστε η πρόβλεψη και οι βοηθοί της Pyxis να το λαμβάνουν υπόψη. Μπορείτε να το αφαιρέσετε όποτε θέλετε.",
   "afford.add.done": "Προστέθηκε στις ταμειακές ροές σας.",
   "afford.add.doneMany": "Προστέθηκαν {n} δόσεις στις ταμειακές ροές σας.",
   "afford.add.skipped": "{n} μεταγενέστερες δόσεις πέφτουν μετά τις {date}, εκτός πρόβλεψης, και δεν προστέθηκαν.",

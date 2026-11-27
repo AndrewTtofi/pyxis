@@ -7,7 +7,7 @@ const API = process.env.E2E_API_URL ?? "http://localhost:8000";
 for (const lang of ["en", "el"]) {
   test(`landing and dashboard are accessible and don't overflow (${lang})`, async ({ page, request }) => {
     await request.post(`${API}/demo/reset`);
-    await page.addInitScript((l) => localStorage.setItem("tameio.lang", l), lang);
+    await page.addInitScript((l) => localStorage.setItem("pyxis.lang", l), lang);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await noOverflow(page);

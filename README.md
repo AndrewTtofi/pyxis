@@ -1,9 +1,9 @@
-# Tameio
+# Pyxis
 
 **Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it
 with Bank of Cyprus before it happens.**
 
-Tameio (ταμείο, "the till") connects a business's Bank of Cyprus accounts (Open Banking, PSD2) and Jinius,
+Pyxis (πυξίς, the ancient Greek box for valuables and the root of πυξίδα, "compass") connects a business's Bank of Cyprus accounts (Open Banking, PSD2) and Jinius,
 forecasts 90 days of cash, and runs a small team of agents that propose how to close a shortfall:
 chase overdue invoices, time supplier payments, set aside VAT, and, when a gap can't be avoided, offer a
 Bank of Cyprus loan at the right moment. Nothing moves without the owner's approval, and every action is
@@ -32,14 +32,14 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 
 | Page | What the owner does there |
 | --- | --- |
-| **Overview** `/` | The headline ("You'll be €8,897 short on 12 February"), the forecast chart, Tameio's plan to approve, financing offer, accounts, activity |
+| **Overview** `/` | The headline ("You'll be €8,897 short on 12 February"), the forecast chart, Pyxis's plan to approve, financing offer, accounts, activity |
 | **Cash flow** `/cashflow` | The 90-day plan week by week, every expected payment with its source, and what-ifs ("this invoice will be paid on…", "new oven in January") that flow into every page |
 | **Invoices & bills** `/invoices` | Who owes Maria and whom she owes (Jinius), late-payment ageing, how each customer usually pays, each item's status in the plan |
 | **Agents** `/agents` | What each agent watches and may never do, the full history of suggestions and outcomes, the reminders it wrote |
 | **Can I afford it?** `/afford` | "€6,500 oven in January?": yes / tight / not yet against the live forecast, why, and what would make it fit |
 | **Reports** `/reports` | Six months month by month, where the money goes, best sales days, top customers and suppliers, key figures |
 | **Financing** `/financing` | The offer with its full repayment schedule and effect, indicative Bank of Cyprus products compared, a calculator, what a lender looks at |
-| **Weekly brief** `/brief` | The Monday note Tameio sends: decisions, this week's money, late payers, what's coming |
+| **Weekly brief** `/brief` | The Monday note Pyxis sends: decisions, this week's money, late payers, what's coming |
 | **Settings** `/settings` | Consent details and expiry, disconnect, business profile, cash safety buffer, alerts, data export |
 | Alerts (header bell) | Shortfall, safety buffer, overdue invoices, VAT, bills due, decisions waiting, consent expiring |
 
@@ -125,5 +125,7 @@ docs/       Everything above
 ## Licence
 
 [CC BY-SA 4.0](LICENSE), as the hackathon rules require. Third-party dependencies keep their own
-licences (e.g. Next.js, shadcn/ui and Recharts are MIT; statsmodels is BSD-3).
+licences (e.g. Next.js, shadcn/ui and Recharts are MIT; statsmodels is BSD-3; reportlab is BSD).
+The PDF reports embed DejaVu Sans (Bitstream Vera licence, free to redistribute; see
+`api/app/reports_pdf/fonts/LICENSE-DejaVu.txt`).
 Demo data is fictional: names, IBANs and invoices are invented.

@@ -17,6 +17,13 @@
   --color-carob-soft: var(--carob-soft);
   --color-carob-deep: var(--carob-deep);
   --color-ink: var(--ink);
+  --color-sea: var(--sea);
+  --color-copper: var(--copper);
+  --color-copper-light: var(--copper-light);
+  --color-copper-soft: var(--copper-soft);
+  --color-copper-deep: var(--copper-deep);
+  --color-ink-raised: var(--ink-raised);
+  --color-limestone-deep: var(--limestone-deep);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -57,16 +64,25 @@
 }
 
 :root {
-  /* Tameio palette: limestone, sea-ink, verdigris (oxidised Cypriot copper), shortfall red, carob sun */
-  --limestone: #f2f4f6;
-  --ink: #0f2a44;
+  /* Pyxis palette: limestone, petrol sea-ink, verdigris (oxidised Cypriot copper), shortfall red, carob sun */
+  --limestone: #f2f4f3;
+  --limestone-deep: #e4eae8;
+  --ink: #0b2a30;
   --verdigris: #2b8a7e;
-  --verdigris-deep: #1f6b62;
-  --shortfall: #d23f3f;
+  --verdigris-deep: #1b6a60;
+  --shortfall: #c93a3a;
   --shortfall-soft: #fbe9e9;
   --carob: #c98a1b;
   --carob-soft: #fbf1de;
   --carob-deep: #7a520c;
+  /* Sidebar accent on sea-ink: the shallow-water turquoise off Cape Greco */
+  --sea: #86d8c7;
+  /* Pyxis brand: Cypriot copper, used once per screen (the mark, one brand moment) */
+  --copper: #a95a26;
+  --copper-light: #e39b67;
+  --copper-soft: #f7e9df;
+  --copper-deep: #8c4a1e;
+  --ink-raised: #163c43;
 
   --background: var(--limestone);
   --foreground: var(--ink);
@@ -76,29 +92,29 @@
   --popover-foreground: var(--ink);
   --primary: var(--verdigris-deep);
   --primary-foreground: #ffffff;
-  --secondary: #e6eaee;
+  --secondary: #e4eae8;
   --secondary-foreground: var(--ink);
-  --muted: #e6eaee;
-  --muted-foreground: #4f6478;
-  --accent: #e3efed;
+  --muted: #e4eae8;
+  --muted-foreground: #4b6166;
+  --accent: #e3f0ec;
   --accent-foreground: var(--ink);
   --destructive: var(--shortfall);
-  --border: #d9dfe5;
-  --input: #c9d1d9;
+  --border: #d5dedc;
+  --input: #768e92;
   --ring: var(--verdigris);
   --chart-1: var(--ink);
   --chart-2: var(--verdigris);
   --chart-3: var(--shortfall);
   --chart-4: var(--carob);
-  --chart-5: #8aa0b4;
-  --radius: 0.5rem;
+  --chart-5: #8aa3a6;
+  --radius: 0.875rem;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--verdigris-deep);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e3efed;
+  --sidebar-accent: #e3f0ec;
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: #d9dfe5;
+  --sidebar-border: #d5dedc;
   --sidebar-ring: var(--verdigris);
 }
 
@@ -111,6 +127,9 @@
   }
   html {
     @apply font-sans;
+    /* Keep focused or scrolled-to elements clear of the sticky top bar and the phone tab bar. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 5.5rem;
     font-feature-settings: "tnum" 1;
   }
 }

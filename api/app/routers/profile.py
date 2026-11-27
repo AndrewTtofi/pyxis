@@ -45,9 +45,13 @@ _LABELS: dict[str, tuple[str, str]] = {
     "brief_weekday": ("brief day", "ημέρα ενημέρωσης"),
     "alert_shortfall": ("shortfall alerts", "ειδοποιήσεις ελλείμματος"),
     "alert_overdue": ("overdue invoice alerts", "ειδοποιήσεις ληξιπρόθεσμων τιμολογίων"),
+    "account_type": ("account type", "τύπος λογαριασμού"),
 }
 # Personal data: the audit log records that these changed, never their values.
 _PERSONAL = {"name", "owner_name", "vat_number", "email"}
+
+
+AccountType = Literal["business", "personal", "both"]
 
 
 class ProfileIn(BaseModel):
@@ -65,6 +69,9 @@ class ProfileIn(BaseModel):
     brief_weekday: int = Field(default=0, ge=0, le=6)
     alert_shortfall: bool = True
     alert_overdue: bool = True
+    # What the owner manages here (Connect screen / Settings). The demo default is "both".
+    # Left out of a PUT, it keeps the stored value (other settings forms don't send it).
+    account_type: AccountType | None = None
 
     @field_validator("vat_number")
     @classmethod
@@ -86,6 +93,7 @@ class ProfileOut(ProfileIn):
     # Output is never re-validated strictly: defaults may come from the demo scenario.
     model_config = ConfigDict(from_attributes=True)
 
+    account_type: AccountType = "both"
     name_el: str = ""
     saved: bool = False  # False until the owner saves the profile once
     updated_at: datetime | None = None
@@ -126,16 +134,23 @@ def _out(row: BusinessProfile | None) -> ProfileOut:
     defaults = _defaults()
     if row is None:
         return ProfileOut.model_construct(
-            **{**ProfileIn.model_construct().model_dump(), **defaults},
+            **{**ProfileIn.model_construct().model_dump(), **defaults, "account_type": "both"},
             saved=False,
             updated_at=None,
         )
     data = {f: getattr(row, f) for f in ProfileIn.model_fields}
+    data["account_type"] = data["account_type"] or "both"
     # The Greek name only applies while the business keeps the scenario's name.
     name_el = defaults["name_el"] if row.name == defaults["name"] else ""
     return ProfileOut.model_construct(
         **data, name_el=name_el, saved=True, updated_at=row.updated_at
     )
+
+
+def account_type(db: Session) -> str:
+    """What the owner manages: business, personal or both (the default until they choose)."""
+    row = _current(db)
+    return (row.account_type if row is not None else None) or "both"
 
 
 @router.get("/profile", response_model=ProfileOut)
@@ -148,6 +163,8 @@ def put_profile(body: ProfileIn, db: DbDep) -> ProfileOut:
     row = _current(db)
     before = _out(row)
     new = body.model_dump()
+    if new["account_type"] is None:
+        new["account_type"] = before.account_type
     changed = [f for f, v in new.items() if getattr(before, f) != v]
     if row is None:
         row = BusinessProfile()
@@ -212,7 +229,7 @@ def consent(db: DbDep) -> ConsentDetails:
 
 @router.post("/profile/export")
 def export(db: DbDep) -> JSONResponse:
-    """Everything Tameio stores about the business, as one JSON file (no bank tokens exist)."""
+    """Everything Pyxis stores about the business, as one JSON file (no bank tokens exist)."""
     conn = latest_connection(db)
     proposals = db.scalars(select(Proposal).order_by(Proposal.id)).all()
     entries = db.scalars(select(AuditLog).order_by(AuditLog.id)).all()
@@ -275,5 +292,5 @@ def export(db: DbDep) -> JSONResponse:
     stamp = get_settings().today().isoformat()
     return JSONResponse(
         data,
-        headers={"Content-Disposition": f'attachment; filename="tameio-data-{stamp}.json"'},
+        headers={"Content-Disposition": f'attachment; filename="pyxis-data-{stamp}.json"'},
     )

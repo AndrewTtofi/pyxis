@@ -1,4 +1,4 @@
-# Tameio — BoC Fintech Hackathon 7.0 Winning Concept
+# Pyxis — BoC Fintech Hackathon 7.0 Winning Concept
 
 Nov 26, 2026 · @Andreas Ttofi
 
@@ -6,7 +6,7 @@ Nov 26, 2026 · @Andreas Ttofi
 
 **"Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it with Bank of Cyprus before it happens."**
 
-Tameio (ταμείο, "the till") is an agentic AI finance team for Cypriot small businesses. It goes for the €7,000 first prize, the €2,000 Best use of Jinius APIs prize and the €1,000 Smart Cities prize with one product.
+Pyxis (πυξίς, the ancient Greek box for valuables and the root of πυξίδα, "compass") is an agentic AI finance team for Cypriot small businesses. It goes for the €7,000 first prize, the €2,000 Best use of Jinius APIs prize and the €1,000 Smart Cities prize with one product.
 
 Why it's the strongest bet:
 
@@ -31,9 +31,9 @@ Five features tell one story: see the cash gap early, then close it.
 
 ## How it scores on the judging criteria
 
-Tameio covers all 11 criteria in the organisers' Terms (Section 9), which carry no weights.
+Pyxis covers all 11 criteria in the organisers' Terms (Section 9), which carry no weights.
 
-| Criterion | How Tameio covers it |
+| Criterion | How Pyxis covers it |
 | --- | --- |
 | Alignment with themes | SMEs, open banking, RegTech, smart cities, AI |
 | Open APIs | BoC PSD2 + B2B, Jinius, JCC, Nicosia data |
@@ -50,7 +50,7 @@ The persona is *Maria, who owns a bakery in Nicosia.*
 
 1. Maria connects her BoC account and Jinius. Her dashboard fills in live.
 2. The forecast shows a red dip in February: VAT plus a supplier bill, while two customers haven't paid.
-3. Tameio's agents propose: chase the two invoices, move one supplier payment by 5 days, set aside VAT. Maria taps approve.
+3. Pyxis's agents propose: chase the two invoices, move one supplier payment by 5 days, set aside VAT. Maria taps approve.
 4. The red dip shrinks but doesn't disappear. The financing offer appears, and she applies in one tap.
 5. Close with: *"Maria found out in December, not February. Multiply that by Cyprus's tens of thousands of SMEs."*
 

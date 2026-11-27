@@ -6,6 +6,7 @@ import { AppShell, PageHeader, useShell } from "@/components/app-shell";
 import { LoadError } from "@/components/load-error";
 import { KeyFigures } from "@/components/reports/key-figures";
 import { MonthlyChart } from "@/components/reports/monthly-chart";
+import { PdfButton } from "@/components/reports/pdf-button";
 import { CustomersChart, SuppliersChart } from "@/components/reports/people-charts";
 import { DailyChart, WeekdayChart } from "@/components/reports/sales-charts";
 import { SpendingChart } from "@/components/reports/spending-chart";
@@ -19,7 +20,7 @@ export default function Page() {
   const { t } = useI18n();
   return (
     <AppShell>
-      <PageHeader title={t("reports.title")} subtitle={t("reports.subtitle")} />
+      <PageHeader title={t("reports.title")} subtitle={t("reports.subtitle")} action={<PdfButton />} />
       <ReportsPage />
     </AppShell>
   );
@@ -33,8 +34,8 @@ function ReportsPage() {
 
   useEffect(() => {
     const onReset = () => void refresh();
-    window.addEventListener("tameio:reset", onReset);
-    return () => window.removeEventListener("tameio:reset", onReset);
+    window.addEventListener("pyxis:reset", onReset);
+    return () => window.removeEventListener("pyxis:reset", onReset);
   }, [refresh]);
 
   if (rep.error && !rep.data) return <LoadError error={rep.error} onRetry={refresh} />;

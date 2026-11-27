@@ -2,19 +2,25 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import db
+from app import db, sources
 from app.config import get_settings
 from app.routers import (
     afford,
     alerts,
+    assistant,
     audit,
     bank,
     brief,
     cashflow,
+    city,
     financing,
     forecast,
+    growth,
+    importer,
     inbox,
     ledger,
+    offers,
+    personal,
     profile,
     proposals,
     reports,
@@ -22,12 +28,13 @@ from app.routers import (
 
 settings = get_settings()
 
-app = FastAPI(title="Tameio API", version="0.1.0")
+app = FastAPI(title="Pyxis API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],  # file downloads (e.g. the reports PDF) keep their name
 )
 
 
@@ -43,6 +50,16 @@ async def reject_cross_site_writes(request: Request, call_next):
         if (origin and origin not in settings.cors_origin_list) or site == "cross-site":
             return JSONResponse({"detail": "Cross-site request blocked"}, status_code=403)
     return await call_next(request)
+
+
+@app.middleware("http")
+async def data_sources_snapshot(request: Request, call_next):
+    """Read each workspace's data source once per request (docs/own-data.md)."""
+    token = sources.load_for_request()
+    try:
+        return await call_next(request)
+    finally:
+        sources.reset_request(token)
 
 
 @app.get("/health")
@@ -79,5 +96,11 @@ app.include_router(brief.router)
 app.include_router(inbox.router)
 app.include_router(reports.router)
 app.include_router(financing.router)
+app.include_router(growth.router)
 app.include_router(alerts.router)
 app.include_router(afford.router)
+app.include_router(personal.router)
+app.include_router(offers.router)
+app.include_router(assistant.router)
+app.include_router(importer.router)
+app.include_router(city.router)

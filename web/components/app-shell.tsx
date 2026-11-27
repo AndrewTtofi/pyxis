@@ -1,23 +1,50 @@
 "use client";
 
+import {
+  BadgePercent,
+  Bot,
+  Calculator,
+  ChartColumn,
+  ChartLine,
+  FileText,
+  Landmark,
+  MapPin,
+  Upload,
+  LayoutDashboard,
+  Mail,
+  Menu,
+  PiggyBank,
+  Receipt,
+  Settings,
+  Sparkles,
+  Tags,
+  TrendingUp,
+  Wallet,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-import { AppFooter } from "@/components/app-footer";
 import { AlertsBell } from "@/components/alerts/alerts-bell";
-import { AppHeader } from "@/components/app-header";
+import { Logo } from "@/components/brand/logo";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
+import { type AccountType, isAccountType } from "@/lib/account-type";
 import { api, type Connection } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
+import type { Profile } from "@/lib/settings-api";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 type Shell = {
   connection: Connection | undefined;
   refreshConnection: () => Promise<void>;
+  /** What the user manages (GET /profile `account_type`); "both" until the profile loads. */
+  accountType: AccountType;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -29,48 +56,310 @@ export function useShell(): Shell {
   return ctx;
 }
 
-export const NAV: { href: string; label: keyof Messages }[] = [
-  { href: "/", label: "nav.overview" },
-  { href: "/cashflow", label: "nav.cashflow" },
-  { href: "/invoices", label: "nav.ledger" },
-  { href: "/agents", label: "nav.agents" },
-  { href: "/afford", label: "nav.afford" },
-  { href: "/reports", label: "nav.reports" },
-  { href: "/financing", label: "nav.financing" },
-  { href: "/brief", label: "nav.brief" },
-  { href: "/settings", label: "nav.settings" },
+/** Business only, personal only, or both. Refetched whenever DATA_CHANGED_EVENT fires. */
+export function useAccountType(): AccountType {
+  return useShell().accountType;
+}
+
+type NavItem = { href: string; label: keyof Messages; icon: LucideIcon };
+type NavGroup = { label: keyof Messages; items: NavItem[] };
+export type Workspace = "business" | "personal";
+
+const BUSINESS: NavGroup[] = [
+  {
+    label: "nav.groupDaily",
+    items: [
+      { href: "/", label: "nav.overview", icon: LayoutDashboard },
+      { href: "/cashflow", label: "nav.cashflow", icon: ChartLine },
+      { href: "/invoices", label: "nav.ledger", icon: FileText },
+      { href: "/agents", label: "nav.agents", icon: Bot },
+    ],
+  },
+  {
+    label: "nav.groupPlanning",
+    items: [
+      { href: "/afford", label: "nav.afford", icon: Calculator },
+      { href: "/reports", label: "nav.reports", icon: ChartColumn },
+      { href: "/financing", label: "nav.financing", icon: Landmark },
+      { href: "/city", label: "nav.city", icon: MapPin },
+      { href: "/offers", label: "nav.offers", icon: Tags },
+      { href: "/brief", label: "nav.brief", icon: Mail },
+    ],
+  },
 ];
 
-function NavLinks({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
+const PERSONAL: NavGroup[] = [
+  {
+    label: "nav.groupMoney",
+    items: [
+      { href: "/personal", label: "nav.p.overview", icon: Wallet },
+      { href: "/personal/spending", label: "nav.p.spending", icon: Receipt },
+      { href: "/personal/save", label: "nav.p.save", icon: PiggyBank },
+      { href: "/personal/invest", label: "nav.p.invest", icon: TrendingUp },
+      { href: "/personal/offers", label: "nav.p.offers", icon: BadgePercent },
+    ],
+  },
+];
+
+const SETTINGS: NavItem = { href: "/settings", label: "nav.settings", icon: Settings };
+const IMPORT: NavItem = { href: "/import", label: "nav.import", icon: Upload };
+const HOME: Record<Workspace, string> = { business: "/", personal: "/personal" };
+
+/** Kept for pages and tests that list every business route. */
+export const NAV = [...BUSINESS.flatMap((g) => g.items), SETTINGS].map(({ href, label }) => ({ href, label }));
+
+function isActive(href: string, pathname: string) {
+  if (href === "/" || href === "/personal") return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function workspaceOf(pathname: string): Workspace {
+  return pathname === "/personal" || pathname.startsWith("/personal/") ? "personal" : "business";
+}
+
+const WORKSPACE_KEY = "pyxis.workspace";
+
+/** The workspace the user is in. Settings belongs to both, so it remembers the last one. */
+function useWorkspace(accountType: AccountType): Workspace {
+  const pathname = usePathname();
+  const fromPath = workspaceOf(pathname);
+  const shared = pathname.startsWith("/settings");
+  const [remembered, setRemembered] = useState<Workspace>("business");
+  useEffect(() => {
+    if (shared) {
+      const saved = window.sessionStorage.getItem(WORKSPACE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the last workspace once
+      if (saved === "personal" || saved === "business") setRemembered(saved);
+    } else {
+      window.sessionStorage.setItem(WORKSPACE_KEY, fromPath);
+    }
+  }, [shared, fromPath]);
+  // Only one side enabled: that side's navigation everywhere.
+  if (accountType !== "both") return accountType;
+  return shared ? remembered : fromPath;
+}
+
+/** A business page for a personal-only user (or the reverse): point to Settings instead of the page. */
+function OtherSide({ side }: { side: Workspace }) {
+  const { t } = useI18n();
+  const business = side === "business";
+  return (
+    <section className="mx-auto max-w-xl py-20 text-center">
+      <h1 className="text-2xl font-semibold text-balance break-words text-ink">
+        {t(business ? "side.business.title" : "side.personal.title")}
+      </h1>
+      <p className="mt-3 text-muted-foreground">{t(business ? "side.business.body" : "side.personal.body")}</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <Link
+          href="/settings#account-type"
+          className="inline-flex min-h-10 items-center rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+        >
+          {t("side.settings")}
+        </Link>
+        <Link
+          href={business ? HOME.personal : HOME.business}
+          className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris"
+        >
+          {t(business ? "side.toPersonal" : "side.toBusiness")}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function NavLink({ item, onNavigate, dark }: { item: NavItem; onNavigate?: () => void; dark: boolean }) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const active = isActive(item.href, pathname);
+  const Icon = item.icon;
   return (
-    <ul className={className}>
-      {NAV.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+    <li>
+      <Link
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+          "focus-visible:outline-2 focus-visible:outline-offset-2",
+          dark
+            ? active
+              ? "bg-white/12 text-white focus-visible:outline-white"
+              : "text-white/72 hover:bg-white/6 hover:text-white focus-visible:outline-white"
+            : active
+              ? "bg-ink text-white focus-visible:outline-verdigris"
+              : "text-ink/80 hover:bg-muted hover:text-ink focus-visible:outline-verdigris",
+        )}
+      >
+        {dark && active && <span aria-hidden className="absolute inset-y-2 left-0 w-0.75 rounded-full bg-sea" />}
+        <Icon aria-hidden className="size-4.5 shrink-0" strokeWidth={1.8} />
+        <span className="truncate">{t(item.label)}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Business ⇄ Personal, the way a banking app switches between profiles. */
+function WorkspaceSwitch({ workspace, dark, onNavigate }: { workspace: Workspace; dark: boolean; onNavigate?: () => void }) {
+  const { t } = useI18n();
+  const items: { ws: Workspace; label: keyof Messages; icon: LucideIcon }[] = [
+    { ws: "business", label: "nav.business", icon: LayoutDashboard },
+    { ws: "personal", label: "nav.personal", icon: Wallet },
+  ];
+  return (
+    <div
+      role="group"
+      aria-label={t("nav.workspace")}
+      className={cn("grid grid-cols-2 gap-1 rounded-xl p-1", dark ? "bg-black/25" : "bg-muted")}
+    >
+      {items.map(({ ws, label }) => {
+        const on = ws === workspace;
         return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris",
-                active ? "bg-ink text-white" : "text-ink/80 hover:bg-muted hover:text-ink",
-              )}
-            >
-              {t(item.label)}
-            </Link>
-          </li>
+          <Link
+            key={ws}
+            href={HOME[ws]}
+            onClick={onNavigate}
+            aria-current={on ? "true" : undefined}
+            className={cn(
+              "flex min-h-9 items-center justify-center rounded-lg px-2 text-sm font-semibold transition-colors",
+              "focus-visible:outline-2 focus-visible:outline-offset-2",
+              dark
+                ? on
+                  ? "bg-white text-ink focus-visible:outline-white"
+                  : "text-white/70 hover:text-white focus-visible:outline-white"
+                : on
+                  ? "bg-card text-ink shadow-sm focus-visible:outline-verdigris"
+                  : "text-muted-foreground hover:text-ink focus-visible:outline-verdigris",
+            )}
+          >
+            {t(label)}
+          </Link>
         );
       })}
-    </ul>
+    </div>
+  );
+}
+
+function NavTree({ workspace, dark, onNavigate }: { workspace: Workspace; dark: boolean; onNavigate?: () => void }) {
+  const { t } = useI18n();
+  const groups = workspace === "personal" ? PERSONAL : BUSINESS;
+  return (
+    <nav aria-label={t("nav.label")} className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 [scrollbar-width:thin]">
+      <div className="flex flex-col gap-5">
+        {groups.map((g) => (
+          <div key={g.label}>
+            <p className={cn("mb-1.5 px-3 text-xs font-medium", dark ? "text-white/65" : "text-muted-foreground")}>
+              {t(g.label)}
+            </p>
+            <ul className="flex flex-col gap-0.5">
+              {g.items.map((item) => (
+                <NavLink key={item.href} item={item} dark={dark} onNavigate={onNavigate} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <ul className="mt-auto flex flex-col gap-0.5 pt-6">
+        <NavLink item={IMPORT} dark={dark} onNavigate={onNavigate} />
+        <NavLink item={SETTINGS} dark={dark} onNavigate={onNavigate} />
+      </ul>
+    </nav>
+  );
+}
+
+function initialsOf(name: string): string {
+  const parts = name.split(/\s+/).filter(Boolean);
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? "?").slice(0, 2)).toUpperCase();
+}
+
+function Identity({ workspace, compact, own }: { workspace: Workspace; compact?: boolean; own?: string }) {
+  const { t } = useI18n();
+  // Demo data shows Maria; an imported statement shows the owner's own name (or a neutral label).
+  const name =
+    own !== undefined
+      ? own || t(workspace === "personal" ? "shell.ownPerson" : "shell.ownBusiness")
+      : t(workspace === "personal" ? "shell.personName" : "shell.businessName");
+  const kind = t(workspace === "personal" ? "shell.personKind" : "shell.businessKind");
+  const initials = own !== undefined ? initialsOf(name) : workspace === "personal" ? "MG" : "MB";
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span
+        aria-hidden
+        className={cn(
+          "grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
+          workspace === "personal" ? "bg-copper-soft text-copper-deep" : "bg-accent text-verdigris-deep",
+        )}
+      >
+        {initials}
+      </span>
+      {!compact && (
+        <span className="hidden min-w-0 leading-tight sm:block">
+          <span className="block truncate text-sm font-semibold text-ink">{name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{kind}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+function SidebarFooter({ mockMode, onReset }: { mockMode?: boolean; onReset: () => void }) {
+  const { t } = useI18n();
+  const link = "inline-flex min-h-8 items-center rounded hover:text-white focus-visible:outline-2 focus-visible:outline-white";
+  return (
+    <div className="mt-6 border-t border-white/10 pt-4 text-xs text-white/65">
+      <div className="flex flex-wrap gap-x-4">
+        <Link href="/pitch" className={link}>
+          {t("footer.pitch")}
+        </Link>
+        {mockMode && (
+          <button type="button" className={link} onClick={() => window.confirm(t("footer.resetConfirm")) && onReset()}>
+            {t("footer.reset")}
+          </button>
+        )}
+      </div>
+      <p className="mt-1">{t("footer.licence")}</p>
+    </div>
+  );
+}
+
+/** Mobile: the four places people go most, always one tap away (like a banking app's tab bar). */
+function TabBar({ workspace }: { workspace: Workspace }) {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const items = (workspace === "personal" ? PERSONAL : BUSINESS)[0].items.slice(0, 4);
+  return (
+    <nav
+      aria-label={t("nav.shortcuts")}
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    >
+      <ul className="grid grid-cols-4">
+        {items.map((item) => {
+          const active = isActive(item.href, pathname);
+          const Icon = item.icon;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-15 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-medium",
+                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verdigris",
+                  active ? "text-verdigris-deep" : "text-muted-foreground",
+                )}
+              >
+                <Icon aria-hidden className="size-5" strokeWidth={active ? 2.2 : 1.8} />
+                <span className="max-w-full truncate">{t(item.label)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
 /**
- * Page chrome: header, navigation (sidebar on large screens, a menu on small ones), footer.
+ * App chrome, laid out like a banking app: a fixed navy sidebar with the Business / Personal switch,
+ * a slim top bar, and the page using the full width. On phones: a top bar, a tab bar and a menu sheet.
  * `requireConnection` shows a "connect first" message instead of the page when no bank is linked.
  */
 export function AppShell({
@@ -80,22 +369,52 @@ export function AppShell({
   children: React.ReactNode;
   requireConnection?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const router = useRouter();
+  const pathname = usePathname();
   const status = useApi<Connection>("/bank/status");
   const conn = status.data;
   const connected = !!conn?.connected;
+  const profile = useApi<Profile>("/profile");
+  const accountType: AccountType = isAccountType(profile.data?.account_type) ? profile.data.account_type : "both";
+  const typeKnown = !!profile.data || !!profile.error;
+  const workspace = useWorkspace(accountType);
+  const pathSide = workspaceOf(pathname);
+  const sharedPage = pathname.startsWith("/settings") || pathname.startsWith("/import");
+  const sources = useApi<{ business: { source: string }; personal: { source: string } }>(
+    connected ? "/import/status" : null,
+  );
+  const imported = sources.data?.[workspace]?.source === "import";
+  const ownName = imported
+    ? (workspace === "personal" ? profile.data?.owner_name : profile.data?.name)?.trim() ?? ""
+    : undefined;
+  const wrongSide = !sharedPage && accountType !== "both" && pathSide !== accountType;
+  const toPersonalHome = connected && accountType === "personal" && pathname === "/";
+  const refreshProfile = profile.refresh;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  // Personal-only users have no business overview: "/" opens their personal one.
+  useEffect(() => {
+    if (toPersonalHome) router.replace(HOME.personal);
+  }, [toPersonalHome, router]);
 
   const resetDemo = useCallback(async () => {
     await api.post("/demo/reset");
-    await status.refresh();
-    window.dispatchEvent(new Event("tameio:reset"));
+    await Promise.all([status.refresh(), refreshProfile()]);
+    window.dispatchEvent(new Event("pyxis:reset"));
     router.push("/");
     window.scrollTo({ top: 0 });
-  }, [status, router]);
+  }, [status, router, refreshProfile]);
 
-  const shell: Shell = { connection: conn, refreshConnection: status.refresh };
+  const shell: Shell = { connection: conn, refreshConnection: status.refresh, accountType };
 
   let body: React.ReactNode;
   if (status.error && !conn) {
@@ -104,7 +423,8 @@ export function AppShell({
         <LoadError error={status.error} onRetry={status.refresh} />
       </div>
     );
-  } else if (!conn) {
+  } else if (!conn || (connected && (!typeKnown || toPersonalHome))) {
+    // Wait for the account type too, so a personal-only user never starts the business agents.
     body = <Skeleton className="mt-10 h-64" />;
   } else if (requireConnection && !connected) {
     body = (
@@ -113,49 +433,140 @@ export function AppShell({
         <p className="mt-3 text-muted-foreground">{t("needsConnection.body")}</p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-10 items-center rounded-md bg-verdigris px-4 text-sm font-medium text-white hover:bg-verdigris-deep"
+          className="mt-6 inline-flex min-h-10 items-center rounded-lg bg-verdigris-deep px-4 text-sm font-medium text-white hover:bg-ink"
         >
           {t("needsConnection.cta")}
         </Link>
       </section>
     );
+  } else if (connected && wrongSide) {
+    body = <OtherSide side={pathSide} />;
   } else {
     body = children;
   }
 
+  const langButton = (
+    <button
+      type="button"
+      lang={lang === "en" ? "el" : "en"}
+      title={t("lang.switchLabel")}
+      onClick={() => setLang(lang === "en" ? "el" : "en")}
+      className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-muted focus-visible:outline-2 focus-visible:outline-verdigris"
+    >
+      {t("lang.switch")}
+    </button>
+  );
+
   return (
     <ShellContext.Provider value={shell}>
-      <AppHeader
-        mockMode={conn?.mock_mode}
-        alerts={connected ? <AlertsBell /> : undefined}
-        menu={
-          connected ? (
-            <button
-              type="button"
-              className="inline-flex min-h-9 items-center rounded-md border border-border px-3 text-sm font-medium text-ink lg:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              {menuOpen ? t("nav.close") : t("nav.menu")}
-            </button>
-          ) : undefined
-        }
-      />
-      {connected && menuOpen && (
-        <nav id="mobile-nav" aria-label={t("nav.label")} className="border-b border-border bg-card lg:hidden">
-          <NavLinks onNavigate={() => setMenuOpen(false)} className="mx-auto grid max-w-7xl gap-1 px-4 py-3 sm:grid-cols-2 sm:px-6" />
-        </nav>
-      )}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-10 px-4 sm:px-6">
-        {connected && (
-          <nav aria-label={t("nav.label")} className="hidden w-48 shrink-0 lg:block">
-            <NavLinks className="sticky top-6 mt-10 flex flex-col gap-1" />
-          </nav>
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-ink px-4 pt-5 pb-4 text-white lg:flex">
+        <Link
+          href={HOME[workspace]}
+          className="mb-6 flex items-center rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <Logo tone="dark" />
+        </Link>
+        {connected && accountType === "both" && (
+          <div className="mb-7">
+            <WorkspaceSwitch workspace={workspace} dark />
+          </div>
         )}
-        <main className="min-w-0 flex-1 pb-20">{body}</main>
+        {connected ? <NavTree workspace={workspace} dark /> : <div className="flex-1" />}
+        <SidebarFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
+      </aside>
+
+      <div className="flex min-h-dvh flex-col lg:pl-64">
+        {/* Top bar */}
+        <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link
+                href={HOME[workspace]}
+                className="flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-verdigris lg:hidden"
+              >
+                <Logo />
+              </Link>
+              {connected && (
+                <div className="hidden lg:block">
+                  <Identity workspace={workspace} own={ownName} />
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {conn?.mock_mode !== undefined && (
+                <span
+                  title={conn.mock_mode && !imported ? t("mode.sandboxHint") : undefined}
+                  className={cn(
+                    "hidden rounded-full px-2.5 py-1 text-xs font-medium sm:inline-block",
+                    conn.mock_mode && !imported ? "bg-carob-soft text-carob-deep" : "bg-accent text-verdigris-deep",
+                  )}
+                >
+                  {imported ? t("mode.statement") : conn.mock_mode ? t("mode.sandbox") : t("mode.live")}
+                </span>
+              )}
+              {connected && (
+                <button
+                  type="button"
+                  onClick={() => setAskOpen(true)}
+                  aria-expanded={askOpen}
+                  className="hidden min-h-9 items-center gap-2 rounded-xl bg-ink px-3.5 text-sm font-semibold text-white hover:bg-verdigris-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris lg:inline-flex"
+                >
+                  <Sparkles aria-hidden className="size-4 text-sea" />
+                  {t("assistant.open")}
+                </button>
+              )}
+              {connected && <AlertsBell />}
+              {langButton}
+              {connected && (
+                <span className="lg:hidden">
+                  <Identity workspace={workspace} compact own={ownName} />
+                </span>
+              )}
+              {connected && (
+                <button
+                  type="button"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm font-medium text-ink lg:hidden"
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-nav"
+                  onClick={() => setMenuOpen((o) => !o)}
+                >
+                  {menuOpen ? <X aria-hidden className="size-4" /> : <Menu aria-hidden className="size-4" />}
+                  {menuOpen ? t("nav.close") : t("nav.menu")}
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Mobile menu sheet */}
+        {connected && menuOpen && (
+          <div id="mobile-nav" className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-ink px-4 pt-4 pb-24 text-white lg:hidden">
+            {accountType === "both" && (
+              <div className="mb-6">
+                <WorkspaceSwitch workspace={workspace} dark onNavigate={() => setMenuOpen(false)} />
+              </div>
+            )}
+            <NavTree workspace={workspace} dark onNavigate={() => setMenuOpen(false)} />
+            <SidebarFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
+          </div>
+        )}
+
+        <main className="w-full min-w-0 flex-1 px-4 pb-28 sm:px-6 lg:px-10 lg:pb-16">{body}</main>
       </div>
-      <AppFooter mockMode={conn?.mock_mode} onReset={resetDemo} />
+
+      {connected && <TabBar workspace={workspace} />}
+      {connected && !askOpen && (
+        <button
+          type="button"
+          onClick={() => setAskOpen(true)}
+          aria-label={t("assistant.open")}
+          className="fixed right-4 bottom-20 z-30 grid size-14 place-items-center rounded-full bg-ink text-sea shadow-lg shadow-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris lg:hidden"
+        >
+          <Sparkles aria-hidden className="size-6" />
+        </button>
+      )}
+      {connected && <AssistantPanel workspace={workspace} open={askOpen} onClose={() => setAskOpen(false)} />}
     </ShellContext.Provider>
   );
 }
@@ -163,10 +574,10 @@ export function AppShell({
 /** Standard page heading for the inner pages. */
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 pt-10 pb-8">
+    <div className="flex flex-wrap items-end justify-between gap-4 pt-8 pb-7">
       <div className="min-w-0 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-muted-foreground">{subtitle}</p>}
       </div>
       {action}
     </div>

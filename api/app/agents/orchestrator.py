@@ -16,6 +16,7 @@ from app.agents.collections import CollectionsAgent
 from app.agents.compliance import ComplianceAgent
 from app.agents.financing import FinancingAgent
 from app.agents.payments import PaymentsAgent
+from app.agents.procurement import ProcurementAgent
 from app.config import get_settings
 from app.forecast import service
 from app.integrations.bank.base import BankClient
@@ -23,8 +24,16 @@ from app.integrations.bank.boc_sandbox import BankApiError
 from app.integrations.jinius.base import JiniusClient
 from app.models import PlanAdjustment, Proposal, utcnow
 
+# The Procurement agent is listed (Agents page) but never proposes: its output is /offers/savings.
 AGENTS: dict[str, Agent] = {
-    a.name: a for a in (CollectionsAgent(), PaymentsAgent(), ComplianceAgent(), FinancingAgent())
+    a.name: a
+    for a in (
+        CollectionsAgent(),
+        PaymentsAgent(),
+        ComplianceAgent(),
+        FinancingAgent(),
+        ProcurementAgent(),
+    )
 }
 ACTION_AGENTS = ("collections", "payments", "compliance")
 OPEN = ("proposed", "approved", "executed")

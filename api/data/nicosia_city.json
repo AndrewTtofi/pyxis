@@ -1,0 +1,89 @@
+{
+  "source": "SAMPLE DATA (made up for the hackathon, shaped like Nicosia Municipality open data). The live version would read the Municipality's events calendar, roadworks and parking notices, and pedestrian counters through data.gov.cy. Footfall indexes per event live in nicosia_footfall.json, which also drives the forecast.",
+  "source_label": "Nicosia Municipality (sample)",
+  "source_label_el": "Δήμος Λευκωσίας (δείγμα)",
+  "shop": {
+    "street_id": "onasagorou",
+    "street": "Onasagorou Street",
+    "street_el": "Οδός Ονασαγόρου",
+    "area": "Old town, inside the Venetian walls",
+    "area_el": "Παλιά πόλη, εντός των Ενετικών τειχών"
+  },
+  "event_meta": {
+    "xmas-market-2026": {
+      "kind": "market",
+      "place": "Eleftheria Square",
+      "place_el": "Πλατεία Ελευθερίας",
+      "source": "Municipality events calendar (sample)",
+      "source_el": "Ημερολόγιο εκδηλώσεων του Δήμου (δείγμα)",
+      "streets": { "eleftheria": 135, "ledra": 132, "onasagorou": 130, "laiki": 125, "faneromenis": 120, "ermou": 110, "chrysaliniotissa": 105, "arsinois": 112 }
+    },
+    "nye-2026": {
+      "kind": "festival",
+      "place": "Eleftheria Square and Ledra Street",
+      "place_el": "Πλατεία Ελευθερίας και οδός Λήδρας",
+      "source": "Municipality events calendar (sample)",
+      "source_el": "Ημερολόγιο εκδηλώσεων του Δήμου (δείγμα)",
+      "streets": { "eleftheria": 130, "ledra": 128, "onasagorou": 125, "laiki": 120, "faneromenis": 122, "ermou": 108, "chrysaliniotissa": 104, "arsinois": 110 }
+    },
+    "january-sales-2027": {
+      "kind": "sales",
+      "place": "Old-town shops",
+      "place_el": "Καταστήματα της παλιάς πόλης",
+      "source": "Nicosia shopkeepers' calendar (sample)",
+      "source_el": "Ημερολόγιο καταστηματαρχών Λευκωσίας (δείγμα)",
+      "streets": { "ledra": 118, "onasagorou": 112, "eleftheria": 110, "laiki": 104, "faneromenis": 103, "ermou": 103, "chrysaliniotissa": 101, "arsinois": 106 }
+    },
+    "roadworks-onasagorou-2027": {
+      "kind": "roadworks",
+      "place": "Onasagorou Street (lane closed, no deliveries 07:00–19:00)",
+      "place_el": "Οδός Ονασαγόρου (κλειστή λωρίδα, χωρίς τροφοδοσία 07:00–19:00)",
+      "source": "Municipality roadworks notices (sample)",
+      "source_el": "Ανακοινώσεις οδικών έργων του Δήμου (δείγμα)",
+      "streets": { "onasagorou": 88, "faneromenis": 95, "ledra": 97, "arsinois": 96 }
+    },
+    "valentines-2027": {
+      "kind": "festival",
+      "place": "Cafés and patisseries in the old town",
+      "place_el": "Καφετέριες και ζαχαροπλαστεία της παλιάς πόλης",
+      "source": "Nicosia shopkeepers' calendar (sample)",
+      "source_el": "Ημερολόγιο καταστηματαρχών Λευκωσίας (δείγμα)",
+      "streets": { "laiki": 118, "onasagorou": 115, "faneromenis": 115, "eleftheria": 110, "ledra": 108, "chrysaliniotissa": 106 }
+    }
+  },
+  "notices": [
+    {
+      "id": "parking-tripoli-2027",
+      "kind": "parking",
+      "name": "Tripoli Bastion car park: new evening rate",
+      "name_el": "Χώρος στάθμευσης Προμαχώνα Τρίπολης: νέα βραδινή χρέωση",
+      "place": "Tripoli Bastion, 5 minutes' walk",
+      "place_el": "Προμαχώνας Τρίπολης, 5 λεπτά με τα πόδια",
+      "start": "2027-01-04",
+      "end": "2027-03-31",
+      "source": "Municipality parking notices (sample)",
+      "source_el": "Ανακοινώσεις στάθμευσης του Δήμου (δείγμα)"
+    }
+  ],
+  "cohort": {
+    "note": "Sample cohort of Pyxis businesses in and around the old town, aggregated by street. Made up for the demo.",
+    "k_min": 5,
+    "streets": [
+      { "id": "onasagorou", "name": "Onasagorou Street", "name_el": "Οδός Ονασαγόρου", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 14, "sensitivity": 0.7, "base_tight": 0.12 },
+      { "id": "ledra", "name": "Ledra Street", "name_el": "Οδός Λήδρας", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 31, "sensitivity": 0.8, "base_tight": 0.08 },
+      { "id": "eleftheria", "name": "Eleftheria Square", "name_el": "Πλατεία Ελευθερίας", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 12, "sensitivity": 0.7, "base_tight": 0.1 },
+      { "id": "laiki", "name": "Laiki Geitonia", "name_el": "Λαϊκή Γειτονιά", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 9, "sensitivity": 0.9, "base_tight": 0.14 },
+      { "id": "faneromenis", "name": "Faneromenis area", "name_el": "Περιοχή Φανερωμένης", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 11, "sensitivity": 0.6, "base_tight": 0.15 },
+      { "id": "ermou", "name": "Ermou Street", "name_el": "Οδός Ερμού", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 7, "sensitivity": 0.5, "base_tight": 0.16 },
+      { "id": "chrysaliniotissa", "name": "Chrysaliniotissa", "name_el": "Χρυσαλινιώτισσα", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 6, "sensitivity": 0.4, "base_tight": 0.18 },
+      { "id": "arsinois", "name": "Arsinois Street", "name_el": "Οδός Αρσινόης", "district": "Old town", "district_el": "Παλιά πόλη", "businesses": 4, "sensitivity": 0.6, "base_tight": 0.14 }
+    ],
+    "pressure": {
+      "january_low_season": 0.08,
+      "vat_due_week": 0.12,
+      "thirteenth_salary_week": 0.06,
+      "thirteenth_salary_day": "12-22"
+    },
+    "levels": { "squeezed": 0.25, "watch": 0.18 }
+  }
+}

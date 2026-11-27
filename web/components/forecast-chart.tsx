@@ -17,8 +17,8 @@ import type { ForecastEvent, ForecastPoint } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
-const INK = "#0f2a44";
-const SHORTFALL = "#d23f3f";
+const INK = "#0b2a30";
+const SHORTFALL = "#c93a3a";
 const BASELINE = "#7d93a8";
 // Carob marks the owner's safety buffer (never red: red means below zero).
 const CAROB = "#c98a1b";
@@ -93,7 +93,7 @@ export function ForecastChart({
             tickFormatter={(d: string) => new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(`${d}T12:00:00`))}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#4f6478", fontSize: 13 }}
+            tick={{ fill: "#4b6166", fontSize: 13 }}
             minTickGap={24}
           />
           <YAxis
@@ -102,7 +102,7 @@ export function ForecastChart({
             width={64}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#4f6478", fontSize: 12 }}
+            tick={{ fill: "#4b6166", fontSize: 12 }}
             tickFormatter={(v: number) => formatMoney(v * 100, locale)}
           />
           <ReferenceLine y={0} stroke={INK} strokeOpacity={0.35} />

@@ -3,25 +3,35 @@
 import { useState } from "react";
 
 import { ForecastChart } from "@/components/forecast-chart";
+import { GrowthPath } from "@/components/growth/growth-path";
 import { LoadError } from "@/components/load-error";
 import { SignalStrip } from "@/components/signal-strip";
 import { Skeleton } from "@/components/section";
 import type { Forecast } from "@/lib/api";
+import type { GrowthTrajectory } from "@/lib/growth-api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+export const HERO_CHART_ID = "forecast-chart";
 
 export function ForecastHero({
   forecast,
   error,
   onRetry,
+  path,
 }: {
   forecast: Forecast | undefined;
   error: Error | undefined;
   onRetry: () => void;
+  /** The 12-month path (as it is / with the plan / with the growth package), when available. */
+  path?: GrowthTrajectory;
 }) {
   const { t, locale } = useI18n();
   const [table, setTable] = useState(false);
+  // The owner's pick wins; until then show 12 months once the bridge is in, so the story ends on growth.
+  const [picked, setPicked] = useState<"days" | "months" | null>(null);
+  const view = path ? (picked ?? (path.bridge_applied ? "months" : "days")) : "days";
 
   if (error && !forecast) return <LoadError error={error} onRetry={onRetry} />;
   if (!forecast) return <Skeleton className="h-[480px]" />;
@@ -62,6 +72,7 @@ export function ForecastHero({
             ? t("forecast.closedSub", { amount: money(s.baseline_gap_cents) })
             : t("forecast.okLow", { amount: money(s.lowest_balance_cents), date: longDate(s.lowest_date) })}
       </p>
+      {short && path && <WhyLine why={path.why} />}
       {buffer > 0 && (
         <p
           data-testid="buffer-summary"
@@ -81,7 +92,14 @@ export function ForecastHero({
         </p>
       )}
 
-      <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
+      <dl
+        className={cn(
+          "mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border",
+          // No empty grey cell when a stat is hidden (e.g. nothing overdue any more).
+          "[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1",
+          2 + (s.at_risk_cents > 0 ? 1 : 0) + (s.vat ? 1 : 0) === 3 ? "md:grid-cols-3" : "md:grid-cols-4",
+        )}
+      >
         <Stat label={t("forecast.cashToday")} value={money(s.opening_balance_cents)} />
         <Stat
           label={t("forecast.lowest")}
@@ -92,7 +110,31 @@ export function ForecastHero({
         {s.vat && <Stat label={t("forecast.vatDue", { date: formatDate(s.vat.due, locale) })} value={money(s.vat.amount_cents)} />}
       </dl>
 
-      <div className="mt-6 rounded-lg border border-border bg-card px-2 pt-2 pb-3 sm:px-4">
+      <div id={HERO_CHART_ID} className="mt-6 scroll-mt-24 rounded-2xl border border-border bg-card px-2 pt-4 pb-3 sm:px-5">
+        {path && (
+          <div role="group" aria-label={t("growth.view.label")} className="mb-3 flex px-2" data-testid="chart-view">
+            <div className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5">
+              {(["days", "months"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setPicked(v)}
+                  className={cn(
+                    "min-h-9 rounded-md px-3 text-sm font-medium sm:px-4",
+                    view === v ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink",
+                  )}
+                >
+                  {t(v === "days" ? "growth.view.days" : "growth.view.months")}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {view === "months" && path ? (
+          <GrowthPath data={path} />
+        ) : (
+        <>
         <ForecastChart
           points={forecast.points}
           events={forecast.events}
@@ -135,6 +177,8 @@ export function ForecastHero({
           </button>
         </div>
         {table && <ForecastTable forecast={forecast} />}
+        </>
+        )}
       </div>
       <SignalStrip signals={forecast.signals ?? []} />
       <p className="mt-4 text-xs text-muted-foreground">{t("forecast.asOf", { date: formatDate(s.today, locale, "long") })}</p>
@@ -142,13 +186,36 @@ export function ForecastHero({
   );
 }
 
+function WhyLine({ why }: { why: GrowthTrajectory["why"] }) {
+  const { t, locale } = useI18n();
+  const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(2026, why.busiest_month - 1, 15));
+  const vars = {
+    month: month.charAt(0).toUpperCase() + month.slice(1),
+    uplift: why.busiest_month_uplift_pct,
+    peak: Math.round(why.peak_share_pct),
+  };
+  return (
+    <p data-testid="why-dip" className="mt-3 max-w-3xl text-base leading-relaxed text-ink">
+      {why.big_bill_cents && why.big_bill_date && why.vat_cents && why.vat_date
+        ? t("growth.why", {
+            ...vars,
+            bill: formatMoney(why.big_bill_cents, locale),
+            billDate: formatDate(why.big_bill_date, locale),
+            vat: formatMoney(why.vat_cents, locale),
+            vatDate: formatDate(why.vat_date, locale),
+          })
+        : t("growth.whyNoBill", vars)}
+    </p>
+  );
+}
+
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" | "warn" }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 bg-card px-4 py-3.5 sm:px-5 sm:py-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd
         className={cn(
-          "text-2xl font-semibold",
+          "mt-0.5 text-xl font-semibold tabular-nums sm:text-2xl",
           tone === "bad" ? "text-shortfall" : tone === "warn" ? "text-[#8a5a00]" : "text-ink",
         )}
       >

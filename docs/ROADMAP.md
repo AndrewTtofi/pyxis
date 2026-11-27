@@ -1,6 +1,6 @@
 # Roadmap
 
-Where Tameio goes after the hackathon. Each phase is a GitHub milestone, and the work items are
+Where Pyxis goes after the hackathon. Each phase is a GitHub milestone, and the work items are
 GitHub issues labelled by area (`area:bank`, `area:agents`, `area:forecast`, `area:web`, `area:security`,
 `area:infra`, `area:business`).
 
@@ -23,7 +23,7 @@ Goal: everything the demo implies actually works against live sandboxes.
 
 ## Phase 1: Pilot (Q1 2027)
 
-Goal: 20 Nicosia businesses use Tameio weekly on their real BoC accounts.
+Goal: 20 Nicosia businesses use Pyxis weekly on their real BoC accounts.
 
 - Accounts and login (owner + accountant roles); multi-tenant data model with row-level isolation.
 - Production PSD2 access: eIDAS QWAC/QSeal certificates, TPP onboarding (`/tpp`).

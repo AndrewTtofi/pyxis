@@ -8,6 +8,7 @@ import { StatusBadge, TextButton } from "@/components/agents/shared";
 import { Button } from "@/components/ui/button";
 import type { AgentMessage } from "@/lib/agents-api";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { ShareBar } from "@/components/share/share-bar";
 import { useI18n } from "@/lib/i18n";
 
 type Props = {
@@ -98,6 +99,7 @@ function MessageCard({ m, busy, onApprove, onReject }: { m: AgentMessage; busy: 
         <TextButton aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((v) => !v)} className="mt-1 self-start">
           {open ? t("agents.messages.less") : t("agents.messages.more")}
         </TextButton>
+        {m.delivery === "outbox" && <ShareBar className="mt-2" subject={m.subject} text={m.body} />}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           <p className="text-xs text-muted-foreground">

@@ -64,6 +64,8 @@ class Transaction(BaseModel):
     posting_date: date
     value_date: date | None = None
     type: str | None = None
+    # Set by the statement importer (a forecast category); None for live bank data.
+    category: str | None = None
 
 
 class PaymentRequest(BaseModel):

@@ -1,6 +1,6 @@
 """Invoices and bills: who owes the business, and whom the business owes.
 
-Reads Jinius (customer invoices, supplier bills, marketplace sales) and overlays Tameio's plan:
+Reads Jinius (customer invoices, supplier bills, marketplace sales) and overlays Pyxis's plan:
 active plan adjustments (reminders sent, bills paid in a batch, bills moved) and agent proposals
 that are still waiting for approval. Read-only: approvals stay in the plan.
 
@@ -65,7 +65,7 @@ class InvoiceItem(BaseModel):
     amount_cents: int
     state: InvoiceState
     days_overdue: int
-    # When Tameio expects the money (forecast engine, active plan). None = at risk, not counted.
+    # When Pyxis expects the money (forecast engine, active plan). None = at risk, not counted.
     expected_date: date | None
     reminder_sent_on: date | None
     pending_proposal: ProposalRef | None

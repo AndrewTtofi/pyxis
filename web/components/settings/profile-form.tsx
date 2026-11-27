@@ -37,6 +37,8 @@ function toDraft(p: Profile): Draft {
     brief_weekday: rest.brief_weekday,
     alert_shortfall: rest.alert_shortfall,
     alert_overdue: rest.alert_overdue,
+    // PUT /profile replaces the whole profile: keep the account type chosen elsewhere.
+    account_type: rest.account_type,
     buffer: String(Math.round(cash_buffer_cents / 100)),
   };
 }

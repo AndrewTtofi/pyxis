@@ -12,11 +12,11 @@ const commissioner = Commissioner({
 });
 
 export const metadata: Metadata = {
-  title: "Tameio: your AI finance team",
-  description: "See a cash shortfall 60 days early and close it with Bank of Cyprus.",
+  title: "Pyxis: the compass for your money",
+  description: "An AI finance team for your business and your household, on Bank of Cyprus open banking.",
 };
 
-export const viewport: Viewport = { themeColor: "#0f2a44" };
+export const viewport: Viewport = { themeColor: "#0b2a30" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

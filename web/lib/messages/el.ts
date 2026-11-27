@@ -9,6 +9,12 @@ import * as reports from "./pages/reports";
 import * as financing from "./pages/financing";
 import * as alerts from "./pages/alerts";
 import * as afford from "./pages/afford";
+import * as personal from "./pages/personal";
+import * as assistant from "./pages/assistant";
+import * as offers from "./pages/offers";
+import * as importPage from "./pages/import";
+import * as city from "./pages/city";
+import * as growth from "./pages/growth";
 
 
 export const el: Messages = {
@@ -22,45 +28,59 @@ export const el: Messages = {
   ...financing.el,
   ...alerts.el,
   ...afford.el,
+  ...personal.el,
+  ...assistant.el,
+  ...offers.el,
+  ...importPage.el,
+  ...city.el,
+  ...growth.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",
   "mode.sandbox": "Δεδομένα επίδειξης",
   "mode.sandboxHint": "Εμφανίζονται δείγματα δεδομένων. Οι κλήσεις προς την τράπεζα είναι ανενεργές.",
   "mode.live": "BoC sandbox",
+  "mode.statement": "Η κίνησή σας",
 
   "connect.title": "Δείτε τα ταμειακά σας 90 μέρες μπροστά",
   "connect.body":
-    "Συνδέστε τον λογαριασμό σας στην Τράπεζα Κύπρου και το Jinius. Το Tameio διαβάζει τις κινήσεις και τα τιμολόγιά σας, εντοπίζει έγκαιρα ένα ταμειακό κενό και προτείνει πώς να το καλύψετε. Τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
+    "Συνδέστε τον λογαριασμό σας στην Τράπεζα Κύπρου και το Jinius. Η Pyxis διαβάζει τις κινήσεις και τα τιμολόγιά σας, εντοπίζει έγκαιρα ένα ταμειακό κενό και προτείνει πώς να το καλύψετε. Τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
+  "connect.manage.title": "Τι θέλετε να διαχειρίζεστε; (προαιρετικό)",
+  "connect.manage.business": "Την επιχείρησή μου",
+  "connect.manage.businessNote": "Ταμειακές ροές, τιμολόγια, προμηθευτές",
+  "connect.manage.personal": "Τα προσωπικά μου χρήματα",
+  "connect.manage.personalNote": "Έξοδα, αποταμίευση, επενδύσεις",
+  "connect.manage.both": "Και τα δύο",
+  "connect.manage.bothNote": "Εναλλαγή όποτε θέλετε",
   "connect.bank": "Σύνδεση με Τράπεζα Κύπρου",
   "connect.connecting": "Άνοιγμα Τράπεζας Κύπρου…",
-  "connect.consentNote": "Το Tameio διαβάζει υπόλοιπα και κινήσεις και στέλνει πληρωμή μόνο αφού την εγκρίνετε. Μπορείτε να ανακαλέσετε την πρόσβαση όποτε θέλετε.",
+  "connect.consentNote": "Η Pyxis διαβάζει υπόλοιπα και κινήσεις και στέλνει πληρωμή μόνο αφού την εγκρίνετε. Μπορείτε να ανακαλέσετε την πρόσβαση όποτε θέλετε.",
   "connect.failed": "Η Τράπεζα Κύπρου δεν απάντησε. Δοκιμάστε ξανά ή ενεργοποιήστε τα δεδομένα επίδειξης.",
 
   "callback.working": "Ολοκλήρωση σύνδεσης με την Τράπεζα Κύπρου…",
   "callback.failed": "Η σύνδεση δεν ολοκληρώθηκε: {reason}",
   "callback.missingCode": "Η Τράπεζα Κύπρου δεν επέστρεψε κωδικό έγκρισης. Ξεκινήστε ξανά τη σύνδεση.",
-  "callback.back": "Επιστροφή στο Tameio",
+  "callback.back": "Επιστροφή στην Pyxis",
 
   "accounts.title": "Λογαριασμοί",
   "accounts.available": "Διαθέσιμο",
-  "accounts.empty": "Δεν κοινοποιήθηκαν λογαριασμοί στο Tameio.",
+  "accounts.empty": "Δεν κοινοποιήθηκαν λογαριασμοί στην Pyxis.",
   "tx.title": "Πρόσφατες κινήσεις",
   "tx.empty": "Δεν υπάρχουν κινήσεις σε αυτή την περίοδο.",
 
   "audit.title": "Ιστορικό ενεργειών",
-  "audit.subtitle": "Κάθε ενέργεια, δική σας ή του Tameio, καταγράφεται εδώ.",
+  "audit.subtitle": "Κάθε ενέργεια, δική σας ή της Pyxis, καταγράφεται εδώ.",
   "audit.empty": "Δεν υπάρχουν ενέργειες ακόμη.",
   "audit.actor.user": "Εσείς",
-  "audit.actor.system": "Tameio",
+  "audit.actor.system": "Pyxis",
 
   "settings.revoke": "Αποσύνδεση τράπεζας",
-  "settings.revokeConfirm": "Αποσύνδεση από την Τράπεζα Κύπρου; Το Tameio θα σταματήσει να διαβάζει τους λογαριασμούς σας.",
+  "settings.revokeConfirm": "Αποσύνδεση από την Τράπεζα Κύπρου; Η Pyxis θα σταματήσει να διαβάζει τους λογαριασμούς σας.",
 
   "forecast.short": "Θα σας λείψουν {amount} στις {date}.",
   "forecast.ok": "Τα ταμειακά σας μένουν θετικά τις επόμενες 90 μέρες.",
   "forecast.okLow": "Χαμηλότερο σημείο: {amount} στις {date}.",
-  "forecast.shortSub": "Αν δεν αλλάξει κάτι, ο τρεχούμενος λογαριασμός σας θα πέσει κάτω από το μηδέν στις {date}. Το Tameio βρήκε τρόπους να καλύψει το μεγαλύτερο μέρος του κενού.",
+  "forecast.shortSub": "Αν δεν αλλάξει κάτι, ο τρεχούμενος λογαριασμός σας θα πέσει κάτω από το μηδέν στις {date}. Η Pyxis βρήκε τρόπους να καλύψει το μεγαλύτερο μέρος του κενού.",
   "forecast.closedSub": "Το πλάνο που εγκρίνατε κρατά τον λογαριασμό σας θετικό. Χωρίς αυτό θα σας έλειπαν {amount}.",
   "forecast.shortAfterPlan": "Το πλάνο σας μείωσε το κενό από {before}. Η Τράπεζα Κύπρου μπορεί να καλύψει το υπόλοιπο.",
   "forecast.cashToday": "Ταμείο σήμερα",
@@ -78,7 +98,7 @@ export const el: Messages = {
   "forecast.colBalance": "Υπόλοιπο",
   "forecast.colWhat": "Τι συμβαίνει",
   "forecast.asOf": "Πρόβλεψη από {date}, με βάση 6 μήνες κινήσεων, ανοιχτά τιμολόγια, λογαριασμούς προμηθευτών και το ημερολόγιο ΦΠΑ.",
-  "plan.title": "Το πλάνο του Tameio",
+  "plan.title": "Το πλάνο της Pyxis",
   "plan.subtitle": "Οι ψηφιακοί σας βοηθοί βρήκαν αυτές τις κινήσεις. Τίποτα δεν γίνεται χωρίς την έγκρισή σας.",
   "plan.thinking": "Οι βοηθοί σας εξετάζουν τιμολόγια, λογαριασμούς και προθεσμίες…",
   "plan.empty": "Δεν χρειάζεται κάτι από εσάς αυτή τη στιγμή.",
@@ -94,6 +114,7 @@ export const el: Messages = {
   "plan.agent.payments": "Πληρωμές",
   "plan.agent.compliance": "Συμμόρφωση",
   "plan.agent.financing": "Χρηματοδότηση",
+  "plan.agent.procurement": "Προμήθειες",
   "plan.status.executed": "Ολοκληρώθηκε",
   "plan.status.rejected": "Απορρίφθηκε",
   "plan.status.failed": "Απέτυχε",
@@ -117,6 +138,9 @@ export const el: Messages = {
   "signal.sample": "Δείγμα δεδομένων κίνησης.",
   "connect.jinius": "Jinius",
   "connect.jiniusDemo": "Τιμολόγια και πωλήσεις marketplace από δεδομένα επίδειξης",
+  "connect.statementRow": "Δεν έχετε ακόμα πρόσβαση Open Banking;",
+  "connect.statementRowBody": "Ανεβάστε την κίνηση του λογαριασμού σας από το 1bank της Τράπεζας Κύπρου και δείτε τους δικούς σας αριθμούς σε ένα λεπτό.",
+  "connect.statement": "Ανέβασμα κίνησης",
   "connect.jiniusKey": "Συνδεδεμένο με το κλειδί API του Jinius",
   "connect.jiniusMissing": "Προσθέστε το κλειδί API του Jinius για εισαγωγή τιμολογίων",
   "connect.bankRow": "Τράπεζα Κύπρου",
