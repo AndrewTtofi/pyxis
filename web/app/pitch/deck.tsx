@@ -419,15 +419,15 @@ function TimingChart() {
 }
 
 function Phones() {
-  // The real apps, from the demo video: the web app in a browser frame and the iOS app on an iPhone.
+  // The real apps on real devices: the web app on a MacBook and the iOS app on an iPhone (transparent PNG).
   return (
     <Image
       src="/pitch/web-and-iphone.png"
       alt="Pyxis Home on the web and on the iPhone: cash is fine until 11 February, then €4,607 short; 5 decisions wait for a yes."
-      width={1850}
-      height={940}
+      width={2511}
+      height={1560}
       sizes="(min-width: 1024px) 60vw, 100vw"
-      className="h-auto w-full rounded-xl"
+      className="h-auto w-full"
       priority
     />
   );
