@@ -15,6 +15,7 @@ struct PersonalOverviewView: View {
             Loaded({ try await $0.get("/personal/overview", as: PersonalOverview.self) }) { o, _ in
                 VStack(alignment: .leading, spacing: 20) {
                     header(o)
+                    FoundCard(workspace: "personal")
                     accounts(o)
                     month(o)
                     insights(o)

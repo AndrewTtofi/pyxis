@@ -27,6 +27,9 @@ struct BusinessOverviewView: View {
                         greeting: Greeting.text(app, name: model.ownerName.map { Greeting.localName(app, $0) } ?? ""),
                         role: app.t("home.briefing"))
 
+                    // Money Pyxis found you (only what the owner said yes to), and what more is waiting.
+                    FoundCard(workspace: "business")
+
                     if let f = model.forecast {
                         CashStoryCard(forecast: f, path: model.path)
                             .id("top")

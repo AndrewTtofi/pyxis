@@ -1,0 +1,16 @@
+{
+  "found_year_cents": 267171,
+  "items": [
+    {"source": "offers", "ref": "sw-flour-t55", "label": "Flour T55 from Akamas Mills", "label_el": "Αλεύρι τύπου 55 από Akamas Mills", "yearly_cents": 266400, "kind": "saved", "basis": "expected", "at": "2026-11-28T17:20:11.120000+00:00", "href": "/offers"},
+    {"source": "plan", "ref": "overdraft", "label": "Overdraft costs avoided (2 reminders and 1 bill moved)", "label_el": "Κόστος υπερανάληψης που αποφύγατε (2 υπενθυμίσεις και 1 λογαριασμός μετατέθηκε)", "yearly_cents": 771, "kind": "avoided", "basis": "estimate", "at": "2026-11-28T17:20:10.500000+00:00", "href": "/cashflow#plan"}
+  ],
+  "waiting_cents": 291000,
+  "waiting_count": 5,
+  "waiting": [
+    {"source": "offers", "ref": "sw-butter", "label": "Ask Machairas Creamery for prices: butter", "label_el": "Ζητήστε τιμές από Machairas Creamery: βούτυρο", "yearly_cents": 93600, "kind": "saved", "basis": "expected", "at": null, "href": "/offers"}
+  ],
+  "next": {"label": "Ask Machairas Creamery for prices: butter", "label_el": "Ζητήστε τιμές από Machairas Creamery: βούτυρο", "href": "/offers"},
+  "sooner_cents": 278000,
+  "explain": "Pyxis counts only what you said yes to.",
+  "explain_el": "Η Pyxis μετρά μόνο ό,τι εγκρίνατε."
+}

@@ -27847,6 +27847,244 @@
           }
         }
       }
+    },
+    "value.basis.estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estimate"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "εκτίμηση"
+          }
+        }
+      }
+    },
+    "value.basis.expected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "αναμενόμενο"
+          }
+        }
+      }
+    },
+    "value.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what's counted"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείτε τι μετράει"
+          }
+        }
+      }
+    },
+    "value.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say yes to a suggestion and Pyxis keeps count here."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πείτε «ναι» σε μια πρόταση και η Pyxis κρατά τον λογαριασμό εδώ."
+          }
+        }
+      }
+    },
+    "value.found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis has found you %@ a year"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis σας βρήκε %@ τον χρόνο"
+          }
+        }
+      }
+    },
+    "value.kind.avoided": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avoided"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποφύγατε"
+          }
+        }
+      }
+    },
+    "value.kind.earned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earned"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κέρδος"
+          }
+        }
+      }
+    },
+    "value.kind.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εξοικονόμηση"
+          }
+        }
+      }
+    },
+    "value.perYear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ τον χρόνο"
+          }
+        }
+      }
+    },
+    "value.sooner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders also brought %@ in sooner. That was already your money, so it isn't counted."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι υπενθυμίσεις έφεραν επίσης %@ νωρίτερα. Ήταν ήδη δικά σας χρήματα, γι' αυτό δεν μετρούν."
+          }
+        }
+      }
+    },
+    "value.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$ld more ideas worth %2$@ a year are waiting"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ακόμη %1$ld ιδέες αξίας %2$@ τον χρόνο σας περιμένουν"
+          }
+        }
+      }
+    },
+    "value.waitingFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$ld ideas worth %2$@ a year are waiting"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$ld ιδέες αξίας %2$@ τον χρόνο σας περιμένουν"
+          }
+        }
+      }
+    },
+    "value.waitingFirstOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 idea worth %@ a year is waiting"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ιδέα αξίας %@ τον χρόνο σας περιμένει"
+          }
+        }
+      }
+    },
+    "value.waitingOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 more idea worth %@ a year is waiting"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ακόμη 1 ιδέα αξίας %@ τον χρόνο σας περιμένει"
+          }
+        }
+      }
     }
   }
 }
