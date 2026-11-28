@@ -94,7 +94,7 @@ const slides: Slide[] = [
     id: "solution",
     time: "0:45–1:15",
     body: (
-      <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid items-center gap-10 lg:grid-cols-[0.75fr_1.25fr]">
         <div>
           <Title>A CFO in your pocket.</Title>
           <ul className="mt-8 space-y-3 text-[clamp(1.25rem,2.3vw,2.125rem)] leading-tight font-semibold">
@@ -413,23 +413,17 @@ function TimingChart() {
 }
 
 function Phones() {
+  // The real apps, from the demo video: the web app in a browser frame and the iOS app on an iPhone.
   return (
-    <div className="relative mx-auto flex w-full max-w-md justify-center gap-4 lg:max-w-none">
-      {[
-        { src: "/pitch/home.png", alt: "Pyxis Home: your cash is fine until 11 February, then you run short by €4,607; 5 decisions wait for your yes." },
-        { src: "/pitch/funding.png", alt: "Cash or loan? Pyxis suggests financing the oven and keeping the cash working: €534 more by year end." },
-      ].map((s, k) => (
-        <div
-          key={s.src}
-          className={cn(
-            "relative aspect-[420/820] w-1/2 max-w-[15rem] overflow-hidden rounded-[1.75rem] border-[6px] border-ink bg-white shadow-[0_24px_60px_-28px_rgb(11_42_48/0.55)]",
-            k === 1 && "mt-12",
-          )}
-        >
-          <Image src={s.src} alt={s.alt} width={840} height={1800} sizes="240px" className="h-full w-full object-cover object-top" priority />
-        </div>
-      ))}
-    </div>
+    <Image
+      src="/pitch/web-and-iphone.png"
+      alt="Pyxis Home on the web and on the iPhone: cash is fine until 11 February, then €4,607 short; 5 decisions wait for a yes."
+      width={1850}
+      height={940}
+      sizes="(min-width: 1024px) 60vw, 100vw"
+      className="h-auto w-full rounded-xl"
+      priority
+    />
   );
 }
 
