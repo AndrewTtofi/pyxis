@@ -35,3 +35,9 @@ terraform.tfvars
 *.auto.tfvars
 *.auto.tfvars.json
 backend_override.tf
+
+# Presentation and demo video: kept locally, not part of the repo (user, 2026-11-28)
+docs/pitch/
+docs/demo/*.mp4
+web/public/pitch/demo.mp4
+web/public/pitch/demo-poster.jpg
