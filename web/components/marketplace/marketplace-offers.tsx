@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, CreditCard, Loader2, PackageCheck, ShoppingBag, Store, Truck } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { CheckoutFlow, InstalmentNudge } from "@/components/marketplace/checkout-flow";
 import { LoanFlow } from "@/components/opportunities/loan-flow";
@@ -40,7 +40,9 @@ export function MarketplaceOffers({ query, max = 3, className, focus }: { query:
   );
 }
 
-function ListingCard({ x, instalments = false }: { x: Listing; instalments?: boolean }) {
+/** One Jinius Marketplace listing with the buy flow (cash, Bank of Cyprus instalments or a smart loan).
+ * `why` is an optional line under the title saying why Pyxis shows it. */
+export function ListingCard({ x, instalments = false, why }: { x: Listing; instalments?: boolean; why?: ReactNode }) {
   const { t, lang, locale } = useI18n();
   const money = useMoney();
   const el = lang === "el";
@@ -72,6 +74,7 @@ function ListingCard({ x, instalments = false }: { x: Listing; instalments?: boo
         <ShoppingBag aria-hidden className="mt-0.5 size-5 shrink-0 text-verdigris-deep" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words text-ink">{title}</p>
+          {why}
           <p className="mt-0.5 text-sm text-ink tabular-nums">
             {t("market.short", { amount: money(x.total_cents), days: x.delivery_days, rating: x.rating.toLocaleString(locale) })}
           </p>

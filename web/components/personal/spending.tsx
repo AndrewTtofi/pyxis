@@ -9,10 +9,12 @@ import { Skeleton } from "@/components/section";
 import { PageTabs } from "@/components/ui/page-tabs";
 import { useI18n } from "@/lib/i18n";
 import type { PersonalOverview, PersonalTransaction } from "@/lib/personal-api";
+import { type Tip, picksPaths } from "@/lib/picks-api";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 import { CategoryBars } from "./category-bars";
+import { SpendingTips, tipHints } from "./spending-tips";
 import { TransactionList } from "./transactions";
 import { Panel, monthName, useMoney } from "./ui";
 
@@ -93,6 +95,7 @@ export function SpendingView() {
   const tx = useApi<PersonalTransaction[]>(
     `/personal/transactions?limit=60${category ? `&category=${encodeURIComponent(category)}` : ""}`,
   );
+  const tips = useApi<Tip[]>(picksPaths.tips);
   const data = overview.data;
 
   return (
@@ -109,19 +112,24 @@ export function SpendingView() {
             {
               id: "where",
               label: t("p.spending.tab.where"),
+              anchors: ["tips"],
               content: (
-                <Panel title={t("p.categories.title")} subtitle={t("p.categories.subtitle")}>
-                  <CategoryBars
-                    categories={data.categories}
-                    pageSize={5}
-                    selected={category}
-                    onSelect={(k) => {
-                      setCategory(k);
-                      // Show that category's payments.
-                      window.location.hash = "list";
-                    }}
-                  />
-                </Panel>
+                <div className="flex min-w-0 flex-col gap-6">
+                  <Panel title={t("p.categories.title")} subtitle={t("p.categories.subtitle")}>
+                    <CategoryBars
+                      categories={data.categories}
+                      pageSize={5}
+                      selected={category}
+                      hints={tipHints(tips.data, lang)}
+                      onSelect={(k) => {
+                        setCategory(k);
+                        // Show that category's payments.
+                        window.location.hash = "list";
+                      }}
+                    />
+                  </Panel>
+                  {tips.data && <SpendingTips tips={tips.data} onChanged={() => void tips.refresh()} />}
+                </div>
               ),
             },
             {

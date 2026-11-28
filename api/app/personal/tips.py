@@ -171,8 +171,10 @@ def candidates(
                     else "Συνδρομές: 1 που δεν χρησιμοποιείτε",
                 ),
                 (
-                    f"{names}: {eur(monthly)} a month, {eur(monthly * 12)} a year.",
-                    f"{names}: {eur(monthly, 'el')} τον μήνα, {eur(monthly * 12, 'el')} τον χρόνο.",
+                    f"{names}: {eur(monthly)} a month for things you don't use. "
+                    "Cancel them on Save.",
+                    f"{names}: {eur(monthly, 'el')} τον μήνα για ό,τι δεν χρησιμοποιείτε. "
+                    "Ακυρώστε τα στην Αποταμίευση.",
                 ),
                 monthly * 12,
                 "year",

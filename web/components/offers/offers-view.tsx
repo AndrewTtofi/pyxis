@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/app-shell";
 import { JiniusSupplierInvites } from "@/components/jinius/supplier-invites";
 import { LoadError } from "@/components/load-error";
 import { MarketplaceOrders } from "@/components/marketplace/marketplace-offers";
+import { PicksForYou } from "@/components/marketplace/picks";
 import { Skeleton } from "@/components/section";
 import { PageTabs } from "@/components/ui/page-tabs";
 import { useI18n } from "@/lib/i18n";
@@ -51,6 +52,8 @@ function Offers({ side, extra }: { side: OfferWorkspace; extra?: ReactNode }) {
         <PageTabs
           label={t("offers.tabs.label")}
           tabs={[
+            // Personal: Jinius Marketplace picks from what the person already does come first.
+            ...(business ? [] : [{ id: "picks", label: t("picks.tab"), content: <PicksForYou /> }]),
             {
               id: "save",
               label: t("offers.tabs.save"),
