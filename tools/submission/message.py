@@ -28,7 +28,7 @@ SUBJECTS = {
 head, _, body = m.partition("\n")
 head = SUBJECTS.get(head.strip(), head)
 # 3. Body: drop each paragraph or bullet (with its continuation lines) that is about the pitch.
-PITCH = re.compile(r"pitch|deck|slide|judge|demo video|presentation|speaker notes|Q&A|founder|photo", re.I)
+PITCH = re.compile(r"pitch|deck|slide|judge|demo.video|DemoVideo|presentation|speaker notes|Q&A|founder|photo", re.I)
 blocks, cur = [], []
 for line in body.split("\n"):
     starts = line.strip() == "" or re.match(r"\s*[-*] ", line) or (cur and cur[-1].strip() == "")
