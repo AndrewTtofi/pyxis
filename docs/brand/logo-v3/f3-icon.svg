@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Pyxis app icon, Lodestar">
+<!-- Pyxis logo v3 · Pyxis app icon, Lodestar · CC BY-SA 4.0 · geometry and credits: docs/brand/logo-v3/brief.md. Wordmark outlines from Commissioner (SIL OFL 1.1). -->
+<title>Pyxis app icon, Lodestar</title>
+<path d="M0 0 L1024 0 L1024 1024 L0 1024Z" fill="#0b2a30"/>
+<g transform="translate(512 512) scale(11.3) translate(-32 -32)">
+<path d="M32 32 L15.7 27.17 L28.37 25.32 L40.52 3.24Z" fill="#e39b67"/>
+<path d="M32 32 L40.52 3.24 L38.68 28.37 L48.3 36.83Z" fill="#c9804c"/>
+<path d="M32 32 L23.48 60.76 L25.32 35.63 L15.7 27.17Z" fill="#86d8c7"/>
+<path d="M32 32 L48.3 36.83 L35.63 38.68 L23.48 60.76Z" fill="#2a8a7d"/>
+</g>
+</svg>
