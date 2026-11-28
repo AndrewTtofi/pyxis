@@ -19,6 +19,11 @@
 	}
 
 	handle_path /api/* {
+		# Prometheus metrics are for a monitoring stack next to the API, never the public
+		# internet (docs/monitoring.md). The API also accepts METRICS_TOKEN for a remote scrape.
+		@metrics path /metrics /metrics/*
+		respond @metrics 404
+
 		# Statement uploads are 5 MB at most; the API also checks Content-Length (S7.2).
 		request_body {
 			max_size 6MB

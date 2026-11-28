@@ -12,6 +12,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.metrics import MeteredClient
+
 
 class ConsentStatus(StrEnum):
     PENDING = "pending"  # created, waiting for the user to approve at the bank
@@ -211,7 +213,7 @@ class LoanFacts(BaseModel):
     remaining_installments: int | None = None
 
 
-class BankClient(ABC):
+class BankClient(MeteredClient, ABC):
     """Account information (read) and payment initiation (write) against one bank.
 
     Consent and payment approval both need the end user in a browser:
@@ -219,6 +221,8 @@ class BankClient(ABC):
     and the bank redirects back to our redirect URI with `?code=...`, which the
     app passes to `complete_consent` / `execute_payment`.
     """
+
+    metrics_provider = "boc"
 
     # --- Consent (account information) ------------------------------------
     @abstractmethod

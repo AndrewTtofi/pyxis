@@ -46,6 +46,8 @@ MOCK_BILLERS = [
 
 
 class MockBankClient(BankClient):
+    metrics_mode = "mock"  # pyxis_integration_calls{mode=...} (app/metrics.py)
+
     def __init__(self, today: date | None = None) -> None:
         scenario = build_scenario(today or date.today())
         self._accounts = list(scenario.accounts)

@@ -1,0 +1,25 @@
+# Alertmanager for local Pyxis monitoring (docs/monitoring.md).
+# By default every alert goes to the local logger container only: nothing leaves this machine.
+# start.sh inserts Slack and/or email at the two "@extra" markers when ALERT_* is set in .env.
+route:
+  receiver: local-log
+  group_by: [alertname, kind, provider]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+  routes:
+    - receiver: local-log
+      continue: true
+    # @extra-routes
+
+receivers:
+  - name: local-log
+    webhook_configs:
+      - url: http://alert-logger:9099/
+        send_resolved: true
+  # @extra-receivers
+
+inhibit_rules:
+  # When the API is down, don't also page for its error rate and latency.
+  - source_matchers: [alertname = PyxisApiDown]
+    target_matchers: [alertname =~ "PyxisHigh5xxRate|PyxisSlowApi"]

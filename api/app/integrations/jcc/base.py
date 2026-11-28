@@ -12,6 +12,8 @@ from enum import IntEnum
 
 from pydantic import BaseModel, Field
 
+from app.metrics import MeteredClient
+
 EUR = 978
 
 
@@ -89,10 +91,11 @@ class SimpleResponse(BaseModel):
     errorMessage: str = "Success"
 
 
-class JccGateway(ABC):
+class JccGateway(MeteredClient, ABC):
     """What Pyxis needs from JCC: create an order (a pay link), read its status, refund it."""
 
     mode: str = "mock"
+    metrics_provider = "jcc"
 
     @abstractmethod
     async def register(
