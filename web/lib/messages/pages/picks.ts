@@ -1,0 +1,46 @@
+// Personal: "Picked for you" on the Jinius Marketplace (from your interests) and the spending tips.
+export const en = {
+  "picks.tab": "Picked for you",
+  "picks.title": "Picked for you on the Jinius Marketplace",
+  "picks.subtitle": "Chosen from what you already pay for. Nothing is bought without your yes.",
+  "picks.filter.label": "Show picks for",
+  "picks.filter.all": "All",
+  "picks.empty": "Nothing to suggest yet. Picks appear once your spending shows what you enjoy.",
+  "picks.teaser.title": "Picked for you on Jinius",
+  "picks.teaser.all": "See all your picks",
+  "picks.teaser.item": "{title}, {amount}",
+
+  "tips.title": "Pyxis suggests for your spending",
+  "tips.subtitle": "One idea per category, each with one clear step. Nothing happens without your yes.",
+  "tips.partner.jinius": "Jinius Marketplace",
+  "tips.partner.boc": "Bank of Cyprus",
+  "tips.partner.pyxis": "Pyxis",
+  "tips.figure.year": "{amount} a year",
+  "tips.figure.now": "{amount}",
+  "tips.figure.price": "from {amount}",
+  "tips.hint": "Pyxis: {hint}",
+  "tips.failed": "That didn't work: {reason}",
+};
+
+export const el: Record<keyof typeof en, string> = {
+  "picks.tab": "Επιλογές για εσάς",
+  "picks.title": "Επιλογές για εσάς στο Jinius Marketplace",
+  "picks.subtitle": "Διαλεγμένες από όσα ήδη πληρώνετε. Τίποτα δεν αγοράζεται χωρίς το «ναι» σας.",
+  "picks.filter.label": "Επιλογές για",
+  "picks.filter.all": "Όλα",
+  "picks.empty": "Δεν υπάρχει κάτι να προτείνουμε ακόμη. Οι επιλογές εμφανίζονται όταν τα έξοδά σας δείξουν τι σας αρέσει.",
+  "picks.teaser.title": "Επιλογές για εσάς στο Jinius",
+  "picks.teaser.all": "Δείτε όλες τις επιλογές σας",
+  "picks.teaser.item": "{title}, {amount}",
+
+  "tips.title": "Η Pyxis προτείνει για τα έξοδά σας",
+  "tips.subtitle": "Μία ιδέα για κάθε κατηγορία, με ένα απλό βήμα. Τίποτα δεν γίνεται χωρίς το «ναι» σας.",
+  "tips.partner.jinius": "Jinius Marketplace",
+  "tips.partner.boc": "Τράπεζα Κύπρου",
+  "tips.partner.pyxis": "Pyxis",
+  "tips.figure.year": "{amount} τον χρόνο",
+  "tips.figure.now": "{amount}",
+  "tips.figure.price": "από {amount}",
+  "tips.hint": "Pyxis: {hint}",
+  "tips.failed": "Δεν έγινε: {reason}",
+};

@@ -13,12 +13,15 @@ export function CategoryBars({
   selected,
   onSelect,
   pageSize,
+  hints,
 }: {
   categories: Category[];
   selected?: string | null;
   onSelect?: (key: string) => void;
   /** Categories before "Show more" (all of them when unset). */
   pageSize?: number;
+  /** A short Pyxis tip per category key, shown under its bar. */
+  hints?: Record<string, string>;
 }) {
   const { t, lang } = useI18n();
   const money = useMoney();
@@ -63,6 +66,11 @@ export function CategoryBars({
                   <span>{t("p.categories.vsLast", { change: `${change > 0 ? "+" : "−"}${Math.abs(change)}%` })}</span>
                 )}
               </div>
+              {hints?.[c.key] && (
+                <p className="mt-1 text-base font-medium text-verdigris-deep" data-testid={`hint-${c.key}`}>
+                  {t("tips.hint", { hint: hints[c.key] })}
+                </p>
+              )}
             </div>
           </>
         );

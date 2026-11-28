@@ -6,6 +6,7 @@ import { type ReactNode, useState } from "react";
 import { NextMoves } from "@/components/actions/next-moves";
 import { GoalNudge } from "@/components/b2c/nudges";
 import { YourCityTab } from "@/components/city/resident";
+import { PicksTeaser } from "@/components/marketplace/picks";
 import { SuggestionCard } from "@/components/personal/save";
 import { btn } from "@/components/personal/ui";
 import { MoreDetails } from "@/components/ui/decision";
@@ -215,6 +216,8 @@ export function PersonalBriefing({ data, bills, numbers }: { data: PersonalOverv
           },
         ]}
       />
+
+      <PicksTeaser className="mt-8" />
 
       <MoreDetails className="mt-8" summary={t("p.home.team")}>
         <TeamList id="p-home-team" title={t("home.p.team.title")} members={team} />
