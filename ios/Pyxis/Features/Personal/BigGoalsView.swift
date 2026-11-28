@@ -81,6 +81,7 @@ private struct GoalCardView: View {
                 .accessibilityIdentifier("goalSentence")
             main(r)
             if let error { Text(error).font(.footnote).foregroundStyle(Color.shortfall) }
+            GoalPathLink(goalId: g.id)
             DisclosureGroup(app.t("goals.details"), isExpanded: $open) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(app.t("goals.loan", app.money(r.loan.amountCents), String(r.loan.termMonths / 12), app.money(r.loan.monthlyCents)))

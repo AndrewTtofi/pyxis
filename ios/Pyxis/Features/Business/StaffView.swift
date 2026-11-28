@@ -27,6 +27,8 @@ private struct StaffContent: View {
             let left = s.people.filter { $0.status == "not_invited" }
             if !left.isEmpty { offer(left) }
             if s.counts.invited > 0 { list }
+            // Smart Nicosia: busy city days that need one more pair of hands.
+            CityPrepTips(kinds: ["staff"], title: app.t("cityLife.prep.staffTitle"), name: "staffCityTips")
             VStack(alignment: .leading, spacing: 8) {
                 Text(app.t("staff.owner.title")).font(.headline).foregroundStyle(Color.ink)
                 ForEach(Array((app.lang == .el ? s.ownerBenefit.linesEl : s.ownerBenefit.linesEn).enumerated()), id: \.offset) { _, line in

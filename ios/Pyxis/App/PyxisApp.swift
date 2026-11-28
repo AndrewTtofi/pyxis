@@ -155,6 +155,11 @@ struct RouteView: View {
         case .suggestions: SuggestionsView()
         case .opportunities: OpportunitiesView()
         case .moves: MovesView()
+        case .spending: SpendingView()
+        case .yourCity: YourCityView()
+        case .goalPath: GoalPathView()
+        case .allTransactions: AllTransactionsView(workspace: "business")
+        case .personalAllTransactions: AllTransactionsView(workspace: "personal")
         }
     }
 }

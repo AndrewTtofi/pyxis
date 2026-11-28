@@ -20,6 +20,12 @@ nonisolated struct MarketListing: Decodable, Sendable, Identifiable {
     let label: String
     let labelEl: String
     let cashOk: Bool?
+    // Picked for you (GET /personal/picks): the interest it matches and why Pyxis shows it.
+    var interest: String?
+    var why: String?
+    var whyEl: String?
+    var reason: String?
+    var reasonEl: String?
 }
 
 nonisolated struct MarketOrder: Decodable, Sendable { let id: Int; let ref: String; let deliveryBy: String }
@@ -55,16 +61,6 @@ struct MarketplaceSection: View {
     @Environment(AppModel.self) private var app
     @State private var query = "laptop"
     @State private var data: MarketplaceSearch?
-    @State private var buying: MarketListing?
-    @State private var busy: String?
-    @State private var done: [String: String] = [:]
-    @State private var error: String?
-    @State private var loan: [String: LoanState] = [:]
-    @State private var quoteFor: MarketListing?
-    @State private var checkoutFor: MarketListing?
-    @State private var nudges: [String: InstalmentSuggest] = [:]
-
-    enum LoanState { case quoting, quote(LoanQuoteOut), waiting(LoanApplicationOut), decided(LoanApplicationOut), unavailable }
 
     private let chips = ["laptop", "phone", "bike", "sofa", "washing machine"]
 
@@ -88,41 +84,50 @@ struct MarketplaceSection: View {
                 if items.isEmpty {
                     Text(app.t("market.none")).font(.subheadline).foregroundStyle(Color.mutedInk)
                 }
-                ForEach(items.prefix(3)) { x in card(x) }
+                ForEach(items.prefix(3)) { x in MarketListingCard(x: x) }
             } else {
                 LoadingCard(text: app.t("market.loading"), height: 120)
-            }
-            if let error {
-                Text(app.t("opps.failed", error)).font(.footnote).foregroundStyle(Color.shortfall)
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("marketplace")
         .task(id: "\(query)-\(app.dataVersion)") { await load() }
-        .alert(app.t("market.confirmTitle"), isPresented: Binding(get: { buying != nil }, set: { if !$0 { buying = nil } })) {
-            Button(app.t("market.confirm")) { if let x = buying { Task { await order(x, payWith: "cash") } } }
-                .accessibilityIdentifier("confirmPurchase")
-            Button(app.t("opps.cancel"), role: .cancel) {}
-        } message: {
-            if let x = buying { Text(app.t("market.confirmBody", app.t.pick(x.title, x.titleEl), x.merchant, app.money(x.totalCents))) }
-        }
-        .sheet(item: $quoteFor) { x in quoteSheet(x) }
-        .sheet(item: $checkoutFor) { x in
-            CheckoutSheet(x: x) { note in done[x.id] = note }.environment(app)
-        }
     }
 
-    @ViewBuilder
-    private func card(_ x: MarketListing) -> some View {
+    private func load() async {
+        data = try? await app.api.get(MarketListingCard<EmptyView>.searchPath(query), as: MarketplaceSearch.self)
+    }
+}
+
+/// One Jinius Marketplace listing with the whole buy flow (web `ListingCard`): "Buy for €X" in cash after a
+/// confirmation, Bank of Cyprus instalments (checkout sheet) or a smart loan. `why` is an optional line under the
+/// title saying why Pyxis shows it (the picks). Used by Better deals, Picked for you and the goal path's Jinius step.
+struct MarketListingCard<Why: View>: View {
+    @Environment(AppModel.self) private var app
+    let x: MarketListing
+    @ViewBuilder var why: () -> Why
+    @State private var buying = false
+    @State private var busy = false
+    @State private var done: String?
+    @State private var error: String?
+    @State private var loan: LoanState?
+    @State private var quoteOpen = false
+    @State private var checkoutOpen = false
+    @State private var nudge: InstalmentSuggest?
+
+    enum LoanState { case quoting, quote(LoanQuoteOut), waiting(LoanApplicationOut), decided(LoanApplicationOut), unavailable }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.t.pick(x.title, x.titleEl)).font(.headline).foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                    why()
                     Text(app.t("market.short", app.money(x.totalCents), String(x.deliveryDays), String(format: "%.1f", x.rating)))
                         .font(.subheadline).monospacedDigit().foregroundStyle(Color.ink)
                     Text(app.t.pick(x.label, x.labelEl)).font(.footnote).foregroundStyle(Color.mutedInk)
-                    if done[x.id] == nil, let n = nudges[x.id], n.available {
+                    if done == nil, let n = nudge, n.available {
                         (Text(app.t("suggests.label") + ": ").bold()
                             + Text(app.t("checkout.suggest", String(n.instalments), app.money(n.monthlyCents))))
                             .font(.footnote).foregroundStyle(Color.verdigrisDeep)
@@ -132,58 +137,72 @@ struct MarketplaceSection: View {
             } icon: {
                 Image(systemName: "bag.fill").foregroundStyle(Color.verdigrisDeep)
             }
-            if let note = done[x.id] {
-                Label(note, systemImage: "shippingbox.fill")
+            if let done {
+                Label(done, systemImage: "shippingbox.fill")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("ordered.\(x.id)")
-            } else if case .decided(let a)? = loan[x.id], let d = a.decision, d.decision != "declined" {
+            } else if case .decided(let a)? = loan, let d = a.decision, d.decision != "declined" {
                 Text(app.t("mloan.preapproved", app.money(d.amountCents), String(format: "%.1f", d.apr), String(d.termMonths)))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Color.verdigrisDeep)
-                Button(app.t("market.payLoan")) { Task { await payWithLoan(x, a) } }
+                Button(app.t("market.payLoan")) { Task { await payWithLoan(a) } }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("payLoan.\(x.id)")
-            } else if case .waiting? = loan[x.id] {
+            } else if case .waiting? = loan {
                 Label(app.t("mloan.waiting"), systemImage: "clock").font(.subheadline).foregroundStyle(Color.warnText)
-            } else if case .unavailable? = loan[x.id] {
+            } else if case .unavailable? = loan {
                 Text(app.t("mloan.unavailable")).font(.footnote).foregroundStyle(Color.mutedInk)
             } else {
-                let cash = x.cashOk != false
-                if cash {
-                    Button { buying = x } label: {
-                        if busy == x.id { ProgressView().tint(.white) } else { Text(app.t("market.buyFor", app.money(x.totalCents))) }
+                if x.cashOk != false {
+                    Button { buying = true } label: {
+                        if busy { ProgressView().tint(.white) } else { Text(app.t("market.buyFor", app.money(x.totalCents))) }
                     }
                     .buttonStyle(PrimaryButtonStyle())
-                    .disabled(busy != nil)
+                    .disabled(busy)
                     .accessibilityIdentifier("buy.\(x.id)")
                 } else {
                     Text(app.t("market.cashNo")).font(.subheadline).foregroundStyle(Color.ink)
                 }
-                Button { checkoutFor = x } label: { Text(app.t("checkout.cta")).frame(maxWidth: .infinity) }
+                Button { checkoutOpen = true } label: { Text(app.t("checkout.cta")).frame(maxWidth: .infinity) }
                     .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
-                    .disabled(busy != nil)
+                    .disabled(busy)
                     .accessibilityIdentifier("instalments.\(x.id)")
-                Button(app.t("market.spread")) { Task { await quote(x) } }
+                Button(app.t("market.spread")) { Task { await quote() } }
                     .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
-                    .disabled(busy != nil)
+                    .disabled(busy)
                     .accessibilityIdentifier("spread.\(x.id)")
+            }
+            if let error {
+                Text(app.t("opps.failed", error)).font(.footnote).foregroundStyle(Color.shortfall)
             }
         }
         .pyxisCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("listing.\(x.id)")
         .task(id: x.id) {
-            if nudges[x.id] == nil, let n: InstalmentSuggest = try? await app.api.get("/marketplace/listings/\(x.id)/instalments") {
-                nudges[x.id] = n
+            if nudge == nil, let n: InstalmentSuggest = try? await app.api.get("/marketplace/listings/\(x.id)/instalments") {
+                nudge = n
             }
+        }
+        .alert(app.t("market.confirmTitle"), isPresented: $buying) {
+            Button(app.t("market.confirm")) { Task { await order(payWith: "cash") } }
+                .accessibilityIdentifier("confirmPurchase")
+            Button(app.t("opps.cancel"), role: .cancel) {}
+        } message: {
+            Text(app.t("market.confirmBody", app.t.pick(x.title, x.titleEl), x.merchant, app.money(x.totalCents)))
+        }
+        .sheet(isPresented: $quoteOpen, onDismiss: { if case .quote? = loan { loan = nil } }) { quoteSheet }
+        .sheet(isPresented: $checkoutOpen) {
+            CheckoutSheet(x: x) { note in done = note }.environment(app)
         }
     }
 
     @ViewBuilder
-    private func quoteSheet(_ x: MarketListing) -> some View {
+    private var quoteSheet: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if case .quote(let q)? = loan[x.id] {
+                    if case .quote(let q)? = loan {
                         Text(app.t("mloan.options")).font(.headline)
                         ForEach(q.options) { o in
                             VStack(alignment: .leading, spacing: 2) {
@@ -199,7 +218,7 @@ struct MarketplaceSection: View {
                             Label(s, systemImage: "checkmark.shield").font(.subheadline)
                         }
                         if q.risk.submittable {
-                            Button(app.t("mloan.send")) { Task { await apply(x, q) } }
+                            Button(app.t("mloan.send")) { Task { await apply(q) } }
                                 .buttonStyle(PrimaryButtonStyle())
                                 .accessibilityIdentifier("loanSend")
                         } else {
@@ -211,69 +230,74 @@ struct MarketplaceSection: View {
             }
             .navigationTitle(app.t.pick(x.title, x.titleEl))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(app.t("opps.cancel")) { quoteFor = nil; loan[x.id] = nil } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(app.t("opps.cancel")) { quoteOpen = false; loan = nil } } }
         }
-    }
-
-    private func load() async {
-        let q = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
-        data = try? await app.api.get("/marketplace/search?q=\(q)&workspace=personal", as: MarketplaceSearch.self)
     }
 
     private struct OrderIn: Encodable { let listingId: String; let payWith: String; let applicationId: String? }
     private struct QuoteIn: Encodable { let workspace: String; let purpose: String; let amountCents: Int; let merchant: String; let offerId: String }
     private struct ApplyIn: Encodable { let workspace: String; let quoteId: Int; let optionId: String; let consent: Bool; let lang: String }
 
-    private func order(_ x: MarketListing, payWith: String, applicationId: String? = nil) async {
-        busy = x.id
+    private func order(payWith: String, applicationId: String? = nil) async {
+        busy = true
         error = nil
         do {
             let o = try await app.api.post("/marketplace/orders", OrderIn(listingId: x.id, payWith: payWith, applicationId: applicationId),
                                            as: MarketOrder.self)
-            done[x.id] = app.t("market.ordered", o.ref, x.merchant, app.date(o.deliveryBy, .long))
+            done = app.t("market.ordered", o.ref, x.merchant, app.date(o.deliveryBy, .long))
             app.dataChanged()
         } catch let e as APIError {
             error = e.message(app.lang)
         } catch {
             self.error = error.localizedDescription
         }
-        busy = nil
+        busy = false
     }
 
-    private func quote(_ x: MarketListing) async {
-        loan[x.id] = .quoting
+    private func quote() async {
+        loan = .quoting
         do {
             let q = try await app.api.post("/loans/quote", QuoteIn(workspace: "personal", purpose: x.title, amountCents: x.totalCents,
                                                                     merchant: x.merchant, offerId: x.id), as: LoanQuoteOut.self)
-            loan[x.id] = .quote(q)
-            quoteFor = x
+            loan = .quote(q)
+            quoteOpen = true
         } catch let e as APIError where e.status == 404 {
-            loan[x.id] = .unavailable
+            loan = .unavailable
         } catch {
-            loan[x.id] = nil
+            loan = nil
             self.error = (error as? APIError)?.message(app.lang) ?? error.localizedDescription
         }
     }
 
-    private func apply(_ x: MarketListing, _ q: LoanQuoteOut) async {
+    private func apply(_ q: LoanQuoteOut) async {
         do {
             var a = try await app.api.post("/loans/applications", ApplyIn(workspace: "personal", quoteId: q.id, optionId: q.recommendedOptionId,
                                                                            consent: true, lang: app.lang.rawValue), as: LoanApplicationOut.self)
-            quoteFor = nil
-            loan[x.id] = .waiting(a)
+            loan = .waiting(a)
+            quoteOpen = false
             for _ in 0..<20 where a.status == "submitted" || a.status == "in_review" {
                 try? await Task.sleep(for: .seconds(1.5))
                 a = try await app.api.get("/loans/applications/\(a.id)", as: LoanApplicationOut.self)
             }
-            loan[x.id] = .decided(a)
+            loan = .decided(a)
         } catch {
             self.error = (error as? APIError)?.message(app.lang) ?? error.localizedDescription
         }
     }
 
-    private func payWithLoan(_ x: MarketListing, _ a: LoanApplicationOut) async {
+    private func payWithLoan(_ a: LoanApplicationOut) async {
         if a.canAccept { _ = try? await app.api.post("/loans/applications/\(a.id)/accept", as: JSONValue.self) }
-        await order(x, payWith: "loan", applicationId: a.ref)
+        await order(payWith: "loan", applicationId: a.ref)
+    }
+}
+
+extension MarketListingCard where Why == EmptyView {
+    init(x: MarketListing) { self.init(x: x, why: { EmptyView() }) }
+
+    /// GET /marketplace/search for a personal purchase.
+    static func searchPath(_ query: String) -> String {
+        let q = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
+        return "/marketplace/search?q=\(q)&workspace=personal"
     }
 }
 

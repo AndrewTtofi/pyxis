@@ -36,6 +36,11 @@ struct ConnectView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(app.t("connect.bankRow")).font(.headline).foregroundStyle(Color.ink)
                         Text(app.t("connect.bankRowBody")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                        // The consent page lists several accounts; goal standing orders need the savings account.
+                        Label(app.t("connect.tickAll"), systemImage: "checklist")
+                            .font(.subheadline).foregroundStyle(Color.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("connectTickAll")
                         Button {
                             Task { await app.connect(choice: choice, webAuth: webAuth) }
                         } label: {

@@ -5,15 +5,34 @@ import SwiftUI
 struct OffersView: View {
     @Environment(AppModel.self) private var app
     let workspace: String
+    /// Personal: "Picked for you" (Jinius Marketplace picks from what the person already does) comes first,
+    /// then "Ways to save", as on the web.
+    @State private var tab = "picks"
 
     var body: some View {
         let business = workspace == "business"
         Page(title: app.t(business ? "nav.offers" : "nav.p.offers"),
              subtitle: app.t(business ? "offers.subtitle" : "offers.subtitlePersonal")) {
-            Loaded({ try await $0.get("/offers/savings?workspace=\(workspace)", as: OfferSavings.self) }) { data, reload in
-                OffersContent(data: data, business: business, reload: reload)
+            if !business {
+                PageTabs(label: app.t("offers.tabs.label"), items: [
+                    TabItem(id: "picks", title: app.t("picks.tab")),
+                    TabItem(id: "save", title: app.t("offers.tabs.save")),
+                ], selection: $tab, name: "offersTab")
+            }
+            if !business && tab == "picks" {
+                PicksForYou()
+            } else {
+                Loaded({ try await $0.get("/offers/savings?workspace=\(workspace)", as: OfferSavings.self) }) { data, reload in
+                    OffersContent(data: data, business: business, reload: reload)
+                }
             }
         }
+        .onAppear { takeTab() }
+        .onChange(of: app.tabRequest) { takeTab() }
+    }
+
+    private func takeTab() {
+        if workspace == "personal", let t = app.tabRequest.removeValue(forKey: "offers") { tab = t }
     }
 }
 

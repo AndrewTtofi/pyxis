@@ -16,10 +16,19 @@ enum Route: String, Hashable, Identifiable {
     case staff, bigGoals = "goals"
     case funding, hire, plans  // cash or loan?, can I hire?, guided plans
     case more, suggestions, opportunities, moves  // the overview's "More" and the screens under it
+    // Personal: where the money goes (categories, tips), the resident's city, the path to one goal
+    // (`AppModel.goalPathId`). A new screen is one case here, one line in `RouteView` and, if the web links to
+    // it, one line in `AppModel.navigate(href:)`.
+    case spending, yourCity = "personal-city", goalPath = "goal-path"
+    /// All transactions (filter, sort, change a category) on each side.
+    case allTransactions = "all-transactions", personalAllTransactions = "personal-all-transactions"
     var id: String { rawValue }
 
     /// Screens that live under the Personal tab.
-    var isPersonal: Bool { [.save, .invest, .deals, .transactions, .personalLoans, .bigGoals].contains(self) }
+    var isPersonal: Bool {
+        [.save, .invest, .deals, .transactions, .personalLoans, .bigGoals, .spending, .yourCity, .goalPath,
+         .personalAllTransactions].contains(self)
+    }
 }
 
 @Observable
@@ -71,6 +80,8 @@ final class AppModel {
     var tabRequest: [String: String] = [:]
     /// A purchase (or an application) the loans screen should open with (smart loans).
     var loanRequest: LoanRequest?
+    /// The goal the path screen shows (`Route.goalPath`, web `/personal/goals/path?goal=<id>`).
+    var goalPathId: Int?
 
     static let defaultBaseURL = "http://localhost:8000"
     /// Where the web callback page hands the bank's approval code back to (BOC_APP_RETURN_URLS on the API).
@@ -101,6 +112,25 @@ final class AppModel {
         }
         pendingHref = args.href
         if let t = args.homeTab { tabRequest["home"] = Self.homeTab(t) ?? t }
+        // An endpoint answered "No active bank connection" (409): the connection went away elsewhere (a reset,
+        // a revoked consent). Ask /bank/status and show the connect screen; the navigation paths are kept, so
+        // connecting again returns to the same screen.
+        notConnectedObserver = NotificationCenter.default.addObserver(forName: .pyxisNotConnected, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in await self?.recheckConnection() }
+        }
+    }
+
+    @ObservationIgnored private var notConnectedObserver: (any NSObjectProtocol)?
+    @ObservationIgnored private var recheckingConnection = false
+
+    /// Re-reads /bank/status after a "not connected" answer (once at a time).
+    func recheckConnection() async {
+        guard !recheckingConnection, !connecting else { return }
+        recheckingConnection = true
+        defer { recheckingConnection = false }
+        if let c: Connection = try? await api.get("/bank/status"), c.connected != connection?.connected {
+            connection = c
+        }
     }
 
     // MARK: Tabs named by web anchors (web: `/cashflow#grow`, `/city#owe`, `/jinius#shop`)
@@ -110,6 +140,7 @@ final class AppModel {
         case "decisions", "home-decisions", "plan", "offer", "grow": "decisions"
         case "moves", "home-moves", "next": "moves"
         case "opps", "opportunities", "home-opps": "opportunities"
+        case "city", "nicosia", "home-city": "city"
         default: nil
         }
     }
@@ -142,6 +173,27 @@ final class AppModel {
         case "invoices", "public", "public-sector": "invoices"
         case "suppliers", "jinius-suppliers", "tenders", "invite": "suppliers"
         case "shop", "marketplace": "shop"
+        default: nil
+        }
+    }
+
+    /// Personal Better deals (web `/personal/offers#picks`).
+    static func offersTab(_ anchor: String) -> String? {
+        switch anchor.lowercased() {
+        case "picks", "for-you", "jinius": "picks"
+        case "save", "swaps", "marketplace", "compare", "orders": "save"
+        default: nil
+        }
+    }
+
+    /// The resident's city (web `/personal/city#weekend`).
+    static func yourCityTab(_ anchor: String) -> String? {
+        switch anchor.lowercased() {
+        case "for-you", "cards": "for-you"
+        case "weekend", "weekend-events", "events": "weekend"
+        case "route", "route-drive", "route-parking", "parking", "drive": "route"
+        case "local", "shops", "local-shops": "local"
+        case "fees", "owe", "pay": "fees"
         default: nil
         }
     }
@@ -276,6 +328,10 @@ final class AppModel {
         switch path {
         case "/invoices", "/ledger": go(.business, [.ledger])
         case "/offers": go(.business, [.offers])
+        case "/city" where !accountType.hasBusiness, "/personal/city":
+            // Personal-only users have no shop street: Smart Nicosia opens as their own city page (as on the web).
+            go(.personal, [.yourCity])
+            if let t = tabName.flatMap(Self.yourCityTab) { tabRequest["yourCity"] = t }
         case "/city":
             go(.business, [.city])
             if let t = tabName.flatMap(Self.cityTab) { tabRequest["city"] = t }
@@ -296,6 +352,9 @@ final class AppModel {
         case "/funding": go(.business, [href.contains("view=hire") ? .hire : .funding])
         case "/plans": go(.business, [.plans])
         case "/personal/goals": go(.personal, [.bigGoals])
+        case "/personal/goals/path":
+            let goal = URLComponents(string: href)?.queryItems?.first { $0.name == "goal" }?.value.flatMap { Int($0) }
+            if let goal { openGoalPath(goal, replacing: true) } else { go(.personal, [.bigGoals]) }
         case "/import": goAnywhere(.importer)
         case "/audit", "/activity", "/settings/activity": goAnywhere(.activity)
         case "/financing":
@@ -311,8 +370,12 @@ final class AppModel {
                                   merchant: q("merchant"), applicationId: q("application").flatMap { Int($0) }))
         case "/personal/save": go(.personal, [.save])
         case "/personal/invest": go(.personal, [.invest])
-        case "/personal/offers": go(.personal, [.deals])
-        case "/personal/spending", "/personal/transactions": go(.personal, [.transactions])
+        case "/personal/offers":
+            go(.personal, [.deals])
+            if let t = tabName.flatMap(Self.offersTab) { tabRequest["offers"] = t }
+        case "/personal/spending": go(.personal, [.spending])
+        case "/personal/transactions": go(.personal, [.personalAllTransactions])
+        case "/transactions": go(.business, [.allTransactions])
         case "/settings": tab = .settings
         case let p where p.hasPrefix("/personal"): go(.personal, [])
         default:
@@ -324,6 +387,14 @@ final class AppModel {
             }
             if anchor == "chart" { scrollTarget = "chart" }
         }
+        showAssistant = false
+    }
+
+    /// The step-by-step path to one goal: pushed on top of the screen it was opened from (Save, Goals), or as the
+    /// only screen when a web link opens it.
+    func openGoalPath(_ id: Int, replacing: Bool = false) {
+        goalPathId = id
+        if replacing || tab != .personal { go(.personal, [.goalPath]) } else { personalPath.append(.goalPath) }
         showAssistant = false
     }
 
