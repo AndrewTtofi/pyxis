@@ -23,6 +23,7 @@ from app.routers import (
     financing,
     forecast,
     funding,
+    goal_path,
     growth,
     importer,
     inbox,
@@ -170,4 +171,5 @@ app.include_router(partner_boc.router)
 app.include_router(funding.router)
 app.include_router(plans.router)
 app.include_router(staff.router)
+app.include_router(goal_path.router)  # before big_goals: /{id}/path
 app.include_router(big_goals.router)
