@@ -34,7 +34,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 ## 1. Title (0:00–0:15)
 
-**On screen:**
+**On screen:** Every SME in Cyprus has a bank. *Almost none has a CFO.* Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. BoC Fintech Hackathon 7.0, Sunday 29 November 2026. On the right: a star chart of the Pyxis constellation (α, β, γ Pyxidis) in a compass ring, the mariner's compass the brand is named after.
 
 - Every SME in Cyprus has a bank. *Almost none has a CFO.*
 - Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.
@@ -128,7 +128,7 @@ If the video fails, click the same path in the live app (connected before your s
 
 ## 7. Close (3:40–4:00)
 
-**On screen:** *Every SME deserves a CFO.* Pyxis gives them one, and Bank of Cyprus and Jinius grow with them. SMEs: see trouble 75 days early, fix it with a yes, grow. Bank of Cyprus: right-sized loans, payments and new accounts, ready to switch on now. Jinius: more merchants, e-invoices and marketplace sales. Any bank in Europe, any SME sector. Ready for a pilot with Nicosia SMEs. Thank you.
+**On screen:** the Pyxis logo, *Every SME deserves a CFO.* and "Pyxis gives them one. Thank you.", beside the Pyxis constellation. Everything else is said aloud.
 
 **Say, word for word:**
 

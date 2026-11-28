@@ -62,7 +62,7 @@ const slides: Slide[] = [
     tone: "dark",
     time: "0:00–0:15",
     body: (
-      <div>
+      <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.65fr]">
         <div>
           <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
           <Display className="max-w-5xl text-[clamp(2.4rem,4.9vw,4.75rem)] leading-[1.04]">
@@ -72,6 +72,15 @@ const slides: Slide[] = [
           <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
           <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
         </div>
+        <Image
+          src="/pitch/constellation.png"
+          alt="The Pyxis constellation, the mariner's compass: alpha, beta and gamma Pyxidis in a compass ring"
+          width={1400}
+          height={1400}
+          sizes="(min-width: 1024px) 30vw, 0px"
+          className="mx-auto hidden h-auto w-full max-w-md lg:block"
+          priority
+        />
       </div>
     ),
     notes:
@@ -182,24 +191,14 @@ const slides: Slide[] = [
     tone: "dark",
     time: "3:40–4:00",
     body: (
-      <>
-        <Logo tone="dark" size={44} className="mb-10 sm:mb-12" />
-        <Display className="max-w-5xl">Every SME deserves a CFO.</Display>
-        <Lead className="max-w-4xl">Pyxis gives them one, and Bank of Cyprus and Jinius grow with them.</Lead>
-        <div className="mt-10 grid max-w-5xl gap-8 sm:grid-cols-3">
-          {[
-            ["SMEs", "border-copper-light text-copper-light", "See trouble 75 days early, fix it with a yes, grow."],
-            ["Bank of Cyprus", "border-sea text-sea", "Right-sized loans, payments and new accounts. Ready to switch on now."],
-            ["Jinius", "border-white text-white", "More merchants, e-invoices and marketplace sales."],
-          ].map(([who, color, t]) => (
-            <div key={who} className={cn("border-t-2 pt-4", color.split(" ")[0])}>
-              <h3 className={cn("text-xl font-semibold", color.split(" ")[1])}>{who}</h3>
-              <p className="mt-2 text-base leading-snug opacity-80 sm:text-lg">{t}</p>
-            </div>
-          ))}
+      <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.65fr]">
+        <div>
+          <Logo tone="dark" size={44} className="mb-12 sm:mb-16" />
+          <Display className="max-w-4xl">Every SME deserves a CFO.</Display>
+          <Lead className="text-sea opacity-100">Pyxis gives them one. Thank you.</Lead>
         </div>
-        <p className="mt-10 text-lg font-semibold sm:text-xl">Any bank in Europe, any SME sector. Ready for a pilot with Nicosia SMEs. Thank you.</p>
-      </>
+        <Image src="/pitch/constellation.png" alt="" width={1400} height={1400} sizes="(min-width: 1024px) 28vw, 0px" className="mx-auto hidden h-auto w-full max-w-sm opacity-70 lg:block" />
+      </div>
     ),
     notes:
       "Maria found out in November, not February. Every SME deserves a CFO. Pyxis gives them one, and their bank and Jinius grow alongside. It works with any lender in Europe and any sector, and we're ready for a pilot with Nicosia's small businesses. Thank you.",
