@@ -91,6 +91,83 @@ ASSISTANT_FALLBACKS = Counter(
     ["reason"],
 )
 
+# --- AI: the assistant (rules or Claude), the model calls behind it, and how people respond -----
+AI_REQUESTS = Counter(
+    "pyxis_ai_requests",
+    "Assistant questions by engine that answered, workspace, language and outcome "
+    "(answered, not_understood, fallback, error).",
+    ["engine", "workspace", "lang", "outcome"],
+)
+AI_LATENCY = Histogram(
+    "pyxis_ai_response_seconds",
+    "Time from question to answer, by the engine that answered.",
+    ["engine"],
+    buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 8, 12),
+)
+AI_INTENTS = Counter(
+    "pyxis_ai_intents",
+    "What people ask: the rules intent, or the first tool Claude used (chat = no tool).",
+    ["engine", "intent"],
+)
+AI_TOOL_CALLS = Counter(
+    "pyxis_ai_tool_calls",
+    "Tools Claude called while answering, by tool and outcome (ok, invalid_input).",
+    ["tool", "outcome"],
+)
+LLM_CALLS = Counter(
+    "pyxis_llm_calls",
+    "Calls to the model API by model and stop reason (end_turn, tool_use, refusal, error, ...).",
+    ["model", "stop_reason"],
+)
+LLM_LATENCY = Histogram(
+    "pyxis_llm_call_seconds",
+    "Time one model API call took.",
+    ["model"],
+    buckets=(0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12),
+)
+LLM_TOKENS = Counter(
+    "pyxis_llm_tokens",
+    "Model tokens by model and kind (input, output, cache_read, cache_write).",
+    ["model", "kind"],
+)
+SUGGESTION_RESPONSES = Counter(
+    "pyxis_suggestion_responses",
+    "How people answer Pyxis's personal suggestions and spending tips (approved, dismissed).",
+    ["source", "response"],
+)
+
+AI_OUTCOMES = ("answered", "not_understood", "fallback", "error")
+
+
+def ai_intent_label(intent: str) -> str:
+    """Low-cardinality intent: rules intents as they are; 'claude:a,b' -> its first tool."""
+    if intent.startswith("claude:"):
+        return (intent.split(":", 1)[1].split(",")[0] or "chat")[:40]
+    return (intent or "unknown")[:40]
+
+
+def ai_answered(engine: str, workspace: str, lang: str, intent: str, seconds: float) -> None:
+    label = ai_intent_label(intent)
+    outcome = "not_understood" if label == "unknown" else "answered"
+    AI_REQUESTS.labels(engine, workspace, lang, outcome).inc()
+    AI_LATENCY.labels(engine).observe(seconds)
+    AI_INTENTS.labels(engine, label).inc()
+
+
+def llm_call(model: str, stop_reason: str, seconds: float, usage: object | None) -> None:
+    LLM_CALLS.labels(model, stop_reason or "unknown").inc()
+    LLM_LATENCY.labels(model).observe(seconds)
+    for kind, attr in (
+        ("input", "input_tokens"),
+        ("output", "output_tokens"),
+        ("cache_read", "cache_read_input_tokens"),
+        ("cache_write", "cache_creation_input_tokens"),
+    ):
+        n = getattr(usage, attr, None) if usage is not None else None
+        if isinstance(n, int) and n > 0:
+            LLM_TOKENS.labels(model, kind).inc(n)
+
+
 PAYMENT_KINDS = ("mass_payment", "payroll", "bill", "standing_order", "city_fee")
 PAYMENT_OUTCOMES = ("ok", "rejected", "error", "timeout")
 AGENTS = ("payments", "collections", "compliance", "financing", "funding", "procurement")
@@ -108,6 +185,14 @@ for _engine in ("rules", "claude"):
     ASSISTANT_ANSWERS.labels(engine=_engine)
 for _reason in ("error", "timeout"):
     ASSISTANT_FALLBACKS.labels(reason=_reason)
+for _engine in ("rules", "claude"):
+    for _ws in ("business", "personal"):
+        for _lang in ("en", "el"):
+            for _outcome in AI_OUTCOMES:
+                AI_REQUESTS.labels(_engine, _ws, _lang, _outcome)
+for _source in ("suggestion", "tip"):
+    for _response in ("approved", "dismissed"):
+        SUGGESTION_RESPONSES.labels(_source, _response)
 for _provider in ("boc", "jinius"):
     for _outcome in ("ok", "error"):
         INTEGRATION_TOKENS.labels(_provider, "client_credentials", _outcome)

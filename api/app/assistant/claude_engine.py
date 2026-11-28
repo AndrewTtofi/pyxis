@@ -12,11 +12,13 @@ buttons, exactly as with the rules engine.
 from __future__ import annotations
 
 import json
+import time
 from datetime import date
 from typing import Any
 
 from fastapi import HTTPException
 
+from app import metrics
 from app.assistant import b2c_answers, jcc_tool, rules_engine, tools
 from app.assistant.rules_engine import Answer
 from app.assistant.tools import Ctx, ToolResult
@@ -643,13 +645,24 @@ async def answer(ctx: Ctx, messages: list[dict], page: str | None = None) -> Ans
     actions: list[dict] = []
     used: list[str] = []
     for _ in range(MAX_TOOL_ROUNDS + 1):
-        response = await client.messages.create(
-            model=settings.assistant_model,
-            max_tokens=4096,
-            system=system_prompt(ctx, page),
-            tools=tool_specs(ctx),
-            messages=convo,
-            output_config={"effort": "low"},  # short chat answers; keeps the 8 s budget
+        called = time.perf_counter()
+        try:
+            response = await client.messages.create(
+                model=settings.assistant_model,
+                max_tokens=4096,
+                system=system_prompt(ctx, page),
+                tools=tool_specs(ctx),
+                messages=convo,
+                output_config={"effort": "low"},  # short chat answers; keeps the 8 s budget
+            )
+        except Exception:
+            metrics.llm_call(settings.assistant_model, "error", time.perf_counter() - called, None)
+            raise
+        metrics.llm_call(
+            settings.assistant_model,
+            str(response.stop_reason),
+            time.perf_counter() - called,
+            getattr(response, "usage", None),
         )
         if response.stop_reason == "refusal":
             raise ClaudeUnavailable("refusal")
@@ -681,7 +694,9 @@ async def answer(ctx: Ctx, messages: list[dict], page: str | None = None) -> Ans
             used.append(block.name)
             try:
                 r = await run_tool(ctx, block.name, dict(block.input or {}))
+                metrics.AI_TOOL_CALLS.labels(block.name[:40], "ok").inc()
             except (KeyError, TypeError, ValueError, HTTPException) as e:
+                metrics.AI_TOOL_CALLS.labels(block.name[:40], "invalid_input").inc()
                 results.append(
                     {
                         "type": "tool_result",

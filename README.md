@@ -88,7 +88,7 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 | [docs/api-notes.md](docs/api-notes.md) | Real sandbox requests/responses that worked |
 | [docs/deploy-azure.md](docs/deploy-azure.md) | Azure Container Apps CI/CD (GitHub Actions + Bicep), and moving to a new repo |
 | [docs/deploy.md](docs/deploy.md) | Single-VM deploy (Lightsail) with HTTPS |
-| [docs/monitoring.md](docs/monitoring.md) | Local Prometheus, Alertmanager and Grafana: start, panels, alerts, receivers |
+| [docs/monitoring.md](docs/monitoring.md) | Monitoring and observability: Prometheus, Alertmanager, Grafana (app + AI dashboards), alerts, logs, audit trail, SLOs |
 | [docs/ios.md](docs/ios.md) | The native iOS app: build, run, test, API gaps |
 | [docs/brand/narrative.md](docs/brand/narrative.md) | Why "Pyxis": the compass constellation, the story in EN/EL, taglines, boilerplate |
 

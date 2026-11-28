@@ -141,3 +141,98 @@ def test_metrics_token_requires_bearer():
     assert c.get("/metrics").status_code == 401
     assert c.get("/metrics", headers={"Authorization": "Bearer nope"}).status_code == 401
     assert c.get("/metrics", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+
+
+# --- AI ----------------------------------------------------------------------------------------
+def ask(client, text: str, lang: str = "en"):
+    r = client.post(
+        "/assistant/chat", json={"messages": [{"role": "user", "content": text}], "lang": lang}
+    )
+    assert r.status_code == 200
+    return r.json()
+
+
+def test_ai_requests_latency_and_intents_are_counted(client):
+    connect(client)
+    answered = value(
+        "pyxis_ai_requests_total",
+        engine="rules",
+        workspace="business",
+        lang="en",
+        outcome="answered",
+    )
+    puzzled = value(
+        "pyxis_ai_requests_total",
+        engine="rules",
+        workspace="business",
+        lang="en",
+        outcome="not_understood",
+    )
+    timed = value("pyxis_ai_response_seconds_count", engine="rules")
+    ask(client, "What's my lowest point?")
+    ask(client, "Sing me a song about turnips")
+    assert (
+        value(
+            "pyxis_ai_requests_total",
+            engine="rules",
+            workspace="business",
+            lang="en",
+            outcome="answered",
+        )
+        == answered + 1
+    )
+    assert (
+        value(
+            "pyxis_ai_requests_total",
+            engine="rules",
+            workspace="business",
+            lang="en",
+            outcome="not_understood",
+        )
+        == puzzled + 1
+    )
+    assert value("pyxis_ai_response_seconds_count", engine="rules") == timed + 2
+    assert value("pyxis_ai_intents_total", engine="rules", intent="unknown") >= 1
+
+
+def test_ai_intent_label_keeps_cardinality_low():
+    assert metrics.ai_intent_label("claude:forecast_summary,list_invoices") == "forecast_summary"
+    assert metrics.ai_intent_label("claude:chat") == "chat"
+    assert metrics.ai_intent_label("lowest") == "lowest"
+    assert metrics.ai_intent_label("") == "unknown"
+
+
+def test_llm_calls_count_tokens_by_kind():
+    class Usage:
+        input_tokens = 1200
+        output_tokens = 85
+        cache_read_input_tokens = 900
+        cache_creation_input_tokens = 0
+
+    before_in = value("pyxis_llm_tokens_total", model="test-model", kind="input")
+    before_calls = value("pyxis_llm_calls_total", model="test-model", stop_reason="end_turn")
+    metrics.llm_call("test-model", "end_turn", 0.8, Usage())
+    assert value("pyxis_llm_tokens_total", model="test-model", kind="input") == before_in + 1200
+    assert value("pyxis_llm_tokens_total", model="test-model", kind="cache_read") >= 900
+    assert value("pyxis_llm_tokens_total", model="test-model", kind="cache_write") == 0
+    assert (
+        value("pyxis_llm_calls_total", model="test-model", stop_reason="end_turn")
+        == before_calls + 1
+    )
+    metrics.llm_call("test-model", "error", 0.1, None)  # a failed call has no usage
+    assert value("pyxis_llm_calls_total", model="test-model", stop_reason="error") >= 1
+
+
+def test_suggestion_responses_are_counted(client):
+    connect(client)
+    open_ = [
+        s
+        for s in client.get("/personal/savings").json()["suggestions"]
+        if s["status"] == "proposed"
+    ]
+    before = value("pyxis_suggestion_responses_total", source="suggestion", response="dismissed")
+    assert client.post(f"/personal/suggestions/{open_[0]['id']}/dismiss").status_code == 200
+    assert (
+        value("pyxis_suggestion_responses_total", source="suggestion", response="dismissed")
+        == before + 1
+    )

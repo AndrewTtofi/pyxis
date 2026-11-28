@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -89,6 +90,7 @@ def use_claude() -> bool:
 
 async def _answer(ctx: Ctx, body: ChatIn) -> tuple[Answer, str]:
     messages = [m.model_dump() for m in body.messages]
+    started = time.perf_counter()
     if use_claude():
         try:
             a = await asyncio.wait_for(
@@ -96,14 +98,23 @@ async def _answer(ctx: Ctx, body: ChatIn) -> tuple[Answer, str]:
                 timeout=get_settings().assistant_timeout_s,
             )
             metrics.ASSISTANT_ANSWERS.labels(engine="claude").inc()
+            metrics.ai_answered(
+                "claude", ctx.workspace, ctx.lang, a.intent, time.perf_counter() - started
+            )
             return a, "claude"
         except Exception as e:  # noqa: BLE001 - any failure (incl. timeout) falls back to rules
             log.warning("Claude engine failed, using rules: %s", type(e).__name__)
             timeout = isinstance(e, TimeoutError)
             metrics.ASSISTANT_FALLBACKS.labels(reason="timeout" if timeout else "error").inc()
+            metrics.AI_REQUESTS.labels("claude", ctx.workspace, ctx.lang, "fallback").inc()
             ctx.db.rollback()  # a cancelled tool may have left the read transaction mid-way
-    a = await rules_engine.answer(ctx, messages)
+    try:
+        a = await rules_engine.answer(ctx, messages)
+    except Exception:
+        metrics.AI_REQUESTS.labels("rules", ctx.workspace, ctx.lang, "error").inc()
+        raise
     metrics.ASSISTANT_ANSWERS.labels(engine="rules").inc()
+    metrics.ai_answered("rules", ctx.workspace, ctx.lang, a.intent, time.perf_counter() - started)
     return a, "rules"
 
 

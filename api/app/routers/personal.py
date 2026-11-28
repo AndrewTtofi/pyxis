@@ -194,6 +194,7 @@ def approve(sid: str, db: DbDep) -> dict:
     )
     _save(row, state)
     db.commit()
+    metrics.SUGGESTION_RESPONSES.labels("suggestion", "approved").inc()
     return snap
 
 
@@ -216,6 +217,7 @@ def dismiss(sid: str, db: DbDep) -> dict:
     )
     _save(row, state)
     db.commit()
+    metrics.SUGGESTION_RESPONSES.labels("suggestion", "dismissed").inc()
     return snap
 
 
@@ -637,6 +639,7 @@ def approve_tip(tid: str, db: DbDep) -> dict:
     )
     _save(row, state)
     db.commit()
+    metrics.SUGGESTION_RESPONSES.labels("tip", "approved").inc()
     return snap
 
 
@@ -661,4 +664,5 @@ def dismiss_tip(tid: str, db: DbDep) -> dict:
     )
     _save(row, state)
     db.commit()
+    metrics.SUGGESTION_RESPONSES.labels("tip", "dismissed").inc()
     return snap

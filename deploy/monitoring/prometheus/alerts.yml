@@ -98,3 +98,26 @@ groups:
         annotations:
           summary: "A {{ $labels.kind }} payment failed or was rejected by the bank"
           description: "Check the Agents page and the audit log: the payment may need a manual status check before trying again."
+
+  - name: pyxis-ai
+    rules:
+      - alert: AssistantFallbackRateHigh
+        expr: |
+          sum(rate(pyxis_ai_requests_total{engine="claude", outcome="fallback"}[15m]))
+            / sum(rate(pyxis_ai_requests_total{engine="claude"}[15m])) > 0.25
+          and sum(rate(pyxis_ai_requests_total{engine="claude"}[15m])) > 0.005
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Claude fails on more than 25% of questions; the rules engine is answering instead"
+          description: "{{ $value | humanizePercentage }} of Claude turns fell back to rules. People still get answers, but plainer ones: check ANTHROPIC_API_KEY, the model name and pyxis_llm_calls_total by stop_reason."
+
+      - alert: AssistantSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(pyxis_ai_response_seconds_bucket[10m]))) > 6
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Answers take longer than 6 s (p95)"
+          description: "p95 answer time is {{ $value | humanizeDuration }}. Close to the 8 s budget, after which Claude falls back to rules."
