@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from typing import Annotated, Literal
 
@@ -37,6 +38,7 @@ BankDep = Annotated[BankClient, Depends(get_bank_client)]
 JiniusDep = Annotated[JiniusClient, Depends(get_jinius_client)]
 
 MAX_MESSAGES = 20
+PAGE_PATH = re.compile(r"/[A-Za-z0-9/_.-]{0,199}")
 MAX_CHARS = 2000
 AUDIT_TEXT = 200
 
@@ -51,6 +53,13 @@ class ChatIn(BaseModel):
     workspace: Literal["business", "personal"] = "business"
     lang: Literal["en", "el"] = "en"
     page: str | None = Field(default=None, max_length=200)
+
+    @field_validator("page")
+    @classmethod
+    def _page_is_a_path(cls, v: str | None) -> str | None:
+        """`page` goes into Claude's system prompt, so only an app path is kept (S7.5): free text
+        there would be an instruction channel. Anything else is dropped, not refused."""
+        return v if v is not None and PAGE_PATH.fullmatch(v) else None
 
     @field_validator("messages")
     @classmethod

@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
-from app import audit, funds, metrics, sources
+from app import audit, funds, locks, metrics, sources
 from app.agents.text import day, eur
 from app.config import get_settings
 from app.db import get_db
@@ -407,6 +407,7 @@ async def _current_account(bank: BankClient, sub: str) -> str | None:
 async def standing_order(goal_id: int, body: StandingOrderIn, db: DbDep) -> dict:
     """B1: "Put €X a month towards <goal>". After the tap, a Bank of Cyprus standing order from
     the current account to savings (sandbox: POST /v1/payments/standingOrder/initiate)."""
+    locks.hold(db, "personal-money")
     row, state = _load(db)
     sc = _sc()
     try:
@@ -493,6 +494,7 @@ def household_bills(db: DbDep) -> list[dict]:
 @router.post("/bills/{bill_id}/pay")
 async def pay_household_bill(bill_id: str, db: DbDep) -> dict:
     """B2: pay this bill with Bank of Cyprus on its due date (biller code + bill number)."""
+    locks.hold(db, "personal-money")  # a double tap waits, then sees "already paid"
     row, state = _load(db)
     sc = _sc()
     try:

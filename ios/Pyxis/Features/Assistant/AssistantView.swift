@@ -338,7 +338,7 @@ private struct ActionButton: View {
 
     private func run() {
         Task {
-            if await model.run(action, in: turn, api: app.api, doneFallback: app.t("assistant.done")) {
+            if await model.run(action, in: turn, api: app.api, doneFallback: app.t("assistant.done"), notAllowed: app.t("assistant.notAllowed")) {
                 app.dataChanged()
             }
         }

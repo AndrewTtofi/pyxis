@@ -96,6 +96,27 @@ async def limit_body_size(request: Request, call_next):
     return await call_next(request)
 
 
+# Security headers on every API response, so they hold wherever the API runs (Caddy sets the same
+# family on the single-VM deploy; Azure Container Apps and local runs have no proxy in front).
+# No script CSP here: /docs (Swagger UI) loads its JS from a CDN. JSON is never framed or sniffed,
+# and account data is not kept in shared caches.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "frame-ancestors 'none'",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for name, header in SECURITY_HEADERS.items():
+        response.headers.setdefault(name, header)
+    response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
 @app.middleware("http")
 async def data_sources_snapshot(request: Request, call_next):
     """Read each workspace's data source once per request (docs/own-data.md)."""

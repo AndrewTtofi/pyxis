@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, metrics
+from app import audit, locks, metrics
 from app.agents.financing import APR as BRIDGE_APR
 from app.agents.text import MONTHS_EL, MONTHS_EN, eur
 from app.config import get_settings
@@ -649,6 +649,7 @@ async def pay_fee(fee_id: str, body: PayIn, db: DbDep, bank: BankDep) -> city_fe
         raise HTTPException(status_code=404, detail="Unknown fee")
     payer = row["payer"]
     conn = active_connection(db, "personal" if payer == "household" else "business")
+    locks.hold(db, f"city-fee:{fee_id}")  # a double tap can't schedule it twice
     paid = city_fees.payments(db)
     if fee_id in paid and paid[fee_id].method == "boc":
         raise HTTPException(status_code=409, detail="Already scheduled")

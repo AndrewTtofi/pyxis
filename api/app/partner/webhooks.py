@@ -1,7 +1,10 @@
 """Outgoing partner webhooks, signed with HMAC-SHA256 over the raw body using the partner key.
 
-Headers: `X-Pyxis-Event: <event>`, `X-Pyxis-Signature: sha256=<hex>`. Delivery is best effort
-(one try, 5 s timeout), runs after the response (BackgroundTasks) and is audited either way.
+Headers: `X-Pyxis-Event: <event>`, `X-Pyxis-Signature: sha256=<hex>`, `X-Pyxis-Delivery: <id>`.
+The signed body carries a unique `id` and `sent_at` (UTC), so a receiver can reject a replayed
+delivery: drop an `id` it has seen, or a `sent_at` older than a few minutes. Delivery is best effort
+(one try, 5 s timeout, no redirects), runs after the response (BackgroundTasks) and is audited
+either way. With no key for the partner nothing is sent (an unsigned webhook can't be trusted).
 """
 
 from __future__ import annotations
@@ -9,6 +12,8 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -21,6 +26,7 @@ from app.partner.auth import partner_key
 
 SIGNATURE_HEADER = "X-Pyxis-Signature"
 EVENT_HEADER = "X-Pyxis-Event"
+DELIVERY_HEADER = "X-Pyxis-Delivery"
 
 
 def sign(body: bytes, key: str) -> str:
@@ -33,10 +39,18 @@ def verify(body: bytes, key: str, signature: str) -> bool:
     return hmac.compare_digest(sign(body, key), signature or "")
 
 
-def encode(event: str, payload: dict[str, Any]) -> bytes:
-    """The exact bytes that are signed and sent."""
-    return json.dumps({"event": event, "data": payload}, separators=(",", ":"),
-                      sort_keys=True, default=str).encode()  # fmt: skip
+def encode(
+    event: str, payload: dict[str, Any], *, delivery_id: str | None = None,
+    sent_at: str | None = None,
+) -> bytes:  # fmt: skip
+    """The exact bytes that are signed and sent: event, data, a unique id and the send time."""
+    body = {
+        "event": event,
+        "data": payload,
+        "id": delivery_id or uuid.uuid4().hex,
+        "sent_at": sent_at or datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    return json.dumps(body, separators=(",", ":"), sort_keys=True, default=str).encode()
 
 
 def webhook_url(partner: str) -> str:
@@ -48,15 +62,20 @@ def deliver(partner: str, event: str, payload: dict[str, Any]) -> dict[str, Any]
     url = webhook_url(partner)
     if not url:
         return {"sent": False, "reason": "no webhook url"}
-    body = encode(event, payload)
+    key = partner_key(partner)
+    if not key:
+        return {"sent": False, "reason": "no partner key to sign with"}
+    delivery_id = uuid.uuid4().hex
+    body = encode(event, payload, delivery_id=delivery_id)
     headers = {
         "Content-Type": "application/json",
         EVENT_HEADER: event,
-        SIGNATURE_HEADER: sign(body, partner_key(partner)),
+        DELIVERY_HEADER: delivery_id,
+        SIGNATURE_HEADER: sign(body, key),
     }
     result: dict[str, Any]
     try:
-        r = httpx.post(url, content=body, headers=headers, timeout=5.0)
+        r = httpx.post(url, content=body, headers=headers, timeout=5.0, follow_redirects=False)
         result = {"sent": r.is_success, "status": r.status_code}
     except httpx.HTTPError as e:
         result = {"sent": False, "error": type(e).__name__}

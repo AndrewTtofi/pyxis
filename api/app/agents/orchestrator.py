@@ -11,7 +11,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import audit, funds, metrics
+from app import audit, funds, locks, metrics
 from app.agents import banking
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
 from app.agents.collections import CollectionsAgent, language_for, reminder_targets
@@ -232,7 +232,20 @@ async def approve(
     db.commit()
     metrics.proposal_event(p.agent, "approved")
 
-    ctx = await build_context(db, bank, jinius, subscription_id)
+    try:
+        ctx = await build_context(db, bank, jinius, subscription_id)
+    except Exception:
+        # Nothing was sent: hand the proposal back so the owner can try again (not stuck as
+        # "approved" forever, which would block every retry with a 409).
+        db.rollback()
+        p.status, p.decided_at = "proposed", None
+        audit.record(
+            db, actor="system", action="proposal.check_failed", entity_type="proposal",
+            entity_id=str(p.id), summary=f"Not sent: {p.title}",
+            summary_el=f"Δεν στάλθηκε: {p.title_el}",
+        )  # fmt: skip
+        db.commit()
+        raise
     await _funds_guard(db, ctx, p)
     try:
         result = await banking.execute(ctx, p.kind, p.payload)
@@ -345,7 +358,10 @@ async def create_and_approve(
     subscription_id: str,
 ) -> Proposal:
     """An off-plan proposal (agents/banking.py) the owner tapped: store it as the agent's
-    proposal, then approve it (funds check -> execute -> audit), exactly like a plan proposal."""
+    proposal, then approve it (funds check -> execute -> audit), exactly like a plan proposal.
+    Two taps at once can't create two proposals for the same item: while the first holds the
+    lock the second gets 409; later ones find its proposal (the atomic approve runs it once)."""
+    locks.hold(db, f"proposal:{draft.dedupe_key}")
     prev = db.scalars(select(Proposal).where(Proposal.dedupe_key == draft.dedupe_key)).first()
     if prev is not None and prev.status != "proposed":
         raise ProposalError(409, f"Already {prev.status}")
