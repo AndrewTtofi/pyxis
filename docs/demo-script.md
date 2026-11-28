@@ -1,28 +1,35 @@
-# The 4-minute pitch
+# The pitch: Sunday 29 November 2026
 
-**Confirmed: the pitch is 4 minutes in total**, demo included. Q&A length still to confirm on site.
+**The organisers' rules (Pitching Template):**
 
-Investor-style: the opportunity for SMEs, Bank of Cyprus and Jinius. No ask. Deck: `/pitch` (press **n** for notes
-with timings); slide list and sources in `docs/pitch-brief.md`.
+- **4 minutes in total, including the judges' questions.** Talk for about 3 minutes, so a minute stays free
+  for questions.
+- A short intro, then the **live demo**. Not PowerPoint-centric.
+- **Don't present the team.**
+- Be in the room 10–15 minutes early and test the demo on the screen before your turn.
+
+The deck is at `/pitch` (press **n** for notes with timings) and also in `docs/pitch/Pyxis-pitch.pptx`. The full
+script is in `docs/pitch-deck.md`.
 
 | Time | Slide | Say (short) |
 | --- | --- | --- |
-| 0:00–0:20 | 1. Hook | "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, and it makes money for the SME, the bank and Jinius at the same time." |
-| 0:20–0:45 | 2. Problem | "SMEs don't run out of profit, they run out of timing: VAT, a big supplier order and late payers in the same week. The owner finds out when a payment bounces; the bank finds out last." |
-| 0:45–1:10 | 3. Product | "A CFO in your pocket: sees cash problems 75 days ahead, fixes them with your yes, turns them into growth. Greek, voice, one tap." |
-| 1:10–2:10 | 4. **Live proof** (60 s in the app) | Connect → Home: fine until 11 February → Cash flow: €4,607 short → **Approve all** → €668 → **Apply in one tap** (€1,000 bridge) → **Now grow**: +€19,087 in year one, oven pays for itself in 9 months → apply |
-| 2:10–2:45 | 5. Three winners | SME +€19,087; Bank of Cyprus right-sized loans at 12× cover, salary accounts, payments on its APIs, mortgage and car leads; Jinius e-invoicing, tenders, marketplace with BoC instalments, suppliers invited |
-| 2:45–3:05 | 6. Business model | "Three revenue lines from one SME: subscription, revenue share on BoC loans and payments, Jinius fees. Households and staff free." |
-| 3:05–3:20 | 7. Distribution | "Our partners hand us our customers, because every Pyxis action earns for them." |
-| 3:20–3:35 | 8. Market | "64,586 SMEs in Cyprus, 780,630 in Greece, 25.8 million in the EU, on the same rails: PSD2 and e-invoicing." |
-| 3:35–3:48 | 9. Why now | "Open banking works: a dozen BoC operations already run in the sandbox. E-invoicing becomes law. AI can act. Built in 48 hours; next a pilot, the live Jinius API, every BoC business client." |
-| 3:48–4:00 | 10. Close | "Maria found out in November, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them." |
+| 0:00–0:10 | 1. Title | "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius." |
+| 0:10–0:30 | 2. The problem | "SMEs don't run out of profit, they run out of timing: VAT, a big supplier order and late payers in the same week. The owner finds out when a payment bounces." |
+| 0:30–0:50 | 3. Solution and challenges | "A CFO in your pocket: sees cash problems 75 days ahead, fixes them with your yes, turns them into growth. SMEs and Open Banking, AI, financial wellbeing, Smart Cities, RegTech." |
+| 0:50–1:10 | 4. Goal, audience, business model | "A CFO for every BoC business client. Three winners, three revenue lines: subscription, revenue share with BoC, fees with Jinius. About €490 a year per SME." |
+| 1:10–1:25 | 5. Built during the hackathon | "Built here on the real APIs: 18 BoC sandbox endpoints, the Jinius API, Nicosia open data, web and iOS. 981 tests." |
+| 1:25–2:50 | 6. **Live demo** (85 s) | Home: fine until 11 February → Cash flow: €4,607 short → **Approve all** → €668 → **Apply in one tap** (€1,000 bridge) → **Now grow**: +€19,087, the oven pays for itself in 9 months → apply |
+| 2:50–3:00 | 7. Close | "Maria found out in November, not February. Thank you." |
+| 3:00–4:00 | Questions | The appendix slides: evaluation, unit economics, trust, Smart Nicosia, market, positioning |
 
-Rule of thumb: the live part is 60 seconds. If it runs long, skip the voice question and the growth application
-(say the number instead); never cut the plan approval, the bridge or the +€19,087 line. The full click-through
-below (about 2–3 minutes) is for rehearsal, the backup video and Q&A.
+**Connect Bank of Cyprus before your slot, not on stage.** Use 999999 / 112233, tick **every account**, and enter
+any one-time code. That way the demo starts on Home.
 
-# The demo (about 2 minutes of the 4)
+If the demo runs long, skip the Greek voice question and say the growth number instead of applying. Never
+cut the plan approval, the bridge or the +€19,087 line. The full click-through below (about 2–3 minutes) is
+for rehearsal, the backup video and Q&A.
+
+# The demo (85 seconds on stage; the full walk-through below)
 
 Persona: **Maria, who owns a bakery in Nicosia.** Demo data is pinned to 27 November 2026, so every
 run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (runs in CI).

@@ -7,7 +7,9 @@ import { IngotMark, Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 /*
- * The 4-minute investor pitch: ten main slides, then an appendix for Q&A.
+ * The pitch, in the organisers' structure (Pitching Template): 4 minutes INCLUDING questions, so about
+ * 3 minutes of talk with the live demo in the middle; problem, solution + challenge, goal/audience/business
+ * model, what was built during the hackathon, demo, close. No team slide (their rule). Appendix for Q&A.
  * One idea per slide on screen; everything else lives in the speaker notes ("n").
  *
  * Demo figures: Maria's bakery, read from the running app (MOCK_MODE demo, DEMO_TODAY 27 Nov 2026) on 28 Nov:
@@ -58,7 +60,7 @@ const slides: Slide[] = [
   {
     id: "hook",
     tone: "dark",
-    time: "0:00–0:20",
+    time: "0:00–0:10",
     body: (
       <>
         <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
@@ -66,29 +68,31 @@ const slides: Slide[] = [
           Every SME in Cyprus has a bank.
           <span className="block text-sea">Almost none has a CFO.</span>
         </Display>
-        <Lead className="max-w-4xl">
-          Pyxis is that CFO, and it makes money for the SME, the bank and Jinius at the same time.
-        </Lead>
+        <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
+        <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
       </>
     ),
     notes:
-      "Read the slide, slowly. Then: \"I'm Andrew Ttofi. I run Nepheli Consulting, a small Cypriot company, so I know this from the inside. Most Cypriot SMEs can't afford a finance team, so the owner does the books at night. I built the CFO they can't hire, and I built it on the two networks they already use: Bank of Cyprus and Jinius.\"",
+      "Read the slide, slowly. \"Pyxis is an AI CFO for small businesses, and it makes money for the SME, the bank and Jinius at the same time.\" (Organisers' rule: don't present the team. Go straight to the problem.)",
   },
   {
     id: "problem",
-    time: "0:20–0:45",
+    time: "0:10–0:30",
     body: (
       <>
         <Title>SMEs don&rsquo;t run out of profit. They run out of timing.</Title>
         <TimingChart />
+        <Small className="mt-2">
+          {FIG.smesCyprus} SMEs in Cyprus employ 82.7% of the people in its business economy. Almost none has a finance team.
+        </Small>
       </>
     ),
     notes:
-      "\"A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the account is already overdrawn, and the only products left are expensive or embarrassing.\"",
+      "\"A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the only products left are expensive.\"",
   },
   {
-    id: "product",
-    time: "0:45–1:10",
+    id: "solution",
+    time: "0:30–0:50",
     body: (
       <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
@@ -98,21 +102,65 @@ const slides: Slide[] = [
             <li>Fixes them with your yes.</li>
             <li>Turns them into growth.</li>
           </ul>
-          <Small className="mt-8">Greek or English, by voice, one tap per decision.</Small>
+          <Small className="mt-8">
+            Challenges: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.
+          </Small>
         </div>
         <Phones />
       </div>
     ),
     notes:
-      "\"Pyxis connects to the SME's Bank of Cyprus account through Open Banking and to Jinius, where its invoices and bills live. Every morning it says one thing: your cash is fine until a date, or here is the problem and the fix. Its helpers chase late payers, time supplier payments and set VAT aside, and nothing moves until the owner taps yes. On the right, the real app: Home, and 'Cash or loan?', which tells Maria to finance the oven and keep her cash to hire a baker.\"",
+      "\"Pyxis reads the SME's Bank of Cyprus account through Open Banking and its invoices and bills on Jinius. AI helpers forecast 75 days ahead, then propose fixes: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action is in an audit log. When the gap is growth, Pyxis sizes a Bank of Cyprus loan and opens a Jinius shop. In Greek or English, by voice.\"",
   },
   {
-    id: "proof",
-    tone: "dark",
-    time: "1:10–2:10",
+    id: "business",
+    time: "0:50–1:10",
     body: (
       <>
-        <Small className="opacity-70">Live: Maria&rsquo;s bakery, Nicosia</Small>
+        <Title>Goal, audience and business model.</Title>
+        <p className="mt-6 max-w-4xl text-[clamp(1.125rem,1.9vw,1.6rem)] leading-snug">
+          <b>Goal:</b> a CFO for every Bank of Cyprus business client. <b>Audience:</b> {FIG.smesCyprus} SMEs in Cyprus, then
+          Greece and the EU. Their staff and households use it free.
+        </p>
+        <div className="mt-8 grid gap-8 md:grid-cols-3">
+          <Winner who="The SME pays a subscription" n={FIG.yearOne} label="a year more, from one growth plan" more={["€29 a month"]} />
+          <Winner who="Bank of Cyprus shares revenue" n={FIG.cover} label="the oven loan's repayments covered" more={["Loans and payments we originate"]} />
+          <Winner who="Jinius shares fees" n={FIG.marketplace} label="marketplace sales from one bakery" more={["Invoices, tenders, marketplace"]} />
+        </div>
+      </>
+    ),
+    notes:
+      "\"One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with repayments covered 12 times by the new cash, and shares the revenue on loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME, and the partners distribute us, because every Pyxis action earns for them.\" Unit economics in the appendix.",
+  },
+  {
+    id: "built",
+    time: "1:10–1:25",
+    body: (
+      <>
+        <Title>Built during the hackathon.</Title>
+        <ol className="mt-8 grid gap-6 sm:mt-10 md:grid-cols-3">
+          <BuiltDay when="Thu–Fri" what="Idea, Bank of Cyprus sandbox connected, the forecast and the AI helpers" />
+          <BuiltDay when="Saturday" what="Jinius integration, approvals and payments, web and iOS apps, bank and Jinius portals" />
+          <BuiltDay when="Sunday" what="Live payments on the sandbox, tests, monitoring, this pitch" />
+        </ol>
+        <div className="mt-10 grid gap-6 border-t border-ink/15 pt-8 sm:grid-cols-4">
+          <NowItem t="18" d="Bank of Cyprus sandbox endpoints, live" />
+          <NowItem t="Jinius" d="Integration API: invoices, bills, shop" />
+          <NowItem t="6" d="Nicosia open-data feeds" />
+          <NowItem t="981" d="automated tests (API, browser, iOS)" />
+        </div>
+      </>
+    ),
+    notes:
+      "\"Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed mass payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web and an iOS app in Greek and English, and portals for the bank and Jinius. 744 API, 193 browser and 44 iOS tests.\" Then switch to the app.",
+  },
+  {
+    id: "demo",
+    tone: "dark",
+    time: "1:25–2:50",
+    body: (
+      <>
+        <Small className="opacity-70">Live demo: Maria&rsquo;s bakery, Nicosia</Small>
         <ol className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-[1.1fr_0.8fr_1.1fr] lg:gap-10">
           <ProofStep n={`−${FIG.gap}`} tone="warn" t={`short on ${FIG.gapDate}. Pyxis saw it in November.`} />
           <ProofStep n="€0" tone="calm" t={`gap left after free fixes and a ${FIG.bridge} bridge.`} />
@@ -122,110 +170,20 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Switch to the app (reset first: POST /demo/reset). 60 seconds, follow docs/demo-script.md: Connect Bank of Cyprus → Home: \"fine until 11 February, then short by €4,607\" → Cash flow: the red dip, \"growth, not decline\" → Approve all (the supplier batch goes to the BoC sandbox as a signed mass payment) → the dip shrinks to €668 → Apply in one tap: €1,000 bridge → Now grow: +€19,087 in year one, oven pays for itself in 9 months → Apply. If time is short, skip voice. Come back to the deck on the value slide.",
-  },
-  {
-    id: "value",
-    time: "2:10–2:45",
-    body: (
-      <>
-        <Title>One CFO. Three winners.</Title>
-        <div className="mt-10 grid gap-10 sm:mt-14 md:grid-cols-3 md:gap-8">
-          <Winner who="The SME" n={FIG.yearOne} label="a year, from one growth plan" more={["75 days of warning", "Fixes before loans", "Growth it can afford"]} />
-          <Winner who="Bank of Cyprus" n={FIG.cover} label="the oven loan's repayments covered from new cash" more={["Staff salary accounts", "Payments on its paid APIs", "Mortgage and car leads"]} />
-          <Winner who="Jinius" n={FIG.marketplace} label="marketplace sales from one bakery" more={["E-invoices and tenders", "Instalments paid by BoC", "Suppliers invited"]} />
-        </div>
-      </>
-    ),
-    notes:
-      "\"Maria keeps €19,087 more in year one. Bank of Cyprus lends €7,500 at the right moment with the oven loan's repayments covered 12 times by the new cash, earns about €1,000 interest over the loans' terms, gains salary accounts for up to four of her staff and her supplier and payroll payments on its paid APIs; the personal side turns savings goals into mortgage and car leads. Jinius gains a merchant with €9,900 of marketplace sales, e-invoices that public bodies pay in 20 days, tenders that save her €2,664 a year on flour, and the suppliers she invites. Every product arrives as help, after the free fixes, which is why owners trust it.\" Figures: demo bakery (docs/why-boc-and-jinius.md).",
-  },
-  {
-    id: "model",
-    time: "2:45–3:05",
-    body: (
-      <>
-        <Title>Three revenue lines from one customer.</Title>
-        <ol className="mt-10 max-w-4xl divide-y divide-ink/15 border-y border-ink/15 sm:mt-14">
-          <RevenueLine who="The SME" what="Monthly subscription" />
-          <RevenueLine who="Bank of Cyprus" what="Revenue share on loans and payments we originate" />
-          <RevenueLine who="Jinius" what="Transaction fees on invoices, tenders and marketplace sales" />
-        </ol>
-        <Small className="mt-8">Households and staff use Pyxis free. They are the funnel.</Small>
-      </>
-    ),
-    notes:
-      "\"One SME pays us three ways: its subscription; a share of every Bank of Cyprus loan and payment Pyxis originates; and Jinius fees on what flows through its network. Households and staff are free, and they become the bank's next customers.\" Illustrative only, not a forecast (appendix slide): about €29 a month subscription, 10% of the bank's interest on loans we originate, 1% of Jinius marketplace volume, roughly €550 a year per SME like Maria.",
-  },
-  {
-    id: "distribution",
-    time: "3:05–3:20",
-    body: (
-      <>
-        <Title>Our partners hand us our customers.</Title>
-        <Funnel />
-        <Lead className="mt-10">Every Pyxis action earns for BoC and Jinius, so they push it.</Lead>
-      </>
-    ),
-    notes:
-      "\"We don't buy customers one by one. Bank of Cyprus offers Pyxis to its business clients, Jinius to its network, and every SME invites its own staff to a free personal Pyxis and a BoC salary account. Because each action Pyxis takes is a loan, a payment or an invoice for them, our partners are our sales force.\"",
-  },
-  {
-    id: "market",
-    time: "3:20–3:35",
-    body: (
-      <>
-        <Title>Cyprus first. Then Greece and the EU.</Title>
-        <dl className="mt-10 grid gap-8 sm:mt-14 md:grid-cols-3 md:items-end">
-          <Market n={FIG.smesCyprus} where="SMEs in Cyprus" size="text-[clamp(2.5rem,4.4vw,4rem)]" />
-          <Market n={FIG.smesGreece} where="in Greece" size="text-[clamp(2.75rem,5.2vw,4.75rem)] whitespace-nowrap" />
-          <Market n={FIG.smesEu} where="in the EU" size="text-[clamp(3rem,6vw,5.5rem)] whitespace-nowrap" />
-        </dl>
-        <Lead>The same rails everywhere: open banking (PSD2) and EU e‑invoicing.</Lead>
-        <Small className="mt-6">European Commission, SME Performance Review 2024 (2023 estimates).</Small>
-      </>
-    ),
-    notes:
-      "\"There are 64,586 SMEs in Cyprus; they employ 82.7% of people in the non-financial business economy, and 93% are micro businesses. Greece has 780,630, the EU 25.8 million. Every EU bank must open its accounts through PSD2, and the EU's e-invoicing rules (VAT in the Digital Age) arrive in 2030, so the playbook travels: one bank and one invoicing network per country.\" Sources: EC SME Performance Review 2024, country fact sheets for Cyprus (docsroom 60558), Greece (60566) and EU27 (61039); 2023 JRC estimates for the non-financial business economy. Cyprus: 64,586 SMEs, 92.8% micro, 82.7% of employment, 76.9% of value added.",
-  },
-  {
-    id: "now",
-    time: "3:35–3:48",
-    body: (
-      <>
-        <Title>Why now.</Title>
-        <div className="mt-10 grid gap-8 sm:mt-12 md:grid-cols-3">
-          <NowItem t="Open banking works" d="18 Bank of Cyprus sandbox endpoints already run live" />
-          <NowItem t="E‑invoicing by law" d="EU rules from 2030 make e-invoicing the norm for B2B" />
-          <NowItem t="AI can act" d="Not just answer: prepare the payment, wait for a yes" />
-        </div>
-        <Small className="mt-12 border-t border-ink/15 pt-8">Built this week: web app, iOS app, bank and Jinius portals. Next:</Small>
-        <ol className="mt-4 grid gap-4 text-lg sm:grid-cols-3 sm:text-xl">
-          <Road n={1} t="SME pilot" />
-          <Road n={2} t="Live Jinius API" />
-          <Road n={3} t="Every BoC business client" />
-        </ol>
-      </>
-    ),
-    notes:
-      "\"Three things just changed. Open banking works: eighteen Bank of Cyprus sandbox endpoints already run live (consent, accounts, statements, signed mass payments, payroll, bills, standing orders, funds check). EU rules make e-invoicing the norm for B2B from 2030. And AI can now act, safely, behind an approval. This week I built the web app, the iOS app and portals for the bank and Jinius. Next: a pilot with Nicosia SMEs, the live Jinius API, then every BoC business client.\"",
+      "Switch to the app, already connected before the slot (docs/demo-script.md). 85 seconds: Home: \"fine until 11 February, then €4,607 short\" → Cash flow: the red dip, \"growth, not decline\" → Approve all (a signed Bank of Cyprus mass payment) → the dip shrinks to €668 → Apply in one tap: €1,000 bridge → Now grow: +€19,087 in year one, oven pays for itself in 9 months → Apply. Only if time allows: ask Pyxis in Greek. Come back to this slide to close.",
   },
   {
     id: "close",
     tone: "dark",
-    time: "3:48–4:00",
+    time: "2:50–3:00",
     body: (
       <>
         <IngotMark tone="dark" className="mb-10 size-16 sm:size-20" />
         <Display className="max-w-5xl">Maria found out in November, not February.</Display>
-        <Lead className="max-w-4xl">
-          Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them.
-        </Lead>
-        <Founder />
+        <Lead className="max-w-4xl">Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.</Lead>
       </>
     ),
-    notes:
-      "Say the slide. Pause. \"Thank you. I'm Andrew Ttofi, founder of Nepheli Consulting and a platform engineer. I build systems that stay up, and I built Pyxis on my own, this week, on the real Bank of Cyprus and Jinius APIs. I'd love your questions.\" The appendix follows this slide.",
+    notes: "Say the slide. Pause. \"Thank you.\" The rest of the 4 minutes is questions; the appendix follows this slide.",
   },
   {
     id: "appendix",
@@ -235,10 +193,39 @@ const slides: Slide[] = [
     body: (
       <>
         <Display>Appendix</Display>
-        <Lead>Unit economics, trust, Smart Nicosia, the hackathon criteria, positioning.</Lead>
+        <Lead>How Pyxis meets the evaluation, unit economics, trust, Smart Nicosia, market, positioning.</Lead>
       </>
     ),
     notes: "Backup slides for questions. Home jumps to the hook, End to the close.",
+  },
+  {
+    id: "evaluation",
+    appendix: true,
+    time: "Q&A",
+    body: (
+      <>
+        <Title>How Pyxis meets the evaluation</Title>
+        <div className="mt-8 grid gap-8 md:grid-cols-3">
+          {[
+            ["Technology and integration", "40%", ["Live BoC sandbox: consent, accounts, signed payments, payroll, bills, standing orders", "Real Jinius integration API", "Web + iOS, agents with approvals, audit log", "Monitoring, CI, Terraform"]],
+            ["Impact and business model", "40%", ["Bank of Cyprus and Jinius can switch it on now: their APIs, their portals", "64,586 Cypriot SMEs, plus staff and households", "Three revenue lines, partner distribution"]],
+            ["Innovation", "20%", ["An AI CFO that acts, only with a yes", "Bank + invoicing network + city open data in one forecast", "Greek by voice; works for any EU bank and invoicing network"]],
+          ].map(([t, w, items]) => (
+            <div key={t as string} className="border-t-[3px] border-copper pt-4">
+              <h3 className="text-xl font-semibold sm:text-2xl">
+                {t} <span className="opacity-50">{w}</span>
+              </h3>
+              <ul className="mt-4 space-y-2 text-base leading-snug opacity-80 sm:text-lg">
+                {(items as string[]).map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </>
+    ),
+    notes: "The organisers' three criteria and weights (Pitching Template, Evaluation). Leave on screen if asked how Pyxis scores.",
   },
   {
     id: "unit-economics",
@@ -297,48 +284,32 @@ const slides: Slide[] = [
         <Title>Smart Nicosia: city data that moves money</Title>
         <ul className="mt-10 max-w-4xl space-y-5 text-[clamp(1.125rem,1.9vw,1.625rem)] leading-snug">
           <li><b>Roadworks, priced.</b> Moving the Onasagorou works to mid-February leaves 8 businesses short of their safety cushion instead of 13.</li>
-          <li><b>Footfall in the forecast.</b> Events, car parks and road closures adjust expected sales.</li>
-          <li><b>Open data.</b> nicosia.org.cy and traffic4cyprus.org.cy (CC BY 4.0); streets under 5 businesses never shown.</li>
+          <li><b>Footfall in the forecast.</b> Events, car parks and road closures adjust expected sales; residents see fees, parking and weekend events.</li>
+          <li><b>Open data.</b> nicosia.org.cy, traffic4cyprus.org.cy, the Met Department (CC BY 4.0); streets under 5 businesses never shown.</li>
         </ul>
       </>
     ),
     notes: "For the Nicosia Municipality prize. Bridge financing for the street drops from €10,500 to €7,000 in the roadworks simulator.",
   },
   {
-    id: "criteria",
+    id: "market",
     appendix: true,
     time: "Q&A",
     body: (
       <>
-        <Title>The eleven criteria</Title>
-        <table className="mt-6 w-full max-w-5xl text-left text-sm sm:text-base">
-          <tbody>
-            {[
-              ["Goals and specifications", "SMEs, open banking, RegTech, smart city, AI"],
-              ["Value chain", "SME, Bank of Cyprus, Jinius, staff and households all gain"],
-              ["Complementarity", "Open REST API; other services plug into the assistant"],
-              ["Social media and open APIs", "BoC PSD2 and B2B, Jinius, JCC, Nicosia data; share to WhatsApp and Viber"],
-              ["Innovation", "A CFO that acts, with approval, in Greek, by voice"],
-              ["Technical soundness", "Live sandbox calls, signed mass payments, automated tests"],
-              ["Data visualisation", "Forecast and growth charts, each with a table view"],
-              ["Interdisciplinary", "Statistics, behavioural finance, urban data, tax, accessibility"],
-              ["Feasibility", "Built on BoC's API store; deploy ready"],
-              ["Commercial potential", "Three revenue lines, partner distribution"],
-              ["Social impact", "Keeps SMEs alive; voice and plain Greek for older owners"],
-            ].map(([k, v], idx) => (
-              <tr key={k} className="border-t border-ink/15">
-                <th className="py-2 pr-6 align-top font-semibold sm:whitespace-nowrap">
-                  <span className="mr-2 tabular-nums opacity-50">{idx + 1}</span>
-                  {k}
-                </th>
-                <td className="py-2 opacity-80">{v}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Title>Cyprus first. Then Greece and the EU.</Title>
+        <dl className="mt-10 grid gap-8 sm:mt-14 md:grid-cols-3 md:items-end">
+          <Market n={FIG.smesCyprus} where="SMEs in Cyprus" size="text-[clamp(2.5rem,4.4vw,4rem)]" />
+          <Market n={FIG.smesGreece} where="in Greece" size="text-[clamp(2.75rem,5.2vw,4.75rem)] whitespace-nowrap" />
+          <Market n={FIG.smesEu} where="in the EU" size="text-[clamp(3rem,6vw,5.5rem)] whitespace-nowrap" />
+        </dl>
+        <Lead>The same rails everywhere: open banking (PSD2) and EU e‑invoicing. Our partners distribute us:</Lead>
+        <Funnel />
+        <Small className="mt-6">European Commission, SME Performance Review 2024 (2023 estimates).</Small>
       </>
     ),
-    notes: "The eleven criteria from the Terms, section 9, in their order. Leave on screen during Q&A if asked.",
+    notes:
+      "Cyprus: 64,586 SMEs, 92.8% micro, 82.7% of employment, 76.9% of value added. Greece 780,630, EU 25.8 million. Every EU bank opens accounts through PSD2 and e-invoicing becomes the norm for B2B from 2030, so the playbook travels: one bank and one invoicing network per country. Sources: EC SME Performance Review 2024 country fact sheets.",
   },
   {
     id: "positioning",
@@ -438,19 +409,6 @@ function Phones() {
   );
 }
 
-/** The founder, on the close slide: a face and a name to go with the questions. */
-function Founder() {
-  return (
-    <figure className="mt-12 flex items-center gap-5 border-t border-white/15 pt-8 sm:mt-16">
-      <Image src="/team/andrew.jpg" alt="Andrew Ttofi" width={160} height={240} sizes="80px" className="size-16 shrink-0 rounded-full object-cover object-top sm:size-20" />
-      <figcaption>
-        <p className="text-xl font-semibold sm:text-2xl">Andrew Ttofi</p>
-        <p className="mt-1 text-base opacity-70 sm:text-lg">Founder · platform engineer, CEO of Nepheli Consulting · andrewtt.com</p>
-      </figcaption>
-    </figure>
-  );
-}
-
 function ProofStep({ n, t, tone }: { n: string; t: string; tone: "warn" | "calm" | "good" }) {
   return (
     <li>
@@ -484,14 +442,6 @@ function Winner({ who, n, label, more }: { who: string; n: string; label: string
   );
 }
 
-function RevenueLine({ who, what }: { who: string; what: string }) {
-  return (
-    <li className="grid gap-1 py-6 sm:grid-cols-[14rem_1fr] sm:items-baseline sm:gap-8">
-      <span className="text-lg font-semibold text-copper-deep sm:text-xl">{who}</span>
-      <span className="text-[clamp(1.375rem,2.4vw,2.25rem)] leading-tight font-semibold">{what}</span>
-    </li>
-  );
-}
 
 /** Partners bring customers in; Pyxis turns each into business for them. */
 function Funnel() {
@@ -526,6 +476,16 @@ function Market({ n, where, size }: { n: string; where: string; size: string }) 
   );
 }
 
+/** One day of the hackathon build. */
+function BuiltDay({ when, what }: { when: string; what: string }) {
+  return (
+    <li className="rounded-2xl border border-ink/15 bg-white p-5">
+      <p className="text-base font-semibold text-copper-deep sm:text-lg">{when}</p>
+      <p className="mt-2 text-lg leading-snug sm:text-xl">{what}</p>
+    </li>
+  );
+}
+
 function NowItem({ t, d }: { t: string; d: string }) {
   return (
     <div>
@@ -535,14 +495,6 @@ function NowItem({ t, d }: { t: string; d: string }) {
   );
 }
 
-function Road({ n, t }: { n: number; t: string }) {
-  return (
-    <li className="flex items-baseline gap-3 font-semibold">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-verdigris-deep text-base text-white">{n}</span>
-      {t}
-    </li>
-  );
-}
 
 const MAIN = slides.filter((s) => !s.appendix).length;
 const CLOSE = slides.findIndex((s) => s.id === "close");
