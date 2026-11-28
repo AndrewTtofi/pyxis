@@ -119,18 +119,19 @@ const slides: Slide[] = [
       <>
         <Title>Goal, audience and business model.</Title>
         <p className="mt-6 max-w-4xl text-[clamp(1.125rem,1.9vw,1.6rem)] leading-snug">
-          <b>Goal:</b> a CFO for every Bank of Cyprus business client. <b>Audience:</b> {FIG.smesCyprus} SMEs in Cyprus, then
-          Greece and the EU. Their staff and households use it free.
+          <b>Goal:</b> a CFO for every Bank of Cyprus business client. <b>Audience:</b> {FIG.smesCyprus} SMEs in Cyprus and
+          their staff and households, then any EU bank and any sector. <b>Ready for Bank of Cyprus now:</b> only its published
+          APIs, plus a partner API and portal for the bank and Jinius.
         </p>
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <Winner who="The SME pays a subscription" n={FIG.yearOne} label="a year more, from one growth plan" more={["€29 a month"]} />
-          <Winner who="Bank of Cyprus shares revenue" n={FIG.cover} label="the oven loan's repayments covered" more={["Loans and payments we originate"]} />
+          <Winner who="BoC shares revenue" n={FIG.cover} label="the oven loan's repayments covered" more={["Loans and payments we originate"]} />
           <Winner who="Jinius shares fees" n={FIG.marketplace} label="marketplace sales from one bakery" more={["Invoices, tenders, marketplace"]} />
         </div>
       </>
     ),
     notes:
-      "\"One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with repayments covered 12 times by the new cash, and shares the revenue on loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME, and the partners distribute us, because every Pyxis action earns for them.\" Unit economics in the appendix.",
+      "\"Bank of Cyprus can switch this on now: it uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with repayments covered 12 times by the new cash, and shares the revenue on loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME, and the partners distribute us, because every Pyxis action earns for them.\" Unit economics in the appendix.",
   },
   {
     id: "built",
@@ -147,12 +148,15 @@ const slides: Slide[] = [
           <NowItem t="18" d="Bank of Cyprus sandbox endpoints, live" />
           <NowItem t="Jinius" d="Integration API: invoices, bills, shop" />
           <NowItem t="6" d="Nicosia open-data feeds" />
-          <NowItem t="981" d="automated tests (API, browser, iOS)" />
+          <NowItem t="1,000" d="automated tests (API, browser, iOS)" />
         </div>
+        <Small className="mt-6">
+          Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
+        </Small>
       </>
     ),
     notes:
-      "\"Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed mass payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web and an iOS app in Greek and English, and portals for the bank and Jinius. 744 API, 193 browser and 44 iOS tests.\" Then switch to the app.",
+      "\"Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed mass payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web and an iOS app in Greek and English, and portals for the bank and Jinius, with monitoring, logs and Terraform. About a thousand automated tests.\" Then switch to the app.",
   },
   {
     id: "demo",
@@ -193,39 +197,68 @@ const slides: Slide[] = [
     body: (
       <>
         <Display>Appendix</Display>
-        <Lead>How Pyxis meets the evaluation, unit economics, trust, Smart Nicosia, market, positioning.</Lead>
+        <Lead>The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning.</Lead>
       </>
     ),
     notes: "Backup slides for questions. Home jumps to the hook, End to the close.",
   },
   {
-    id: "evaluation",
+    id: "eval-technology",
     appendix: true,
     time: "Q&A",
     body: (
-      <>
-        <Title>How Pyxis meets the evaluation</Title>
-        <div className="mt-8 grid gap-8 md:grid-cols-3">
-          {[
-            ["Technology and integration", "40%", ["Live BoC sandbox: consent, accounts, signed payments, payroll, bills, standing orders", "Real Jinius integration API", "Web + iOS, agents with approvals, audit log", "Monitoring, CI, Terraform"]],
-            ["Impact and business model", "40%", ["Bank of Cyprus and Jinius can switch it on now: their APIs, their portals", "64,586 Cypriot SMEs, plus staff and households", "Three revenue lines, partner distribution"]],
-            ["Innovation", "20%", ["An AI CFO that acts, only with a yes", "Bank + invoicing network + city open data in one forecast", "Greek by voice; works for any EU bank and invoicing network"]],
-          ].map(([t, w, items]) => (
-            <div key={t as string} className="border-t-[3px] border-copper pt-4">
-              <h3 className="text-xl font-semibold sm:text-2xl">
-                {t} <span className="opacity-50">{w}</span>
-              </h3>
-              <ul className="mt-4 space-y-2 text-base leading-snug opacity-80 sm:text-lg">
-                {(items as string[]).map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </>
+      <EvalSlide
+        title="Technology and integration"
+        weight="40%"
+        rows={[
+          ["How complete?", "Every demo flow works end to end, on web and iOS at parity, plus BoC and Jinius portals. About 1,000 automated tests"],
+          ["3rd-party systems", "Bank of Cyprus: 18 live sandbox endpoints. Jinius integration API. 6 Nicosia open-data feeds. JCC. Claude"],
+          ["Functional features", "Forecast, 6 AI helpers, payments, payroll, VAT, reminders, loans, suppliers, inventory, staff, goals, transactions, city"],
+          ["Business value", "Loans sized to the gap (12× cover), BoC payments and salary accounts, Jinius sales and instalments"],
+          ["Different technologies", "One API for web, iOS and portals; monitoring, logs and Terraform deploy from one compose"],
+          ["State of the art", "Next.js 16, React 19, FastAPI, PostgreSQL, SwiftUI, Claude tool use, OIDC, Prometheus, Grafana, Elastic, Terraform"],
+        ]}
+      />
     ),
-    notes: "The organisers' three criteria and weights (Pitching Template, Evaluation). Leave on screen if asked how Pyxis scores.",
+    notes: "Organisers' criterion A (40%). Evidence and where to check it: docs/evaluation.md.",
+  },
+  {
+    id: "eval-impact",
+    appendix: true,
+    time: "Q&A",
+    body: (
+      <EvalSlide
+        title="Impact and business model"
+        weight="40%"
+        rows={[
+          ["Can BoC apply it now?", "Yes: only its published APIs; a partner API with webhooks and a portal for BoC and Jinius; revocable consent; audit log; deploy-ready"],
+          ["Fintech impact", "Warns 75 days ahead, fixes for free first, then lends what is left: the bridge falls from €5,500 to €1,000"],
+          ["People and audience", "64,586 SMEs in Cyprus (82.7% of jobs), their staff and households; then Greece and the EU"],
+          ["Thematic areas", "SMEs and Open Banking, AI, financial wellbeing, inclusive fintech (plain Greek, voice), Smart Cities, RegTech"],
+          ["Complete proposal", "Business model and unit economics (≈ €490 per SME a year), distribution, market, trust, roadmap, working build"],
+        ]}
+      />
+    ),
+    notes: "Organisers' criterion B (40%). Evidence and where to check it: docs/evaluation.md.",
+  },
+  {
+    id: "eval-innovation",
+    appendix: true,
+    time: "Q&A",
+    body: (
+      <EvalSlide
+        title="Innovation"
+        weight="20%"
+        rows={[
+          ["Why people keep using it", "It shows what it found you in euros, and what is still waiting. Free for staff and households, with partner perks"],
+          ["New way to solve it", "A CFO that acts: the fix is prepared (payment, reminder, loan), nothing moves without a yes"],
+          ["Combined technologies", "Bank data, e-invoicing, city open data and AI in one forecast that can pay, borrow and sell"],
+          ["Open data and APIs", "BoC PSD2 and B2B, Jinius, 6 Nicosia CC BY feeds, JCC, EC statistics, our own open REST API and webhooks"],
+          ["Other sectors", "Any SME sector, households, municipalities (roadworks timing); any EU bank via PSD2 and any e-invoicing network"],
+        ]}
+      />
+    ),
+    notes: "Organisers' criterion C (20%). Evidence and where to check it: docs/evaluation.md.",
   },
   {
     id: "unit-economics",
@@ -483,6 +516,27 @@ function BuiltDay({ when, what }: { when: string; what: string }) {
       <p className="text-base font-semibold text-copper-deep sm:text-lg">{when}</p>
       <p className="mt-2 text-lg leading-snug sm:text-xl">{what}</p>
     </li>
+  );
+}
+
+/** One evaluation criterion: each of the organisers' questions with Pyxis's answer. */
+function EvalSlide({ title, weight, rows }: { title: string; weight: string; rows: [string, string][] }) {
+  return (
+    <>
+      <Title>
+        {title} <span className="text-copper-deep">{weight}</span>
+      </Title>
+      <table className="mt-8 w-full max-w-5xl text-left text-base sm:text-lg">
+        <tbody>
+          {rows.map(([q, a]) => (
+            <tr key={q} className="border-t border-ink/15">
+              <th scope="row" className="py-2.5 pr-6 align-top font-semibold sm:w-64">{q}</th>
+              <td className="py-2.5 align-top opacity-80">{a}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }
 

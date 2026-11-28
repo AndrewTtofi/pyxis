@@ -67,14 +67,15 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 **On screen:**
 
 - **Goal:** a CFO for every Bank of Cyprus business client.
-- **Audience:** 64,586 SMEs in Cyprus, then Greece and the EU. Their staff and households use it free.
+- **Audience:** 64,586 SMEs in Cyprus and their staff and households, then any EU bank and any sector.
+- **Ready for Bank of Cyprus now:** only its published APIs, plus a partner API and portal for the bank and Jinius.
 
 | The SME pays a subscription | Bank of Cyprus shares revenue | Jinius shares fees |
 | --- | --- | --- |
 | **+€19,087** a year more, from one growth plan | **12×**: the oven loan's repayments covered | **€9,900** of marketplace sales from one bakery |
 | €29 a month | On the loans and payments we originate | On invoices, tenders and the marketplace |
 
-**Say:** "One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue on the loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. That's about €490 a year per SME. And the partners distribute us, because every Pyxis action earns for them."
+**Say:** "Bank of Cyprus can switch this on now: it uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue on the loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. That's about €490 a year per SME. And the partners distribute us, because every Pyxis action earns for them."
 
 ## 5. Built during the hackathon (1:10–1:25)
 
@@ -88,7 +89,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 | Live Bank of Cyprus sandbox endpoints | Jinius integration API | Nicosia open-data feeds | Automated tests (API, browser, iOS) |
 | --- | --- | --- | --- |
-| **18** | **Jinius**: invoices, bills, shop | **6** | **981** |
+| **18** | **Jinius**: invoices, bills, shop | **6** | **about 1,000** |
+
+The stack: Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
 
 **Say:** "Everything you'll see was built here, on the real APIs. That's eighteen Bank of Cyprus sandbox endpoints: consent, accounts, signed mass payments, payroll, bills and standing orders. Plus the Jinius integration API, six Nicosia open-data feeds, a web app and an iOS app in Greek and English, and portals for the bank and Jinius." Then switch to the app.
 
@@ -125,7 +128,7 @@ Then come back to the deck.
 
 | Backup slide | Use it when asked about |
 | --- | --- |
-| How Pyxis meets the evaluation | **Technology and integration (40%):** live BoC sandbox, the real Jinius API, web + iOS, agents with approvals, the audit log, monitoring, CI and Terraform. **Impact and business model (40%):** BoC and Jinius can switch it on now, 64,586 SMEs, three revenue lines. **Innovation (20%):** an AI CFO that acts only with a yes; bank, invoicing and city data in one forecast; Greek by voice; it transfers to any EU bank. |
+| Technology and integration · Impact and business model · Innovation (one slide each; full matrix in `docs/evaluation.md`) | **Technology and integration (40%):** live BoC sandbox, the real Jinius API, web + iOS, agents with approvals, the audit log, monitoring, CI and Terraform. **Impact and business model (40%):** BoC and Jinius can switch it on now, 64,586 SMEs, three revenue lines. **Innovation (20%):** an AI CFO that acts only with a yes; bank, invoicing and city data in one forecast; Greek by voice; it transfers to any EU bank. |
 | Unit economics | €348 subscription + €41 share of BoC interest + €99 Jinius fees ≈ €490 per SME a year. 1,000 BoC clients ≈ €0.49M. These are assumptions, not a forecast. |
 | Trust | A yes for every action; an append-only audit log the database enforces; revocable Open Banking consent with no bank tokens stored; partner APIs with keys. |
 | Smart Nicosia | Roadworks priced: moving the Onasagorou works leaves 8 businesses short instead of 13. Footfall goes into the forecast. Residents see their fees, parking and weekend events. All from open city data. |

@@ -328,3 +328,5 @@ SMEs, then the live Jinius API, then every BoC business client.
    bank's next customers, which is why partners distribute us.
 8. **12× cover?** Year-one extra cash from all three growth steps divided by the oven loan's repayments. The oven
    alone covers its repayments about 5 times and pays for itself in 9 months.
+
+**Scoring:** every evaluation question, with our answer and where to check it, is in `docs/evaluation.md`.
