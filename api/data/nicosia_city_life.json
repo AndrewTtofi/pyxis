@@ -1,0 +1,128 @@
+{
+  "_about": "SAMPLE DATA (made up for the hackathon, CC BY-SA 4.0). How Smart Nicosia shows up inside the business (stock and staffing tips per city event) and for a resident (parking, usual route, weekend events, local shops). The real parts are referenced, not copied: event dates and venues come from the Municipality's events feed and road closures from Waze (both in nicosia_open_data.json). Prices, tariffs, the route, the shops and the tips are samples.",
+  "source_label": "Nicosia Municipality (sample)",
+  "source_label_el": "Δήμος Λευκωσίας (δείγμα)",
+
+  "prep": {
+    "_about": "Turn a city event's sales uplift (the forecast's own number) into one stock line and one staffing line. Stock change = uplift rounded to the nearest 5%. One extra shift when the uplift is at least min_uplift_for_shift.",
+    "round_to_pct": 5,
+    "min_uplift_for_shift": 0.1,
+    "short_event_days": 4,
+    "sectors": {
+      "bakery": {
+        "items": "flour and butter",
+        "items_el": "αλεύρι και βούτυρο",
+        "peak_day": "Saturday",
+        "peak_day_el": "Σάββατα"
+      },
+      "default": {
+        "items": "your best sellers",
+        "items_el": "τα προϊόντα που πουλάτε περισσότερο",
+        "peak_day": "Saturday",
+        "peak_day_el": "Σάββατα"
+      }
+    },
+    "delivery_notes": {
+      "roadworks-onasagorou-2027": {
+        "text": "No deliveries on Onasagorou Street 07:00–19:00: ask suppliers to come before 7.",
+        "text_el": "Χωρίς τροφοδοσία στην Ονασαγόρου 07:00–19:00: ζητήστε από τους προμηθευτές να έρθουν πριν τις 7."
+      }
+    }
+  },
+
+  "resident": {
+    "home_label": "Strovolos (sample)",
+    "home_label_el": "Στρόβολος (δείγμα)",
+    "parking": {
+      "_about": "Sample tariffs. Street meters in the old town vs the Municipality's Tripoli Bastion car park, a real car park from the open data.",
+      "merchant_match": ["parking", "στάθμευσ"],
+      "street_cents_per_hour": 150,
+      "car_park": "Tripoli Bastion",
+      "car_park_el": "Προμαχώνας Τρίπολης",
+      "car_park_acc_el": "Προμαχώνα Τρίπολης",
+      "car_park_cents_per_hour": 75,
+      "walk_minutes": 5
+    },
+    "route": {
+      "_about": "Sample usual drive, home in Strovolos to the old town. Waypoints are matched against the real Waze closures (within radius_m) and the sample works programme.",
+      "name": "Strovolos to the old town",
+      "name_el": "Στρόβολος προς την παλιά πόλη",
+      "radius_m": 410,
+      "waypoints": [
+        [35.1435, 33.343],
+        [35.1505, 33.3475],
+        [35.1585, 33.3530],
+        [35.1655, 33.3565],
+        [35.1712, 33.3577],
+        [35.170634, 33.361241]
+      ]
+    },
+    "weekend_events": {
+      "_about": "English names and entry prices for the Municipality's real events (keyed by the event number in its URL). Prices are samples.",
+      "22905": { "name": "Engomi Christmas Street Fest", "price_cents": 0 },
+      "22884": { "name": "Christmas Village opens in Eleftheria Square", "price_cents": 0 },
+      "22904": { "name": "Engomi Santa Walk", "price_cents": 0 },
+      "22825": { "name": "Little Red Riding Hood (children's theatre)", "price_cents": 800 },
+      "22873": { "name": "Christmas Village in Eleftheria Square", "price_cents": 0 },
+      "22929": { "name": "German Christmas Fayre", "price_cents": 0 },
+      "22881": { "name": "Chamber music 1: violin trio", "price_cents": 1000 },
+      "22883": { "name": "Kuss Quartet concert", "price_cents": 1500 },
+      "22880": { "name": "UNIC Christmas Spirit", "price_cents": 0 },
+      "22858": { "name": "Theatre readings marathon", "price_cents": 0 },
+      "22871": { "name": "Cyprus Youth Symphony Orchestra: La Traviata", "price_cents": 1500 }
+    },
+    "cheap_max_cents": 1000,
+    "venues": {
+      "_about": "English names for the venues in the Municipality's events feed.",
+      "Θέατρο Παλλάς": "Pallas Theatre",
+      "Πανεπιστήμιο Λευκωσίας": "University of Nicosia",
+      "Λεωφόρος 28ης Οκτωβρίου": "28th October Avenue, Engomi",
+      "Πλατεία Ελευθερίας": "Eleftheria Square",
+      "Κρατική Έκθεση (Γραφείο του Πολίτη)": "State Fair grounds (Citizen Service Centre)",
+      "ΘΟΚ": "THOC theatre",
+      "ΘΟΚ, Κεντρική Σκηνή": "THOC main stage",
+      "Δημοτικό Θέατρο Λευκωσίας": "Nicosia Municipal Theatre"
+    },
+    "local_shops": [
+      {
+        "id": "local-laiki-grocer",
+        "name": "Laiki Geitonia Grocer",
+        "name_el": "Μπακάλικο Λαϊκής Γειτονιάς",
+        "street": "Laiki Geitonia",
+        "street_el": "Λαϊκή Γειτονιά",
+        "what": "Village halloumi, olives and seasonal fruit",
+        "what_el": "Χωριάτικο χαλλούμι, ελιές και φρούτα εποχής",
+        "basket_cents": 2400,
+        "category": "groceries",
+        "pickup": "Saturday morning",
+        "pickup_el": "Σάββατο πρωί"
+      },
+      {
+        "id": "local-faneromeni-florist",
+        "name": "Faneromeni Flowers",
+        "name_el": "Λουλούδια Φανερωμένης",
+        "street": "Faneromenis area",
+        "street_el": "Περιοχή Φανερωμένης",
+        "what": "Christmas wreaths and plants",
+        "what_el": "Χριστουγεννιάτικα στεφάνια και φυτά",
+        "basket_cents": 3500,
+        "category": "shopping",
+        "pickup": "Saturday morning",
+        "pickup_el": "Σάββατο πρωί"
+      },
+      {
+        "id": "local-ledra-books",
+        "name": "Ledra Street Books",
+        "name_el": "Βιβλιοπωλείο Λήδρας",
+        "street": "Ledra Street",
+        "street_el": "Οδός Λήδρας",
+        "what": "Children's books and gifts",
+        "what_el": "Παιδικά βιβλία και δώρα",
+        "basket_cents": 2000,
+        "category": "shopping",
+        "pickup": "any day after 10:00",
+        "pickup_el": "οποιαδήποτε μέρα μετά τις 10:00"
+      }
+    ]
+  }
+}

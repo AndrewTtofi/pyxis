@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { axe, noOverflow } from "./helpers";
 
 const API = process.env.E2E_API_URL ?? "http://localhost:8000";
-const ROUTES = ["/cashflow", "/invoices", "/agents", "/afford", "/reports", "/financing", "/brief", "/settings", "/personal", "/personal/spending", "/personal/save", "/personal/invest", "/offers", "/personal/offers", "/city", "/jinius", "/inventory", "/import", "/loans", "/personal/loans", "/funding", "/plans", "/staff", "/personal/goals", "/personal/goals/path?goal=1"];
+const ROUTES = ["/cashflow", "/invoices", "/agents", "/afford", "/reports", "/financing", "/brief", "/settings", "/personal", "/personal/spending", "/personal/save", "/personal/invest", "/offers", "/personal/offers", "/city", "/jinius", "/inventory", "/import", "/loans", "/personal/loans", "/funding", "/plans", "/staff", "/personal/goals", "/personal/goals/path?goal=1", "/personal/city"];
 
 // Every page of the app: reachable from the navigation, accessible, no overflow, in both languages,
 // before and after the plan is approved.

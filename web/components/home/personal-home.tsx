@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { NextMoves } from "@/components/actions/next-moves";
 import { GoalNudge } from "@/components/b2c/nudges";
+import { YourCityTab } from "@/components/city/resident";
 import { SuggestionCard } from "@/components/personal/save";
 import { btn } from "@/components/personal/ui";
 import { MoreDetails } from "@/components/ui/decision";
@@ -198,6 +199,7 @@ export function PersonalBriefing({ data, bills, numbers }: { data: PersonalOverv
               />
             ),
           },
+          { id: "city", label: t("nav.p.city"), content: <YourCityTab /> },
           ...(bills ? [{ id: "bills", label: t("p.home.tab.bills"), content: bills }] : []),
           {
             id: "numbers",

@@ -39,7 +39,7 @@ from app.integrations.factory import get_bank_client, get_jinius_client
 from app.integrations.jinius.base import JiniusClient
 from app.models import AuditLog
 from app.routers.bank import _bank_error, active_connection
-from app.signals import city_extras, city_fees, roadworks
+from app.signals import city_extras, city_fees, city_life, roadworks
 from app.signals.smart_nicosia import Signal, daily_uplift
 
 router = APIRouter(prefix="/city", tags=["city"])
@@ -973,6 +973,61 @@ def mobility(db: DbDep, lang: LangQ = "en") -> city_extras.MobilityOut:
     active_connection(db, "personal")
     today = get_settings().today("personal")
     return city_extras.mobility(personal.scenario(today).transactions, today, lang)
+
+
+# ---- Smart Nicosia inside the business: stock and staffing tips, chart bands -------------
+@router.get("/prep", response_model=city_life.PrepOut)
+async def prep(
+    db: DbDep, bank: BankDep, jinius: JiniusDep, lang: LangQ = "en"
+) -> city_life.PrepOut:
+    """The city events already in the forecast, as one line for Home, bands for the cash-flow
+    chart and stock/staffing tips for Inventory and Staff. Read only."""
+    inputs = await _inputs(db, bank, jinius)
+    return city_life.prep(inputs.today, inputs.signals, get_settings().business_sector, lang)
+
+
+# ---- Smart Nicosia for a resident (personal account) -------------------------------------
+@router.get("/resident", response_model=city_life.ResidentOut)
+def resident(db: DbDep, lang: LangQ = "en") -> city_life.ResidentOut:
+    from app.personal import engine as personal
+
+    active_connection(db, "personal")
+    today = get_settings().today("personal")
+    return city_life.resident(db, personal.scenario(today).transactions, today, lang)
+
+
+@router.post("/resident/local/{shop_id}/order", response_model=city_life.LocalShop)
+def order_local(shop_id: str, db: DbDep, lang: LangQ = "en") -> city_life.LocalShop:
+    """After the user's tap: send an order to a local Nicosia shop on the Jinius Marketplace
+    (mocked: the marketplace has no order API yet). Audited (`city.local.order`)."""
+    shop = city_life.find_shop(shop_id)
+    if shop is None:
+        raise HTTPException(status_code=404, detail="Unknown shop")
+    active_connection(db, "personal")
+    if shop_id in city_life.orders(db):
+        raise HTTPException(status_code=409, detail="Already ordered")
+    ref = f"JM-{secrets.token_hex(3).upper()}"
+    amount = shop["basket_cents"]
+    audit.record(
+        db,
+        actor="user",
+        action=city_life.ORDER_ACTION,
+        entity_type="local_order",
+        entity_id=shop_id,
+        summary=f"Ordered from {shop['name']} on Jinius ({eur(amount)}), pick up {shop['pickup']}",
+        summary_el=(
+            f"Παραγγελία από {shop['name_el']} μέσω Jinius ({eur(amount, 'el')}), "
+            f"παραλαβή {shop['pickup_el']}"
+        ),
+        details={
+            "reference": ref,
+            "amount_cents": amount,
+            "channel": "jinius_marketplace",
+            "mock": True,
+        },
+    )
+    db.commit()
+    return next(s for s in city_life.shops(lang, city_life.orders(db)) if s.id == shop_id)
 
 
 # ---- Economic pulse of Nicosia (N4): weekly anonymised PDF for the Municipality ---------

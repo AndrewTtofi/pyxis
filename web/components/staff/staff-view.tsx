@@ -4,6 +4,7 @@ import { Check, ChevronDown, CircleCheck, Landmark, Loader2, Mail, Send, UserPlu
 import { useState } from "react";
 
 import { GuideSteps, PackageList } from "@/components/b2c/ui";
+import { CityPrepTips } from "@/components/city/city-prep";
 import { LoadError } from "@/components/load-error";
 import { btn, input, Panel } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
@@ -89,7 +90,9 @@ export function StaffView() {
         )}
       </div>
 
-      <aside className="min-w-0">
+      <aside className="min-w-0 space-y-6">
+        {/* Smart Nicosia: busy city days that need one more pair of hands. */}
+        <CityPrepTips kinds={["staff"]} title={t("cityLife.prep.staffTitle")} testId="staff-city-tips" />
         {/* What the owner gets and the steps sit behind one disclosure, so the offer stays the one main thing. */}
         <MoreDetails summary={t("staff.owner.title")}>
           <div className="space-y-6">

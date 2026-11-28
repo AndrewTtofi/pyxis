@@ -14,16 +14,16 @@ import { cn } from "@/lib/utils";
 
 /** "What you owe the city": Nicosia Municipality's yearly fees as upcoming payments, for the
  * business and for the household, payable through Bank of Cyprus or a JCC link after a tap. */
-export function OweCity() {
+export function OweCity({ payers = ["business", "household"], onChanged }: { payers?: FeePayer[]; onChanged?: () => void } = {}) {
   const { t, lang, locale } = useI18n();
-  const [payer, setPayer] = useState<FeePayer>("business");
+  const [payer, setPayer] = useState<FeePayer>(payers[0]);
   const fees = useApi<CityFees>(cityPaths.fees(lang, payer));
   const data = fees.data?.payer === payer ? fees.data : undefined;
 
   return (
     <Panel id="owe" title={t("city.owe.title")} subtitle={t("city.owe.subtitle")} className="scroll-mt-24">
-      <div role="group" aria-label={t("city.owe.who")} className="mb-4 inline-flex rounded-xl border border-border bg-muted p-1">
-        {(["business", "household"] as FeePayer[]).map((p) => (
+      <div role="group" aria-label={t("city.owe.who")} className={cn("mb-4 inline-flex rounded-xl border border-border bg-muted p-1", payers.length < 2 && "hidden")}>
+        {payers.map((p) => (
           <button
             key={p}
             type="button"
@@ -56,7 +56,10 @@ export function OweCity() {
           </p>
           <ul className="divide-y divide-border">
             {data.items.map((i) => (
-              <FeeRow key={i.id} item={i} payee={data.payee} account={data.payee_account} onDone={() => void fees.refresh()} />
+              <FeeRow key={i.id} item={i} payee={data.payee} account={data.payee_account} onDone={() => {
+                  void fees.refresh();
+                  onChanged?.();
+                }} />
             ))}
           </ul>
           <details className="text-sm">

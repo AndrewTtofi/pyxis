@@ -14,6 +14,7 @@ import * as assistant from "./pages/assistant";
 import * as offers from "./pages/offers";
 import * as importPage from "./pages/import";
 import * as city from "./pages/city";
+import * as cityLife from "./pages/city-life";
 import * as growth from "./pages/growth";
 import * as banking from "./pages/banking";
 import * as jinius from "./pages/jinius";
@@ -45,6 +46,7 @@ export const el: Messages = {
   ...offers.el,
   ...importPage.el,
   ...city.el,
+  ...cityLife.el,
   ...growth.el,
   ...banking.el,
   ...jinius.el,
