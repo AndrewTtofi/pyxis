@@ -1,18 +1,20 @@
 import { cn } from "@/lib/utils";
 
-// Pyxis logo v3: three finalists, NOT wired into the app (the owner picks first; today's mark is logo.tsx).
+// Pyxis logo v3: the three finalists. F1 (CoinMark, CoinLogo) was chosen on 28 Nov 2026 and is wired into the app
+// through logo.tsx (IngotMark, Logo); F2 and F3 stay here for reference and secondary graphics.
 // Geometry, construction and the iOS port: docs/brand/logo-v3/brief.md. Renders: docs/brand/logo-v3/finalists.png.
 // All paths are absolute M/L/C/Q/Z in a 64 x 64 box, so brandSVGPath() on iOS can take them verbatim.
 // Licence: CC BY-SA 4.0. Wordmark outlines: Commissioner (SIL OFL 1.1), wght 600, FLAR 100.
 
 type MarkProps = {
   className?: string;
+  style?: React.CSSProperties;
   /** "dark" on sea-ink surfaces. */
   tone?: "light" | "dark";
   /** Fine detail (rim, pivot, facets). Turn off below 28px. */
   detail?: boolean;
 };
-type LogoProps = { tone?: "light" | "dark"; className?: string };
+type LogoProps = { tone?: "light" | "dark"; className?: string; style?: React.CSSProperties };
 
 const WHITE = "#ffffff";
 const INK = "var(--ink)";
@@ -20,8 +22,8 @@ const INK_RAISED = "var(--ink-raised)";
 const COPPER = "var(--copper)";
 const COPPER_DEEP = "var(--copper-deep)";
 const COPPER_LIGHT = "var(--copper-light)";
-const COPPER_BRIGHT = "#c0692d"; // proposed token: the coin on sea-ink (3.8:1 on ink, white on it 4.0:1)
-const COPPER_SHADE = "#763b16"; // proposed token: the coin's rim on light
+const COPPER_BRIGHT = "var(--copper-bright)"; // the coin on sea-ink (3.8:1 on ink, white on it 4.0:1)
+const COPPER_SHADE = "var(--copper-shade)"; // the coin's rim on light
 const COPPER_MID = "#c9804c";
 const FACET = "#f1e2d6";
 
@@ -70,28 +72,31 @@ const WORD_NEEDLE = "M71.64 16.73 L73.05 21.52 L69.26 24.77 L67.85 19.98Z";
 
 function Svg({
   className,
+  style,
   children,
 }: {
   className?: string;
+  style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden className={cn("shrink-0", className)}>
+    <svg viewBox="0 0 64 64" aria-hidden className={cn("shrink-0", className)} style={style}>
       {children}
     </svg>
   );
 }
 
-/** F1 · Copper compass: a copper coin that is a compass. Recommended. */
+/** F1 · Copper compass: a copper coin that is a compass. The Pyxis mark (chosen 28 Nov 2026). */
 export function CoinMark({
   className,
+  style,
   tone = "light",
   detail = true,
 }: MarkProps) {
   const dark = tone === "dark";
   const coin = dark ? COPPER_BRIGHT : COPPER;
   return (
-    <Svg className={className}>
+    <Svg className={className} style={style}>
       <path d={COIN} fill={coin} />
       {detail && <path d={COIN_RIM} fill={dark ? COPPER_DEEP : COPPER_SHADE} />}
       <path d={COIN_NORTH} fill={WHITE} />
@@ -144,13 +149,14 @@ export function LodestarMark({
 }
 
 /** The outlined wordmark; set its height to the mark's height and the two align (cap height 0.42 of the mark). */
-export function WordmarkV3({ tone = "light", className }: LogoProps) {
+export function WordmarkV3({ tone = "light", className, style }: LogoProps) {
   return (
     <svg
       viewBox={`0 0 ${WORD_WIDTH} 64`}
       role="img"
       aria-label="Pyxis"
       className={cn("shrink-0", className)}
+      style={style}
     >
       <path d={WORD} fill={tone === "dark" ? WHITE : INK} />
       <path d={WORD_NEEDLE} fill={tone === "dark" ? COPPER_LIGHT : COPPER} />

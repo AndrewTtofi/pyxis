@@ -131,9 +131,23 @@ there to support it, and most screens need none of them.
 | Keep the visual language as it is: petrol ink, limestone, one copper moment | Add starfields, gradients, glowing night skies or nautical rope to the product UI |
 | Remember that Pyxis Tankers is a Greek shipping company: the sea story is ours to tell, but don't use ship photos or tanker imagery | Use stock photos of ships, sextants or old maps |
 
-## 6. Logo: D1 · Ingot + needle (chosen 27 Nov 2026)
+## 6. Logo: F1 · Copper compass (chosen 28 Nov 2026)
 
-The owner chose **D1**. It is applied in `web/components/brand/logo.tsx` (`IngotMark`, stars from 28px up), `logo.svg` / `logo-dark.svg` here, and the iOS app icon. The favicon keeps the plain ingot (under 28px). The options below are kept for the record.
+The owner chose **F1 · Copper compass** from logo v3: a copper coin that is a compass. The coin is the money
+(Cypriot copper, and the round lid of the πυξίς seen from above); the needle, white north over sea-ink south, lies
+on bearing 016.5°, the line from β to γ Pyxidis, so the constellation's own stars set its direction. The wordmark
+is Commissioner 600 with flared terminals, outlined, and the dot of the i is a small copper needle on the same
+bearing. On stage, in one sentence: "a copper coin that is a compass."
+
+Everything about it (construction, colours incl. `copper-bright` on sea-ink and `copper-shade` for the rim,
+clear space, the three drawings by size, the iOS port) is in [`logo-v3/brief.md`](logo-v3/brief.md). It is applied
+in `web/components/brand/logo.tsx` (`IngotMark`, `Logo`), `web/app/icon.svg`, `logo.svg` / `logo-dark.svg` here,
+the PDF reports, and on iOS (`Theme.swift`, the app icon). It replaces E2 (ingot compass, chosen earlier on 28 Nov)
+and D1 (ingot + needle, 27 Nov). The history of D and E below is kept for the record.
+
+### D1 · Ingot + needle (chosen 27 Nov 2026, superseded)
+
+The owner first chose **D1**, applied in `logo.tsx` with stars from 28px up; E2 then replaced it, and F1 replaced E2.
 
 The chosen mark stays **A · Ingot**: Cyprus's copper, a solid shape that holds at 16px. The constellation story
 can live inside it rather than beside it. Two options for the owner to choose from, or ignore:
@@ -170,7 +184,8 @@ for an island of copper and seafarers. A compass shows the way; the owner, and t
 **From history:** the figure on Lacaille's 1763 chart, *Pixis Nautica*: a square compass box holding a round card.
 The box became a rounded square; the card's rose became one needle. The needle is drawn through the real stars:
 it pivots on α Pyxidis (the brightest, cut out as a star at the pivot), its tip is γ, and β sits on the tail at
-its true distance from α. It leans 16° west of north because the real line of stars does.
+its true distance from α. It leans about 16° east of north because the real line of stars does (on a sky chart,
+where east is on the left, that line is drawn leaning left).
 
 **Message:** the name in one picture. *Πυξίς* first meant a box for valuables, and the compass took its name from
 the box its needle sat in, so this mark is both: a safe box, and a needle that shows the way. Copper north,
@@ -217,7 +232,7 @@ stars are what make it ours, and they shrink to specks below 28px (the favicon i
 **E1** if the owner wants the name's story to lead (box + compass + real stars), accepting a busier favicon.
 E3 is the most immediately "compass" but the least distinctive.
 
-### Applying one (nothing is wired yet)
+### Applying one (superseded: F1 is applied, see §6)
 
 - **Web:** the marks are ready in `web/components/brand/logo-options.tsx` (`LacailleMark`, `IngotCompassMark`,
   `StarRoseMark`, each with `IngotMark`'s props `className`, `tone`, `stars`; plus `LogoOption`). To apply, make

@@ -133,7 +133,7 @@ struct SettingsView: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 10) {
-                        IngotMark(color: .copper).frame(width: 28, height: 28)
+                        IngotMark(tone: .light).frame(width: 28, height: 28)
                         Text(verbatim: "Pyxis").font(.headline)
                         Spacer()
                         Text(verbatim: version).font(.footnote).foregroundStyle(Color.mutedInk)

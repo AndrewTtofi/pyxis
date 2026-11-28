@@ -31,7 +31,11 @@ Nicosia talking point.
 | γ Pyx | 08h 50m 31.92s | −27° 42′ 35.4″ | 4.01 |
 
 Projected around α (gnomonic, north up, east left, as on a star chart), β lies 2.24° from α and γ 5.70°
-from α, so α sits about 28 % of the way from β to γ. The β–γ line leans 16.5° west of north (α–γ: 15.7°).
+from α, so α sits about 28 % of the way from β to γ. The β–γ line leans 16.5° **east** of north (α–γ: 15.7°;
+computed on the sphere, β→γ is 17.0°). γ has the larger right ascension, so it lies east of β; a sky chart puts east
+on the left, so on the chart the line is drawn leaning left, which is how D2 and E1 drew it. Read as a compass
+bearing (016.5°) it leans right of north, which is how logo F1's needle lies. (Corrected 28 Nov 2026; this line
+used to say "west of north". See `logo-v3/brief.md` §3.)
 
 ## How the tracing was done
 

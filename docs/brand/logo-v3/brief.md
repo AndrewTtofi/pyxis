@@ -1,7 +1,8 @@
 # Pyxis logo v3: brief, process, construction, recommendation
 
-Licence: CC BY-SA 4.0. Status: **proposal, 28 Nov 2026. Nothing is wired into the app; the owner picks first.**
-Today's live mark is still E2 "ingot compass" (`web/components/brand/logo.tsx`).
+Licence: CC BY-SA 4.0. Status: **decided, 28 Nov 2026: the owner chose F1 · Copper compass.** It is applied on the
+web (`web/components/brand/logo.tsx`, `web/app/icon.svg`), in the PDF reports, on iOS (`Theme.swift`, the app
+icon) and in `docs/brand/logo.svg` / `logo-dark.svg`. It replaces E2 "ingot compass". F2 and F3 are kept below for the record.
 
 Look first: [`finalists.png`](finalists.png) (or open `finalists.html`), then [`contact-sheet.png`](contact-sheet.png).
 
@@ -266,7 +267,7 @@ App icon: `fN-icon-1024.png` (1024 × 1024, RGB, no alpha, full-bleed; iOS appli
 | `wordmark.svg`, `wordmark-el.svg` | The wordmark alone, Latin and Greek |
 | `test-photo.jpg` | Background for the photo test |
 | `src/` | The generator: `marks.mjs` (geometry), `wordmark.mjs` + `glyphs.json` (outlines), `build.mjs` (SVGs, icons), `page.mjs` (finalists.html), `sketches.mjs` + `sheet.mjs` (contact sheet), `gen-tsx.mjs` (the React file), `render.mjs` (screenshots), `font.py` (instances Commissioner and extracts the glyphs) |
-| `web/components/brand/logo-v3.tsx` | React marks and lockups, unwired |
+| `web/components/brand/logo-v3.tsx` | React marks and lockups; F1 is wired in through `logo.tsx` |
 
 To regenerate (needs `rsvg-convert` and Python with Pillow): `cd docs/brand/logo-v3/src && node build.mjs &&
 node page.mjs && node render.mjs "$PWD/../finalists.html" "$PWD/../finalists.png" 1400 1`.

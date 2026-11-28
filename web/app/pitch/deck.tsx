@@ -61,7 +61,7 @@ const slides: Slide[] = [
     time: "0:00–0:20",
     body: (
       <>
-        <Logo tone="dark" className="mb-12 sm:mb-16" />
+        <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
         <Display className="max-w-5xl">
           Every SME in Cyprus has a bank.
           <span className="block text-sea">Almost none has a CFO.</span>
@@ -495,8 +495,7 @@ function Funnel() {
         <path d="M62 52 L74 60 L62 68" fill="none" stroke="currentColor" strokeWidth={3} strokeLinejoin="round" />
       </svg>
       <div className="flex items-center gap-4 rounded-2xl bg-ink px-8 py-6 text-white">
-        <IngotMark tone="dark" className="size-12" />
-        <span className="text-2xl font-bold sm:text-3xl">Pyxis</span>
+        <Logo tone="dark" size={48} />
       </div>
     </div>
   );

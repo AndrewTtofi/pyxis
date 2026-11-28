@@ -111,7 +111,7 @@ struct AssistantView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                IngotMark(color: .copper).frame(width: 36, height: 36)
+                IngotMark(tone: .light).frame(width: 36, height: 36)
                 Text(app.t("assistant.welcome", app.profile?.ownerName.isEmpty == false ? app.profile!.ownerName : "Maria"))
                     .font(.body)
                     .foregroundStyle(Color.ink)
@@ -242,7 +242,7 @@ private struct ReplyView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                IngotMark(color: .copper).frame(width: 22, height: 22).padding(.top, 2)
+                IngotMark(tone: .light).frame(width: 22, height: 22).padding(.top, 2)
                 Text(turn.text)
                     .foregroundStyle(Color.ink)
                     .textSelection(.enabled)

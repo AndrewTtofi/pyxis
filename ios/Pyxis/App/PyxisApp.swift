@@ -49,8 +49,13 @@ struct LaunchView: View {
         ZStack {
             Color.ink.ignoresSafeArea()
             VStack(spacing: 20) {
-                IngotMark().frame(width: 72, height: 72)
-                Text(verbatim: "Pyxis").font(.largeTitle.weight(.semibold)).foregroundStyle(.white)
+                // The brief's stacked lockup: mark, then the wordmark at cap height 21/64 of the mark.
+                VStack(spacing: -2) {
+                    IngotMark().frame(width: 72, height: 72)
+                    PyxisWordmarkText(height: 56)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "Pyxis"))
                 if let err = app.bootError {
                     VStack(spacing: 12) {
                         Text(app.t("boot.offline", app.baseURLString))
@@ -163,7 +168,7 @@ struct AskPyxisBar: View {
             app.showAssistant = true
         } label: {
             HStack(spacing: 10) {
-                IngotMark(color: .copper).frame(width: 20, height: 20)
+                IngotMark(tone: .light).frame(width: 20, height: 20)
                 Text(app.t("assistant.open"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.ink)

@@ -2,12 +2,12 @@ import type { CSSProperties } from "react";
 
 
 /**
- * The hero's one bold idea: a compass card drawn on the night sky, with β, α and γ Pyxidis (the three
- * stars cut out of the logo) joined into its needle. On load the dial fades in, the needle draws itself
+ * The hero's one bold idea: a compass card drawn on the night sky, with β, α and γ Pyxidis (the stars whose
+ * β→γ bearing the logo's needle follows) joined into its needle. On load the dial fades in, the needle draws itself
  * star to star, and the stars light up in turn. Decorative only. CC BY-SA 4.0.
  */
 
-/** Four-point star, the same shape as the cut-outs in the D1 mark. */
+/** Four-point star (the shape of the earlier D1 mark's cut-outs). */
 export function starPath(cx: number, cy: number, r: number) {
   const w = r * 0.26;
   return `M${cx} ${cy - r}L${cx + w} ${cy - w}L${cx + r} ${cy}L${cx + w} ${cy + w}L${cx} ${cy + r}L${cx - w} ${cy + w}L${cx - r} ${cy}L${cx - w} ${cy - w}Z`;

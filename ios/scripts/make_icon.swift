@@ -1,6 +1,7 @@
-// NOTE (28 Nov 2026): the shipped app icon is mark E2, copied from docs/brand/icon-e2-1024.png; this script still draws the earlier D1 mark.
-// Renders the Pyxis app icon (1024 x 1024 PNG) from docs/brand/icon-d.svg: the copper-light ingot with
-// β, α, γ Pyxidis cut out as three four-point stars, on ink.
+// Renders the Pyxis app icon (1024 x 1024 PNG, RGB, no alpha): logo F1 · Copper compass, the copper-bright coin
+// with a white-over-ink needle on bearing 016.5° (β→γ Pyxidis), full-bleed on sea-ink (iOS applies its own mask).
+// Same drawing as docs/brand/logo-v3/f1-icon.svg / f1-icon-1024.png (geometry: docs/brand/logo-v3/brief.md §4, §7).
+// The shipped icon is a copy of f1-icon-1024.png; this script reproduces it without the SVG toolchain.
 // Usage: swift ios/scripts/make_icon.swift ios/Pyxis/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
 // Licence: CC BY-SA 4.0.
 import AppKit
@@ -17,51 +18,38 @@ func rgb(_ hex: Int) -> CGColor {
             blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
 }
 
-// Ink background, full bleed (iOS applies its own mask).
+// Sea-ink background, full bleed.
 ctx.setFillColor(rgb(0x0B2A30))
 ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
 
-// SVG space is 64 x 64 with y down; the mark sits at translate(10 10) scale(0.6875) as in icon-d.svg.
-let unit = CGFloat(size) / 64
+// SVG space (64-unit box, y down), as in f1-icon.svg: translate(512 512) scale(10.6) translate(-32 -32).
 ctx.translateBy(x: 0, y: CGFloat(size))
-ctx.scaleBy(x: unit, y: -unit)
-ctx.translateBy(x: 10, y: 10)
-ctx.scaleBy(x: 0.6875, y: 0.6875)
+ctx.scaleBy(x: 1, y: -1)
+ctx.translateBy(x: 512, y: 512)
+ctx.scaleBy(x: 10.6, y: 10.6)
+ctx.translateBy(x: -32, y: -32)
 
-// M7 14 Q32 23 57 14 Q50 32 57 50 Q32 41 7 50 Q14 32 7 14Z
-let p = CGMutablePath()
-p.move(to: CGPoint(x: 7, y: 14))
-p.addQuadCurve(to: CGPoint(x: 57, y: 14), control: CGPoint(x: 32, y: 23))
-p.addQuadCurve(to: CGPoint(x: 57, y: 50), control: CGPoint(x: 50, y: 32))
-p.addQuadCurve(to: CGPoint(x: 7, y: 50), control: CGPoint(x: 32, y: 41))
-p.addQuadCurve(to: CGPoint(x: 7, y: 14), control: CGPoint(x: 14, y: 32))
-p.closeSubpath()
-
-let copper = rgb(0xE39B67)
-ctx.addPath(p)
-ctx.setFillColor(copper)
-ctx.fillPath()
-ctx.addPath(p)
-ctx.setStrokeColor(copper)
-ctx.setLineWidth(5)
-ctx.setLineJoin(.round)
-ctx.strokePath()
-
-// The star cut-outs (the SVG's mask): on a solid ink background, painting them ink is the same.
-let stars: [[(CGFloat, CGFloat)]] = [
-    [(19.50, 33.30), (20.82, 37.18), (24.70, 38.50), (20.82, 39.82), (19.50, 43.70), (18.18, 39.82), (14.30, 38.50), (18.18, 37.18)],
-    [(32.00, 23.60), (33.88, 29.12), (39.40, 31.00), (33.88, 32.88), (32.00, 38.40), (30.12, 32.88), (24.60, 31.00), (30.12, 29.12)],
-    [(44.50, 18.50), (45.77, 22.23), (49.50, 23.50), (45.77, 24.77), (44.50, 28.50), (43.23, 24.77), (39.50, 23.50), (43.23, 22.23)],
-]
-let cut = CGMutablePath()
-for star in stars {
-    cut.move(to: CGPoint(x: star[0].0, y: star[0].1))
-    for pt in star.dropFirst() { cut.addLine(to: CGPoint(x: pt.0, y: pt.1)) }
-    cut.closeSubpath()
+func disc(_ r: CGFloat) -> CGRect { CGRect(x: 32 - r, y: 32 - r, width: 2 * r, height: 2 * r) }
+func triangle(_ pts: [(CGFloat, CGFloat)], _ color: CGColor) {
+    ctx.move(to: CGPoint(x: pts[0].0, y: pts[0].1))
+    for p in pts.dropFirst() { ctx.addLine(to: CGPoint(x: p.0, y: p.1)) }
+    ctx.closePath()
+    ctx.setFillColor(color)
+    ctx.fillPath()
 }
-ctx.addPath(cut)
-ctx.setFillColor(rgb(0x0B2A30))
-ctx.fillPath()
+
+let coin = rgb(0xC0692D)  // copper-bright: the coin on sea-ink
+ctx.setFillColor(coin)
+ctx.fillEllipse(in: disc(29))
+// Rim: the annulus r 26.1 to 27 in copper-deep (the dark-surface rim colour).
+ctx.addEllipse(in: disc(27))
+ctx.addEllipse(in: disc(26.1))
+ctx.setFillColor(rgb(0x8C4A1E))
+ctx.fillPath(using: .evenOdd)
+triangle([(38.82, 8.99), (40.63, 34.56), (23.37, 29.44)], rgb(0xFFFFFF))  // north
+triangle([(25.18, 55.01), (23.37, 29.44), (40.63, 34.56)], rgb(0x0B2A30))  // south
+ctx.setFillColor(coin)
+ctx.fillEllipse(in: disc(2))  // pivot
 
 let image = ctx.makeImage()!
 let rep = NSBitmapImageRep(cgImage: image)

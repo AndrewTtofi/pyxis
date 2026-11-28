@@ -1,7 +1,11 @@
 # Brand identity
 
-Licence: CC BY-SA 4.0. Status: applied. The name is **Pyxis** and the logo is direction **D1 · Ingot + needle** (the A · Ingot with β, α, γ Pyxidis cut out as a compass needle; plain ingot below 28px)
-(see `web/components/brand/logo.tsx`). The working name while this was drafted was "Tameio"; every rule
+Licence: CC BY-SA 4.0. Status: applied. The name is **Pyxis** and the logo is **F1 · Copper compass** (chosen
+28 Nov 2026): a copper coin that is a compass, its white-over-ink needle on the bearing from β to γ Pyxidis
+(016.5°), with an outlined Commissioner 600 wordmark whose i carries a small copper needle. Construction, colours,
+clear space and minimum sizes: [`logo-v3/brief.md`](logo-v3/brief.md); master files: `logo.svg`, `logo-dark.svg`,
+`logo-v3/f1-*.svg`; code: `web/components/brand/logo.tsx` and `ios/Pyxis/Support/Theme.swift`. It replaces E2
+(ingot compass) and, before that, D1 (ingot + needle). The working name while this was drafted was "Tameio"; every rule
 below works for the final name. `brand-board.html` (and its render, `brand-board.png`) shows the three logo directions with the
 placeholder and with two example names, Ormos and Chalkos. Those two only show that the system adapts. They are
 not naming proposals.
@@ -12,8 +16,8 @@ The story behind the name lives in [`narrative.md`](narrative.md): Pyxis is the 
 compass, drawn beside the ship Argo. The business is the voyage, the owner is the captain, and Pyxis is the compass
 on board, made from the business's own data; it shows the way, and the owner decides. It sits on top of the brand
 idea below: copper is what the ship carries, the compass is how it finds its way. Use the metaphor sparingly
-(rules in `narrative.md` §5), and keep product copy plain. A constellation variant of the mark (D1, D2) is proposed
-there for the owner to choose; A · Ingot stays until then.
+(rules in `narrative.md` §5), and keep product copy plain. The mark that carries it is F1 · Copper compass
+(`logo-v3/brief.md`).
 
 ## 1. Brand idea
 
@@ -80,6 +84,8 @@ brand guidelines before the pitch.)
 | `copper-light` | `#E39B67` | Copper on sea-ink (logo on dark, icon) |
 | `copper-soft` | `#F7E9DF` | Personal-workspace tint |
 | `copper-deep` | `#8C4A1E` | Copper text on light or on copper-soft |
+| `copper-bright` | `#C0692D` | The mark only: the coin on sea-ink (3.82 on ink; white needle on it 3.96) |
+| `copper-shade` | `#763B16` | The mark only: the coin's rim on light, from 28px (decorative) |
 | `carob` | `#C98A1B` | Caution fills, chart series (non-text) |
 | `carob-soft` | `#FBF1DE` | Caution banners (VAT due) |
 | `carob-deep` | `#7A520C` | Caution text |
@@ -122,6 +128,7 @@ an icon and words, never colour alone.
 | ink-muted | ink-raised | 5.40 | Secondary text on raised dark (AA) |
 | patina `#86D8C7` | ink | 9.12 | Accent text on dark (AAA) |
 | copper-light `#E39B67` | ink | 6.59 | Copper on dark (AA) |
+| copper-bright `#C0692D` | ink | 3.82 | The coin on dark (non-text, ≥ 3) |
 | shortfall-night `#FF8F86` | ink | 6.86 | Gap on dark (AA) |
 | input-border `#768E92` | white / limestone | 3.47 / 3.14 | Field outlines (1.4.11, ≥ 3) |
 
@@ -154,6 +161,12 @@ subset for both (checked 27 Nov 2026), and Literata also serves `greek-ext` (pol
   beaches, flags, coins piled high or people pointing at laptops.
 
 ## 7. Logo usage
+
+**Applied: F1 · Copper compass** (28 Nov 2026). Its rules (clear space a quarter of the mark's height, lockup
+20px high minimum, mark 16px; the favicon drawing below 20px, no rim or pivot from 20 to 27px, full detail from
+28px; copper coin on light, copper-bright on sea-ink; never rotate the mark or recolour the needle) are in
+[`logo-v3/brief.md`](logo-v3/brief.md) §3 and override the general rules below. The rest of this section is the
+original three-direction study, kept for the record.
 
 Three directions (files in this folder, symbol plus wordmark in `logo-*.svg`, app icon in `icon-*.svg`):
 

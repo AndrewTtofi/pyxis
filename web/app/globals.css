@@ -33,6 +33,8 @@
   --color-copper-light: var(--copper-light);
   --color-copper-soft: var(--copper-soft);
   --color-copper-deep: var(--copper-deep);
+  --color-copper-bright: var(--copper-bright);
+  --color-copper-shade: var(--copper-shade);
   --color-ink-raised: var(--ink-raised);
   --color-limestone-deep: var(--limestone-deep);
   --font-heading: var(--font-sans);
@@ -93,6 +95,9 @@
   --copper-light: #e39b67;
   --copper-soft: #f7e9df;
   --copper-deep: #8c4a1e;
+  /* The mark only (logo F1, docs/brand/logo-v3/brief.md): the coin on sea-ink, and the coin's rim on light */
+  --copper-bright: #c0692d;
+  --copper-shade: #763b16;
   --ink-raised: #163c43;
 
   --background: var(--limestone);
