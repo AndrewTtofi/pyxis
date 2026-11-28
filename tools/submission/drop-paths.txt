@@ -16,3 +16,4 @@ web/app/pitch/
 web/public/pitch/
 web/e2e/pitch.spec.ts
 ios/PyxisUITests/DemoVideoUITests.swift
+web/public/team/
