@@ -114,7 +114,8 @@ def reject(proposal_id: int, db: DbDep) -> ProposalOut:
 
 @router.post("/demo/reset")
 def reset_demo(db: DbDep) -> dict[str, str]:
-    """Wipe connections, proposals, plan, personal and offers state and audit (MOCK_MODE only)."""
+    """Wipe connections, proposals, plan, personal and offers state and audit (demo story only:
+    MOCK_MODE, or the sandbox with BOC_STORY=overlay)."""
     if not get_settings().demo_story:  # offline demo, or the sandbox with the demo story
         raise HTTPException(status_code=403, detail="Reset is only available with demo data")
     db.execute(text("SET LOCAL pyxis.allow_audit_delete = 'on'"))
