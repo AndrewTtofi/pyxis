@@ -11,7 +11,12 @@ private struct CityPrepLoader<Content: View>: View {
     @State private var prep: CityPrep?
 
     var body: some View {
-        content(prep)
+        // A content view that is empty (nothing loaded yet) never appears, so its task would never run: keep a
+        // one-point placeholder until the first answer.
+        VStack(spacing: 0) {
+            if prep == nil { Color.clear.frame(height: 1).accessibilityHidden(true) }
+            content(prep)
+        }
             .task(id: "\(app.dataVersion)-\(app.lang.rawValue)") {
                 prep = (try? await app.api.get("/city/prep?lang=\(app.lang.rawValue)", as: CityPrep.self)) ?? prep
             }

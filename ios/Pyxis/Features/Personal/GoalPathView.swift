@@ -378,6 +378,7 @@ private struct CutsList: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pathCuts")
     }
 }

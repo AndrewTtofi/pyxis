@@ -242,6 +242,7 @@ struct AllTransactionsView: View {
             .background(Color.white, in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Color.hairline))
             .opacity(loading ? 0.6 : 1)
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("txList")
         }
     }

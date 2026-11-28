@@ -198,11 +198,9 @@ final class PersonalExtrasUITests: XCTestCase {
 
         app.terminate()
         launch(["-PyxisRoute", "inventory"])
-        let more = any("inventoryCity")
+        let more = app.buttons["inventoryCity"].firstMatch
         XCTAssertTrue(more.waitForExistence(timeout: 30))
         more.tap()
-        sleep(2)
-        shot("102a-inventory-debug")
         XCTAssertTrue(any("inventoryCityTips").waitForExistence(timeout: 20))
         shot("102-inventory-city")
 
@@ -212,6 +210,63 @@ final class PersonalExtrasUITests: XCTestCase {
         XCTAssertTrue(staff.waitForExistence(timeout: 30))
         scrollTo(staff)
         shot("103-staff-city")
+    }
+
+    // MARK: All transactions
+
+    func testAllTransactions() {
+        // Business: Cash flow → Activity → See all transactions.
+        launch(["-PyxisHref", "/cashflow#activity"])
+        let seeAll = any("seeAllTransactions")
+        XCTAssertTrue(seeAll.waitForExistence(timeout: 30))
+        seeAll.tap()
+        let suppliers = app.buttons["txType.expenses"]
+        XCTAssertTrue(suppliers.waitForExistence(timeout: 20))
+        shot("104-tx-all")
+        suppliers.tap()
+        let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'txRow.'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 15))
+        shot("105-tx-suppliers")
+        app.buttons["txMore"].tap()
+        XCTAssertTrue(app.buttons["txFilterApply"].waitForExistence(timeout: 5))
+        shot("106-tx-more")
+        app.buttons["txFilterApply"].tap()
+
+        // Change a category, always for this name; then Undo.
+        let row = rows.firstMatch
+        scrollTo(row)
+        row.tap()
+        let picker = app.buttons["txEditCategory"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        shot("107-tx-edit")
+        picker.tap()
+        let card = app.buttons[lang == "el" ? "Πληρωμές με κάρτα" : "Card payments"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        let always = app.switches["txEditAlways"]
+        XCTAssertTrue(always.waitForExistence(timeout: 5))
+        always.switches.firstMatch.tap()
+        app.buttons["txEditSave"].tap()
+        XCTAssertTrue(any("txNotice").waitForExistence(timeout: 15))
+        shot("108-tx-saved")
+        let rules = requestArray("GET", "/transactions/rules?workspace=business")
+        XCTAssertEqual(rules.count, 1)
+        app.buttons["txUndo"].tap()
+        let deadline = Date().addingTimeInterval(10)
+        while !requestArray("GET", "/transactions/rules?workspace=business").isEmpty && Date() < deadline { usleep(300_000) }
+        XCTAssertTrue(requestArray("GET", "/transactions/rules?workspace=business").isEmpty, "Undo removes the rule")
+
+        // Personal: Spending → All payments → See all transactions.
+        app.terminate()
+        launch(["-PyxisHref", "/personal/spending"])
+        let list = app.buttons["spendingTab.list"]
+        XCTAssertTrue(list.waitForExistence(timeout: 30))
+        list.tap()
+        let seeAllP = any("seeAllTransactions")
+        XCTAssertTrue(seeAllP.waitForExistence(timeout: 10))
+        seeAllP.tap()
+        XCTAssertTrue(app.buttons["txType.everyday"].waitForExistence(timeout: 20))
+        shot("109-tx-personal")
     }
 
     // MARK: Helpers

@@ -282,15 +282,28 @@ struct Legend: View {
     let items: [Item]
 
     var body: some View {
-        FlowLayout(spacing: 14, lineSpacing: 6) {
-            ForEach(items, id: \.self) { item in
-                HStack(spacing: 6) {
-                    swatch(item)
-                    Text(item.label).font(.caption).foregroundStyle(Color.mutedInk)
+        // One row when it fits, else two columns, else one per line (a wrapping layout here could report one line
+        // and draw two, overlapping what comes next).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { ForEach(items, id: \.self) { entry($0) } }
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+                ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { i in
+                    GridRow {
+                        entry(items[i])
+                        if i + 1 < items.count { entry(items[i + 1]) }
+                    }
                 }
             }
+            VStack(alignment: .leading, spacing: 6) { ForEach(items, id: \.self) { entry($0) } }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func entry(_ item: Item) -> some View {
+        HStack(spacing: 6) {
+            swatch(item)
+            Text(item.label).font(.caption).foregroundStyle(Color.mutedInk).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     @ViewBuilder
