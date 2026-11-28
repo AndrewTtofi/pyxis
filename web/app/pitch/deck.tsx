@@ -72,7 +72,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Read the slide, slowly. Then: \"I'm [name]. Most Cypriot SMEs can't afford a finance team, so the owner does the books at night. We built the CFO they can't hire, and we built it on the two networks they already use: Bank of Cyprus and Jinius.\"",
+      "Read the slide, slowly. Then: \"I'm Andrew Ttofi. I run Nepheli Consulting, a small Cypriot company, so I know this from the inside. Most Cypriot SMEs can't afford a finance team, so the owner does the books at night. I built the CFO they can't hire, and I built it on the two networks they already use: Bank of Cyprus and Jinius.\"",
   },
   {
     id: "problem",
@@ -208,7 +208,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Three things just changed. Open banking works: eighteen Bank of Cyprus sandbox endpoints already run live (consent, accounts, statements, signed mass payments, payroll, bills, standing orders, funds check). EU rules make e-invoicing the norm for B2B from 2030. And AI can now act, safely, behind an approval. This week we built the web app, the iOS app and portals for the bank and Jinius. Next: a pilot with Nicosia SMEs, the live Jinius API, then every BoC business client.\"",
+      "\"Three things just changed. Open banking works: eighteen Bank of Cyprus sandbox endpoints already run live (consent, accounts, statements, signed mass payments, payroll, bills, standing orders, funds check). EU rules make e-invoicing the norm for B2B from 2030. And AI can now act, safely, behind an approval. This week I built the web app, the iOS app and portals for the bank and Jinius. Next: a pilot with Nicosia SMEs, the live Jinius API, then every BoC business client.\"",
   },
   {
     id: "close",
@@ -221,9 +221,11 @@ const slides: Slide[] = [
         <Lead className="max-w-4xl">
           Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them.
         </Lead>
+        <Founder />
       </>
     ),
-    notes: "Say the slide. Pause. \"Thank you.\" [Team: names and roles] Then take questions; the appendix follows this slide.",
+    notes:
+      "Say the slide. Pause. \"Thank you. I'm Andrew Ttofi, founder of Nepheli Consulting and a platform engineer. I build systems that stay up, and I built Pyxis on my own, this week, on the real Bank of Cyprus and Jinius APIs. I'd love your questions.\" The appendix follows this slide.",
   },
   {
     id: "appendix",
@@ -433,6 +435,19 @@ function Phones() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** The founder, on the close slide: a face and a name to go with the questions. */
+function Founder() {
+  return (
+    <figure className="mt-12 flex items-center gap-5 border-t border-white/15 pt-8 sm:mt-16">
+      <Image src="/team/andrew.jpg" alt="Andrew Ttofi" width={160} height={240} sizes="80px" className="size-16 shrink-0 rounded-full object-cover object-top sm:size-20" />
+      <figcaption>
+        <p className="text-xl font-semibold sm:text-2xl">Andrew Ttofi</p>
+        <p className="mt-1 text-base opacity-70 sm:text-lg">Founder · platform engineer, CEO of Nepheli Consulting · andrewtt.com</p>
+      </figcaption>
+    </figure>
   );
 }
 
