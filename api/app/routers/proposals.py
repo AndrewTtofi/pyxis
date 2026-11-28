@@ -35,6 +35,7 @@ from app.models import (
     PlanAdjustment,
     Proposal,
     StaffState,
+    TransactionCategory,
 )
 from app.routers.bank import _bank_error, active_connection
 
@@ -128,6 +129,7 @@ def reset_demo(db: DbDep) -> dict[str, str]:
         InventoryState,
         GuidedPlan,  # guided plans (app/plans_guided)
         StaffState,
+        TransactionCategory,  # categories the owner chose on All transactions
         JccOrder,
         JccState,
         JiniusState,

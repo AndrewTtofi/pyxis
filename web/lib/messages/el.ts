@@ -29,6 +29,7 @@ import * as b2c from "./pages/b2c";
 import * as funding from "./pages/funding";
 import * as goalpath from "./pages/goalpath";
 import * as picks from "./pages/picks";
+import * as transactions from "./pages/transactions";
 
 
 export const el: Messages = {
@@ -62,6 +63,7 @@ export const el: Messages = {
   ...funding.el,
   ...goalpath.el,
   ...picks.el,
+  ...transactions.el,
   "app.tagline": "Η οικονομική σας ομάδα με τεχνητή νοημοσύνη",
   "lang.switch": "English",
   "lang.switchLabel": "Αλλαγή γλώσσας στα Αγγλικά",

@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -145,7 +147,18 @@ export function SpendingView() {
               id: "list",
               label: t("p.spending.tab.list"),
               content: (
-                <Panel title={t("p.tx.title")}>
+                <Panel
+                  title={t("p.tx.title")}
+                  action={
+                    <Link
+                      href="/personal/transactions"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded text-base font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
+                    >
+                      {t("allTx.seeAll")}
+                      <ArrowRight aria-hidden className="size-4" />
+                    </Link>
+                  }
+                >
                   <div role="group" aria-label={t("p.filter.label")} className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
                     {[{ key: null as string | null, label: t("p.filter.all") }, ...data.categories.map((c) => ({ key: c.key as string | null, label: lang === "el" && c.label_el ? c.label_el : c.label }))].map((f) => (
                       <button
