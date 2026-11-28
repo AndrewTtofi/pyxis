@@ -22,7 +22,7 @@ tests, 204 browser tests, 75 iOS tests.
 - Agent loop: proposal → approve → execute → audit. Payments agent on the B2B API; Collections, Compliance,
   Financing; the Smart Nicosia footfall signal.
 - Web shell in English and Greek with the Bank of Cyprus connect flow.
-- Pitch deck at `/pitch`, architecture, demo script, roadmap.
+- Architecture and roadmap.
 - Security and UX audit: append-only audit log (database trigger), OAuth state, UI fixes. CI runs the demo end to
   end in a browser.
 
@@ -41,7 +41,7 @@ tests, 204 browser tests, 75 iOS tests.
 - Landing page, cash-flow tabs, next best moves, smart loans, the partner API, inventory.
 - The working title was replaced by the name Pyxis everywhere.
 
-## 28 Nov: depth, real Jinius, operations and the pitch
+## 28 Nov: depth, real Jinius and operations
 
 **Product**
 - Profitable demo bakery (about 8% margin; the gap is timing only), funding advisor (cash or loan, can I hire?),
@@ -74,18 +74,15 @@ tests, 204 browser tests, 75 iOS tests.
 - Security audit: a lock against double payments, CSV formula guard, security headers on every response, assistant
   and webhook hardening (replay protection), iOS assistant allow-list; `docs/security.md` (findings A1–A24).
 
-**Brand and pitch**
+**Brand**
 - Logo directions traced from public-domain historical images; adopted F1, the copper compass.
-- The 4-minute investor pitch: 7 slides + 9 appendix slides, word-for-word scripts, Q&A prep, evaluation criteria
-  mapped; PowerPoint and PDF export; slide 3 shows the web app and the iPhone app side by side.
-- Side-by-side web + iPhone demo video, re-recordable in one command (`scripts/demo-video/run.sh`).
 
 **Docs**
 - Full documentation pass: README, system map, architecture, an API reference for every endpoint, this changelog.
 
-## 29 Nov: pitch day
+## 29 Nov: final day
 
-Coding stops at 15:30; pitches start at 16:30.
+Coding stops at 15:30.
 
 ## By area (what exists now)
 
@@ -98,5 +95,5 @@ Coding stops at 15:30; pitches start at 16:30.
 | Personal | Overview, spending, save, goals and paths, deals and picks, invest, loans | [personal-api.md](personal-api.md) |
 | Partners | BoC sandbox (PSD2 + payments + B2B), Jinius API, JCC, partner API + portals + webhooks | [partner-api.md](partner-api.md) |
 | Smart Nicosia | Open data, events, parking, fees, roadworks, pulse PDF | [smart-nicosia.md](smart-nicosia.md) |
-| Clients | Web (Next.js), iOS (SwiftUI), partner portals, pitch deck | [ios.md](ios.md) |
+| Clients | Web (Next.js), iOS (SwiftUI), partner portals | [ios.md](ios.md) |
 | Operations | Monitoring, logging, CI, Terraform, security | [monitoring.md](monitoring.md), [logging.md](logging.md), [security.md](security.md) |

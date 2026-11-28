@@ -38,7 +38,7 @@ Where something is only good enough for a hackathon demo, it says so and names t
 | Integration credentials (BoC, Jinius, JCC, Anthropic, partner keys) | Whoever holds them can act as Pyxis | Environment only (`.env`, GitHub secrets, Container App secrets) |
 | Business and household data (balances, transactions, invoices, customer names and emails, IBANs) | Confidential; personal data under GDPR | Postgres; in memory for bank reads (5-minute cache) |
 | The audit log | Proof of who approved what | Postgres `audit_log`, append-only by trigger |
-| The live demo | A stranger could reset or approve during the pitch | The demo URL |
+| The live demo | A stranger could reset or approve during a demo | The demo URL |
 
 ### Who might attack, and how
 
@@ -357,7 +357,7 @@ reading the code rather than the earlier docs. Severity is for a public demo URL
 | A7 | Low | The iOS app executed any `method` + `path` an assistant action carried (the web already had an allow-list, S7.6) | **Fixed**: `ChatAction.isAllowed`, same list, POST only. Test: `testAssistantActionAllowList` |
 | A8 | Low | Web assistant links rendered any `href` the action carried | **Fixed**: in-app paths only (`isInternalHref`) |
 | A9 | High (if deployed publicly) | The Azure stack has **no access control**: no Caddy, so no basic auth. Anyone with the URL could read the data, approve sandbox payments and reset the demo | **Production todo / owner's decision**. The Azure stack is not deployed. Before deploying it: Container Apps IP restrictions for the venue, or Easy Auth (Entra ID) on both apps, or put Front Door/App Gateway with auth in front. Real fix: user accounts and sessions (roadmap #7) |
-| A10 | Medium | Single VM: `DEMO_AUTH` defaults to `off`, so a public demo URL is open unless the operator sets it | **Accepted for the demo / owner's decision**: set `DEMO_AUTH=on` with `BASIC_AUTH_USER/HASH` for any public URL (the pitch link can carry the password for judges). The default stays off because Caddy needs the hash to start |
+| A10 | Medium | Single VM: `DEMO_AUTH` defaults to `off`, so a public demo URL is open unless the operator sets it | **Accepted for the demo / owner's decision**: set `DEMO_AUTH=on` with `BASIC_AUTH_USER/HASH` for any public URL (share the password with whoever needs the link). The default stays off because Caddy needs the hash to start |
 | A11 | Low | `POST /demo/reset` also works with `MOCK_MODE=false` + `BOC_STORY=overlay` (the live rehearsal) and wipes the audit log | **Accepted for the demo**: needed for rehearsals, behind basic auth. Production: remove the route (or a separate `DEMO_RESET` flag, off) |
 | A12 | Low | The append-only trigger is row-level: `TRUNCATE` and the table owner (the app's own role, which can also set `pyxis.allow_audit_delete` or drop the trigger) bypass it | **Production todo**: a separate app role with `INSERT, SELECT` only on `audit_log` and no DDL; hash-chain the rows; ship a copy to WORM storage |
 | A13 | Low | No rate limiting (API, assistant/Claude cost, partner key guessing; keys are long, so guessing is impractical) | **Production todo**: Caddy `rate_limit` / Front Door rules; per-key quotas on the partner API; a daily Claude budget |

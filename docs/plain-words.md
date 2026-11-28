@@ -2,7 +2,7 @@
 
 Pyxis talks to bakery owners, not analysts. On every customer-facing screen (web and iOS) use the phrase on the
 right. Keep the technical term only behind "Details" / "More details", or on the partner portals (`/partner/*`)
-and in pitch/marketing copy. Pyxis is feminine in Greek (η Pyxis).
+and in marketing copy. Pyxis is feminine in Greek (η Pyxis).
 
 ## Terms
 
@@ -47,7 +47,7 @@ and in pitch/marketing copy. Pyxis is feminine in Greek (η Pyxis).
 | Quote requested | Asked for prices via Jinius, waiting for replies | (as in the app) |
 | Methodology | How Pyxis works this out | Πώς το υπολογίζει η Pyxis |
 | Goal head start | Start with {amount} you already have | Ξεκινήστε με {amount} που ήδη έχετε |
-| SMEs | (pitch only) In the app: "your business" | (μόνο στην παρουσίαση) Στην εφαρμογή: «η επιχείρησή σας» |
+| SMEs | (marketing only) In the app: "your business" | (μόνο στο μάρκετινγκ) Στην εφαρμογή: «η επιχείρησή σας» |
 
 ## Status words (always icon + colour + word, never colour alone)
 

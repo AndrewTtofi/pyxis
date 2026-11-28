@@ -172,8 +172,7 @@ ios/
   Pyxis/Resources/               Assets (AppIcon, colours), Localizable.xcstrings
   PyxisTests/                    48 unit tests: money/date/catalog, decoding over Fixtures/*.json, parity, transactions
   PyxisUITests/                  27 UI tests: the demo path, screens, parity, funding, loans, inventory,
-                                 opportunities, next moves, personal (most need PYXIS_API_URL); DemoVideoUITests
-                                 records the demo video (skipped unless PYXIS_RECORD=1)
+                                 opportunities, next moves, personal (most need PYXIS_API_URL)
   scripts/make_icon.swift        Renders the app icon
 ```
 

@@ -7,7 +7,7 @@ JINIUS_MOCK_FEATURES, and answer 503 (JiniusUnavailable) otherwise.
 
 `OverlayJiniusClient` (JINIUS_STORY=overlay, mirrors BOC_STORY=overlay): every read still makes
 the real call (token, invoice lists, shops), so the integration is exercised live, but the
-invoices, bills and sales returned are the demo scenario's, so the pitch story holds. A failed
+invoices, bills and sales returned are the demo scenario's, so the demo story holds. A failed
 live call is logged and recorded in `live_status`, never shown as an error. The BoC batch's
 remittance advice file is validated live (no money moves); submitting one (JINIUS_REMITTANCE_MODE=
 pay) goes to the mock, since the demo's suppliers and IBANs are fictional.

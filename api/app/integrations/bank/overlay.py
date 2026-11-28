@@ -5,7 +5,7 @@ account list (real ids, IBANs and names), the balance call, and the supplier run
 POST /v1/massPayments). Only the *numbers* of the business's main account come from the demo
 scenario (app/demo/scenario.py): its balance figure and its 6-month history, remapped onto the
 real sandbox account id. The sandbox account holds a flat EUR 50,000 and a handful of 2020 test
-transfers, which can't tell the Maria's-bakery cash-gap story; the overlay keeps the pitch
+transfers, which can't tell the Maria's-bakery cash-gap story; the overlay keeps the demo
 numbers (the February gap in tests/test_forecast.py) while the bank plumbing is real.
 Only that main account is listed: the sandbox test user's other accounts (EUR 50,000 each,
 other owners' names) would otherwise sit next to the story's numbers and contradict them.

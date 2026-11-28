@@ -301,7 +301,7 @@ def test_overlay_mode_keeps_the_demo_story_on_live_bank_calls(client, overlay):
     assert [a["account"]["account_id"] for a in accounts] == [ACCOUNT]
 
     s = client.get("/forecast").json()["summary"]
-    # The pitch numbers (tests/test_forecast.py): EUR 4,607 short on 12 February.
+    # The demo story's numbers (tests/test_forecast.py): EUR 4,607 short on 12 February.
     assert s["today"] == "2026-11-27"
     assert (s["lowest_date"], s["gap_cents"]) == ("2027-02-12", 460_713)
 

@@ -1,0 +1,6 @@
+see CLAUDE.md integrations table==>see the integrations table in README.md
+CLAUDE.md==>README.md
+git clone https://github.com/AndrewTtofi/pyxis.git && cd pyxis==>git clone https://github.com/BoC-Fintech-Hackathon-7-0/tid-47.git && cd tid-47
+git@github.com:AndrewTtofi/pyxis.git==>git@github.com:BoC-Fintech-Hackathon-7-0/tid-47.git
+https://github.com/AndrewTtofi/pyxis==>https://github.com/BoC-Fintech-Hackathon-7-0/tid-47
+AndrewTtofi/pyxis==>BoC-Fintech-Hackathon-7-0/tid-47

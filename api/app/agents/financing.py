@@ -97,7 +97,7 @@ class FinancingAgent(Agent):
         ]
 
     async def execute(self, ctx: Context, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
-        # Mocked lending decision: canned approval (see CLAUDE.md integrations table).
+        # Mocked lending decision: canned approval (see the integrations table in README.md).
         return {
             "decision": "approved",
             "application_ref": f"BOC-WCL-{payload['payout_date'].replace('-', '')}",

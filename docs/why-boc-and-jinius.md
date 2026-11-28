@@ -105,7 +105,7 @@ the BoC payroll and a new salary account, and says "pay cash" when that is bette
 | Year one | +€19,087 after repayments, an oven of her own | €7,500 lending at 12.2× cover, €995 interest, deposits kept | A new merchant, €9,900 marketplace payments, tenders and invitations |
 | Every day | Decisions, not spreadsheets | A trusted daily channel | Active use of the network |
 
-## Lines for the pitch
+## In one line
 
 - *"Banks find out when the payment bounces. With Pyxis, Bank of Cyprus finds out in December, and helps."*
 - *"Every feature ends in a Bank of Cyprus product, and each one is offered only when it helps."*
@@ -140,7 +140,7 @@ In the demo (numbers from the API): Maria's six staff are on the payroll, two al
 on Jinius fits in 6 interest-free instalments of €133 at grade A; a €220,000 flat in Strovolos needs a €44,000
 deposit, saved at what the household can carry each month.
 
-**Pitch lines**
+**In one line**
 
 - *"Every small business brings its staff."*
 - *"Buy it on Jinius today: the shop is paid in full by Bank of Cyprus, you pay in instalments you can afford."*

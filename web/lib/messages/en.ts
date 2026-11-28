@@ -185,7 +185,6 @@ export const en = {
   "connect.bankRowBody": "Balances, transactions and payments you approve, through Open Banking (PSD2)",
   "footer.reset": "Reset demo",
   "footer.resetConfirm": "Start the demo again from the beginning? This clears the plan and the activity log.",
-  "footer.pitch": "Pitch deck",
   "footer.licence": "Open source under CC BY-SA 4.0",
   "settings.disconnected": "Bank of Cyprus disconnected.",
   "error.load": "Couldn't load this section: {reason}",

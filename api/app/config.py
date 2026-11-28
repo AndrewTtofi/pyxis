@@ -41,10 +41,10 @@ class Settings(BaseSettings):
     boc_app_return_urls: str = "pyxis://bank/callback"
     # Sent as the originUserId header (value from BoC's sandbox Postman environment)
     boc_origin_user_id: str = "999999"
-    # With MOCK_MODE=false, what the business data is (docs/demo-script.md, "Live sandbox"):
+    # With MOCK_MODE=false, what the business data is (README.md, "Switch to the live ... sandbox"):
     #   overlay: every bank call is a real sandbox call (consent, account ids and names, the
     #            balance call, mass payments), but the 6-month history, balance figure,
-    #            invoices and bills come from the demo scenario, so the pitch story holds.
+    #            invoices and bills come from the demo scenario, so the demo story holds.
     #   off:     the sandbox's own data only (EUR 50,000, a few 2020 test credits).
     boc_story: Literal["overlay", "off"] = "overlay"
     # Seconds to reuse an account-information response (accounts, balance, statement)
@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     jinius_cache_s: float = 120.0
     # With real Jinius credentials and MOCK_MODE=false, what the Jinius numbers are:
     #   overlay: real calls (token, invoice lists, shops, remittance file validation), but the
-    #            invoices, bills and sales shown are the demo scenario's, so the pitch story holds.
+    #            invoices, bills and sales shown are the demo scenario's, so the demo story holds.
     #   off:     the Jinius legal entity's own documents only.
     jinius_story: Literal["overlay", "off"] = "overlay"
     # Features the Jinius API has no endpoint for; with real Jinius they keep using the mock

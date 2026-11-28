@@ -46,7 +46,7 @@ rm /tmp/app.env
 
 ### Password-protect the demo (recommended during the event)
 
-Anyone with the URL could otherwise approve proposals or reset the demo mid-pitch.
+Anyone with the URL could otherwise approve proposals or reset the demo mid-presentation.
 
 ```bash
 docker run --rm caddy:2.11.9-alpine caddy hash-password --plaintext '<password>'

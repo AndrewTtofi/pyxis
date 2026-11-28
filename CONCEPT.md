@@ -2,7 +2,7 @@
 
 Nov 26, 2026 · @Andreas Ttofi
 
-## The pitch
+## In one line
 
 **"Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it with Bank of Cyprus before it happens."**
 
@@ -84,7 +84,7 @@ Judges forgive mocks; they don't forgive a demo that crashes. Record a backup vi
 | Andreas | Backend, BoC/Jinius integration, agents, infrastructure, security story |
 | Developer 2 | Frontend and the demo flow |
 | Designer / product | Maria persona, UI polish, slides |
-| Business lead | Market numbers, BoC revenue model, the pitch |
+| Business lead | Market numbers, BoC revenue model |
 
 ## Two things that could still lose it
 

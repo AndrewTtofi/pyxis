@@ -15,7 +15,7 @@ def connect(client):
 
 
 def close_the_gap(client):
-    """The demo after the pitch's key moment: plan approved and the loan taken."""
+    """The demo after its key moment: plan approved and the loan taken."""
     for p in client.post("/agents/run").json():
         client.post(f"/proposals/{p['id']}/approve")
     offer = next(p for p in client.get("/proposals").json() if p["kind"] == "financing.offer")

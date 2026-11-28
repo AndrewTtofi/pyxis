@@ -4,7 +4,7 @@ The clients are the prize-givers: **Bank of Cyprus** (main prizes), **Jinius** (
 Municipality** (+€1,000), and **JCC** (a 3-year fee waiver for the winner). Facts and sources are in
 `docs/api-landscape.md`. Effort assumes the code freeze on Sunday 29 November at 15:30.
 
-Legend: **S** = under 2 hours · **M** = half a day · **L** = more than a day (pitch and roadmap only).
+Legend: **S** = under 2 hours · **M** = half a day · **L** = more than a day (roadmap only).
 
 ## What each client wants to see
 
@@ -31,7 +31,7 @@ Every one of these runs on sandbox operations we haven't called yet. The specs a
 | B8 | **Sign in with Bank of Cyprus.** Replace "connect" with the bank's own login. | OpenID Connect (production only) | Trust: the bank's own login | Roadmap |
 | B9 | **Lender pack.** One PDF with the forecast, the plan, the audit trail and Jinius invoice history, sent to a business banker with the loan application. | Reports PDF plus the growth application | Faster, better-documented loan decisions | S |
 
-Pitch line: *"Pyxis uses eleven Bank of Cyprus operations, not two."*
+In one line: *"Pyxis uses eleven Bank of Cyprus operations, not two."*
 
 ## Jinius
 
@@ -47,7 +47,7 @@ the API arrives.
 | J4 | **A Marketplace shop in one tap.** The growth plan's "sell on Jinius Marketplace" creates a draft shop with her products and Christmas boxes. | Merchants and Marketplace volume | M |
 | J5 | **A Jinius activity panel.** One screen showing what flows through Jinius: invoices sent, paid and overdue, tenders and marketplace sales. | Visibility for the judges | S |
 
-Pitch line: *"Jinius is how Maria gets paid, buys and grows."*
+In one line: *"Jinius is how Maria gets paid, buys and grows."*
 
 ## Nicosia Municipality
 
@@ -69,7 +69,7 @@ Two of the Municipality's IT people are mentors at the hackathon: ask them for t
 | N6 | **Weather-aware forecast.** Rain on a market weekend lowers expected sales, using the Met Department's 5-day forecast. | Its data plus national open data | S |
 | N7 | **Bus and bike nudges for households.** "Taking the bus twice a week saves €40 a month", from bus timetables and bike-share stations. | Mobility goals | S |
 
-Pitch line: *"City data that moves money: for the shop, the bank and the city."*
+In one line: *"City data that moves money: for the shop, the bank and the city."*
 
 ## JCC
 

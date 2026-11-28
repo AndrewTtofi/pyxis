@@ -8,7 +8,7 @@ switch to demo data. Diagrams: [system-map.md](system-map.md). Every endpoint: [
 
 | Component | Where | Job |
 | --- | --- | --- |
-| Web app | `web/` (Next.js App Router, TypeScript, Tailwind + shadcn/ui, Recharts) | Business and personal pages, Ask Pyxis, statement upload, partner portals (`/partner/boc`, `/partner/jinius`), JCC pay page (`/pay/{orderId}`), staff join (`/join/{code}`), the pitch deck (`/pitch`) |
+| Web app | `web/` (Next.js App Router, TypeScript, Tailwind + shadcn/ui, Recharts) | Business and personal pages, Ask Pyxis, statement upload, partner portals (`/partner/boc`, `/partner/jinius`), JCC pay page (`/pay/{orderId}`), staff join (`/join/{code}`) |
 | iOS app | `ios/` (Swift 6, SwiftUI, Swift Charts, no third-party packages) | The same screens as the web, plus voice; a client of the same API ([ios.md](ios.md)) |
 | API | `api/` (Python 3.12, FastAPI, SQLAlchemy, Alembic) | Integrations, forecast, helpers, assistant, partner API, audit. 35 router modules, 173 endpoints |
 | Database | Postgres | All state; the audit log is append-only (a trigger blocks `UPDATE` and `DELETE`) |
@@ -169,7 +169,6 @@ are converted at the edge.
 - One folder per page under `components/`, each with its own `lib/<page>-api.ts` and
   `lib/messages/pages/<page>.ts`, so pages stay independent.
 - Pages listen for `pyxis:reset` (demo reset) and the bell for `pyxis:alerts-refresh`.
-- `app/pitch/`: the deck, served by the app itself.
 
 ## Languages
 

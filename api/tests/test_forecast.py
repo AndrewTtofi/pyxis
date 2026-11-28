@@ -57,7 +57,7 @@ def test_vat_due_date_rule():
 def test_baseline_shows_a_february_gap_and_no_earlier_one(scenario):
     f = run(scenario)
     assert len(f.points) == 90
-    # The pitch number: EUR 4,607 short on Friday 12 February (a timing squeeze, not a loss).
+    # The demo story's number: EUR 4,607 short on Friday 12 February (a timing squeeze, not a loss).
     assert (f.lowest_date, f.gap_cents) == (date(2027, 2, 12), 460_713)
     assert 400_000 <= f.gap_cents <= 500_000
     assert f.first_negative_date is not None and f.first_negative_date >= date(2027, 2, 1)

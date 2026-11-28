@@ -3,7 +3,7 @@
 Done on 27 Nov 2026 in repeated passes: automated checks on every screen state at six widths
 (320, 390, 768, 1024, 1440, 1920 px) in English and Greek, plus a visual review of screenshots.
 The automated part is now permanent: `web/e2e/quality.spec.ts` runs axe (WCAG 2.1 AA) and an overflow
-check on the landing page, the dashboard, the financing state with the table open, and every pitch slide.
+check on the landing page, the dashboard, the financing state with the table open, and the partner portals.
 
 ## Method
 

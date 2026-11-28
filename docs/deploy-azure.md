@@ -292,12 +292,8 @@ variables. To transfer:
    ```bash
    git clone --mirror git@github.com:AndrewTtofi/pyxis.git pyxis-mirror
    cd pyxis-mirror
-   # The standalone demo video is kept out of the repo (the pitch deck in docs/pitch/ embeds it).
    git push --mirror <new-repo-url>   # rewrites the new repo's refs: use it on an empty repo
    ```
-
-   The pitch deck (`docs/pitch/Pyxis-pitch.pptx` and `.pdf`) and its sources (`docs/pitch/source/`) are part of the
-   submission and travel with the code.
 
    If the new repo already has commits, push branches instead, so nothing of theirs is overwritten:
    `git push <new-repo-url> 'refs/heads/*:refs/heads/*' --tags`.

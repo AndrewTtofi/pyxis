@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The live part of the pitch, on the real Bank of Cyprus sandbox (docs/demo-script.md, "Live sandbox
-// stage checklist"). Skipped unless E2E_LIVE=1, so CI and normal runs stay offline.
+// The live demo path, on the real Bank of Cyprus sandbox (README.md, "Switch to the live Bank of Cyprus
+// sandbox"). Skipped unless E2E_LIVE=1, so CI and normal runs stay offline.
 //
 //   docker compose up -d                      # .env: MOCK_MODE=false, BOC_STORY=overlay
 //   cd web && E2E_LIVE=1 pnpm exec playwright test live-sandbox --project=desktop

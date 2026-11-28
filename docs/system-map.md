@@ -15,7 +15,7 @@ flowchart LR
   end
 
   subgraph Clients["Clients (EN / EL)"]
-    WEB["Web app · Next.js<br/>business + personal pages<br/>Ask Pyxis · statement upload<br/>/pitch deck"]
+    WEB["Web app · Next.js<br/>business + personal pages<br/>Ask Pyxis · statement upload"]
     IOS["iOS app · SwiftUI<br/>same screens, voice"]
     PORTAL["Partner portals<br/>/partner/boc · /partner/jinius"]
   end

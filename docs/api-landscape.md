@@ -190,7 +190,7 @@ Sources: https://bochackathon.net/en/ ,
 
 ### 3.2 Evaluation
 
-Terms §9 lists 11 criteria, no weights (already mapped in [`winning-plan.md`](winning-plan.md)). The committee
+Terms §9 lists 11 criteria, no weights . The committee
 scores "using a dedicated online form"; no appeal (§3, §9). The committee: George Kousis (BoC, Exec. Director
 Technology & Operations), Andreas Theodosiou (BoC IT Services), Constantinos Kattirdjis (Microsoft),
 Vasos Vasiliou (University of Cyprus), Yiannos Assiotis (JCC, Technology Infrastructure), Niki Ioannou
@@ -254,7 +254,7 @@ From [thematic areas](https://bochackathon.net/en/thematic-areas/):
 | ⚠️ Feed exists but **frozen since 5 Dec 2022**: live municipal parking availability | nicosia.org.cy RSS | Shows the gap: the Municipality's new Smart Parking (Yodiwo) has no public API. Ask for it |
 | ❌ No public API: Smart Parking app, Smart Waste app, the IOC control room, pedestrian camera counts | smartnicosia.eu | Ask the Municipality on site (see §6) |
 
-**The pitch line this supports:** "Pyxis already reads Nicosia's own events calendar, Waze road closures and bus
+**In one line:** "Pyxis already reads Nicosia's own events calendar, Waze road closures and bus
 timetables. Give us the Smart Parking and pedestrian-counter feeds and every shop in the old town gets a
 forecast that knows the city."
 
@@ -390,4 +390,4 @@ issues eIDAS certificates and e-signatures, which a production BoC TPP needs (QS
 16. Can teams get a shared JCC test merchant for the weekend, or should each team self-register a sandbox?
 17. Is there an API for JCCsmart billers (e.g. to show a business its municipal bills due)?
 
-**Event logistics** (still open from `winning-plan.md`): pitch length and Q&A, where F2 is submitted, whether the demo must be live.
+**Event logistics** (still open): where F2 is submitted, whether the demo must be live.

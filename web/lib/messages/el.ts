@@ -187,7 +187,6 @@ export const el: Messages = {
   "connect.bankRowBody": "Υπόλοιπα, κινήσεις και πληρωμές που εγκρίνετε, μέσω Open Banking (PSD2)",
   "footer.reset": "Επαναφορά επίδειξης",
   "footer.resetConfirm": "Να ξεκινήσει η επίδειξη από την αρχή; Θα διαγραφούν το πλάνο και το ιστορικό ενεργειών.",
-  "footer.pitch": "Παρουσίαση",
   "footer.licence": "Ανοιχτός κώδικας με άδεια CC BY-SA 4.0",
   "settings.disconnected": "Η σύνδεση με την Τράπεζα Κύπρου ανακλήθηκε.",
   "error.load": "Δεν φορτώθηκε αυτή η ενότητα: {reason}",

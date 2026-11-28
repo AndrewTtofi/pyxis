@@ -49,7 +49,7 @@ These are optional and have defaults (see `.env.example`):
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `JINIUS_STORY` | `overlay` | `overlay` makes real Jinius calls but shows the demo story's invoices and bills, so the pitch holds. `off` shows your entity's own documents |
+| `JINIUS_STORY` | `overlay` | `overlay` makes real Jinius calls but shows the demo story's invoices and bills, so the demo holds. `off` shows your entity's own documents |
 | `JINIUS_MOCK_FEATURES` | `invites,tenders,shop` | Features the Jinius API has no endpoint for keep using the mock |
 | `JINIUS_REMITTANCE_MODE` | `advice` | What the supplier batch does on Jinius: `advice` validates it as a remittance file and marks Jinius invoices paid, `pay` makes Jinius pay instead of the BoC batch, `off` does nothing |
 | `JINIUS_DEBTOR_ACCOUNT` | empty | The BoC account number (digits only) that pays remittances |

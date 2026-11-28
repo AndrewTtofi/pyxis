@@ -401,9 +401,6 @@ function SidebarFooter({ mockMode, onReset }: { mockMode?: boolean; onReset: () 
   return (
     <div className="mt-6 border-t border-white/10 pt-4 text-xs text-white/65">
       <div className="flex flex-wrap gap-x-4">
-        <Link href="/pitch" className={link}>
-          {t("footer.pitch")}
-        </Link>
         {mockMode && (
           <button type="button" className={link} onClick={() => window.confirm(t("footer.resetConfirm")) && onReset()}>
             {t("footer.reset")}
