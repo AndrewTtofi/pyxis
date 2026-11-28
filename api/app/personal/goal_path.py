@@ -31,8 +31,8 @@ import math
 from datetime import date
 from typing import Any
 
-from app.agents.text import eur
-from app.personal.big_goals import month_year
+from app.agents.text import day, eur
+from app.personal.big_goals import MONTHS_EL_ACC, month_year
 from app.plans_guided.engine import WHO_WORDS
 from app.routers.financing import PERSONAL_LOAN_APR, add_months, monthly_payment
 
@@ -111,6 +111,8 @@ def reach_date(today: date, months: int | None, big: bool) -> date | None:
 def _my(d: date | None, lang: str) -> str:
     if d is None:
         return "never" if lang == "en" else "ποτέ"
+    if lang == "el":  # after "τον": the accusative ("τον Απρίλιο 2029")
+        return f"{MONTHS_EL_ACC[d.month - 1]} {d.year}"
     return month_year(d, lang)
 
 
@@ -393,9 +395,8 @@ def _step_save(g: dict, base: int, so: dict | None) -> dict:
             f"Αποταμιεύετε {eur(int(so['amount_cents']), 'el')} τον μήνα με την Τράπεζα Κύπρου",
         )
         how = (
-            f"Standing order from {start.day} {month_year(start, 'en')}, into your savings pocket.",
-            f"Πάγια εντολή από {start.day} {month_year(start, 'el')}, στον αποταμιευτικό σας "
-            "λογαριασμό.",
+            f"Standing order from {day(start)} {start.year}, into your savings pocket.",
+            f"Πάγια εντολή από {day(start, 'el')} {start.year}, στον αποταμιευτικό σας λογαριασμό.",
         )
         return _base(
             "save",
@@ -416,7 +417,7 @@ def _step_save(g: dict, base: int, so: dict | None) -> dict:
         "After payday, on the 1st of every month, Bank of Cyprus moves it from your current "
         "account to savings. You can stop it any time.",
         "Μετά τον μισθό, την 1η κάθε μήνα, η Τράπεζα Κύπρου τα μεταφέρει από τον τρεχούμενο στον "
-        "αποταμιευτικό. Μπορείτε να τη σταματήσετε όποτε θέλετε.",
+        "αποταμιευτικό. Μπορείτε να το σταματήσετε όποτε θέλετε.",
     )
     action = {
         "kind": "post",

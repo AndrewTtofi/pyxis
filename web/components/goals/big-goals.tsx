@@ -1,6 +1,6 @@
 "use client";
 
-import { Car, Check, ChevronDown, House, Landmark, Loader2, RefreshCw } from "lucide-react";
+import { Car, Check, ChevronDown, House, Landmark, Loader2, RefreshCw, Route } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { LoadError } from "@/components/load-error";
 import { btn, input, Meter, useMoney } from "@/components/personal/ui";
 import { Skeleton } from "@/components/section";
 import { b2cApi, BIG_GOALS_PATH, type BigGoal, type BigGoals, type Template } from "@/lib/b2c-api";
+import { goalPathUrl } from "@/lib/goal-path-api";
 import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -277,10 +278,16 @@ function GoalCard({ g, onChange }: { g: BigGoal; onChange: () => Promise<void> |
           {error}
         </p>
       )}
-      <button type="button" className={cn(btn.link, "mt-4")} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t("goals.details")}
-        <ChevronDown aria-hidden className={cn("size-4 transition-transform", open && "rotate-180")} />
-      </button>
+      <div className="mt-4 flex flex-wrap items-center gap-x-6">
+        <Link href={goalPathUrl(g.id)} className={btn.link} data-testid={`path-link-${g.id}`}>
+          <Route aria-hidden className="size-4" />
+          {t("path.cta")}
+        </Link>
+        <button type="button" className={btn.link} aria-expanded={open} onClick={() => setOpen(!open)}>
+          {t("goals.details")}
+          <ChevronDown aria-hidden className={cn("size-4 transition-transform", open && "rotate-180")} />
+        </button>
+      </div>
       {open && (
         <div className="mt-3 grid gap-5 md:grid-cols-2">
           <div className="space-y-3 text-sm text-ink">

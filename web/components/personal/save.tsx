@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Plus, Route, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { NextMoves } from "@/components/actions/next-moves";
@@ -12,6 +13,7 @@ import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { goalPathUrl } from "@/lib/goal-path-api";
 import { useI18n } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages/en";
 import { GoalStandingOrder } from "@/components/banking/goal-standing-order";
@@ -129,6 +131,10 @@ function GoalItem({ goal, onChange, onError }: { goal: Goal; onChange: () => Pro
         <p className="mt-2 text-sm text-muted-foreground">{t("p.goals.monthly", { amount: money(goal.monthly_needed_cents) })}</p>
       )}
       <GoalStandingOrder goal={goal} onDone={() => void onChange()} />
+      <Link href={goalPathUrl(goal.id)} className={cn(btn.link, "mt-1")} data-testid={`path-link-${goal.id}`}>
+        <Route aria-hidden className="size-4" />
+        {t("path.cta")}
+      </Link>
       {open ? (
         <form
           className="mt-3 flex flex-wrap items-end gap-2"

@@ -25,6 +25,7 @@ import * as opportunities from "./pages/opportunities";
 import * as loans from "./pages/loans";
 import * as b2c from "./pages/b2c";
 import * as funding from "./pages/funding";
+import * as goalpath from "./pages/goalpath";
 
 export const en = {
   ...shell.en,
@@ -54,6 +55,7 @@ export const en = {
   ...loans.en,
   ...b2c.en,
   ...funding.en,
+  ...goalpath.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",
