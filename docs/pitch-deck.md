@@ -40,7 +40,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.
 - BoC Fintech Hackathon 7.0, Sunday 29 November 2026.
 
-**Say:** Read the slide, slowly. Then: "It makes money for the SME, the bank and Jinius at the same time." (about 15 s; no team slide: the organisers' rule)
+**Say, word for word:**
+
+> Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. And it makes money for the SME, the bank and Jinius.
 
 ## 2. The problem (0:15–0:45)
 
@@ -50,7 +52,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - The cash line dips below zero in mid-February, when VAT, a big supplier order and late payers collide.
 - 64,586 SMEs in Cyprus employ 82.7% of the people in its business economy. Almost none has a finance team.
 
-**Say:** "A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. There are 64,586 SMEs in Cyprus, they employ most of its people, and almost none has a finance team." (about 30 s)
+**Say, word for word:**
+
+> SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in the same week. The owner finds out when a payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. Cyprus has 64,586 SMEs, and almost none has a finance team.
 
 ## 3. Our solution, and the challenges it answers (0:45–1:15)
 
@@ -60,7 +64,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - The challenges it answers: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.
 - Two phone screens: Home, and "Cash or loan?".
 
-**Say:** "Pyxis is a CFO in your pocket. It reads the SME's Bank of Cyprus account through Open Banking and its invoices and bills on Jinius, and forecasts 75 days ahead. AI helpers then prepare the fix: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action is in an audit log. Pyxis shows, in euros, what it has found you. In Greek or English, by voice." (about 30 s)
+**Say, word for word:**
+
+> Pyxis is a CFO in your pocket. It reads the SME's Bank of Cyprus account through Open Banking, and its invoices and bills on Jinius, and it sees cash problems seventy-five days ahead. Then its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. And Pyxis shows, in euros, what it has found you. One product, five of the hackathon's challenges.
 
 ## 4. Goal, audience and business model (1:15–1:55)
 
@@ -75,7 +81,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 | **+€19,087** a year more, from one growth plan | **12×**: the oven loan's repayments covered | **€9,900** of marketplace sales from one bakery |
 | €29 a month | On the loans and payments we originate | On invoices, tenders and the marketplace |
 
-**Say:** "Our goal: a CFO for every Bank of Cyprus business client, and Bank of Cyprus can switch it on now. It uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME." (about 40 s)
+**Say, word for word:**
+
+> Our goal is a CFO for every Bank of Cyprus business client, and the bank can switch it on now: it uses only Bank of Cyprus's published APIs, and we built the bank and Jinius their own partner portal. One CFO, three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. Bank of Cyprus lends at the right moment, with the repayments covered twelve times, and shares the revenue. Jinius gains a merchant selling almost ten thousand euros on its marketplace, and shares its fees. That's about four hundred and ninety euros a year for every SME.
 
 ## 5. Built during the hackathon (1:55–2:15)
 
@@ -93,7 +101,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 The stack: Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
 
-**Say:** "Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web app and an iOS app, monitoring and about a thousand automated tests. Let me show you." (about 20 s) Then start the video.
+**Say, word for word:**
+
+> Everything you're about to see was built here, this weekend, on the real APIs: eighteen live Bank of Cyprus sandbox endpoints, the Jinius API, six Nicosia open-data feeds, a web app and an iPhone app, with monitoring and about a thousand automated tests. Let me show you.
 
 ## 6. Live demo (2:15–3:40)
 
@@ -105,22 +115,24 @@ The stack: Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with
 
 The oven pays for itself in 9 months.
 
-**Do** (85 seconds, already connected):
+**Do:** play the video (77 s) and say, word for word, starting each line when its step appears:
 
-1. **Home:** "fine until 11 February, then €4,607 short."
-2. **Cash flow:** the red dip. "This is growth, not decline."
-3. **Approve all:** a signed Bank of Cyprus mass payment. The dip shrinks to €668.
-4. **Apply in one tap:** the €1,000 bridge closes the gap.
-5. **Now grow:** +€19,087 in year one, and the oven pays for itself in 9 months. **Apply.**
-6. Only if there's time: ask Pyxis in Greek.
+- **0:00, Home on both screens:** This is Maria's bakery, on the web and on her iPhone. Pyxis says her cash is fine until the eleventh of February.
+- **0:09, Cash flow:** But look at February: four thousand six hundred euros short, on the twelfth. This isn't decline. December is her busiest month and her oven is full. It's timing.
+- **0:22, Approve all:** Pyxis already has a plan: chase the hotel, pay the flour mill later within its terms, and pay the suppliers as one Bank of Cyprus batch. One tap approves it all. The gap shrinks to six hundred and sixty-eight euros, on both screens.
+- **0:37, the bridge:** For the rest, Bank of Cyprus offers a one-thousand-euro bridge, sized exactly to the gap. One tap, and February is safe.
+- **0:51, Now grow:** And because the dip comes from growth, Pyxis goes further: a new oven on a Bank of Cyprus loan, a Jinius shop, and cheaper flour. Nineteen thousand euros more in year one.
+- **0:58, applied on the iPhone:** Maria applies from her phone, and the web shows it straight away. The oven pays for itself in nine months.
 
-Then come back to the deck.
+If the video fails, click the same path in the live app (connected before your slot).
 
 ## 7. Close (3:40–4:00)
 
 **On screen:** *Maria found out in November, not February.* Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.
 
-**Say:** Say the slide, slowly. Then: "The same rails work for any EU bank and any SME sector. Thank you." Pause. (about 20 s)
+**Say, word for word:**
+
+> Maria found out in November, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. And the same rails work for any bank in Europe and any SME sector. Thank you.
 
 ---
 
@@ -136,3 +148,21 @@ Then come back to the deck.
 | Positioning | Accounting software looks back, bank apps show today, and forecasting tools stop at the chart. Pyxis sees ahead, acts with a yes and funds growth through BoC and Jinius. |
 
 Full answers to 30 likely questions are in `docs/qa-prep.md`.
+
+### What to say for each backup slide
+
+**Technology and integration:** On technology: Pyxis is complete end to end, on the web and on the iPhone, with portals for the bank and for Jinius and about a thousand automated tests. It's integrated with eighteen live Bank of Cyprus sandbox endpoints, the Jinius integration API, Nicosia open data, JCC and Claude. And it's built on current technology: Next.js and React, FastAPI and PostgreSQL, SwiftUI, and Claude with tool use, with Prometheus, Grafana, Elastic and Terraform around it.
+
+**Impact and business model:** Bank of Cyprus can apply it immediately: it uses only the bank's published APIs, and the bank and Jinius already have their own partner portal and API. The impact is earlier, smaller and safer lending. In our demo the bridge falls from five and a half thousand euros to one thousand, because the free fixes come first. It reaches 64,586 SMEs in Cyprus, their staff and their households, and then Greece and the rest of the EU.
+
+**Innovation:** What's new is a CFO that acts. It doesn't stop at a chart: it prepares the payment, the reminder or the loan, and waits for a yes. It combines bank data, the e-invoicing network and city open data in one forecast. People keep using it because it shows, in euros, what it has found them. And it moves to any bank in the EU through Open Banking, and to any SME sector.
+
+**Unit economics:** Per SME, about four hundred and ninety euros a year: a twenty-nine-euro monthly subscription, a ten per cent share of the bank's interest on the loans we originate, and one per cent of Jinius marketplace sales. Acquisition is cheap, because Bank of Cyprus and Jinius distribute us. These are illustrative assumptions, not a forecast.
+
+**Trust:** An AI that moves money has to earn trust. Every action is a proposal that needs the owner's yes. Every action is written to an audit log that the database won't let anyone change. Open Banking consent can be revoked in one click, and we never store the bank's tokens.
+
+**Smart Nicosia:** For Nicosia, city data moves money. Events, roadworks and car parks go into the forecast. The municipality can see what timing costs a street: moving the Onasagorou roadworks to mid-February leaves eight businesses short of their safety cushion instead of thirteen. It's all open data, and residents see their city fees, parking and weekend events too.
+
+**Market:** We start in Cyprus, with 64,586 SMEs, then Greece, with seven hundred and eighty thousand, and the EU, with almost twenty-six million. The rails are the same everywhere: Open Banking and e-invoicing are EU-wide. That means one bank partner and one invoicing network per country.
+
+**Positioning:** Accounting software looks back. Bank apps show today's balance. Forecasting tools stop at a chart. Pyxis sees seventy-five days ahead, acts with a yes, and is wired into the bank's lending and Jinius's network. That's also our moat: the partners distribute it.

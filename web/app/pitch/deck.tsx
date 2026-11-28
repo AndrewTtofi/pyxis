@@ -73,7 +73,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Read the slide, slowly. Then: \"It makes money for the SME, the bank and Jinius at the same time.\" (about 15 s; no team slide: the organisers' rule)",
+      "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. And it makes money for the SME, the bank and Jinius.",
   },
   {
     id: "problem",
@@ -88,7 +88,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. There are 64,586 SMEs in Cyprus, they employ most of its people, and almost none has a finance team.\" (about 30 s)",
+      "SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in the same week. The owner finds out when a payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. Cyprus has 64,586 SMEs, and almost none has a finance team.",
   },
   {
     id: "solution",
@@ -110,7 +110,7 @@ const slides: Slide[] = [
       </div>
     ),
     notes:
-      "\"Pyxis is a CFO in your pocket. It reads the SME's Bank of Cyprus account through Open Banking and its invoices and bills on Jinius, and forecasts 75 days ahead. AI helpers then prepare the fix: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action is in an audit log. Pyxis shows, in euros, what it has found you. In Greek or English, by voice.\" (about 30 s)",
+      "Pyxis is a CFO in your pocket. It reads the SME's Bank of Cyprus account through Open Banking, and its invoices and bills on Jinius, and it sees cash problems seventy-five days ahead. Then its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. And Pyxis shows, in euros, what it has found you. One product, five of the hackathon's challenges.",
   },
   {
     id: "business",
@@ -131,7 +131,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Our goal: a CFO for every Bank of Cyprus business client, and Bank of Cyprus can switch it on now. It uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME.\" (about 40 s)",
+      "Our goal is a CFO for every Bank of Cyprus business client, and the bank can switch it on now: it uses only Bank of Cyprus's published APIs, and we built the bank and Jinius their own partner portal. One CFO, three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. Bank of Cyprus lends at the right moment, with the repayments covered twelve times, and shares the revenue. Jinius gains a merchant selling almost ten thousand euros on its marketplace, and shares its fees. That's about four hundred and ninety euros a year for every SME.",
   },
   {
     id: "built",
@@ -156,7 +156,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web app and an iOS app, monitoring and about a thousand automated tests. Let me show you.\" (about 20 s) Then start the video.",
+      "Everything you're about to see was built here, this weekend, on the real APIs: eighteen live Bank of Cyprus sandbox endpoints, the Jinius API, six Nicosia open-data feeds, a web app and an iPhone app, with monitoring and about a thousand automated tests. Let me show you.",
   },
   {
     id: "demo",
@@ -164,7 +164,7 @@ const slides: Slide[] = [
     time: "2:15–3:40",
     body: <DemoSlide />,
     notes:
-      "Play the side-by-side video (web and iPhone, 80 s) and talk over it, one line per step: Home \"fine until 11 February, then €4,607 short\" → Cash flow, \"growth, not decline\" → Approve all, a signed Bank of Cyprus payment, €668 left → the €1,000 bridge closes it → Now grow, +€19,087, the oven pays for itself in 9 months, applied from the phone. If the video fails, click the same path in the live app (already connected before the slot). Come back to this slide to close.",
+      "[0:00, Home on both screens] This is Maria's bakery, on the web and on her iPhone. Pyxis says her cash is fine until the eleventh of February.\n[0:09, Cash flow] But look at February: four thousand six hundred euros short, on the twelfth. This isn't decline. December is her busiest month and her oven is full. It's timing.\n[0:22, Approve all] Pyxis already has a plan: chase the hotel, pay the flour mill later within its terms, and pay the suppliers as one Bank of Cyprus batch. One tap approves it all. The gap shrinks to six hundred and sixty-eight euros, on both screens.\n[0:37, the bridge] For the rest, Bank of Cyprus offers a one-thousand-euro bridge, sized exactly to the gap. One tap, and February is safe.\n[0:51, Now grow] And because the dip comes from growth, Pyxis goes further: a new oven on a Bank of Cyprus loan, a Jinius shop, and cheaper flour. Nineteen thousand euros more in year one.\n[0:58, applied on the iPhone] Maria applies from her phone, and the web shows it straight away. The oven pays for itself in nine months.",
   },
   {
     id: "close",
@@ -178,7 +178,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Say the slide, slowly. Then: \"The same rails work for any EU bank and any SME sector. Thank you.\" Pause. (about 20 s)",
+      "Maria found out in November, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. And the same rails work for any bank in Europe and any SME sector. Thank you.",
   },
   {
     id: "appendix",
@@ -191,7 +191,8 @@ const slides: Slide[] = [
         <Lead>The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning.</Lead>
       </>
     ),
-    notes: "Backup slides for questions. Home jumps to the hook, End to the close.",
+    notes:
+      "(Only if a judge asks. Jump to the slide that matches the question.)",
   },
   {
     id: "eval-technology",
@@ -211,7 +212,8 @@ const slides: Slide[] = [
         ]}
       />
     ),
-    notes: "Organisers' criterion A (40%). Evidence and where to check it: docs/evaluation.md.",
+    notes:
+      "On technology: Pyxis is complete end to end, on the web and on the iPhone, with portals for the bank and for Jinius and about a thousand automated tests. It's integrated with eighteen live Bank of Cyprus sandbox endpoints, the Jinius integration API, Nicosia open data, JCC and Claude. And it's built on current technology: Next.js and React, FastAPI and PostgreSQL, SwiftUI, and Claude with tool use, with Prometheus, Grafana, Elastic and Terraform around it.",
   },
   {
     id: "eval-impact",
@@ -230,7 +232,8 @@ const slides: Slide[] = [
         ]}
       />
     ),
-    notes: "Organisers' criterion B (40%). Evidence and where to check it: docs/evaluation.md.",
+    notes:
+      "Bank of Cyprus can apply it immediately: it uses only the bank's published APIs, and the bank and Jinius already have their own partner portal and API. The impact is earlier, smaller and safer lending. In our demo the bridge falls from five and a half thousand euros to one thousand, because the free fixes come first. It reaches 64,586 SMEs in Cyprus, their staff and their households, and then Greece and the rest of the EU.",
   },
   {
     id: "eval-innovation",
@@ -249,7 +252,8 @@ const slides: Slide[] = [
         ]}
       />
     ),
-    notes: "Organisers' criterion C (20%). Evidence and where to check it: docs/evaluation.md.",
+    notes:
+      "What's new is a CFO that acts. It doesn't stop at a chart: it prepares the payment, the reminder or the loan, and waits for a yes. It combines bank data, the e-invoicing network and city open data in one forecast. People keep using it because it shows, in euros, what it has found them. And it moves to any bank in the EU through Open Banking, and to any SME sector.",
   },
   {
     id: "unit-economics",
@@ -280,7 +284,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Every number here is an assumption to discuss, not a forecast. The demo bakery: €7,500 of BoC lending (€6,500 oven + €1,000 bridge), €995 interest over the loans' full terms (≈ €410 in year one), €9,900 marketplace sales (our assumption). Without the agents' plan the bridge would have been €5,500: the free fixes come first, so the bank lends less at lower risk.",
+      "Per SME, about four hundred and ninety euros a year: a twenty-nine-euro monthly subscription, a ten per cent share of the bank's interest on the loans we originate, and one per cent of Jinius marketplace sales. Acquisition is cheap, because Bank of Cyprus and Jinius distribute us. These are illustrative assumptions, not a forecast.",
   },
   {
     id: "trust",
@@ -297,7 +301,8 @@ const slides: Slide[] = [
         </ul>
       </>
     ),
-    notes: "Details in docs/security.md. Every forecast item shows its source, so every number is explainable.",
+    notes:
+      "An AI that moves money has to earn trust. Every action is a proposal that needs the owner's yes. Every action is written to an audit log that the database won't let anyone change. Open Banking consent can be revoked in one click, and we never store the bank's tokens.",
   },
   {
     id: "city",
@@ -313,7 +318,8 @@ const slides: Slide[] = [
         </ul>
       </>
     ),
-    notes: "For the Nicosia Municipality prize. Bridge financing for the street drops from €10,500 to €7,000 in the roadworks simulator.",
+    notes:
+      "For Nicosia, city data moves money. Events, roadworks and car parks go into the forecast. The municipality can see what timing costs a street: moving the Onasagorou roadworks to mid-February leaves eight businesses short of their safety cushion instead of thirteen. It's all open data, and residents see their city fees, parking and weekend events too.",
   },
   {
     id: "market",
@@ -333,7 +339,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Cyprus: 64,586 SMEs, 92.8% micro, 82.7% of employment, 76.9% of value added. Greece 780,630, EU 25.8 million. Every EU bank opens accounts through PSD2 and e-invoicing becomes the norm for B2B from 2030, so the playbook travels: one bank and one invoicing network per country. Sources: EC SME Performance Review 2024 country fact sheets.",
+      "We start in Cyprus, with 64,586 SMEs, then Greece, with seven hundred and eighty thousand, and the EU, with almost twenty-six million. The rails are the same everywhere: Open Banking and e-invoicing are EU-wide. That means one bank partner and one invoicing network per country.",
   },
   {
     id: "positioning",
@@ -370,7 +376,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Accounting tools record the past; bank apps show today; forecasting tools stop at the chart. Pyxis is the only one that sees ahead, acts behind an approval and is wired into the bank's lending and Jinius's network, which is also our moat: the partners distribute it.",
+      "Accounting software looks back. Bank apps show today's balance. Forecasting tools stop at a chart. Pyxis sees seventy-five days ahead, acts with a yes, and is wired into the bank's lending and Jinius's network. That's also our moat: the partners distribute it.",
   },
 ];
 
