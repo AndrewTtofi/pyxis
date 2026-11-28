@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeftRight,
   BadgePercent,
   Bot,
   ChevronDown,
@@ -32,7 +33,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { AlertsBell } from "@/components/alerts/alerts-bell";
 import { Logo } from "@/components/brand/logo";
@@ -86,6 +87,7 @@ const BUSINESS: NavGroup[] = [
     items: [
       { href: "/", label: "nav.overview", icon: House },
       { href: "/cashflow", label: "nav.cashflow", icon: ChartLine },
+      { href: "/transactions", label: "nav.transactions", icon: ArrowLeftRight },
       { href: "/invoices", label: "nav.ledger", icon: FileText },
       { href: "/offers", label: "nav.offers", icon: Tags },
       { href: "/financing", label: "nav.loansGrowth", icon: Landmark, also: ["/funding", "/plans", "/loans"] },
@@ -115,6 +117,7 @@ const PERSONAL: NavGroup[] = [
     items: [
       { href: "/personal", label: "nav.p.overview", icon: House },
       { href: "/personal/spending", label: "nav.p.spending", icon: Receipt },
+      { href: "/personal/transactions", label: "nav.transactions", icon: ArrowLeftRight },
       { href: "/personal/save", label: "nav.p.save", icon: PiggyBank },
       { href: "/personal/goals", label: "nav.p.goals", icon: Target },
       { href: "/personal/offers", label: "nav.p.offers", icon: BadgePercent },
@@ -282,8 +285,26 @@ function NavTree({ workspace, dark, onNavigate }: { workspace: Workspace; dark: 
     onNavigate?.();
     window.dispatchEvent(new Event(ASK_EVENT));
   };
+  // Every page mounts its own AppShell, so the menu would jump back to the top on each click:
+  // remember where it was scrolled (per workspace, sidebar vs phone sheet) and put it back before paint.
+  const navRef = useRef<HTMLElement>(null);
+  const scrollKey = `pyxis:nav-scroll:${workspace}:${onNavigate ? "sheet" : "side"}`; // the phone menu sheet passes onNavigate
+  useLayoutEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const saved = Number(sessionStorage.getItem(scrollKey) ?? 0);
+    if (saved > 0) el.scrollTop = saved;
+  }, [scrollKey]);
+  const rememberScroll = () => {
+    if (navRef.current) sessionStorage.setItem(scrollKey, String(navRef.current.scrollTop));
+  };
   return (
-    <nav aria-label={t("nav.label")} className={cn("-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1", dark ? "scrollbar-dark" : "scrollbar-light")}>
+    <nav
+      ref={navRef}
+      onScroll={rememberScroll}
+      aria-label={t("nav.label")}
+      className={cn("-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1", dark ? "scrollbar-dark" : "scrollbar-light")}
+    >
       <div className="flex flex-col gap-4">
         {main.map((g) => (
           <ul key={g.label} aria-label={t(g.label)} className="flex flex-col gap-0.5">
