@@ -54,7 +54,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 **Say, word for word:**
 
-> SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in the same week. The owner finds out when a payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. Cyprus has 64,586 SMEs, and almost none has a finance team.
+> SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in the same week. The owner finds out when a payment bounces. The bank finds out last, when only expensive products are left. Cyprus has 64,586 SMEs, and almost none has a finance team.
 
 ## 3. Our solution, and the challenges it answers (0:45–1:15)
 
@@ -83,7 +83,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 **Say, word for word:**
 
-> Our goal is a CFO for every Bank of Cyprus business client, and the bank can switch it on now: it uses only Bank of Cyprus's published APIs, and we built the bank and Jinius their own partner portal. One CFO, three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. Bank of Cyprus lends at the right moment, with the repayments covered twelve times, and shares the revenue. Jinius gains a merchant selling almost ten thousand euros on its marketplace, and shares its fees. That's about four hundred and ninety euros a year for every SME.
+> Our goal is a CFO for every Bank of Cyprus business client, and the bank can switch it on now: it uses only Bank of Cyprus's published APIs, and we built the bank and Jinius their own partner portal. One CFO, three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. The bank lends at the right moment, with repayments covered twelve times, and shares the revenue. Jinius gains a merchant selling almost ten thousand euros, and shares its fees. About four hundred and ninety euros a year per SME.
 
 ## 5. Built during the hackathon (1:55–2:15)
 
@@ -103,7 +103,7 @@ The stack: Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with
 
 **Say, word for word:**
 
-> Everything you're about to see was built here, this weekend, on the real APIs: eighteen live Bank of Cyprus sandbox endpoints, the Jinius API, six Nicosia open-data feeds, a web app and an iPhone app, with monitoring and about a thousand automated tests. Let me show you.
+> All of this was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints, the Jinius API, Nicosia open data, a web app, an iPhone app and two partner portals, on a modern stack: Next.js, FastAPI, SwiftUI and Claude. About a thousand automated tests. Let me show you.
 
 ## 6. Live demo (2:15–3:40)
 
@@ -128,11 +128,11 @@ If the video fails, click the same path in the live app (connected before your s
 
 ## 7. Close (3:40–4:00)
 
-**On screen:** *Maria found out in November, not February.* Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.
+**On screen:** *Every SME deserves a CFO.* Pyxis gives them one, and Bank of Cyprus and Jinius grow with them. SMEs: see trouble 75 days early, fix it with a yes, grow. Bank of Cyprus: right-sized loans, payments and new accounts, ready to switch on now. Jinius: more merchants, e-invoices and marketplace sales. Any bank in Europe, any SME sector. Ready for a pilot with Nicosia SMEs. Thank you.
 
 **Say, word for word:**
 
-> Maria found out in November, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. And the same rails work for any bank in Europe and any SME sector. Thank you.
+> Maria found out in November, not February. Every SME deserves a CFO. Pyxis gives them one, and Bank of Cyprus and Jinius grow with them. It works with any bank in Europe and any SME sector, and we're ready for a pilot with Nicosia SMEs. Thank you.
 
 ---
 

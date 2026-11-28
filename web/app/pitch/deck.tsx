@@ -72,15 +72,7 @@ const slides: Slide[] = [
           <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
           <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
         </div>
-        <Image
-          src="/pitch/iphone-home.png"
-          alt="Pyxis Home on an iPhone: €4,607 short on 12 February, 6 ideas worth €5,574 a year waiting"
-          width={895}
-          height={1709}
-          sizes="(min-width: 1024px) 22vw, 0px"
-          className="mx-auto hidden h-auto max-h-[78vh] w-auto lg:block"
-          priority
-        />
+        <IngotMark tone="dark" className="mx-auto hidden size-[min(26vw,22rem)] opacity-[0.16] lg:block" />
       </div>
     ),
     notes:
@@ -99,7 +91,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in the same week. The owner finds out when a payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. Cyprus has 64,586 SMEs, and almost none has a finance team.",
+      "SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in the same week. The owner finds out when a payment bounces. The bank finds out last, when only expensive products are left. Cyprus has 64,586 SMEs, and almost none has a finance team.",
   },
   {
     id: "solution",
@@ -142,7 +134,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Our goal is a CFO for every Bank of Cyprus business client, and the bank can switch it on now: it uses only Bank of Cyprus's published APIs, and we built the bank and Jinius their own partner portal. One CFO, three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. Bank of Cyprus lends at the right moment, with the repayments covered twelve times, and shares the revenue. Jinius gains a merchant selling almost ten thousand euros on its marketplace, and shares its fees. That's about four hundred and ninety euros a year for every SME.",
+      "Our goal is a CFO for every Bank of Cyprus business client, and the bank can switch it on now: it uses only Bank of Cyprus's published APIs, and we built the bank and Jinius their own partner portal. One CFO, three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. The bank lends at the right moment, with repayments covered twelve times, and shares the revenue. Jinius gains a merchant selling almost ten thousand euros, and shares its fees. About four hundred and ninety euros a year per SME.",
   },
   {
     id: "built",
@@ -164,32 +156,19 @@ const slides: Slide[] = [
                 </li>
               ))}
             </ol>
-            <div className="mt-8 grid grid-cols-2 gap-6 border-t border-ink/15 pt-6">
-              <NowItem t="18" d="live BoC sandbox endpoints" />
-              <NowItem t="Jinius" d="integration API" />
-              <NowItem t="6" d="Nicosia open-data feeds" />
-              <NowItem t="1,000" d="automated tests" />
+            <div className="mt-8 border-t border-ink/15 pt-6">
+              <NowItem t="1,000" d="automated tests (API, browser, iOS), green on every push" />
             </div>
           </div>
-          <figure>
-            <Image
-              src="/pitch/phones-built.png"
-              alt="Four iPhone screens: All transactions, Your path to a goal, Picked for you on Jinius, Your city"
-              width={2311}
-              height={1148}
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="h-auto w-full"
-            />
-            <figcaption className="mt-3 text-center text-sm opacity-60">All transactions · Your path to a goal · Picked for you on Jinius · Your city</figcaption>
-          </figure>
+          <SystemDiagram />
         </div>
         <Small className="mt-6">
-          Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
+          Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use. Around it: Prometheus, Grafana and Elastic, CI on every push, Terraform for Azure.
         </Small>
       </>
     ),
     notes:
-      "Everything you're about to see was built here, this weekend, on the real APIs: eighteen live Bank of Cyprus sandbox endpoints, the Jinius API, six Nicosia open-data feeds, a web app and an iPhone app, with monitoring and about a thousand automated tests. Let me show you.",
+      "All of this was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints, the Jinius API, Nicosia open data, a web app, an iPhone app and two partner portals, on a modern stack: Next.js, FastAPI, SwiftUI and Claude. About a thousand automated tests. Let me show you.",
   },
   {
     id: "demo",
@@ -205,25 +184,26 @@ const slides: Slide[] = [
     time: "3:40–4:00",
     body: (
       <>
-        <IngotMark tone="dark" className="mb-10 size-16 sm:size-20" />
-        <Display className="max-w-5xl">Maria found out in November, not February.</Display>
-        <Lead className="max-w-4xl">Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.</Lead>
-        <ol className="mt-12 grid max-w-4xl gap-8 sm:grid-cols-3">
+        <Logo tone="dark" size={44} className="mb-10 sm:mb-12" />
+        <Display className="max-w-5xl">Every SME deserves a CFO.</Display>
+        <Lead className="max-w-4xl">Pyxis gives them one, and Bank of Cyprus and Jinius grow with them.</Lead>
+        <div className="mt-10 grid max-w-5xl gap-8 sm:grid-cols-3">
           {[
-            [`−${FIG.gap}`, "text-copper-light", "seen in November"],
-            ["€0", "text-white", `after the fixes and a ${FIG.bridge} bridge`],
-            [FIG.yearOne, "text-sea", "in year one"],
-          ].map(([n, color, t]) => (
-            <li key={n}>
-              <p className={cn("text-[clamp(2rem,3.4vw,3rem)] leading-none font-bold whitespace-nowrap tabular-nums", color)}>{n}</p>
-              <p className="mt-3 text-base opacity-80 sm:text-lg">{t}</p>
-            </li>
+            ["SMEs", "border-copper-light text-copper-light", "See trouble 75 days early, fix it with a yes, grow."],
+            ["Bank of Cyprus", "border-sea text-sea", "Right-sized loans, payments and new accounts. Ready to switch on now."],
+            ["Jinius", "border-white text-white", "More merchants, e-invoices and marketplace sales."],
+          ].map(([who, color, t]) => (
+            <div key={who} className={cn("border-t-2 pt-4", color.split(" ")[0])}>
+              <h3 className={cn("text-xl font-semibold", color.split(" ")[1])}>{who}</h3>
+              <p className="mt-2 text-base leading-snug opacity-80 sm:text-lg">{t}</p>
+            </div>
           ))}
-        </ol>
+        </div>
+        <p className="mt-10 text-lg font-semibold sm:text-xl">Any bank in Europe, any SME sector. Ready for a pilot with Nicosia SMEs. Thank you.</p>
       </>
     ),
     notes:
-      "Maria found out in November, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. And the same rails work for any bank in Europe and any SME sector. Thank you.",
+      "Maria found out in November, not February. Every SME deserves a CFO. Pyxis gives them one, and Bank of Cyprus and Jinius grow with them. It works with any bank in Europe and any SME sector, and we're ready for a pilot with Nicosia SMEs. Thank you.",
   },
   {
     id: "appendix",
@@ -602,6 +582,40 @@ function EvalSlide({ title, weight, rows }: { title: string; weight: string; row
         </tbody>
       </table>
     </>
+  );
+}
+
+/** What Pyxis connects to -> the Pyxis platform -> what is built on it. */
+function SystemDiagram() {
+  const src = [
+    ["Bank of Cyprus", "18 live sandbox endpoints"],
+    ["Jinius", "integration API"],
+    ["Nicosia open data", "6 feeds"],
+    ["JCC", "card payments"],
+    ["Claude", "assistant, tool use"],
+  ];
+  const out = [
+    ["Web app", "Greek and English"],
+    ["iPhone app", "SwiftUI"],
+    ["BoC and Jinius portals", "partner API + webhooks"],
+  ];
+  const Box = ({ t, d, tone }: { t: string; d: string; tone: "in" | "out" }) => (
+    <li className={cn("rounded-xl border px-4 py-2.5", tone === "in" ? "border-ink/15 bg-white" : "border-transparent bg-accent")}>
+      <p className="text-base font-semibold leading-tight">{t}</p>
+      <p className="text-sm opacity-70">{d}</p>
+    </li>
+  );
+  return (
+    <figure aria-label="Pyxis connects Bank of Cyprus, Jinius, Nicosia open data, JCC and Claude, and serves a web app, an iPhone app and partner portals" className="grid grid-cols-[1fr_auto_0.9fr_auto_1fr] items-center gap-3">
+      <ul className="space-y-2">{src.map(([t, d]) => <Box key={t} t={t} d={d} tone="in" />)}</ul>
+      <span aria-hidden className="text-2xl opacity-40">→</span>
+      <div className="rounded-2xl bg-ink px-5 py-6 text-white">
+        <p className="text-xl font-bold">Pyxis</p>
+        <p className="mt-1 text-sm opacity-80">forecast · 6 AI helpers · approvals · audit log</p>
+      </div>
+      <span aria-hidden className="text-2xl opacity-40">→</span>
+      <ul className="space-y-3">{out.map(([t, d]) => <Box key={t} t={t} d={d} tone="out" />)}</ul>
+    </figure>
   );
 }
 
