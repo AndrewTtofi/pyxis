@@ -3,6 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The single .env lives at the repo root; api/.env is also accepted.
@@ -100,20 +101,32 @@ class Settings(BaseSettings):
     # (unless an officer has opened the item in the portal). <= 0 decides at once; -1 = never.
     partner_auto_decision_s: float = 4.0
 
-    # LLM
+    # Assistant ("Ask", docs/assistant-api.md): "rules" (default, offline, free) or "llm" (a
+    # language model with tool use; "claude" is the older name for llm + anthropic). Falls back
+    # to rules on any error or after llm_timeout_s seconds.
+    assistant_engine: str = "rules"
+    # Which model (app/assistant/llm_providers.py): anthropic (default), openai, gemini, mistral,
+    # groq, openrouter, azure_openai, ollama, lmstudio, vllm, llamacpp, custom.
     llm_provider: str = ""
-    llm_api_key: str = ""
-    llm_model: str = ""
+    llm_model: str = ""  # empty = the provider's default
+    llm_api_key: str = ""  # empty = the provider's own key below; local providers need none
+    llm_base_url: str = ""  # empty = the provider's default URL
+    # Local models are slower: 30+ s is usual. ASSISTANT_TIMEOUT_S is the older name.
+    llm_timeout_s: float = Field(
+        8.0, validation_alias=AliasChoices("llm_timeout_s", "assistant_timeout_s")
+    )
+    assistant_model: str = ""  # older name for LLM_MODEL (Claude only)
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    mistral_api_key: str = ""
+    groq_api_key: str = ""
+    openrouter_api_key: str = ""
+    azure_openai_api_key: str = ""
+    # IBM watsonx (reserved; not used by the assistant)
     watsonx_api_key: str = ""
     watsonx_project_id: str = ""
     watsonx_url: str = ""
-
-    # Assistant ("Ask"): "rules" (default, offline) or "claude" (needs ANTHROPIC_API_KEY; falls
-    # back to rules on any error or after assistant_timeout_s seconds).
-    assistant_engine: str = "rules"
-    anthropic_api_key: str = ""
-    assistant_model: str = "claude-opus-5-5"
-    assistant_timeout_s: float = 8.0
 
     # GET /metrics (Prometheus, docs/monitoring.md). Empty = open (local); set it to require
     # `Authorization: Bearer <token>`. Production Caddy does not forward /api/metrics at all.

@@ -153,14 +153,14 @@ invoice and the forecast update.
 
 ### 14. "How do you stop the AI assistant hallucinating numbers?"
 By default the assistant is a deterministic rules engine: it calls the same forecast and finance functions the
-screens use, so its numbers match the chart to the cent. When a Claude key is set, the model gets read-only tools
+screens use, so its numbers match the chart to the cent. When a language model is turned on, it gets read-only tools
 and phrases the answer. The action buttons are built by the server from fixed paths, never from the model's text,
 and every write still needs the owner's tap.
 - **Show:** Ask Pyxis, "What's my lowest point?", then the same figure on Cash flow. `docs/security.md`, third
   review.
-- **Honest limit:** in Claude mode the wording can still be wrong even when the numbers come from tools.
+- **Honest limit:** with a model on, the wording can still be wrong even when the numbers come from tools.
   Prompt-injection risk is bounded but open (S7.5), and the client should allow-list action paths (S7.6, open).
-  If Claude takes longer than 8 seconds, the rules engine answers.
+  If the model takes longer than 8 seconds, the rules engine answers.
 
 ### 15. "An AI that moves money: what stops it?"
 Agents can only create proposals. Execution happens on one endpoint after an explicit approval, and an atomic status
@@ -189,12 +189,13 @@ scales out horizontally. The same API serves the web app, the iOS app and the pa
   roadmap Phase 1.
 
 ### 18. "Which AI, where does the data go, and what does it cost?"
-The default engine uses no AI provider at all, so it costs nothing and no data leaves the server. Claude with tool
-use is optional, and the design is model-agnostic: the tools are plain functions, so a bank could put Azure OpenAI
-or watsonx behind the same interface and keep data in the EU.
-- **Show:** `docs/assistant-api.md`; the `ASSISTANT_ENGINE` setting.
-- **Honest limit:** only the rules engine and Claude are implemented. We haven't measured cost per conversation or
-  set up EU data residency for an LLM.
+The default engine uses no AI provider at all, so it costs nothing and no data leaves the server. A language model
+with tool use is optional and model-agnostic: one setting picks Claude, OpenAI, Gemini, Mistral, Groq, OpenRouter or
+Azure OpenAI (which a bank can keep in an EU region), or a local model on its own servers (Ollama, LM Studio, vLLM,
+llama.cpp), where no data leaves at all.
+- **Show:** `docs/assistant-api.md` (the provider table); the `ASSISTANT_ENGINE` and `LLM_PROVIDER` settings.
+- **Honest limit:** the providers are wired and tested against mocked APIs; we haven't measured answer quality or
+  cost per conversation per model, or set up EU data residency for a hosted LLM. watsonx isn't wired in.
 
 ### 19. "How do you know it works?"
 The repo has 794 API tests, 204 browser tests (Playwright, with axe accessibility checks in English and Greek on
@@ -323,7 +324,7 @@ SMEs, then the live Jinius API, then every BoC business client.
    bank decides. We don't have measured accuracy yet: that's the pilot.
 4. **Why would BoC pay you?** It works today on BoC's own APIs, it's built around BoC's products, and the bank keeps
    the customer. It's open source, so there's no lock-in.
-5. **Hallucination?** The default engine is rules, not an LLM. Claude only phrases answers from read-only tools,
+5. **Hallucination?** The default engine is rules, not an LLM. A model, when on, only phrases answers from read-only tools,
    buttons come from the server, and every write needs a tap.
 6. **GDPR / PSD2?** Capped, 180-day, revocable consent with no tokens stored. Partners get only what the customer
    chooses to send, and city views need at least 5 businesses. The DPIA is still to do.

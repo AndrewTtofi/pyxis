@@ -1,11 +1,13 @@
-"""Optional Claude engine: Claude with tool use over the same tools as the rules engine.
+"""Optional LLM engine: a language model with tool use over the same tools as the rules engine.
 
-Used only when `ASSISTANT_ENGINE=claude` and `ANTHROPIC_API_KEY` is set. The router wraps the
-whole turn in an 8-second timeout and falls back to the rules engine on any error, refusal or
-timeout, so the demo never depends on the network. The `anthropic` package is imported lazily:
-the API runs (on the rules engine) without it installed.
+Used only when `ASSISTANT_ENGINE=llm` (or the older `claude`) and the provider in `LLM_PROVIDER`
+can be used: a key for hosted providers, none for local ones such as Ollama. Providers live in
+`llm_providers.py`: Claude through the `anthropic` SDK, every other model through the
+OpenAI-compatible Chat Completions API over httpx. The router wraps the whole turn in
+`LLM_TIMEOUT_S` (8 s by default) and falls back to the rules engine on any error, refusal or
+timeout, so the demo never depends on a model. The `anthropic` package is imported lazily.
 
-Claude never acts: the tools only read, and the actions they prepare come back to the user as
+The model never acts: the tools only read, and the actions they prepare come back to the user as
 buttons, exactly as with the rules engine.
 """
 
@@ -16,10 +18,12 @@ import time
 from datetime import date
 from typing import Any
 
+import httpx
 from fastapi import HTTPException
 
 from app import metrics
-from app.assistant import b2c_answers, jcc_tool, rules_engine, tools
+from app.assistant import b2c_answers, jcc_tool, llm_providers, rules_engine, tools
+from app.assistant.llm_providers import LLMConfig
 from app.assistant.rules_engine import Answer
 from app.assistant.tools import Ctx, ToolResult
 from app.config import get_settings
@@ -416,10 +420,10 @@ TOOL_SPECS: list[dict[str, Any]] = [
 
 
 # Personal side (B2C): staff_invite_status, checkout_quote, goal_readiness
-TOOL_SPECS += b2c_answers.CLAUDE_SPECS
-TOOL_INTENT.update(b2c_answers.CLAUDE_INTENT)
-BUSINESS_TOOLS |= b2c_answers.CLAUDE_BUSINESS
-PERSONAL_TOOLS |= b2c_answers.CLAUDE_PERSONAL
+TOOL_SPECS += b2c_answers.LLM_SPECS
+TOOL_INTENT.update(b2c_answers.LLM_INTENT)
+BUSINESS_TOOLS |= b2c_answers.LLM_BUSINESS
+PERSONAL_TOOLS |= b2c_answers.LLM_PERSONAL
 
 
 def tool_specs(ctx: Ctx) -> list[dict[str, Any]]:
@@ -434,8 +438,9 @@ def tool_specs(ctx: Ctx) -> list[dict[str, Any]]:
     return [t for t in TOOL_SPECS if t["name"] not in hidden]
 
 
-class ClaudeUnavailable(Exception):
-    """Claude couldn't answer (refusal, empty reply, bad tool input): use the rules engine."""
+class LLMUnavailable(Exception):
+    """The model couldn't answer (refusal, empty reply, HTTP error, no tool support): use the
+    rules engine."""
 
 
 def _date(value: Any, default: date | None = None) -> date | None:
@@ -456,8 +461,8 @@ async def run_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
     """Dispatch one tool call with validated arguments."""
     if name not in {t["name"] for t in tool_specs(ctx)}:
         raise ValueError(f"{name} is not available for this account")
-    if name in b2c_answers.CLAUDE_INTENT:
-        return await b2c_answers.run_claude_tool(ctx, name, args)
+    if name in b2c_answers.LLM_INTENT:
+        return await b2c_answers.run_llm_tool(ctx, name, args)
     if name == "forecast_summary":
         focus = args.get("focus", "overview")
         return await tools.forecast_summary(
@@ -627,26 +632,71 @@ def system_prompt(ctx: Ctx, page: str | None) -> str:
 
 
 def _history(messages: list[dict]) -> list[dict]:
-    """The chat as Claude messages: must start with a user turn."""
+    """The chat as model messages: must start with a user turn."""
     out = [{"role": m["role"], "content": m["content"]} for m in messages]
     while out and out[0]["role"] != "user":
         out.pop(0)
     return out
 
 
-async def answer(ctx: Ctx, messages: list[dict], page: str | None = None) -> Answer:
-    """One chat turn with Claude and tool use. Raises on any failure (the caller falls back)."""
+def _finish(ctx: Ctx, text: str, used: list[str], cards: list, actions: list) -> Answer:
+    intent = TOOL_INTENT.get(used[0], "unknown") if used else "unknown"
+    keys = (
+        rules_engine.OFFERS_FOLLOW_UPS.get(intent, {}).get(ctx.workspace)
+        or rules_engine.FOLLOW_UPS.get(intent)
+        or rules_engine.DEFAULT_CHIPS[ctx.workspace]
+    )
+    return Answer(
+        intent="llm:" + ",".join(dict.fromkeys(used)) if used else "llm:chat",
+        reply=text,
+        cards=cards,
+        actions=actions,
+        suggestions=rules_engine.chips(keys, ctx.lang),
+    )
+
+
+async def _tool_result(
+    ctx: Ctx, name: str, args: dict, cards: list, actions: list
+) -> tuple[str, bool]:
+    """Run one tool call: (content for the model, is_error). Cards and buttons go to the user."""
+    try:
+        r = await run_tool(ctx, name, args)
+        metrics.AI_TOOL_CALLS.labels(name[:40], "ok").inc()
+    except (KeyError, TypeError, ValueError, HTTPException) as e:
+        metrics.AI_TOOL_CALLS.labels(name[:40], "invalid_input").inc()
+        return f"Invalid input: {e}", True
+    cards.extend(r.cards)
+    actions.extend(r.actions)
+    payload = {"data": r.data, "buttons_shown_to_user": [a["label"] for a in r.actions]}
+    return json.dumps(payload, default=str, ensure_ascii=False), False
+
+
+async def answer(
+    ctx: Ctx, messages: list[dict], page: str | None = None, cfg: LLMConfig | None = None
+) -> Answer:
+    """One chat turn with the configured model and tool use. Raises on any failure (the caller
+    falls back to the rules engine)."""
+    cfg = cfg or llm_providers.resolve(get_settings())
+    if cfg is None:
+        raise LLMUnavailable("no model configured")
+    convo = _history(messages)
+    if not convo:
+        raise LLMUnavailable("no user message")
+    if cfg.kind == "anthropic":
+        return await _answer_anthropic(ctx, cfg, convo, page)
+    return await _answer_openai(ctx, cfg, convo, page)
+
+
+async def _answer_anthropic(
+    ctx: Ctx, cfg: LLMConfig, convo: list[dict], page: str | None
+) -> Answer:
+    """Claude through the `anthropic` SDK, with native tool use."""
     import anthropic  # lazy: optional dependency
 
-    settings = get_settings()
-    client = anthropic.AsyncAnthropic(
-        api_key=settings.anthropic_api_key,
-        timeout=settings.assistant_timeout_s,
-        max_retries=0,
-    )
-    convo: list[dict] = _history(messages)
-    if not convo:
-        raise ClaudeUnavailable("no user message")
+    kwargs: dict[str, Any] = {"api_key": cfg.api_key, "timeout": cfg.timeout_s, "max_retries": 0}
+    if cfg.base_url:
+        kwargs["base_url"] = cfg.base_url
+    client = anthropic.AsyncAnthropic(**kwargs)
     cards: list[dict] = []
     actions: list[dict] = []
     used: list[str] = []
@@ -654,7 +704,7 @@ async def answer(ctx: Ctx, messages: list[dict], page: str | None = None) -> Ans
         called = time.perf_counter()
         try:
             response = await client.messages.create(
-                model=settings.assistant_model,
+                model=cfg.model,
                 max_tokens=4096,
                 system=system_prompt(ctx, page),
                 tools=tool_specs(ctx),
@@ -662,66 +712,155 @@ async def answer(ctx: Ctx, messages: list[dict], page: str | None = None) -> Ans
                 output_config={"effort": "low"},  # short chat answers; keeps the 8 s budget
             )
         except Exception:
-            metrics.llm_call(settings.assistant_model, "error", time.perf_counter() - called, None)
+            metrics.llm_call(cfg.model, "error", time.perf_counter() - called, None, cfg.provider)
             raise
         metrics.llm_call(
-            settings.assistant_model,
+            cfg.model,
             str(response.stop_reason),
             time.perf_counter() - called,
             getattr(response, "usage", None),
+            cfg.provider,
         )
         if response.stop_reason == "refusal":
-            raise ClaudeUnavailable("refusal")
+            raise LLMUnavailable("refusal")
         if response.stop_reason == "pause_turn":
             convo.append({"role": "assistant", "content": response.content})
             continue
         if response.stop_reason != "tool_use":
             text = " ".join(b.text for b in response.content if b.type == "text").strip()
             if not text:
-                raise ClaudeUnavailable(f"empty reply ({response.stop_reason})")
-            intent = TOOL_INTENT.get(used[0], "unknown") if used else "unknown"
-            keys = (
-                rules_engine.OFFERS_FOLLOW_UPS.get(intent, {}).get(ctx.workspace)
-                or rules_engine.FOLLOW_UPS.get(intent)
-                or rules_engine.DEFAULT_CHIPS[ctx.workspace]
-            )
-            return Answer(
-                intent="claude:" + ",".join(dict.fromkeys(used)) if used else "claude:chat",
-                reply=text,
-                cards=cards,
-                actions=actions,
-                suggestions=rules_engine.chips(keys, ctx.lang),
-            )
+                raise LLMUnavailable(f"empty reply ({response.stop_reason})")
+            return _finish(ctx, text, used, cards, actions)
         convo.append({"role": "assistant", "content": response.content})
         results = []
         for block in response.content:
             if block.type != "tool_use":
                 continue
             used.append(block.name)
+            content, is_error = await _tool_result(
+                ctx, block.name, dict(block.input or {}), cards, actions
+            )
+            result = {"type": "tool_result", "tool_use_id": block.id, "content": content}
+            if is_error:
+                result["is_error"] = True
+            results.append(result)
+        convo.append({"role": "user", "content": results})
+    raise LLMUnavailable("too many tool rounds")
+
+
+def _text(content: Any) -> str:
+    """Message content as plain text (a string, or a list of text parts on some servers)."""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = [p.get("text", "") for p in content if isinstance(p, dict)]
+        return " ".join(p for p in parts if p).strip()
+    return ""
+
+
+def _arguments(raw: Any) -> dict:
+    """Tool-call arguments: a JSON string (the API) or an object (some local servers)."""
+    if isinstance(raw, dict):
+        return raw
+    if not raw:
+        return {}
+    args = json.loads(raw)
+    if not isinstance(args, dict):
+        raise ValueError("tool arguments must be a JSON object")
+    return args
+
+
+async def _answer_openai(ctx: Ctx, cfg: LLMConfig, convo: list[dict], page: str | None) -> Answer:
+    """Any OpenAI-compatible Chat Completions server (hosted or local), over plain httpx."""
+    url = f"{cfg.base_url}/chat/completions"
+    headers = llm_providers.openai_headers(cfg)
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": system_prompt(ctx, page)},
+        *convo,
+    ]
+    tool_list = llm_providers.openai_tools(tool_specs(ctx), cfg.provider)
+    # OpenAI's newer models only take max_completion_tokens; most other servers only max_tokens.
+    limit = "max_completion_tokens" if cfg.provider in ("openai", "azure_openai") else "max_tokens"
+    cards: list[dict] = []
+    actions: list[dict] = []
+    used: list[str] = []
+    async with httpx.AsyncClient(timeout=cfg.timeout_s) as client:
+        for round_no in range(MAX_TOOL_ROUNDS + 1):
+            payload = {
+                "model": cfg.model,
+                "messages": messages,
+                "tools": tool_list,
+                "tool_choice": "auto",
+                limit: 1024,
+            }
+            called = time.perf_counter()
             try:
-                r = await run_tool(ctx, block.name, dict(block.input or {}))
-                metrics.AI_TOOL_CALLS.labels(block.name[:40], "ok").inc()
-            except (KeyError, TypeError, ValueError, HTTPException) as e:
-                metrics.AI_TOOL_CALLS.labels(block.name[:40], "invalid_input").inc()
-                results.append(
+                resp = await client.post(url, json=payload, headers=headers)
+                if resp.status_code >= 400:
+                    # e.g. 400 "model does not support tools", 401 bad key, 429 rate limit
+                    raise LLMUnavailable(f"HTTP {resp.status_code}")
+                body = resp.json()
+                choice = body["choices"][0]
+                message = choice["message"]
+                finish = str(choice.get("finish_reason") or "")
+            except Exception:
+                metrics.llm_call(
+                    cfg.model, "error", time.perf_counter() - called, None, cfg.provider
+                )
+                raise
+            calls = message.get("tool_calls") or []
+            if message.get("refusal"):
+                stop = "refusal"
+            elif calls:
+                stop = "tool_use"
+            else:
+                stop = llm_providers.STOP_REASONS.get(finish, finish or "unknown")
+            metrics.llm_call(
+                cfg.model,
+                stop,
+                time.perf_counter() - called,
+                llm_providers.openai_usage(body),
+                cfg.provider,
+            )
+            if stop == "refusal":
+                raise LLMUnavailable("refusal")
+            if not calls:
+                text = _text(message.get("content"))
+                if not text:
+                    raise LLMUnavailable(f"empty reply ({stop})")
+                return _finish(ctx, text, used, cards, actions)
+            echoed: list[dict[str, Any]] = []
+            results: list[dict[str, Any]] = []
+            for i, call in enumerate(calls):
+                fn = call.get("function") or {}
+                name = str(fn.get("name") or "")
+                call_id = str(call.get("id") or f"call_{round_no}_{i}")
+                raw = fn.get("arguments")
+                echoed.append(
                     {
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": f"Invalid input: {e}",
-                        "is_error": True,
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": name,
+                            "arguments": raw if isinstance(raw, str) else json.dumps(raw or {}),
+                        },
                     }
                 )
-                continue
-            cards.extend(r.cards)
-            actions.extend(r.actions)
-            buttons = [a["label"] for a in r.actions]
-            payload = {"data": r.data, "buttons_shown_to_user": buttons}
-            results.append(
+                used.append(name)
+                try:
+                    args = _arguments(raw)
+                except ValueError as e:  # json.JSONDecodeError is a ValueError
+                    metrics.AI_TOOL_CALLS.labels(name[:40], "invalid_input").inc()
+                    content = f"Invalid input: {e}"
+                else:
+                    content, _ = await _tool_result(ctx, name, args, cards, actions)
+                results.append({"role": "tool", "tool_call_id": call_id, "content": content})
+            messages.append(
                 {
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": json.dumps(payload, default=str, ensure_ascii=False),
+                    "role": "assistant",
+                    "content": _text(message.get("content")),
+                    "tool_calls": echoed,
                 }
             )
-        convo.append({"role": "user", "content": results})
-    raise ClaudeUnavailable("too many tool rounds")
+            messages.extend(results)
+    raise LLMUnavailable("too many tool rounds")

@@ -1,5 +1,5 @@
 """Assistant (/assistant): bilingual rules NLU, the demo questions in EN and EL, actions that point
-at real endpoints and ids, validation, 409 without a bank, audit, and the optional Claude engine
+at real endpoints and ids, validation, 409 without a bank, audit, and the optional LLM engine
 (always mocked: tests never call a paid API)."""
 
 import asyncio
@@ -11,7 +11,7 @@ from datetime import date
 import pytest
 from sqlalchemy import func, select
 
-from app.assistant import claude_engine, rules_engine
+from app.assistant import llm_engine, rules_engine
 from app.assistant.intents import (
     detect,
     normalise,
@@ -32,7 +32,7 @@ def _rules_engine(monkeypatch):
     s = get_settings()
     monkeypatch.setattr(s, "assistant_engine", "rules")
     monkeypatch.setattr(s, "anthropic_api_key", "")
-    monkeypatch.setattr(s, "assistant_timeout_s", 8.0)
+    monkeypatch.setattr(s, "llm_timeout_s", 8.0)
 
 
 def connect(client):
@@ -47,7 +47,16 @@ def ask(client, text, workspace="business", lang="en", history=None):
     )
     assert r.status_code == 200, r.text
     body = r.json()
-    assert set(body) == {"reply", "engine", "cards", "actions", "suggestions"}
+    assert set(body) == {
+        "reply",
+        "engine",
+        "provider",
+        "provider_label",
+        "model",
+        "cards",
+        "actions",
+        "suggestions",
+    }
     assert body["reply"] and "**" not in body["reply"]
     assert [a["id"] for a in body["actions"]] == [
         f"a{i}" for i in range(1, len(body["actions"]) + 1)
@@ -602,7 +611,7 @@ def test_afford_adds_a_cheaper_comparable_offer(client):
     assert "comparable" not in cheap["reply"]  # nothing well-rated below €2,000
 
 
-# ---- Claude engine (mocked; never a real call) -----------------------------------------------
+# ---- LLM engine, Anthropic via the older ASSISTANT_ENGINE=claude (mocked; never a real call) -
 def test_claude_not_used_without_key(client, monkeypatch):
     connect(client)
     monkeypatch.setattr(get_settings(), "assistant_engine", "claude")
@@ -610,7 +619,7 @@ def test_claude_not_used_without_key(client, monkeypatch):
     async def boom(*a, **k):
         raise AssertionError("Claude must not be called without a key")
 
-    monkeypatch.setattr(claude_engine, "answer", boom)
+    monkeypatch.setattr(llm_engine, "answer", boom)
     assert ask(client, "How am I doing?")["engine"] == "rules"
 
 
@@ -623,15 +632,15 @@ def test_claude_failure_and_timeout_fall_back_to_rules(client, monkeypatch):
     async def fails(*a, **k):
         raise RuntimeError("network down")
 
-    monkeypatch.setattr(claude_engine, "answer", fails)
+    monkeypatch.setattr(llm_engine, "answer", fails)
     body = ask(client, "Who owes me money?")
     assert body["engine"] == "rules" and "€2,780" in body["reply"]
 
     async def slow(*a, **k):
         await asyncio.sleep(5)
 
-    monkeypatch.setattr(s, "assistant_timeout_s", 0.05)
-    monkeypatch.setattr(claude_engine, "answer", slow)
+    monkeypatch.setattr(s, "llm_timeout_s", 0.05)
+    monkeypatch.setattr(llm_engine, "answer", slow)
     assert ask(client, "Who owes me money?")["engine"] == "rules"
     assert [r.details["engine"] for r in audit_rows()] == ["rules", "rules"]
 
@@ -659,7 +668,7 @@ class _FakeMessages:
         )
 
 
-def test_claude_engine_tool_loop_with_fake_sdk(client, monkeypatch):
+def test_llm_engine_tool_loop_with_fake_sdk(client, monkeypatch):
     connect(client)
     client.post("/agents/run")
     s = get_settings()
@@ -677,16 +686,16 @@ def test_claude_engine_tool_loop_with_fake_sdk(client, monkeypatch):
     monkeypatch.setitem(sys.modules, "anthropic", fake)
 
     body = ask(client, "Who owes me money?")
-    assert body["engine"] == "claude"
+    assert body["engine"] == "llm"
     assert body["reply"] == "Two customers owe you €2,780."
     assert cards(body, "list") and any(p.startswith("/proposals/") for p in paths(body))
     first = log[0]
-    assert first["model"] == s.assistant_model
+    assert first["model"] == "claude-opus-5-5"  # the Anthropic default
     assert {t["name"] for t in first["tools"]} >= {"afford_check", "receivables", "prepare_goal"}
     assert first["messages"] == [{"role": "user", "content": "Who owes me money?"}]
     tool_result = log[1]["messages"][-1]["content"][0]
     assert tool_result["type"] == "tool_result" and "Ledra Avenue Hotel" in tool_result["content"]
-    assert audit_rows()[-1].summary == "claude:receivables"
+    assert audit_rows()[-1].summary == "llm:receivables"
 
 
 # ---- Growth: "how can I grow?" and the oven after the bridge ---------------------------------

@@ -18,7 +18,8 @@ Pyxis is an agentic AI CFO for Cypriot small businesses, built for BoC Fintech H
 - `api/`: Python 3.12, FastAPI, Postgres (SQLAlchemy, Alembic), forecasting with statsmodels (Holt-Winters).
 - `ios/`: native SwiftUI client of the same API (Swift 6, no third-party packages); see `docs/ios.md`.
 - Agents ("Pyxis helpers" in the UI): deterministic planners over the forecast. Ask Pyxis uses a rules engine, or
-  Claude when `ASSISTANT_ENGINE=claude` and a key is set (falls back to rules). Every agent action is a *proposal*
+  a language model when `ASSISTANT_ENGINE=llm` (any provider: Anthropic, OpenAI, Gemini, Mistral, Groq, OpenRouter,
+  Azure OpenAI, local Ollama/LM Studio/vLLM/llama.cpp; `docs/assistant-api.md`; falls back to rules). Every agent action is a *proposal*
   that needs explicit user approval, and every action is written to the append-only `audit_log` table.
 - Observability: `/metrics` + Prometheus/Alertmanager/Grafana (`deploy/monitoring/`), JSON logs + Filebeat/
   Elasticsearch/Kibana (`deploy/logging/`); `docker compose up -d` starts the app with both.
@@ -37,7 +38,7 @@ Pyxis is an agentic AI CFO for Cypriot small businesses, built for BoC Fintech H
 | Partner API + portals | Real (our own) | `/partner/v1/{boc,jinius}` with `X-Partner-Key`, signed webhooks; portals at `/partner/*`. See `docs/partner-api.md` |
 | Loan decision | Mocked | Rules decision after `PARTNER_AUTO_DECISION_S`, or an officer decides in `/partner/boc` |
 | Nicosia open data | Real snapshot + samples | data.gov.cy snapshot in `api/data/nicosia_open_data.json` (`CITY_LIVE=true` refreshes); footfall, cohorts and works are sample data |
-| Claude (Anthropic) | Optional | Ask Pyxis only, with `ANTHROPIC_API_KEY`; 8 s timeout, falls back to the rules engine |
+| Language models | Optional | Ask Pyxis only, `ASSISTANT_ENGINE=llm` + `LLM_PROVIDER` (+ key for hosted ones); `LLM_TIMEOUT_S` 8 s, falls back to the rules engine |
 | Email delivery | Not connected | Approved reminders are queued (`/agents/messages`), never emailed |
 | Cyprus VAT calendar | Mocked | Hardcoded dates in `api/data/vat_calendar.json` |
 

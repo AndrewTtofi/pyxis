@@ -12,6 +12,13 @@ os.environ["MOCK_MODE"] = "true"
 # Never reach the real Jinius integration environment from tests, even when .env has credentials.
 for _k in ("JINIUS_API_BASE_URL", "JINIUS_CLIENT_ID", "JINIUS_CLIENT_SECRET"):
     os.environ[_k] = ""
+# Never call a real language model either: the rules engine, unless a test opts in (mocked).
+os.environ["ASSISTANT_ENGINE"] = "rules"
+os.environ["LLM_TIMEOUT_S"] = "8"
+for _k in ("LLM_PROVIDER", "LLM_MODEL", "LLM_API_KEY", "LLM_BASE_URL", "ASSISTANT_MODEL",
+           "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "MISTRAL_API_KEY",
+           "GROQ_API_KEY", "OPENROUTER_API_KEY", "AZURE_OPENAI_API_KEY"):  # fmt: skip
+    os.environ[_k] = ""
 _base_url = make_url(
     os.environ.get("DATABASE_URL", "postgresql+psycopg://app:app@localhost:5432/app")
 )

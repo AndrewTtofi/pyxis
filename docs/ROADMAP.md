@@ -3,7 +3,7 @@
 Where Pyxis goes after the hackathon. Each phase is a GitHub milestone, and the work items are
 GitHub issues labelled by area (`area:bank`, `area:agents`, `area:forecast`, `area:web`, `area:security`,
 `area:infra`, `area:business`).
-The board is the [Pyxis roadmap project](https://github.com/users/AndrewTtofi/projects/9): what was built during the hackathon,
+The board is the [Pyxis roadmap project](https://github.com/users/AndrewTtofi/projects/10): what was built during the hackathon,
 then one column per phase, with Start and Target dates for a timeline view.
 
 ## Where we are (end of the hackathon, 29 Nov 2026)
@@ -25,7 +25,7 @@ Built in three days and running from one `docker compose up -d`. What changed da
 - **AI helpers:** six of them (Collections, Payments, Compliance, Financing, Funding, Procurement). Every action is a
   proposal you approve, and every step goes to an append-only audit log the database enforces.
 - **Assistant ("Ask Pyxis"):** chat and voice in English and Greek, answers from your own data with charts, prepares
-  actions you still approve. A rules engine by default; Claude with tool use when a key is set.
+  actions you still approve. A rules engine by default; any major language model with tool use (hosted or local) when turned on.
 - **Personal side:** overview, spending, savings goals with a step-by-step path, big goals (home, car), investing,
   household bills, picks on Jinius Marketplace, spending tips.
 - **Smart Nicosia:** real open data (municipality, Waze closures, the Met forecast, bus stops, nextbike) plus sample

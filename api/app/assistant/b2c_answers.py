@@ -267,8 +267,8 @@ async def big_goal(ctx: Ctx, it: Intent):
 HANDLERS = {"staff_pyxis": staff_pyxis, "checkout": checkout, "big_goal": big_goal}
 
 
-# ---- Claude engine tools ------------------------------------------------------------------
-CLAUDE_SPECS: list[dict[str, Any]] = [
+# ---- LLM engine tools ---------------------------------------------------------------------
+LLM_SPECS: list[dict[str, Any]] = [
     {
         "name": "staff_invite_status",
         "description": (
@@ -318,10 +318,10 @@ CLAUDE_SPECS: list[dict[str, Any]] = [
         },
     },
 ]
-CLAUDE_INTENT = {"staff_invite_status": "staff_pyxis", "checkout_quote": "checkout",
+LLM_INTENT = {"staff_invite_status": "staff_pyxis", "checkout_quote": "checkout",
                  "goal_readiness": "big_goal"}  # fmt: skip
-CLAUDE_BUSINESS = {"staff_invite_status"}
-CLAUDE_PERSONAL = {"checkout_quote", "goal_readiness"}
+LLM_BUSINESS = {"staff_invite_status"}
+LLM_PERSONAL = {"checkout_quote", "goal_readiness"}
 PROMPT_NOTE = (
     "- Personal side, proactively when it fits and only with tool numbers: after payroll, offer "
     "free Pyxis for the staff (staff_invite_status); for a purchase, Bank of Cyprus instalments "
@@ -330,7 +330,7 @@ PROMPT_NOTE = (
 )
 
 
-async def run_claude_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
+async def run_llm_tool(ctx: Ctx, name: str, args: dict) -> ToolResult:
     if name == "staff_invite_status":
         return staff_invite_status(ctx)
     if name == "checkout_quote":

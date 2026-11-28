@@ -65,9 +65,24 @@ data without editing `.env`: `MOCK_MODE_OVERRIDE=true docker compose up -d api`.
 `JINIUS_CLIENT_ID` and `JINIUS_CLIENT_SECRET` (Jinius → Settings → Developer), with `MOCK_MODE=false`.
 `JINIUS_STORY=overlay` keeps the demo story on real calls. See [docs/jinius-setup.md](docs/jinius-setup.md).
 
-**Turn on Claude for "Ask Pyxis".** `ASSISTANT_ENGINE=claude` and `ANTHROPIC_API_KEY=...`. Without a key (the
-default) a rules engine answers the same questions offline; with a key, Claude falls back to it after 8 seconds or
-on any error.
+**Turn on a language model for "Ask Pyxis".** The default is a rules engine that answers the same questions
+offline, for free, with no AI service: the demo never depends on a model. To let a model answer instead, set
+`ASSISTANT_ENGINE=llm` and pick a provider. Hosted: `anthropic` (Claude, the default provider), `openai`, `gemini`,
+`mistral`, `groq`, `openrouter`, `azure_openai`, each with its key. Local, with no key and no data leaving the
+machine: `ollama`, `lmstudio`, `vllm`, `llamacpp`, or `custom` for any OpenAI-compatible URL.
+
+```bash
+ASSISTANT_ENGINE=llm
+LLM_PROVIDER=ollama      # or anthropic, openai, gemini, ...
+LLM_MODEL=llama3.1       # empty = the provider's default
+LLM_API_KEY=             # hosted providers only (or ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, ...)
+LLM_TIMEOUT_S=45         # default 8; local models usually need 30+
+```
+
+The model gets the same read-only tools, and its actions are still buttons you approve. On any error, refusal,
+timeout or a model without tool support, the rules engine answers. Every provider, URL and default:
+[docs/assistant-api.md](docs/assistant-api.md#language-models-assistant_enginellm). (`ASSISTANT_ENGINE=claude`
+still works and means `llm` with `anthropic`.)
 
 ## Features
 
@@ -108,8 +123,8 @@ from your interests), `/personal/city` (Nicosia for residents), `/personal/inves
   (VAT reserve), Financing (bridge loan sized to the gap), Procurement (cheaper suppliers), Funding (cash or loan for
   big purchases and hiring), plus banking actions (payroll, utilities, e-invoices, hold a batch).
 - **Ask Pyxis** (`/assistant/chat`): chat and voice in English and Greek. Its tools only read; any action it suggests
-  is a button that goes through the same approval. Rules engine by default, Claude optional
-  ([docs/assistant-api.md](docs/assistant-api.md)).
+  is a button that goes through the same approval. Rules engine by default; optionally any major language model,
+  hosted or local ([docs/assistant-api.md](docs/assistant-api.md)).
 
 ### Smart Nicosia
 
@@ -137,7 +152,7 @@ are sample data, labelled as such. See [docs/smart-nicosia.md](docs/smart-nicosi
 | Jinius invites, tenders, shop set-up, catalogue | Mocked | No API endpoint exists; a mock gateway answers (`JINIUS_MOCK_FEATURES`) |
 | JCC card payments | Mocked (default) or JCC test gateway (`JCC_MODE=test`) | "Pay this invoice" links in reminders, counter QR, refunds |
 | Nicosia Municipality | Real open data snapshot (CC BY 4.0) + sample footfall | `api/data/nicosia_open_data.json`; `CITY_LIVE=true` refreshes |
-| Claude (Anthropic) | Optional | Only "Ask Pyxis", only with a key; falls back to the rules engine |
+| Language models (Anthropic Claude, OpenAI, Gemini, Mistral, Groq, OpenRouter, Azure OpenAI; local Ollama, LM Studio, vLLM, llama.cpp) | Optional | Only "Ask Pyxis", only with `ASSISTANT_ENGINE=llm`; falls back to the rules engine |
 | Loan decision, BoC products and rates, VAT calendar | Mocked | Canned approval, indicative products, hardcoded Cyprus VAT dates |
 | Email and messaging | Not connected | Approved reminders are written and queued (the reminders list on `/agents`), but no email provider is wired in; sharing uses the device's WhatsApp / Viber / email links |
 
@@ -152,7 +167,7 @@ web (Next.js, EN/EL) ─┐                        ┌─ Bank of Cyprus sandbox
 iOS app (SwiftUI)  ───┼─► api (FastAPI) ───────┼─ Jinius integration API
 partner portals ──────┘     │   │              ├─ JCC (mock / test gateway)
                             │   └─ /metrics    ├─ Nicosia open data (snapshot)
-                       Postgres                └─ Claude (optional)
+                       Postgres                └─ a language model (optional, any provider)
                     (audit_log append-only)
 ```
 
@@ -260,7 +275,7 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 | `BOC_STORY` / `JINIUS_STORY` | `overlay` | Real calls with the demo story on top, or `off` for the partner's own data |
 | `JINIUS_CLIENT_ID` / `JINIUS_CLIENT_SECRET` | | Jinius integration environment |
 | `JCC_MODE` | `mock` | `test` uses JCC's test gateway |
-| `ASSISTANT_ENGINE` / `ANTHROPIC_API_KEY` | `rules` | `claude` with a key for Ask Pyxis |
+| `ASSISTANT_ENGINE` / `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_TIMEOUT_S` | `rules` | `llm` lets a language model answer Ask Pyxis ([providers](docs/assistant-api.md#language-models-assistant_enginellm)) |
 | `PARTNER_BOC_KEY` / `PARTNER_JINIUS_KEY` | dev keys in mock mode | Partner API keys |
 | `SMART_CITY_SIGNAL` | `true` | Apply Nicosia events to the forecast |
 | `LOG_FORMAT`, `METRICS_TOKEN`, `PYXIS_LOGGING` | | Logs and monitoring |

@@ -133,7 +133,7 @@ line and Filebeat puts it under `pyxis.*`:
 | `provider`, `operation`, `mode`, `outcome` | `pyxis.*` | Integration calls: `boc` / `jinius` / `jcc`, the client method (`list_transactions`, `submit_bulk_payment`, ...), `mock` / `live`, `ok` / `error` / `timeout` |
 | `grant` | `pyxis.grant` | OAuth token requests (`client_credentials`, `authorization_code`, ...) |
 | `kind`, `agent` | `pyxis.*` | Payments (`mass_payment`, `payroll`, `bill`, ...) and proposals (the agent, with `outcome` = `created`, `approved`, `executed`, `failed`, `dismissed`) |
-| `engine`, `intent`, `workspace`, `lang`, `reason` | `pyxis.*` | The assistant: `rules` / `claude`, the intent label, `business` / `personal`, `en` / `el`, why Claude fell back (`error`, `timeout`) |
+| `engine`, `intent`, `workspace`, `lang`, `reason` | `pyxis.*` | The assistant: `rules` / `llm` (fallback lines also carry `provider` and `model`), the intent label, `business` / `personal`, `en` / `el`, why the model fell back (`error`, `timeout`) |
 | `error_type`, `stack` | `pyxis.*` | The exception class and the (masked) traceback |
 
 **The request id.** Every response has an `X-Request-ID` header. The API keeps a well-formed one
@@ -167,7 +167,7 @@ Kibana → Discover → **Open**. All of them use the "Pyxis logs" data view (`p
 | Pyxis · API requests slower than 1 s | `pyxis.logger : "pyxis.access" and pyxis.duration_ms > 1000` |
 | Pyxis · Bank of Cyprus / Jinius / JCC calls | `pyxis.event : ("integration_call" or "token_request")` |
 | Pyxis · Integration failures | `pyxis.event : ("integration_call" or "token_request") and not pyxis.outcome : "ok"` |
-| Pyxis · Assistant: Claude fallbacks | `pyxis.event : "assistant_fallback"` |
+| Pyxis · Assistant: model fallbacks | `pyxis.event : "assistant_fallback"` |
 | Pyxis · Assistant answers | `pyxis.event : ("assistant_answer" or "assistant_fallback")` |
 | Pyxis · Payments | `pyxis.event : ("payment" or "proposal")` |
 

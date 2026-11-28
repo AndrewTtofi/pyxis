@@ -36,7 +36,7 @@ _VALID_ID = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 FIELDS = (
     "request_id", "event", "method", "route", "status", "duration_ms",
     "provider", "operation", "mode", "outcome", "grant", "kind", "agent",
-    "engine", "intent", "workspace", "lang", "reason", "error_type",
+    "engine", "intent", "workspace", "lang", "reason", "error_type", "model",
 )  # fmt: skip
 
 _REDACTIONS = (

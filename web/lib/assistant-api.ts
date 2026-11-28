@@ -31,7 +31,11 @@ export type AssistantAction = {
 
 export type AssistantReply = {
   reply: string;
-  engine: "rules" | "claude";
+  /** "llm" = a language model answered (provider_label names it); "rules" = the built-in engine. */
+  engine: "rules" | "llm";
+  provider?: string | null;
+  provider_label?: string | null;
+  model?: string | null;
   cards: AssistantCard[];
   actions: AssistantAction[];
   suggestions: string[];

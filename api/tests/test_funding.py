@@ -29,7 +29,7 @@ def _rules_engine(monkeypatch):
     s = get_settings()
     monkeypatch.setattr(s, "assistant_engine", "rules")
     monkeypatch.setattr(s, "anthropic_api_key", "")
-    monkeypatch.setattr(s, "assistant_timeout_s", 8.0)
+    monkeypatch.setattr(s, "llm_timeout_s", 8.0)
 
 
 def connect(client):
@@ -394,7 +394,7 @@ class _FakeMessages:
     "tool",
     [("funding_compare", {"purchase": "oven"}), ("hire_plan", {}), ("guided_plan_next", {})],
 )
-def test_claude_engine_funding_tools(client, monkeypatch, tool):
+def test_llm_engine_funding_tools(client, monkeypatch, tool):
     connect(client)
     s = get_settings()
     monkeypatch.setattr(s, "assistant_engine", "claude")
@@ -409,7 +409,7 @@ def test_claude_engine_funding_tools(client, monkeypatch, tool):
     fake.AsyncAnthropic = AsyncAnthropic
     monkeypatch.setitem(sys.modules, "anthropic", fake)
     body = ask(client, "Should I pay cash for the oven?")
-    assert body["engine"] == "claude" and body["reply"] == "I'd finance the oven."
+    assert body["engine"] == "llm" and body["reply"] == "I'd finance the oven."
     assert {"funding_compare", "hire_plan", "guided_plan_next"} <= {
         t["name"] for t in log[0]["tools"]
     }

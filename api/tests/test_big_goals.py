@@ -1,6 +1,6 @@
 """Big goals (app/personal/big_goals.py): home and car templates, the deposit and saving plan, the
 standing order, readiness with a date, the mortgage/car pre-approval into the BoC queue with the
-savings history, next best moves, the guided plan and the assistant (rules and Claude engines).
+savings history, next best moves, the guided plan and the assistant (rules and LLM engines).
 Values come from the API, not hardcoded."""
 
 import sys
@@ -204,7 +204,7 @@ class _Block:
         self.__dict__.update(kw)
 
 
-def test_assistant_claude_engine_tool(client, monkeypatch):
+def test_assistant_llm_engine_tool(client, monkeypatch):
     connect(client)
     s = get_settings()
     monkeypatch.setattr(s, "assistant_engine", "claude")
@@ -229,7 +229,7 @@ def test_assistant_claude_engine_tool(client, monkeypatch):
     fake.AsyncAnthropic = AsyncAnthropic
     monkeypatch.setitem(sys.modules, "anthropic", fake)
     body = ask(client, "home?")
-    assert body["engine"] == "claude"
+    assert body["engine"] == "llm"
     result = log[1]["messages"][-1]["content"][0]
     deposit = B.deposit_for(HOME_PRICE, B.TEMPLATES["home"]["deposit_pct"])
     assert result["type"] == "tool_result" and f'"deposit_cents": {deposit}' in result["content"]

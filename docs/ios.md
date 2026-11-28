@@ -197,7 +197,8 @@ fictional suppliers, `.example` e-mail addresses).
    the next refresh (pull to refresh, or any action). Not a bug, but worth knowing during a live demo: run one
    client at a time, and `POST /demo/reset` before starting.
 5. **No per-call engine for starters.** `GET /assistant/suggestions` doesn't say which engine is active; the app
-   shows "Answers from your data, no AI service" until a reply says `engine: "claude"`.
+   shows "Answers from your data, no AI service" until a reply says `engine: "llm"` (then "Answers by AI
+   (<provider_label>)").
 
 ### Simple by default (owners who are not used to apps)
 

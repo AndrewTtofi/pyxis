@@ -7,7 +7,7 @@ Rules:
   tap (approve a proposal, approve a savings suggestion, create a goal, add a what-if, run the
   agents). Those endpoints write their own audit entries.
 - `data` holds the facts the reply is built from (raw cents and ISO dates) and is what the
-  Claude engine sees as the tool result.
+  LLM engine sees as the tool result.
 """
 
 from __future__ import annotations

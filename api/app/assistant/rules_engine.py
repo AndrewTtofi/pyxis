@@ -1,6 +1,6 @@
 """Rules engine: intent → tools → a short plain-text reply in the user's language.
 
-Free, offline and deterministic: the default engine, and the fallback for the Claude engine.
+Free, offline and deterministic: the default engine, and the fallback for the LLM engine.
 Every reply quotes the numbers the tools returned; money is formatted per locale (€4,607 / 4.607 €).
 """
 

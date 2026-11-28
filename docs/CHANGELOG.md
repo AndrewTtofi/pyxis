@@ -80,6 +80,11 @@ tests, 204 browser tests, 75 iOS tests.
 **Docs**
 - Full documentation pass: README, system map, architecture, an API reference for every endpoint, this changelog.
 
+**Ask Pyxis on any model**
+- The optional model engine is provider-agnostic (`ASSISTANT_ENGINE=llm`, `LLM_PROVIDER`): Anthropic Claude through
+  its SDK, and OpenAI, Gemini, Mistral, Groq, OpenRouter, Azure OpenAI, local Ollama / LM Studio / vLLM / llama.cpp
+  or any OpenAI-compatible server through Chat Completions. Metrics and dashboards carry a `provider` label.
+
 ## 29 Nov: final day
 
 Coding stops at 15:30.
@@ -90,7 +95,7 @@ Coding stops at 15:30.
 | --- | --- | --- |
 | Forecast | 90 days daily + 12-month growth path, explainable events, scenarios | [architecture.md](architecture.md) |
 | Helpers | Collections, Payments, Compliance, Financing, Procurement, Funding, banking actions; approval + audit | [core-api.md](core-api.md), [banking-api.md](banking-api.md) |
-| Assistant | Rules engine, optional Claude, voice, EN/EL | [assistant-api.md](assistant-api.md) |
+| Assistant | Rules engine, optional language model (any provider, hosted or local), voice, EN/EL | [assistant-api.md](assistant-api.md) |
 | Business | Cash flow, transactions, invoices, offers, loans, growth, guided plans, inventory, staff, reports, brief, afford | [api-reference.md](api-reference.md) |
 | Personal | Overview, spending, save, goals and paths, deals and picks, invest, loans | [personal-api.md](personal-api.md) |
 | Partners | BoC sandbox (PSD2 + payments + B2B), Jinius API, JCC, partner API + portals + webhooks | [partner-api.md](partner-api.md) |

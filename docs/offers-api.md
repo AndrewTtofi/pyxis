@@ -98,7 +98,7 @@ New intents (EN + EL), business and personal:
   nav.
 - When answering "can I afford X" for a known category, add a one-line hint with the cheapest comparable
   offer if it is cheaper than X ("Akamas Ovens has a comparable deck oven for €2,450").
-- Claude engine: add `offers_search` and `cost_savings` tools.
+- LLM engine: add `offers_search` and `cost_savings` tools.
 
 ## 2. Account type: business only, personal only, or both
 
@@ -168,5 +168,5 @@ New intents (EN + EL), business and personal:
 9. **Account type in the assistant.** `/assistant/chat` and `/assistant/suggestions` coerce `workspace` to the only
    side a `business` / `personal` account has. Questions about the missing side (its intents, or "switch to …") get
    "You only have a personal account here; you can add a business in Settings." (or the business-only twin) with a
-   nav action to `/settings`. The Claude engine only gets the tools for the side(s) the user has.
+   nav action to `/settings`. The LLM engine only gets the tools for the side(s) the user has.
    `PUT /profile` without `account_type` resets it to `"both"` (it is a full replace, like every other field).

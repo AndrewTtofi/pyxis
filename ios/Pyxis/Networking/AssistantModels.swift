@@ -15,7 +15,8 @@ nonisolated struct ChatRequest: Codable, Sendable {
 
 nonisolated struct ChatResponse: Codable, Sendable {
     var reply: String
-    var engine: String
+    var engine: String  // "rules" or "llm"
+    var providerLabel: String?  // with "llm": the model's display name, e.g. "Gemini"
     var cards: [ChatCard]
     var actions: [ChatAction]
     var suggestions: [String]
