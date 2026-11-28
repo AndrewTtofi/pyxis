@@ -39,7 +39,12 @@ It connects, approves the whole plan (confirming the dialog), applies for the br
 package, opens Ask Pyxis and asks "Who owes me money?" ("Ποιος μου χρωστά;" in Greek), taking a screenshot at each
 step (also attached to the `.xcresult`). `PYXIS_LANG` is `en` (default) or `el`.
 
-On a physical device, set your own team under Signing and point Settings → Pyxis server at a reachable HTTPS URL.
+On a physical device, set your own team under Signing (a free Apple ID works for a personal device) and point
+Settings → Pyxis server at the Mac on the same Wi-Fi, e.g. `http://<mac-name>.local:8000` (the phone can't reach the
+Mac's `localhost`). App Transport Security allows plain HTTP to `localhost` and to local-network hosts
+(`NSAllowsLocalNetworking` in `ios/Pyxis/Info.plist`); any other server must use HTTPS. The API's port must listen
+beyond `127.0.0.1` for this (the compose file binds it to `127.0.0.1`). `CORS_ORIGINS` does not matter for the app
+(it is not a browser).
 
 ### Launch arguments and deep links (for demos and screenshots)
 
@@ -142,8 +147,8 @@ uses the `_el` twin fields, and `lang=` is sent where the API takes it. Money is
 ### Networking
 
 `Networking/APIClient.swift`: snake_case JSON, short retries when the API is restarting (connection refused,
-502/503). App Transport Security allows plain HTTP **only to `localhost`** (`NSExceptionDomains`); no arbitrary
-loads. Any other server must use HTTPS.
+502/503). App Transport Security allows plain HTTP only to `localhost` and local-network hosts such as `<mac>.local`
+(`NSAllowsLocalNetworking`); no arbitrary loads. Any other server must use HTTPS.
 
 ## Layout
 
@@ -151,16 +156,24 @@ loads. Any other server must use HTTPS.
 ios/
   project.yml                    xcodegen spec (targets Pyxis, PyxisTests, PyxisUITests)
   Pyxis/App/                     PyxisApp, AppModel (state, navigation, connect flow, launch args)
-  Pyxis/Networking/              APIClient, Models, AssistantModels, JSONValue
-  Pyxis/Support/                 Theme (palette, Ingot), Format (money/dates), Strings, Loader
+  Pyxis/Networking/              APIClient, Models (+ assistant, B2C, city, funding, Jinius hub, loans,
+                                 personal extras, screens, transactions), JSONValue
+  Pyxis/Support/                 Theme, Format (money/dates), Strings, Loader, Decision cards, Paging, Tabs
   Pyxis/Features/Onboarding/     ConnectView
-  Pyxis/Features/Business/       Overview, Charts, Plan, offer cards, Ledger, Offers, City, Reports
-  Pyxis/Features/Personal/       Overview, Save, Invest
+  Pyxis/Features/Business/       Overview, Cash flow, Plan, Grow, Charts, Agents, Afford, Alerts, Brief, Ledger,
+                                 Offers, Jinius, Opportunities, City, Funding, Guided plans, Inventory, Staff, More
+  Pyxis/Features/Personal/       Overview, Spending, Save, Big goals, Goal path, Invest, Picks, Marketplace,
+                                 Transactions, Your city
+  Pyxis/Features/Loans/          LoansView (smart loans, one step per screen)
+  Pyxis/Features/Import/         ImportView (statement upload)
+  Pyxis/Features/Shared/         All transactions, next moves, "Pyxis found you" card, B2C views
   Pyxis/Features/Assistant/      AssistantView, AssistantModel, SpeechController
-  Pyxis/Features/Settings/       SettingsView
+  Pyxis/Features/Settings/       SettingsView, ActivityView
   Pyxis/Resources/               Assets (AppIcon, colours), Localizable.xcstrings
-  PyxisTests/                    Money/date/catalog tests, decoding tests over Fixtures/*.json
-  PyxisUITests/                  DemoPathUITests (the 3-minute demo)
+  PyxisTests/                    48 unit tests: money/date/catalog, decoding over Fixtures/*.json, parity, transactions
+  PyxisUITests/                  27 UI tests: the demo path, screens, parity, funding, loans, inventory,
+                                 opportunities, next moves, personal (most need PYXIS_API_URL); DemoVideoUITests
+                                 records the demo video (skipped unless PYXIS_RECORD=1)
   scripts/make_icon.swift        Renders the app icon
 ```
 
@@ -209,6 +222,8 @@ tables page 10 rows at a time with previous / next and "1–10 of 78" (`PagedLis
 activity, personal transactions, coming up). Both in `Support/Paging.swift`, strings from the web's `list.*`.
 
 ### Tests
+
+48 unit tests in `PyxisTests` and 27 UI tests in `PyxisUITests` (counted 28 Nov, `grep "func test"`).
 
 - `PyxisTests`: formatting, the string catalog, decoding of every fixture (incl. cash flow, agents, brief, alerts,
   audit, afford, import preview / status, transactions), euro parsing, and the assistant's web routes → screens.

@@ -4,22 +4,47 @@ Where Pyxis goes after the hackathon. Each phase is a GitHub milestone, and the 
 GitHub issues labelled by area (`area:bank`, `area:agents`, `area:forecast`, `area:web`, `area:security`,
 `area:infra`, `area:business`).
 
-## Where we are (end of the hackathon)
+## Where we are (end of the hackathon, 29 Nov 2026)
 
-- PSD2 client for the BoC sandbox: tokens, consent, accounts, balances, statements, single and mass payments.
-- 90-day forecast with an explainable event list; Smart Nicosia signal.
-- Four agents (collections, payments, compliance, financing) with approval and an audit log.
-- EN/EL UI, pitch deck, tests including a browser run of the demo.
-- Demo data for one business; single tenant; no login.
+Built in three days and running from one `docker compose up -d`. What changed day by day is in
+[CHANGELOG.md](CHANGELOG.md).
+
+- **Bank of Cyprus sandbox, live:** 18 endpoints have run for real: OAuth, consent (subscription), accounts,
+  balances, statements, signed mass payments and their status, payroll, utility bills, standing orders, funds check,
+  cancelling a payment, loan facts (`docs/api-notes.md`). `MOCK_MODE=false BOC_STORY=overlay` keeps the demo story on
+  real calls.
+- **Jinius Integrations API, live:** a real client (OAuth client credentials, receivable and payable invoices,
+  legal-entity checks, marketplace shops and orders, remittance advice) ran against the integration environment on
+  28 Nov. Invitations, Tenders and shop creation have no endpoint and stay mocked.
+- **Business side:** 90-day forecast and a 12-month growth path, what-ifs, "Can I afford it?", invoices and bills,
+  all transactions with categories you can change, reports and PDFs, financing (bridge and growth loans with
+  pre-approval and a lender pack), the funding advisor ("Cash or loan?"), guided plans, inventory and warranties,
+  staff accounts, the weekly brief, alerts and a cash safety buffer.
+- **AI helpers:** six of them (Collections, Payments, Compliance, Financing, Funding, Procurement). Every action is a
+  proposal you approve, and every step goes to an append-only audit log the database enforces.
+- **Assistant ("Ask Pyxis"):** chat and voice in English and Greek, answers from your own data with charts, prepares
+  actions you still approve. A rules engine by default; Claude with tool use when a key is set.
+- **Personal side:** overview, spending, savings goals with a step-by-step path, big goals (home, car), investing,
+  household bills, picks on Jinius Marketplace, spending tips.
+- **Smart Nicosia:** real open data (municipality, Waze closures, the Met forecast, bus stops, nextbike) plus sample
+  footfall in the forecast; city fees, parking pricing, a roadworks simulator and a city pulse PDF.
+- **Partners:** a partner API (`/partner/v1`, keys, HMAC-signed webhooks) and portals for Bank of Cyprus and
+  Jinius. JCC pay links run on a mock gateway that mirrors JCC's API (JCC test mode is optional).
+- **Native iOS app** (SwiftUI) at feature parity with the web, in English and Greek, with voice.
+- **Operations:** Prometheus, Alertmanager and Grafana (app and AI dashboards); Elasticsearch, Kibana and Filebeat
+  for logs; GitHub Actions CI; Terraform for Azure Container Apps (written and tested, not applied).
+- **Security:** three reviews with fixes and regression tests (`docs/security.md`).
+- **Tests (28 Nov):** 794 API, 204 browser (Playwright with axe, EN and EL), 75 iOS (48 unit, 27 UI).
+- **Not done yet:** user accounts and roles (single tenant, basic auth in front of the demo), production PSD2
+  (eIDAS certificates), real loan decisions (a rules mock), measured forecast accuracy (synthetic history).
 
 ## Phase 0: Hackathon follow-through (December 2026)
 
-Goal: everything the demo implies actually works against live sandboxes.
+Goal: everything the demo implies works on real data, not only the demo story.
 
-- Run the full sandbox flow with real credentials; record every call in `docs/api-notes.md`.
-- Jinius live client as soon as the API contract is shared (invoices, bills, sales).
-- JCC test-mode pay links in reminders.
-- Publish the repository (CC BY-SA 4.0) and the demo URL.
+- Fill the Jinius test legal entity with real documents and run `JINIUS_STORY=off` end to end.
+- JCC test-mode pay links in reminders (`JCC_MODE=test`) with a real test merchant.
+- Publish the repository (CC BY-SA 4.0) in the organisers' repo, and a hosted demo URL.
 
 ## Phase 1: Pilot (Q1 2027)
 
@@ -34,24 +59,27 @@ Goal: 20 Nicosia businesses use Pyxis weekly on their real BoC accounts.
 
 ## Phase 2: Product (Q2 2027)
 
-- Mobile app (push notifications for proposals: approve from the lock screen).
-- Recurring-cost and supplier detection from all accounts; categorisation the owner can correct.
-- Scenario planning: "What if I hire someone in March?" "What if the hotel never pays?"
+- Push notifications in the iOS app (approve a proposal from the lock screen). The app itself is built.
+- Recurring-cost and supplier detection across all accounts (today: the operating account; categories can already
+  be corrected).
+- More scenarios: "What if the hotel never pays?" (one-off, invoice and bill what-ifs and "Cash or loan?" for a hire
+  already exist).
 - VAT return preparation from Jinius documents (RegTech), social insurance deadlines.
 - Accountant view across several clients.
 
 ## Phase 3: Bank integration (Q3 2027)
 
-- Real lending decisions through BoC's credit APIs; in-app loan journey with document upload.
-- Payment approval through 1bank signing for B2B batches; payment status reconciliation.
+- Real lending decisions through BoC's credit APIs, replacing the rules mock behind the partner API; document upload.
+- Payment approval through 1bank signing for B2B batches (today they stay `PDNG` for a signatory); reconciliation.
 - Overdraft and invoice-financing offers as alternatives to a term loan.
-- Bank-side dashboard: anonymised portfolio cash-stress signals (opt-in), lead routing to relationship managers.
+- Grow the BoC partner portal (built: applications, lender pack, decisions, webhooks) into portfolio cash-stress
+  signals (opt-in) and lead routing to relationship managers.
 
 ## Phase 4: Scale (Q4 2027 and beyond)
 
 - Available to every BoC business client, bundled with business accounts.
 - Smart-city signals beyond Nicosia (Limassol, Larnaca, Paphos) as open data appears.
-- Greek-first SME finance assistant: plain-language answers about the business's own numbers.
+- An EU data-residency option for the assistant's LLM (the tools are plain functions, so the model is swappable).
 
 ## Business model
 

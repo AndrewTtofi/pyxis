@@ -113,12 +113,14 @@ decision, then every payment goes out through 1bank's APIs and waits for a signa
 
 ### 10. "How do you actually use the Jinius APIs?"
 Jinius is where Maria's invoices, supplier bills and marketplace sales come from, and the forecast reads them. The
-supplier payment run produces a Jinius remittance advice. A client for the Jinius Integrations API (invoices, bills,
-sales, shops, remittances) is being wired now, with the mock behind the same interface.
+supplier payment run produces a Jinius remittance advice. A real client for the Jinius Integrations API (OAuth client
+credentials, receivable and payable invoices, legal-entity checks, marketplace shops and orders, remittance advice)
+ran live against the integration environment on 28 Nov, with the mock behind the same interface.
 - **Show:** the "Through Jinius" page; Invoices & bills; `/partner/jinius`.
-- **Honest limit:** today's demo data for Jinius is the mock. The API has no endpoints for supplier invitations,
-  Tenders or creating a Marketplace shop, so those stay mocked until it does. Say exactly which calls have run live
-  once they have (and record them in `docs/api-notes.md`).
+- **Honest limit:** our test legal entity has no documents yet, so every live list came back empty; on stage the
+  invoices and bills are the demo story laid over real calls (`JINIUS_STORY=overlay`). The API has no endpoints for
+  supplier invitations, Tenders or creating a Marketplace shop, so those stay mocked (`JINIUS_MOCK_FEATURES`). Every
+  live call is in `docs/api-notes.md` ("Jinius integration environment").
 
 ### 11. "What does Jinius get out of this?"
 It gets active users, not just sign-ups. The forecast shows that a public body pays Jinius e-invoices within 20
@@ -195,9 +197,10 @@ or watsonx behind the same interface and keep data in the EU.
   set up EU data residency for an LLM.
 
 ### 19. "How do you know it works?"
-The repo has about 500 API test functions and about 80 browser tests (Playwright, with axe accessibility checks in
-English and Greek on every page). The 3-minute demo itself runs as a browser test in CI. Three security reviews are
-written up with fixes and regression tests.
+The repo has 794 API tests, 204 browser tests (Playwright, with axe accessibility checks in English and Greek on
+every page) and 75 iOS tests (48 unit, 27 UI), counted on 28 Nov. The 3-minute demo itself runs as a browser test in
+CI, and the live sandbox rehearsal (`web/e2e/live-sandbox.spec.ts`) runs on demand. The security reviews are written up
+with fixes and regression tests.
 - **Show:** `web/e2e/demo.spec.ts`, `api/tests/`, `docs/security.md`.
 - **Honest limit:** all tests run against mocks and recorded sandbox replays. Nothing has been tested with real
   customer data.

@@ -3,6 +3,10 @@
 Everything runs in Docker on one Ubuntu instance: Caddy (HTTPS) → Next.js + FastAPI, with Postgres
 in a private container. Files: `deploy/compose.prod.yml`, `deploy/Caddyfile`, `deploy/*.sh`.
 
+> **Status:** ready but not deployed. During the hackathon Pyxis ran locally (`docker compose up -d`); nothing that
+> costs money was started. The Azure path (Terraform + GitHub Actions) is in [deploy-azure.md](deploy-azure.md), also
+> not applied.
+
 ```
 https://DOMAIN/        -> web (Next.js)
 https://DOMAIN/api/... -> api (FastAPI, /api prefix stripped; docs at /api/docs)
