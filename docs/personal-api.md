@@ -120,3 +120,50 @@ Allocations: cautious 30/50/20, balanced 10/40/50, growth 5/15/80 (deposits/bond
 `expected_return_pct` is the allocation-weighted illustrative return (2.0 / 3.2 / 6.5%).
 `fits`: product risk 1–2 for cautious, 2–4 balanced, 3–5 growth; horizons under 3 years fit only
 risk 1–2. The projection starts from `investable_cents` plus current holdings.
+
+## `GET /personal/picks?limit=24` — picked for you on the Jinius Marketplace
+
+Interests from what the person already pays for (`app/personal/interests.py`): a running
+subscription that matches (a gym, Spotify, Netflix) counts straight away; otherwise at least 3
+matching payments in the last 90 days (cafés, petrol stations, supermarkets, a vet, a school, a
+bike shop). A cancelled subscription stops counting. Interests, most useful first: `fitness`,
+`coffee`, `car`, `cooking`, `music`, `movies`, `kids`, `pets`, `cycling`. The demo person has the
+first six. The listings are the mock Jinius Marketplace catalogue (`api/data/jinius_marketplace.json`).
+
+```jsonc
+{
+  "interests": [
+    { "key": "fitness", "label": "Fitness", "label_el": "Γυμναστική", "source": "subscription",  // | payments
+      "merchant": "Olympia Fitness Strovolos", "monthly_cents": 4500, "times": null,
+      "why": "You pay Olympia Fitness Strovolos every month: €45.", "why_el": "...",
+      "note": "You haven't been for 74 days. ...", "note_el": "...",   // unused subscription, else null
+      "listing_ids": ["jm-fit-towel", "jm-fit-protein", "jm-fit-shaker", "jm-fit-shoes"] }
+  ],
+  "items": [   // a marketplace listing (as in /marketplace/search) plus:
+    { "id": "jm-fit-towel", "...": "...", "cash_ok": true, "interest": "fitness",
+      "interest_label": "Fitness", "interest_label_el": "...", "why": "...", "why_el": "...",
+      "reason": "Light, quick-dry and fits in your gym bag", "reason_el": "..." }
+  ],
+  "balance_cents": 584000, "source_note": "...", "source_note_el": "..."
+}
+```
+
+Items are interleaved two per interest (the demo starts with gym towels and protein). Listings
+with an order on its way are left out. Picks are read only: buying one is `POST /marketplace/orders`
+or `/marketplace/checkout` (audited there).
+
+## `GET /personal/tips` — spending tips (one decision card per category)
+
+`[{ "id", "category", "partner": "jinius|boc|pyxis", "title", "title_el", "why", "why_el",
+"figure_cents", "figure": "year|now|price", "hint", "hint_el",
+"action": { "type": "link", "href", "label", "label_el" } | { "type": "do", "label", "label_el", "confirm", "confirm_el" },
+"status": "proposed|approved|dismissed", "done"?, "done_el"? }]`, open first (biggest figure
+first), then decided ones. Demo ids: `tip-subs-unused` (opens Save), `tip-swap-groceries`,
+`tip-swap-mobile_plan`, `tip-swap-insurance_car` (open the Jinius swap on /personal/offers),
+`tip-coffee-picks` (opens the coffee picks), `tip-eating-goal` (do: moves the rise in eating out
+into the first goal, or savings), `tip-fuel-card` (do: a request to Bank of Cyprus for a card with
+cashback on fuel; the 3% rate is an example, nothing is signed or paid).
+
+- `POST /personal/tips/{id}/approve` → the tip; only for `do` tips (`400` for a link tip).
+  Audited as `spending_agent` `personal.tip.proposed`, then `user` `personal.tip.approved`.
+- `POST /personal/tips/{id}/dismiss` → the tip ("Not now"), audited. `404` unknown, `409` decided.

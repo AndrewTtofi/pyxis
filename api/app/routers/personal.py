@@ -549,3 +549,107 @@ async def pay_household_bill(bill_id: str, db: DbDep) -> dict:
     _save(row, state)
     db.commit()
     return next(b for b in engine.household_bills(sc, state) if b["bill_id"] == bill_id)
+
+
+# ---- Picked for you (Jinius Marketplace) and spending tips ----------------------------
+def _ordered(db: Session) -> set[str]:
+    """Listings with an order on its way (not picked again)."""
+    from app.opportunities import marketplace
+
+    return {
+        o.data.get("listing", {}).get("id")
+        for o in marketplace.orders(db)
+        if o.status != "cancelled"
+    }
+
+
+def _picks(db: Session, state: dict) -> dict:
+    from app.personal import interests
+
+    have = engine.balances(state, _sc())["cur"]
+    return interests.picks(_sc(), state, have, _ordered(db))
+
+
+def _offers(db: Session) -> dict:
+    from app.routers import offers as offers_router
+
+    provider = factory.get_offers_provider()
+    return offers_router.savings_for(db, provider, "personal", offers_router.read_state(db))
+
+
+@router.get("/picks")
+def picks(db: DbDep, limit: Annotated[int, Query(ge=1, le=60)] = 24) -> dict:
+    """Jinius Marketplace picks from what the person already does (read only)."""
+    _, state = _load(db)
+    out = _picks(db, state)
+    db.commit()
+    return out | {"items": out["items"][:limit]}
+
+
+@router.get("/tips")
+def spending_tips(db: DbDep) -> list[dict]:
+    """One decision card per spending category, open ones first."""
+    from app.personal import tips
+
+    _, state = _load(db)
+    out = tips.tips(_sc(), state, _offers(db), _picks(db, state))
+    db.commit()
+    return out
+
+
+@router.post("/tips/{tid}/approve")
+def approve_tip(tid: str, db: DbDep) -> dict:
+    from app.personal import tips
+
+    row, state = _load(db)
+    try:
+        snap, en, el, details = tips.approve(_sc(), state, tid, _offers(db), _picks(db, state))
+    except PersonalError as e:
+        raise _http(e) from e
+    audit.record(
+        db,
+        actor="spending_agent",
+        action="personal.tip.proposed",
+        entity_type="personal_tip",
+        entity_id=tid,
+        summary=snap["title"],
+        summary_el=snap["title_el"],
+        details={"category": snap["category"], "figure_cents": snap["figure_cents"]},
+    )
+    audit.record(
+        db,
+        actor="user",
+        action="personal.tip.approved",
+        entity_type="personal_tip",
+        entity_id=tid,
+        summary=en,
+        summary_el=el,
+        details=details,
+    )
+    _save(row, state)
+    db.commit()
+    return snap
+
+
+@router.post("/tips/{tid}/dismiss")
+def dismiss_tip(tid: str, db: DbDep) -> dict:
+    from app.personal import tips
+
+    row, state = _load(db)
+    try:
+        snap = tips.dismiss(_sc(), state, tid, _offers(db), _picks(db, state))
+    except PersonalError as e:
+        raise _http(e) from e
+    audit.record(
+        db,
+        actor="user",
+        action="personal.tip.dismissed",
+        entity_type="personal_tip",
+        entity_id=tid,
+        summary=f"Not now: {snap['title']}",
+        summary_el=f"Όχι τώρα: {snap['title_el']}",
+        details={"category": snap["category"]},
+    )
+    _save(row, state)
+    db.commit()
+    return snap
