@@ -9,6 +9,7 @@ Contract: docs/personal-api.md.
 
 from __future__ import annotations
 
+import time
 from datetime import date
 from typing import Annotated, Any, Literal
 
@@ -414,7 +415,9 @@ async def standing_order(goal_id: int, body: StandingOrderIn, db: DbDep) -> dict
         bank, sub, source, check = await _funds(
             db, state, body.amount_cents, "the first transfer", "την πρώτη μεταφορά"
         )
-        ref = f"PYXISGOAL{goal_id}-{sc.today:%y%m%d}"
+        # Unique per request: the sandbox refuses a repeated reference (409),
+        # and DEMO_TODAY makes a date-based one repeat across rehearsals.
+        ref = f"PYXISGOAL{goal_id}-{int(time.time()) % 10**8}"
         result = await bank.create_standing_order(
             StandingOrderRequest(
                 creditor_name=f"Savings: {g['name']}"[:35],
