@@ -112,7 +112,7 @@ struct ConnectView: View {
 
     private var jiniusNote: String {
         switch app.integrations?.jinius {
-        case "api_key": app.t("connect.jiniusKey")
+        case "live", "overlay", "api_key": app.t("connect.jiniusKey")
         case "missing": app.t("connect.jiniusMissing")
         default: app.t("connect.jiniusDemo")
         }

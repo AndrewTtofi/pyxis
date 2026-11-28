@@ -15,15 +15,22 @@ function rows(i: Integrations): Row[] {
     {
       name: "prefs.services.boc",
       note: "prefs.services.bocNote",
-      status: i.bank === "demo" ? "prefs.services.demo" : "prefs.services.live",
+      status: i.bank === "demo" ? "prefs.services.demo" : i.story === "overlay" ? "prefs.services.overlay" : "prefs.services.live",
       tone: i.bank === "demo" ? "neutral" : "positive",
     },
     {
       name: "prefs.services.jinius",
       note: "prefs.services.jiniusNote",
+      // /integrations: demo | overlay (live calls, demo story on top) | live | missing.
       status:
-        i.jinius === "api_key" ? "prefs.services.live" : i.jinius === "demo" ? "prefs.services.demo" : "prefs.services.missing",
-      tone: i.jinius === "api_key" ? "positive" : i.jinius === "demo" ? "neutral" : "warning",
+        i.jinius === "live"
+          ? "prefs.services.live"
+          : i.jinius === "overlay"
+            ? "prefs.services.overlay"
+            : i.jinius === "demo"
+              ? "prefs.services.demo"
+              : "prefs.services.missing",
+      tone: i.jinius === "live" || i.jinius === "overlay" ? "positive" : i.jinius === "demo" ? "neutral" : "warning",
     },
     { name: "prefs.services.jcc", note: "prefs.services.jccNote", status: "prefs.services.test", tone: "neutral" },
     {

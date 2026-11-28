@@ -35,7 +35,9 @@ async function bocConsent(page: Page) {
   await page.locator("#password").press("Enter");
   const current = page.locator('input[name="accounts[0].selected"]');
   await current.waitFor({ timeout: 30_000 });
-  await current.check();
+  // Tick every account: goal standing orders need the savings account in the consent.
+  const all = page.locator('input[name^="accounts["][name$="].selected"]');
+  for (let i = 0; i < (await all.count()); i++) await all.nth(i).check();
   await page.locator("#submitBtn").click();
   await page.locator("#otp input").first().waitFor({ timeout: 30_000 });
   const otp = page.locator("#otp input");

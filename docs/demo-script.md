@@ -142,7 +142,8 @@ The rehearsal leaves the stack reset, on the landing page.
 6. Have the backup video open in another tab, as for the demo-data run.
 
 **Logging in fast (about 20 s by hand)**: **Connect Bank of Cyprus**, username `999999`, Enter, passcode
-`112233`, Enter. Tick account **351012345671**, **Submit**, type OTP `123456` (any value works), **Confirm**.
+`112233`, Enter. Tick **every account** (the current account **351012345671** and the savings account: a goal's
+standing order needs savings in the consent), **Submit**, type OTP `123456` (any value works), **Confirm**.
 Talk over it: "This is the real Bank of Cyprus sandbox login, and this is the consent screen."
 
 **What each step takes on the sandbox** (rehearsal, app time without the presenter's clicks):

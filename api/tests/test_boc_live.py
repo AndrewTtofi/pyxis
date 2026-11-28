@@ -500,3 +500,13 @@ def test_loan_facts_from_the_loan_account():
     assert loan.account_id == "351012345675" and loan.remaining_installments == 6
     assert loan.next_payment_date == date(2018, 12, 9) and loan.maturity_date == date(2019, 11, 9)
     assert loan.balance_cents == 5_000_000 and loan.interest_rate_pct is None
+
+
+def test_a_consent_without_the_needed_account_says_how_to_fix_it():
+    from app.integrations.bank.boc_sandbox import BankApiError
+    from app.routers.bank import _bank_error
+
+    e = _bank_error(BankApiError("GET", "accounts", 409, "No savings account in the consent"))
+    assert e.status_code == 409
+    assert "doesn't include a savings account" in e.detail and "Reconnect" in e.detail
+    assert _bank_error(BankApiError("POST", "x", 500, "boom")).detail == "Bank API error (HTTP 500)"

@@ -3,9 +3,12 @@ name: CI
 on:
   push:
   pull_request:
+  # Deploy to Azure runs this first (deploy-azure.yml).
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # github.workflow is the caller's name when called, so a deploy's CI never cancels the push's CI.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -121,7 +124,7 @@ jobs:
           nohup env PORT=3000 node .next/standalone/server.js > ../web.log 2>&1 &
       - name: Wait for both
         run: |
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             curl -fs localhost:8000/health && curl -fs -o /dev/null localhost:3000 && exit 0
             sleep 2
           done

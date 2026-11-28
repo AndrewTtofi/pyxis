@@ -1,5 +1,6 @@
 """Bank connection (consent) and account data endpoints."""
 
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
@@ -91,6 +92,17 @@ def active_connection(db: Session, workspace: str = "business") -> BankConnectio
 
 
 def _bank_error(e: BankApiError) -> HTTPException:
+    # The consent left out an account this action needs (e.g. savings for a standing order): say so
+    # in plain words, with the fix, instead of a bare status code.
+    m = re.fullmatch(r"No (\w+) account in the consent", e.body or "")
+    if e.status == 409 and m:
+        return HTTPException(
+            status_code=409,
+            detail=(
+                f"Your Bank of Cyprus connection doesn't include a {m.group(1)} account. "
+                "Reconnect and tick it on the bank's page."
+            ),
+        )
     return HTTPException(status_code=502, detail=f"Bank API error (HTTP {e.status})")
 
 

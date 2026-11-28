@@ -1,5 +1,8 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+
 import { LoadError } from "@/components/load-error";
 import { Section, Skeleton } from "@/components/section";
 import { ShowMore } from "@/components/ui/show-more";
@@ -9,7 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
-/** The latest bank transactions: a few at first, then "Show 5 more" (up to `limit`). */
+/** The latest bank transactions: a few at first, then "Show 5 more" (up to `limit`), and a link to all of them. */
 export function TransactionsPanel({ limit = 40, pageSize = 6 }: { limit?: number; pageSize?: number }) {
   const { t, locale } = useI18n();
   const { data, error, loading, refresh } = useApi<Transaction[]>(`/bank/transactions?days=90&limit=${limit}`);
@@ -41,6 +44,16 @@ export function TransactionsPanel({ limit = 40, pageSize = 6 }: { limit?: number
             </li>
           )}
         />
+      )}
+      {data && (
+        <Link
+          href="/transactions"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded text-base font-semibold text-verdigris-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-verdigris"
+        >
+          {t("allTx.seeAll")}
+          <ArrowRight aria-hidden className="size-4" />
+          <span className="sr-only">. {t("allTx.seeAllHint")}</span>
+        </Link>
       )}
     </Section>
   );

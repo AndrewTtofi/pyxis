@@ -9,6 +9,7 @@ Bank of Cyprus pre-approval (`/loans/quote` + `/loans/applications`).
 
 from __future__ import annotations
 
+import time
 from datetime import date
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -239,7 +240,8 @@ async def free_up(
                 start_date=date.fromisoformat(plan["start_date"]),
                 last_date=date.fromisoformat(plan["last_date"]),
                 description=f"Pyxis goal, freed up: {g['name']}"[:70],
-                reference=f"PYXISGOAL{goal_id}X{n}-{sc.today:%y%m%d}",
+                # Unique per request (see personal.py standing_order).
+                reference=f"PYXISGOAL{goal_id}X{n}-{int(time.time()) % 10**8}",
             ),
             sub,
         )
