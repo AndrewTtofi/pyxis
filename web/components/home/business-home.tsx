@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { NextMoves, useNotNow } from "@/components/actions/next-moves";
-import { CityHomeLine } from "@/components/city/city-prep";
+import { CityHomeLine, CityPrepTips } from "@/components/city/city-prep";
 import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { LoadError } from "@/components/load-error";
 import { HomeOpportunities } from "@/components/opportunities/opportunities-list";
@@ -381,9 +381,6 @@ export function BusinessHome() {
         primary={{ href: "/cashflow", label: t("home.cta.cashflow") }}
       />
 
-      {/* Smart Nicosia: the next city event and what to do about it, in one line. */}
-      <CityHomeLine className="mt-5" />
-
       {/* A guided plan is running (app/plans_guided): its next step comes first. */}
       <GuidedNextStep />
 
@@ -430,6 +427,17 @@ export function BusinessHome() {
                 <BriefingSection id="home-moves" title={t("moves.title")} count={extra?.actions.length}>
                   <NextMoves workspace="business" data={extra} bare notNow={notNow} shown={SHOWN} testId="home-next-moves" />
                 </BriefingSection>
+              ),
+            },
+            {
+              // Smart Nicosia: the next city event and what to do about it (stock, staff, deliveries).
+              id: "city",
+              label: t("cityLife.home.tab"),
+              content: (
+                <div className="flex flex-col gap-4">
+                  <CityHomeLine />
+                  <CityPrepTips kinds={["stock", "staff", "delivery"]} title={t("cityLife.prep.allTitle")} shown={2} testId="home-city-tips" />
+                </div>
               ),
             },
             {

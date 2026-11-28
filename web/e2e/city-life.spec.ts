@@ -18,18 +18,23 @@ async function connect(request: import("@playwright/test").APIRequestContext) {
 test("the city shows up where the owner already looks", async ({ page, request }) => {
   await connect(request);
   await page.goto("/");
+  await page.getByRole("tab", { name: "Nicosia", exact: true }).click({ timeout: 20_000 });
   const line = page.getByTestId("home-city-line");
   await expect(line).toContainText("Christmas market in Eleftheria Square");
   await expect(line).toContainText("order 20% more flour and butter");
   await expect(line.getByRole("link", { name: "See the city" })).toHaveAttribute("href", "/city");
 
-  await page.goto("/cashflow");
-  const note = page.getByTestId("forecast-city-note");
-  await expect(note).toContainText("Nicosia events move your sales");
-  await expect(note).toContainText("+18%");
-  await expect(note.getByRole("link", { name: "3 more on Smart Nicosia" })).toHaveAttribute("href", "/city");
+  // The note under the chart is for wider screens; phones keep the bands and the Nicosia tab.
+  if (test.info().project.name !== "mobile") {
+    await page.goto("/cashflow");
+    const note = page.getByTestId("forecast-city-note");
+    await expect(note).toContainText("Nicosia events move your sales");
+    await expect(note).toContainText("+18%");
+    await expect(note.getByRole("link", { name: "3 more on Smart Nicosia" })).toHaveAttribute("href", "/city");
+  }
 
   await page.goto("/inventory");
+  await page.getByTestId("inventory-city-more").locator("summary").click({ timeout: 20_000 });
   const stock = page.getByTestId("inventory-city-tips");
   await expect(stock).toContainText("order about 20% more flour and butter");
   await stock.getByRole("button", { name: /Show \d+ more/ }).click();

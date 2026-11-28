@@ -175,8 +175,10 @@ def picks(
         "interests": [it for it in interests if it["listing_ids"]],
         "items": items,
         "balance_cents": balance_cents,
-        "source_note": "Jinius Marketplace (mock until the API is shared)",
-        "source_note_el": "Jinius Marketplace (προσομοίωση μέχρι να διατεθεί το API)",
+        "source_note": "Sample Jinius Marketplace listings, until Jinius shares its catalogue",
+        "source_note_el": (
+            "Δείγμα προϊόντων του Jinius Marketplace, μέχρι η Jinius να διαθέσει τον κατάλογό της"
+        ),
     }
 
 

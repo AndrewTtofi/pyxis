@@ -4,6 +4,7 @@ import { type KeyboardEvent, useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/app-shell";
 import { CityPrepTips } from "@/components/city/city-prep";
+import { MoreDetails } from "@/components/ui/decision";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/section";
 import { useI18n } from "@/lib/i18n";
@@ -68,7 +69,9 @@ export function InventoryView() {
         {error && !(inv.data && needs.data) && <LoadError error={error} onRetry={refresh} />}
         {needs.data ? <Runway data={needs.data} /> : !error && <Skeleton className="h-52 rounded-3xl" />}
         {/* Smart Nicosia: what the city's busy (or quiet) weeks mean for stock and deliveries. */}
-        <CityPrepTips kinds={["stock", "delivery"]} title={t("cityLife.prep.stockTitle")} testId="inventory-city-tips" />
+        <MoreDetails summary={t("cityLife.prep.stockTitle")} testId="inventory-city-more">
+          <CityPrepTips kinds={["stock", "delivery"]} title={t("cityLife.prep.stockTitle")} testId="inventory-city-tips" />
+        </MoreDetails>
 
         <div className="min-w-0">
           <div role="tablist" aria-label={t("inv.tabs")} onKeyDown={onKeyDown} className="grid grid-cols-3 border-b border-border sm:flex sm:gap-2">

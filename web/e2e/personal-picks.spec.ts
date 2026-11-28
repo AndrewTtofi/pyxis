@@ -37,6 +37,7 @@ test("picked for you: a gym means gym towels and protein, bought with the usual 
 
   // A short teaser on the personal home.
   await page.goto("/personal");
+  await page.getByRole("tab", { name: "On Jinius", exact: true }).click({ timeout: 20_000 });
   const teaser = page.getByTestId("picks-teaser");
   await expect(teaser).toBeVisible({ timeout: 20_000 });
   await expect(teaser).toContainText(towel.title);

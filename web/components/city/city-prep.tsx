@@ -109,11 +109,11 @@ export function CityForecastNote({ signals, shown = 2 }: { signals: Signal[]; sh
   const items = sorted.slice(0, shown);
   const more = sorted.length - items.length;
   return (
-    <p data-testid="forecast-city-note" className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-2 pt-1 pb-1 text-sm text-muted-foreground">
+    <p data-testid="forecast-city-note" className="hidden flex-wrap items-baseline gap-x-2 gap-y-1 px-2 pt-1 pb-1 text-sm text-muted-foreground sm:flex">
       <MapPin aria-hidden className="size-3.5 translate-y-0.5 text-verdigris-deep" strokeWidth={1.8} />
       <span>{t("cityLife.chart.note")}</span>
       {items.map((s, i) => (
-        <span key={s.id} className={s.uplift >= 0 ? "text-verdigris-deep" : "text-carob-deep"}>
+        <span key={s.id} className={cn(s.uplift >= 0 ? "text-verdigris-deep" : "text-carob-deep")}>
           {t("cityLife.chart.item", {
             name: lang === "el" ? s.name_el : s.name,
             pct: pct(s.uplift),

@@ -6,6 +6,8 @@ export const en = {
   // Business: Home, cash flow, inventory, staff
   "cityLife.home.label": "Nicosia",
   "cityLife.home.link": "See the city",
+  "cityLife.home.tab": "Nicosia",
+  "cityLife.prep.allTitle": "What the city's next weeks mean for you",
   "cityLife.chart.legend": "Nicosia events",
   "cityLife.chart.tooltip": "{name}: {pct} sales",
   "cityLife.chart.note": "Nicosia events move your sales:",
@@ -69,6 +71,8 @@ export const el: Record<keyof typeof en, string> = {
 
   "cityLife.home.label": "Λευκωσία",
   "cityLife.home.link": "Δείτε την πόλη",
+  "cityLife.home.tab": "Λευκωσία",
+  "cityLife.prep.allTitle": "Τι σημαίνουν για εσάς οι επόμενες εβδομάδες της πόλης",
   "cityLife.chart.legend": "Εκδηλώσεις Λευκωσίας",
   "cityLife.chart.tooltip": "{name}: {pct} πωλήσεις",
   "cityLife.chart.note": "Οι εκδηλώσεις της Λευκωσίας αλλάζουν τις πωλήσεις σας:",

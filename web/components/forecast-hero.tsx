@@ -152,7 +152,7 @@ export function ForecastHero({
               {t("forecast.balance")}
             </li>
             {city.length > 0 && (
-              <li className="flex items-center gap-2">
+              <li className="hidden items-center gap-2 sm:flex">
                 <span aria-hidden className="h-3 w-5 rounded-sm bg-verdigris/15" />
                 {t("cityLife.chart.legend")}
               </li>

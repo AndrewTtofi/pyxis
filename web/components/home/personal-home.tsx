@@ -200,6 +200,7 @@ export function PersonalBriefing({ data, bills, numbers }: { data: PersonalOverv
               />
             ),
           },
+          { id: "picks", label: t("picks.homeTab"), content: <PicksTeaser /> },
           { id: "city", label: t("nav.p.city"), content: <YourCityTab /> },
           ...(bills ? [{ id: "bills", label: t("p.home.tab.bills"), content: bills }] : []),
           {
@@ -216,8 +217,6 @@ export function PersonalBriefing({ data, bills, numbers }: { data: PersonalOverv
           },
         ]}
       />
-
-      <PicksTeaser className="mt-8" />
 
       <MoreDetails className="mt-8" summary={t("p.home.team")}>
         <TeamList id="p-home-team" title={t("home.p.team.title")} members={team} />
