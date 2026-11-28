@@ -27,7 +27,7 @@ const THEME = {
 // Speaker notes, in slide order, straight from the web deck.
 const deck = fs.readFileSync(path.join(REPO, "web/app/pitch/deck.tsx"), "utf8");
 const NOTES = [...deck.matchAll(/notes:\s*\n?\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]));
-if (NOTES.length !== 18) throw new Error(`expected 18 notes, got ${NOTES.length}`);
+if (NOTES.length !== 19) throw new Error(`expected 19 notes, got ${NOTES.length}`);
 const TIMES = [...deck.matchAll(/time:\s*"([^"]+)"/g)].map((m) => m[1]);
 
 async function png(svgOrPath, width) {
@@ -208,7 +208,7 @@ async function main() {
   {
     const s = slide("Pyxis Dark", "Appendix");
     T(s, "Appendix", { x: X, y: 2.3, w: CW, h: 1.4, fontSize: 64, bold: true, color: C.background1, fontFace: THEME.headFontFace });
-    T(s, "The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning, roadmap.", { x: X, y: 3.8, w: CW, h: 0.8, fontSize: 24, color: C.background2 });
+    T(s, "The evaluation, criterion by criterion; unit economics, sales, trust, Smart Nicosia, market, positioning, roadmap.", { x: X, y: 3.8, w: CW, h: 0.8, fontSize: 24, color: C.background2 });
   }
   const line = [{ type: "solid", pt: 0.75, color: "C9D3D1" }, { type: "none" }, { type: "none" }, { type: "none" }];
   const tableOpts = (extra = {}) => ({ x: X, w: CW, fontFace: THEME.bodyFontFace, color: HEX.ink, border: { type: "solid", pt: 0.75, color: "C9D3D1" }, margin: [5, 8, 5, 0], valign: "top", ...extra });
@@ -247,6 +247,25 @@ async function main() {
     T(s, "Illustrative assumptions, not a forecast. Bank and Jinius figures from the demo bakery.", { x: X, y: 1.45, w: CW, h: 0.4, fontSize: 14, color: C.text2 });
     const rows = [["Subscription", "€29 a month", "€348"], ["Share of BoC interest on loans we originate", "10% of ≈ €410 (year one)", "€41"], ["Jinius fees on marketplace sales", "1% of €9,900", "€99"], ["Revenue per SME", "", "≈ €490"], ["Cost to acquire", "Partner channels, no paid ads", "Low"], ["Illustration: 1,000 BoC business clients", "", "≈ €0.49 million"]];
     s.addTable(rows.map((r, k) => r.map((c, j) => ({ text: c, options: { bold: k === 3 || k === 5 || j === 0, color: j === 1 ? HEX.muted : HEX.ink, align: j === 2 ? "right" : "left", fontSize: 18, border: [{ type: "solid", pt: 0.75, color: "C9D3D1" }, { type: "none" }, { type: "solid", pt: 0.75, color: "C9D3D1" }, { type: "none" }] } }))), tableOpts({ y: 2.1, w: 10.5, colW: [5.0, 3.5, 2.0] }));
+  }
+  // Sales strategy: pilot, bundle, spread
+  {
+    const s = slide("Pyxis Title Light", "Appendix");
+    s.addText("Sales strategy: our partners sell for us", { placeholder: "title", align: "left" });
+    const steps = [
+      ["1. Pilot", "Q1 2027", "BoC relationship managers", "20 Nicosia businesses, free for 3 months. We measure € collected and days of warning."],
+      ["2. Bundle", "2027", "Bank of Cyprus and Jinius", "Seeing ahead is free for every BoC business client; the helpers that act are €29 a month."],
+      ["3. Spread", "2028", "Staff and other banks", "Each SME brings its staff to the personal side; other EU banks offer it on the same rails."],
+    ];
+    const cw = (CW - 0.6) / 3;
+    steps.forEach(([step, when, who, what], k) => {
+      const x = X + k * (cw + 0.3), y = 1.9;
+      s.addShape(pres.ShapeType.roundRect, { x, y, w: cw, h: 2.7, rectRadius: 0.15, fill: { color: C.background1 }, line: { color: "D5DEDC", width: 1 }, objectName: `Sales step ${k + 1}` });
+      T(s, step, { x: x + 0.3, y: y + 0.3, w: cw - 1.6, h: 0.5, fontSize: 24, bold: true, color: C.accent1 });
+      T(s, when, { x: x + cw - 1.4, y: y + 0.38, w: 1.1, h: 0.4, fontSize: 13, color: C.text2, align: "right" });
+      T(s, who, { x: x + 0.3, y: y + 1.0, w: cw - 0.6, h: 0.45, fontSize: 17, bold: true, color: C.text1 });
+      T(s, what, { x: x + 0.3, y: y + 1.5, w: cw - 0.6, h: 1.7, fontSize: 16, color: C.text1, valign: "top" });
+    });
   }
   // Trust
   {

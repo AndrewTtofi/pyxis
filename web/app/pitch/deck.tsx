@@ -213,7 +213,7 @@ const slides: Slide[] = [
     body: (
       <>
         <Display>Appendix</Display>
-        <Lead>The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning, roadmap.</Lead>
+        <Lead>The evaluation, criterion by criterion; unit economics, sales, trust, Smart Nicosia, market, positioning, roadmap.</Lead>
       </>
     ),
     notes:
@@ -310,6 +310,19 @@ const slides: Slide[] = [
     ),
     notes:
       "Per SME, about four hundred and ninety euros a year: a twenty-nine-euro monthly subscription, a ten per cent share of the bank's interest on the loans we originate, and one per cent of Jinius marketplace sales. Acquisition is cheap, because Bank of Cyprus and Jinius distribute us. These are illustrative assumptions, not a forecast.",
+  },
+  {
+    id: "sales",
+    appendix: true,
+    time: "Q&A",
+    body: (
+      <>
+        <Title>Sales strategy: our partners sell for us</Title>
+        <SalesSteps />
+      </>
+    ),
+    notes:
+      "We don't buy ads; the partners sell for us. First, a pilot: Bank of Cyprus relationship managers bring twenty Nicosia businesses, free for three months, and we measure the euros collected and the days of warning. Then the bank switches it on for business clients: seeing ahead is free, and the helpers that act cost twenty-nine euros a month. Jinius offers it to its invoicing network. Finally, it spreads by itself: every SME brings its staff to the personal side, and other European banks can offer it on the same Open Banking rails.",
   },
   {
     id: "trust",
@@ -779,5 +792,31 @@ function RoadmapTimeline() {
         <span />
       </div>
     </figure>
+  );
+}
+
+const SALES: { step: string; when: string; who: string; what: string }[] = [
+  { step: "Pilot", when: "Q1 2027", who: "BoC relationship managers", what: "20 Nicosia businesses, free for 3 months. We measure € collected and days of warning." },
+  { step: "Bundle", when: "2027", who: "Bank of Cyprus and Jinius", what: "Seeing ahead is free for every BoC business client; the helpers that act are €29 a month." },
+  { step: "Spread", when: "2028", who: "Staff and other banks", what: "Each SME brings its staff to the personal side; other EU banks offer it on the same rails." },
+];
+
+/** Go-to-market in three steps: pilot, bundle, spread. */
+function SalesSteps() {
+  return (
+    <ol className="mt-8 grid max-w-6xl gap-4 sm:grid-cols-3">
+      {SALES.map((r, k) => (
+        <li key={r.step} className="rounded-2xl border border-ink/15 bg-white p-6">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-2xl font-semibold text-verdigris-deep">
+              {k + 1}. {r.step}
+            </span>
+            <span className="text-sm opacity-60">{r.when}</span>
+          </div>
+          <p className="mt-3 font-semibold">{r.who}</p>
+          <p className="mt-2 text-base sm:text-lg">{r.what}</p>
+        </li>
+      ))}
+    </ol>
   );
 }

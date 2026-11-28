@@ -142,6 +142,7 @@ If the video fails, click the same path in the live app (connected before your s
 | --- | --- |
 | Technology and integration · Impact and business model · Innovation (one slide each; full matrix in `docs/evaluation.md`) | **Technology and integration (40%):** live BoC sandbox, the real Jinius API, web + iOS, agents with approvals, the audit log, monitoring, CI and Terraform. **Impact and business model (40%):** BoC and Jinius can switch it on now, 64,586 SMEs, three revenue lines. **Innovation (20%):** an AI CFO that acts only with a yes; bank, invoicing and city data in one forecast; Greek by voice; it transfers to any EU bank. |
 | Unit economics | €348 subscription + €41 share of BoC interest + €99 Jinius fees ≈ €490 per SME a year. 1,000 BoC clients ≈ €0.49M. These are assumptions, not a forecast. |
+| Sales strategy | Our partners sell for us: a Q1 2027 pilot with 20 Nicosia businesses through BoC relationship managers (free for 3 months); then bundled for every BoC business client (seeing ahead free, the helpers that act €29 a month) and offered to the Jinius network; then it spreads through staff and other EU banks. |
 | Trust | A yes for every action; an append-only audit log the database enforces; revocable Open Banking consent with no bank tokens stored; partner APIs with keys. |
 | Smart Nicosia | Roadworks priced: moving the Onasagorou works leaves 8 businesses short instead of 13. Footfall goes into the forecast. Residents see their fees, parking and weekend events. All from open city data. |
 | Market | 64,586 SMEs in Cyprus, 780,630 in Greece, 25.8M in the EU, on the same rails (PSD2 and e-invoicing). The partners distribute us. |
@@ -160,6 +161,8 @@ Full answers to 30 likely questions are in `docs/qa-prep.md`.
 **Innovation:** What's new is a CFO that acts. It doesn't stop at a chart: it prepares the payment, the reminder or the loan, and waits for a yes. It combines bank data, the e-invoicing network and city open data in one forecast. People keep using it because it shows, in euros, what it has found them. And it moves to any bank in the EU through Open Banking, and to any SME sector.
 
 **Unit economics:** Per SME, about four hundred and ninety euros a year: a twenty-nine-euro monthly subscription, a ten per cent share of the bank's interest on the loans we originate, and one per cent of Jinius marketplace sales. Acquisition is cheap, because Bank of Cyprus and Jinius distribute us. These are illustrative assumptions, not a forecast.
+
+**Sales strategy:** We don't buy ads; the partners sell for us. First, a pilot: Bank of Cyprus relationship managers bring twenty Nicosia businesses, free for three months, and we measure the euros collected and the days of warning. Then the bank switches it on for business clients: seeing ahead is free, and the helpers that act cost twenty-nine euros a month. Jinius offers it to its invoicing network. Finally, it spreads by itself: every SME brings its staff to the personal side, and other European banks can offer it on the same Open Banking rails.
 
 **Trust:** An AI that moves money has to earn trust. Every action is a proposal that needs the owner's yes. Every action is written to an audit log that the database won't let anyone change. Open Banking consent can be revoked in one click, and we never store the bank's tokens.
 
