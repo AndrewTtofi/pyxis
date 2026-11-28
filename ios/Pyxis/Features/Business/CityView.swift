@@ -227,14 +227,22 @@ private struct WeatherRiskCard: View {
 
 // MARK: What you owe the city
 
-private struct OweCityTab: View {
+/// "What you owe the city". `householdOnly`: the resident's city (Your city → What you owe) shows only the
+/// household's fees.
+struct OweCityTab: View {
     @Environment(AppModel.self) private var app
-    @State private var payer = "business"
+    @State private var payer: String
+    private let householdOnly: Bool
+
+    init(householdOnly: Bool = false) {
+        self.householdOnly = householdOnly
+        _payer = State(initialValue: householdOnly ? "household" : "business")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(title: app.t("city.owe.title"), subtitle: app.t("city.owe.subtitle"))
-            if app.accountType == .both {
+            if app.accountType == .both && !householdOnly {
                 Picker(app.t("city.owe.who"), selection: $payer) {
                     Text(app.t("city.owe.business")).tag("business")
                     Text(app.t("city.owe.household")).tag("household")

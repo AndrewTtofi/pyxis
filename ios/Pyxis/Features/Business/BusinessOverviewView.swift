@@ -2,6 +2,7 @@
 // Maria. Here's your day.", one sentence about the cash ("You'll be €4,607 short on 12 February.") with
 // "Why is this happening?" behind a disclosure, then Decisions · Next moves · Opportunities as tabs (one
 // decision card at a time), four big tiles, the forecast chart, and everything else under "More". CC BY-SA 4.0.
+import AuthenticationServices
 import SwiftUI
 
 enum ChartPeriod: String, Hashable { case days, months }
@@ -40,11 +41,15 @@ struct BusinessOverviewView: View {
                             TabItem(id: "decisions", title: app.t("moves.tab.decisions"),
                                     count: model.proposals == nil ? nil : model.openCount),
                             TabItem(id: "moves", title: app.t("moves.tab.moves"), count: model.movesCount),
+                            // Smart Nicosia: the next city event and what to do about it (stock, staff, deliveries).
+                            TabItem(id: "city", title: app.t("cityLife.home.tab")),
                             TabItem(id: "opportunities", title: app.t("opps.homeTitle"), count: model.oppsCount),
                         ], selection: $homeTab, name: "homeTab")
                         switch homeTab {
                         case "moves":
                             NextMovesSection(workspace: "business", exclude: { $0.isPlan }, shown: 2, showHeader: false)
+                        case "city":
+                            CityHomeTab()
                         case "opportunities":
                             OpportunitiesSection(shown: 2, showHeader: false)
                         default:
@@ -456,10 +461,53 @@ struct LoadErrorView: View {
     let message: String
     let retry: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(app.t("error.load", message)).foregroundStyle(Color.shortfall)
-            Button(app.t("error.retry"), action: retry).buttonStyle(SecondaryButtonStyle())
+        if APIError.isNotConnected(message: message) {
+            // Not an error to the owner: the bank isn't connected (any more). One calm prompt, app-wide.
+            NotConnectedCard()
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(app.t("error.load", message)).foregroundStyle(Color.shortfall)
+                Button(app.t("error.retry"), action: retry).buttonStyle(SecondaryButtonStyle())
+            }
+            .pyxisCard(fill: .shortfallSoft, stroke: .shortfall.opacity(0.3))
         }
-        .pyxisCard(fill: .shortfallSoft, stroke: .shortfall.opacity(0.3))
+    }
+}
+
+/// "You're not connected to Bank of Cyprus" + "Connect Bank of Cyprus" (the same connect flow as onboarding).
+/// Every screen reloads once connected, so the owner stays on the screen they were on.
+struct NotConnectedCard: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.webAuthenticationSession) private var webAuth
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(app.t("connect.notConnected.title"), systemImage: "building.columns")
+                .font(.headline).foregroundStyle(Color.ink)
+                .labelStyle(TintedIconLabel())
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(app.t("connect.notConnected.body")).font(.body).foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(app.t("connect.tickAll")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Task { await app.connect(choice: app.accountType, webAuth: webAuth) }
+            } label: {
+                HStack(spacing: 8) {
+                    if app.connecting { ProgressView().tint(.white) }
+                    Text(app.connecting ? app.t("connect.connecting") : app.t("connect.bank"))
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(app.connecting)
+            .accessibilityIdentifier("notConnectedConnect")
+            if let e = app.connectError { Text(e).font(.footnote).foregroundStyle(Color.shortfall) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pyxisCard(fill: .accentSoft, stroke: .sea)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("notConnected")
     }
 }

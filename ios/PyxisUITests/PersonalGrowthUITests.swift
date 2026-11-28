@@ -52,6 +52,10 @@ final class PersonalGrowthUITests: XCTestCase {
 
     func testCheckoutInstalmentsOnAListing() {
         launch(route: "deals")
+        // "Ways to save" (the marketplace search); "Picked for you" is the first tab.
+        let save = app.buttons["offersTab.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 30))
+        save.tap()
         let search = request("GET", "/marketplace/search?q=laptop&workspace=personal")
         let first = ((search["items"] as? [[String: Any]])?.first?["id"] as? String) ?? ""
         let pay = app.buttons["instalments.\(first)"]

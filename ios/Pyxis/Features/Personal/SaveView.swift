@@ -133,9 +133,10 @@ private struct SaveContent: View {
                         .font(.subheadline).foregroundStyle(Color.mutedInk)
                     Text(app.t("p.goals.monthly", app.money(g.monthlyNeededCents)))
                         .font(.footnote).foregroundStyle(Color.ink)
+                    GoalPathLink(goalId: g.id)
                 }
                 .pyxisCard()
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .contain)
             }
         }
     }

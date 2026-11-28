@@ -7,6 +7,8 @@ struct PersonalOverviewView: View {
     @State private var imported = false
     /// Savings suggestions still waiting, for the status sentence.
     @State private var suggestions: [PersonalSavings.Suggestion]?
+    /// "On Jinius" (picks teaser) · "Your city" (the resident's city), one at a time like the web Home's tabs.
+    @State private var partnerTab = "picks"
 
     var body: some View {
         ScrollView {
@@ -16,6 +18,7 @@ struct PersonalOverviewView: View {
                     accounts(o)
                     month(o)
                     insights(o)
+                    partnerTabs
                     GoalNudge()
                     NextMovesSection(workspace: "personal")
                     links
@@ -194,6 +197,16 @@ struct PersonalOverviewView: View {
         }
     }
 
+    private var partnerTabs: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PageTabs(label: app.t("p.tabs.label"), items: [
+                TabItem(id: "picks", title: app.t("picks.homeTab")),
+                TabItem(id: "city", title: app.t("nav.p.city")),
+            ], selection: $partnerTab, name: "pHomeTab")
+            if partnerTab == "city" { YourCityTab() } else { PicksTeaser() }
+        }
+    }
+
     private var links: some View {
         Grid(horizontalSpacing: 10, verticalSpacing: 10) {
             GridRow {
@@ -202,11 +215,11 @@ struct PersonalOverviewView: View {
             }
             GridRow {
                 linkTile(.deals, "nav.p.offers", "tag")
-                linkTile(.transactions, "p.tx.title", "list.bullet.rectangle")
+                linkTile(.spending, "p.spending.title", "chart.bar.xaxis")
             }
             GridRow {
                 linkTile(.bigGoals, "nav.p.goals", "house")
-                    .gridCellColumns(2)
+                linkTile(.yourCity, "nav.p.city", "mappin.and.ellipse")
             }
         }
     }

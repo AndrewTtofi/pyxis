@@ -132,6 +132,11 @@ struct InventoryView: View {
             .accessibilityIdentifier("inventory.tabs")
             // The oven replacement: Pyxis's cash-or-loan advice in one line (app/funding).
             FundingNudgeRow(context: "inventory")
+            // Smart Nicosia: what the city's busy (or quiet) weeks mean for stock and deliveries (behind a disclosure,
+            // as on the web).
+            DetailsDisclosure(title: app.t("cityLife.prep.stockTitle"), identifier: "inventoryCity") {
+                CityPrepTips(kinds: ["stock", "delivery"], title: app.t("cityLife.prep.stockTitle"), name: "inventoryCityTips")
+            }
 
             Loaded({ api async throws -> (InventoryOut, InvNeedsOut) in
                 async let inv = api.get("/inventory", as: InventoryOut.self)

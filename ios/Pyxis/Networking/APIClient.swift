@@ -9,6 +9,23 @@ nonisolated struct APIError: LocalizedError, Sendable {
     var errorDescription: String? { detail }
 
     func message(_ lang: Lang) -> String { lang == .el ? (detailEl ?? detail) : detail }
+
+    /// What every endpoint answers (409) when no bank is connected, e.g. after the demo was reset elsewhere.
+    static let notConnectedDetail = "No active bank connection"
+
+    var isNotConnected: Bool { status == 409 && Self.isNotConnected(message: detail) }
+
+    static func isNotConnected(_ error: Error) -> Bool { (error as? APIError)?.isNotConnected ?? false }
+
+    /// The loaders keep only the error's text: recognise the API's sentence there too.
+    static func isNotConnected(message: String) -> Bool {
+        message.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix(notConnectedDetail.lowercased())
+    }
+}
+
+nonisolated extension Notification.Name {
+    /// Posted by `APIClient` when an endpoint says no bank is connected; `AppModel` re-checks the connection.
+    static let pyxisNotConnected = Notification.Name("pyxis.notConnected")
 }
 
 nonisolated struct APIClient: Sendable {
@@ -95,8 +112,10 @@ nonisolated struct APIClient: Sendable {
                     continue
                 }
                 guard (200..<300).contains(status) else {
-                    throw APIError(status: status, detail: Self.detail(from: data) ?? "\(method) \(path) failed (\(status))",
-                                   detailEl: Self.detailEl(from: data))
+                    let e = APIError(status: status, detail: Self.detail(from: data) ?? "\(method) \(path) failed (\(status))",
+                                     detailEl: Self.detailEl(from: data))
+                    if e.isNotConnected { NotificationCenter.default.post(name: .pyxisNotConnected, object: nil) }
+                    throw e
                 }
                 return data
             } catch let e as URLError where Self.isTransient(e) && attempt < 4 {

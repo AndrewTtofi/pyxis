@@ -76,7 +76,8 @@ final class OpportunitiesUITests: XCTestCase {
         let id = first?["id"] as? String ?? ""
         let total = first?["total_cents"] as? Int ?? 0
         let balance = search["balance_cents"] as? Int ?? 0
-        launch(["-PyxisTab", "personal", "-PyxisRoute", "deals"])
+        // "Ways to save" (the marketplace search); "Picked for you" is the first tab.
+        launch(["-PyxisHref", "/personal/offers#save"])
         let buy = app.buttons["buy.\(id)"]
         scrollTo(buy, timeout: 60)
         shot("54-marketplace")

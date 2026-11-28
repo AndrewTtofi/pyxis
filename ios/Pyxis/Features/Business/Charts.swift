@@ -64,9 +64,21 @@ struct ForecastChart: View {
         let planHelped = s.baselineGapCents > s.gapCents
         let lowest = rows.min { $0.balance < $1.balance }
         let buffer = Double(s.bufferCents ?? 0) / 100
+        let bands = Self.cityBands(forecast.signals ?? [], first: forecast.points.first?.date, last: forecast.points.last?.date)
 
         VStack(alignment: .leading, spacing: 10) {
             Chart {
+                // Smart Nicosia events already in the forecast: a faint band over their dates (verdigris busier,
+                // carob quieter), behind everything else, like the web's ReferenceArea.
+                ForEach(bands) { b in
+                    if let x1 = Fmt.day(b.x1), let x2 = Fmt.day(b.x2) {
+                        RectangleMark(xStart: .value("Start", x1), xEnd: .value("End", x2))
+                            .foregroundStyle(b.uplift >= 0 ? Color.verdigrisDeep.opacity(0.08) : Color.carob.opacity(0.14))
+                            .accessibilityLabel(app.t.pick(b.name, b.nameEl))
+                            .accessibilityValue(app.t("cityLife.chart.tooltip", app.t.pick(b.name, b.nameEl), CityForecastNote.pct(b.uplift))
+                                + ", \(app.date(b.start))–\(app.date(b.end))")
+                    }
+                }
                 ForEach(rows) { r in
                     AreaMark(x: .value("Date", r.date), yStart: .value("Zero", 0), yEnd: .value("Below zero", min(r.balance, 0)))
                         .foregroundStyle(Color.shortfall.opacity(0.28))
@@ -118,12 +130,38 @@ struct ForecastChart: View {
             .accessibilityLabel(app.t("forecast.chartLabel"))
             .accessibilityIdentifier("forecastChart")
 
-            Legend(items: legendItems(planHelped: planHelped, short: s.lowestBalanceCents < 0, buffer: s.bufferCents ?? 0))
+            Legend(items: legendItems(planHelped: planHelped, short: s.lowestBalanceCents < 0, buffer: s.bufferCents ?? 0,
+                                      city: !bands.isEmpty))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            CityForecastNote(signals: forecast.signals ?? [])
         }
     }
 
-    private func legendItems(planHelped: Bool, short: Bool, buffer: Int) -> [Legend.Item] {
+    struct CityBand: Identifiable {
+        let id: String
+        let name: String
+        let nameEl: String
+        let start: String
+        let end: String
+        let uplift: Double
+        /// Clamped to the chart's first and last day.
+        let x1: String
+        let x2: String
+    }
+
+    /// City events that overlap the chart, clamped to its first and last day (ISO dates compare as strings).
+    static func cityBands(_ signals: [CitySignal], first: String?, last: String?) -> [CityBand] {
+        guard let first, let last else { return [] }
+        return signals.filter { $0.end >= first && $0.start <= last }.map {
+            CityBand(id: $0.id, name: $0.name, nameEl: $0.nameEl, start: $0.start, end: $0.end, uplift: $0.uplift,
+                     x1: max($0.start, first), x2: min($0.end, last))
+        }
+    }
+
+    private func legendItems(planHelped: Bool, short: Bool, buffer: Int, city: Bool) -> [Legend.Item] {
         var items: [Legend.Item] = [.init(label: app.t("forecast.balance"), color: .ink, style: .line)]
+        if city { items.append(.init(label: app.t("cityLife.chart.legend"), color: .verdigrisDeep.opacity(0.18), style: .block)) }
         if short { items.append(.init(label: app.t("forecast.shortfall"), color: .shortfall.opacity(0.4), style: .block)) }
         if buffer > 0 { items.append(.init(label: "\(app.t("alerts.buffer.legend")) (\(app.money(buffer)))", color: .carob, style: .dashed)) }
         if planHelped { items.append(.init(label: app.t("forecast.withoutPlan"), color: .baselineGrey, style: .dashed)) }
@@ -244,15 +282,28 @@ struct Legend: View {
     let items: [Item]
 
     var body: some View {
-        FlowLayout(spacing: 14, lineSpacing: 6) {
-            ForEach(items, id: \.self) { item in
-                HStack(spacing: 6) {
-                    swatch(item)
-                    Text(item.label).font(.caption).foregroundStyle(Color.mutedInk)
+        // One row when it fits, else two columns, else one per line (a wrapping layout here could report one line
+        // and draw two, overlapping what comes next).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { ForEach(items, id: \.self) { entry($0) } }
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+                ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { i in
+                    GridRow {
+                        entry(items[i])
+                        if i + 1 < items.count { entry(items[i + 1]) }
+                    }
                 }
             }
+            VStack(alignment: .leading, spacing: 6) { ForEach(items, id: \.self) { entry($0) } }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func entry(_ item: Item) -> some View {
+        HStack(spacing: 6) {
+            swatch(item)
+            Text(item.label).font(.caption).foregroundStyle(Color.mutedInk).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     @ViewBuilder

@@ -44,6 +44,7 @@ struct CashflowView: View {
                             weeks(cf)
                         }
                     case "activity":
+                        SeeAllTransactionsLink(route: .allTransactions)
                         SectionHeader(title: app.t("audit.title"), subtitle: app.t("audit.subtitle"))
                         ActivityList(pageSize: 10)
                     default:

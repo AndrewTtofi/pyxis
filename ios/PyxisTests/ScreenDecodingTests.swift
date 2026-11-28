@@ -101,6 +101,6 @@ final class ScreenDecodingTests: XCTestCase {
         XCTAssertEqual(app.scrollTarget, "decision")
         app.navigate(href: "/personal/transactions")
         XCTAssertEqual(app.tab, .personal)
-        XCTAssertEqual(app.personalPath, [.transactions])
+        XCTAssertEqual(app.personalPath, [.personalAllTransactions])  // the web page is now All transactions
     }
 }
