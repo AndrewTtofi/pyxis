@@ -216,6 +216,10 @@ last before the alert fires, so a short blip doesn't fire it.
 When PyxisApiDown fires, the error-rate and latency alerts are muted, so one outage doesn't send
 three alerts.
 
+The alerts that matter for security (failed payments, rejected credentials, a burst of 5xx), the
+audit-log queries for an incident and how to revoke each credential are in
+[security.md](security.md#monitoring-and-incident-response).
+
 ### Where alerts go
 
 By default, alerts go to the **local logger only**, so nothing leaves your machine:
@@ -405,6 +409,8 @@ updated or deleted, except by the demo reset under a dedicated setting.
 
 When an alert says a payment failed, use the audit log to find which one, then check its status
 at the bank before you retry.
+Ready-made queries (money moved, blocked or failed payments, partner access, consent changes) are
+in [security.md](security.md#monitoring-and-incident-response).
 
 ## Troubleshooting the monitoring itself
 
