@@ -11,6 +11,7 @@ import { SuggestionCard } from "@/components/personal/save";
 import { btn } from "@/components/personal/ui";
 import { MoreDetails } from "@/components/ui/decision";
 import { PageTabs } from "@/components/ui/page-tabs";
+import { FoundCard } from "@/components/value/found-card";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -181,6 +182,7 @@ export function PersonalBriefing({ data, bills, numbers }: { data: PersonalOverv
         status={`${first} ${second}`}
         primary={{ href: "/personal/spending", label: t("home.p.cta.spending") }}
       />
+      <FoundCard workspace="personal" className="mt-6" />
       <GoalNudge className="mt-6" />
 
       <PageTabs

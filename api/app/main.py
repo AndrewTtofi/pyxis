@@ -43,6 +43,7 @@ from app.routers import (
     reports,
     staff,
     transactions,
+    value,
 )
 
 settings = get_settings()
@@ -178,6 +179,7 @@ app.include_router(staff.router)
 app.include_router(transactions.router)
 app.include_router(goal_path.router)  # before big_goals: /{id}/path
 app.include_router(big_goals.router)
+app.include_router(value.router)
 
 # Added last = outermost: serves GET /metrics (no CORS, not in /docs) and times every request.
 app.add_middleware(metrics.MetricsMiddleware, token=settings.metrics_token)
