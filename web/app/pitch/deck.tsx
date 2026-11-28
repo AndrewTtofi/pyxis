@@ -162,17 +162,7 @@ const slides: Slide[] = [
     id: "demo",
     tone: "dark",
     time: "2:15–3:40",
-    body: (
-      <>
-        <Small className="opacity-70">Live demo: Maria&rsquo;s bakery, Nicosia</Small>
-        <ol className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-[1.1fr_0.8fr_1.1fr] lg:gap-10">
-          <ProofStep n={`−${FIG.gap}`} tone="warn" t={`short on ${FIG.gapDate}. Pyxis saw it in November.`} />
-          <ProofStep n="€0" tone="calm" t={`gap left after free fixes and a ${FIG.bridge} bridge.`} />
-          <ProofStep n={FIG.yearOne} tone="good" t="in year one: an oven on a BoC loan, a Jinius shop, cheaper flour." />
-        </ol>
-        <Lead className="mt-12 text-white sm:mt-16">The oven pays for itself in {FIG.payback}.</Lead>
-      </>
-    ),
+    body: <DemoSlide />,
     notes:
       "Play the side-by-side video (web and iPhone, 80 s) and talk over it, one line per step: Home \"fine until 11 February, then €4,607 short\" → Cash flow, \"growth, not decline\" → Approve all, a signed Bank of Cyprus payment, €668 left → the €1,000 bridge closes it → Now grow, +€19,087, the oven pays for itself in 9 months, applied from the phone. If the video fails, click the same path in the live app (already connected before the slot). Come back to this slide to close.",
   },
@@ -440,6 +430,45 @@ function Phones() {
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * The demo slot: the side-by-side web + iPhone video (local file, kept out of git), playing muted as soon as
+ * the slide shows. Without the file (a fresh clone) the slide falls back to the three numbers.
+ */
+function DemoSlide() {
+  const [video, setVideo] = useState(true);
+  if (video) {
+    return (
+      <figure className="mx-auto w-full max-w-5xl">
+        <video
+          src="/pitch/demo.mp4"
+          poster="/pitch/demo-poster.jpg"
+          autoPlay
+          muted
+          playsInline
+          controls
+          onError={() => setVideo(false)}
+          className="aspect-video w-full rounded-2xl bg-black shadow-[0_24px_60px_-28px_rgb(0_0_0/0.6)]"
+          aria-label="Demo: Maria's bakery on the web and on her iPhone, side by side"
+        />
+        <figcaption className="mt-4 text-center text-base opacity-70">
+          −{FIG.gap} on {FIG.gapDate} → €0 with a {FIG.bridge} bridge → {FIG.yearOne} in year one. The oven pays for itself in {FIG.payback}.
+        </figcaption>
+      </figure>
+    );
+  }
+  return (
+    <>
+      <Small className="opacity-70">Live demo: Maria&rsquo;s bakery, Nicosia</Small>
+      <ol className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-[1.1fr_0.8fr_1.1fr] lg:gap-10">
+        <ProofStep n={`−${FIG.gap}`} tone="warn" t={`short on ${FIG.gapDate}. Pyxis saw it in November.`} />
+        <ProofStep n="€0" tone="calm" t={`gap left after free fixes and a ${FIG.bridge} bridge.`} />
+        <ProofStep n={FIG.yearOne} tone="good" t="in year one: an oven on a BoC loan, a Jinius shop, cheaper flour." />
+      </ol>
+      <Lead className="mt-12 text-white sm:mt-16">The oven pays for itself in {FIG.payback}.</Lead>
+    </>
   );
 }
 
