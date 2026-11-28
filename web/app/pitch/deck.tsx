@@ -73,7 +73,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Read the slide, slowly. \"Pyxis is an AI CFO for small businesses, and it makes money for the SME, the bank and Jinius at the same time.\" (Organisers' rule: don't present the team. Go straight to the problem.)",
+      "Read the slide, slowly (about 9 seconds). Then go straight to the problem. No team slide: the organisers' rule.",
   },
   {
     id: "problem",
@@ -110,7 +110,7 @@ const slides: Slide[] = [
       </div>
     ),
     notes:
-      "\"Pyxis reads the SME's Bank of Cyprus account through Open Banking and its invoices and bills on Jinius. AI helpers forecast 75 days ahead, then propose fixes: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action is in an audit log. When the gap is growth, Pyxis sizes a Bank of Cyprus loan and opens a Jinius shop. In Greek or English, by voice.\"",
+      "\"Pyxis reads the SME's Bank of Cyprus account and its Jinius invoices, and forecasts 75 days ahead. AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves without a yes. And Pyxis shows, in euros, what it has found you.\" (about 20 s)",
   },
   {
     id: "business",
@@ -131,7 +131,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Bank of Cyprus can switch this on now: it uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with repayments covered 12 times by the new cash, and shares the revenue on loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME, and the partners distribute us, because every Pyxis action earns for them.\" Unit economics in the appendix.",
+      "\"Bank of Cyprus can switch this on now: only its published APIs, plus a partner portal. Three winners: Maria keeps €19,087 more and pays a subscription. The bank lends with 12× cover and shares revenue. Jinius gains €9,900 of sales and shares fees.\" (about 20 s; unit economics in the appendix)",
   },
   {
     id: "built",
@@ -156,7 +156,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed mass payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web and an iOS app in Greek and English, and portals for the bank and Jinius, with monitoring, logs and Terraform. About a thousand automated tests.\" Then switch to the app.",
+      "\"All built here, on the real APIs: eighteen Bank of Cyprus endpoints, the Jinius API, Nicosia open data, web and iOS, monitoring and about a thousand tests. Let me show you.\" (about 15 s) Then start the video.",
   },
   {
     id: "demo",

@@ -4,7 +4,7 @@
 
 **The organisers' rules** (Pitching Template):
 
-- **4 minutes in total, including the judges' questions.** Talk for about 3 minutes and leave 1 for questions.
+- **4 minutes in total, including the judges' questions.** The talk is **3 minutes**: the scripts below come to about 2:53 at a calm pace, with the demo at 85 s. That leaves 1 minute for questions.
 - Not PowerPoint-centric: a short intro (the idea and the business case), then the **live demo**.
 - **Don't present the team.**
 - Be in the room 10–15 minutes before your slot. Connect to the screen and test the demo before your turn.
@@ -40,7 +40,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.
 - BoC Fintech Hackathon 7.0, Sunday 29 November 2026.
 
-**Say:** Read the slide slowly. Then: "Pyxis is an AI CFO for small businesses, and it makes money for the SME, the bank and Jinius at the same time."
+**Say:** Read the slide slowly (about 9 seconds). Then go straight to the problem.
 
 ## 2. The problem (0:10–0:30)
 
@@ -60,7 +60,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - The challenges it answers: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.
 - Two phone screens: Home, and "Cash or loan?".
 
-**Say:** "Pyxis reads the SME's Bank of Cyprus account through Open Banking, and its invoices and bills on Jinius. AI helpers forecast 75 days ahead, then propose fixes: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action goes into an audit log. When the gap comes from growth, Pyxis sizes a Bank of Cyprus loan and opens a Jinius shop. It works in Greek or English, by voice."
+**Say:** "Pyxis reads the SME's Bank of Cyprus account and its Jinius invoices, and forecasts 75 days ahead. AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves without a yes. And Pyxis shows, in euros, what it has found you." (about 20 s)
 
 ## 4. Goal, audience and business model (0:50–1:10)
 
@@ -75,7 +75,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 | **+€19,087** a year more, from one growth plan | **12×**: the oven loan's repayments covered | **€9,900** of marketplace sales from one bakery |
 | €29 a month | On the loans and payments we originate | On invoices, tenders and the marketplace |
 
-**Say:** "Bank of Cyprus can switch this on now: it uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue on the loans and payments Pyxis originates. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. That's about €490 a year per SME. And the partners distribute us, because every Pyxis action earns for them."
+**Say:** "Bank of Cyprus can switch this on now: only its published APIs, plus a partner portal. Three winners: Maria keeps €19,087 more and pays a subscription. The bank lends with 12× cover and shares revenue. Jinius gains €9,900 of sales and shares fees." (about 20 s. Unit economics are in the appendix.)
 
 ## 5. Built during the hackathon (1:10–1:25)
 
@@ -93,7 +93,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 The stack: Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
 
-**Say:** "Everything you'll see was built here, on the real APIs. That's eighteen Bank of Cyprus sandbox endpoints: consent, accounts, signed mass payments, payroll, bills and standing orders. Plus the Jinius integration API, six Nicosia open-data feeds, a web app and an iOS app in Greek and English, and portals for the bank and Jinius." Then switch to the app.
+**Say:** "All built here, on the real APIs: eighteen Bank of Cyprus endpoints, the Jinius API, Nicosia open data, web and iOS, monitoring and about a thousand tests. Let me show you." (about 15 s)
 
 ## 6. Live demo (1:25–2:50)
 
