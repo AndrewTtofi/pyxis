@@ -119,6 +119,11 @@ class Settings(BaseSettings):
     # `Authorization: Bearer <token>`. Production Caddy does not forward /api/metrics at all.
     metrics_token: str = ""
 
+    # Logs (docs/logging.md): "json" = one JSON object per line with request_id, route, status, ...
+    # (the default in docker-compose.yml, read by Filebeat); "text" = uvicorn's plain output.
+    log_format: str = "text"  # anything but "json" (including empty) means text
+    log_level: str = "INFO"
+
     @property
     def story_overlay(self) -> bool:
         """Live BoC sandbox calls with the demo scenario's business history layered on top."""

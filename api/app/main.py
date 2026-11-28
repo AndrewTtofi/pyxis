@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import db, metrics, sources
+from app import db, logs, metrics, sources
 from app.config import get_settings
 from app.funds import LocalizedError
 from app.integrations.factory import jinius_mode
@@ -46,6 +46,7 @@ from app.routers import (
 )
 
 settings = get_settings()
+logs.setup_logging(settings.log_format, settings.log_level)
 
 app = FastAPI(title="Pyxis API", version="0.1.0", openapi_tags=[PARTNER_TAG_META])
 app.add_middleware(
@@ -53,7 +54,9 @@ app.add_middleware(
     allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Content-Disposition"],  # file downloads (e.g. the reports PDF) keep their name
+    # Content-Disposition: file downloads (e.g. the reports PDF) keep their name.
+    # X-Request-ID: the id to search for in the logs (docs/logging.md).
+    expose_headers=["Content-Disposition", "X-Request-ID"],
 )
 
 
@@ -178,3 +181,5 @@ app.include_router(big_goals.router)
 
 # Added last = outermost: serves GET /metrics (no CORS, not in /docs) and times every request.
 app.add_middleware(metrics.MetricsMiddleware, token=settings.metrics_token)
+# Outside that: a request id for every request (X-Request-ID) and one access log line.
+app.add_middleware(logs.RequestLogMiddleware)

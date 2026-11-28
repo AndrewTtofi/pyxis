@@ -18,6 +18,7 @@ import contextvars
 import functools
 import hmac
 import inspect
+import logging
 import time
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -30,6 +31,15 @@ from prometheus_client import (
     Histogram,
     generate_latest,
 )
+
+from app.logs import event as log_event
+
+# Structured log lines next to the counters (docs/logging.md): fixed words only, never amounts,
+# ids or user data, the same rule as for labels.
+_integration_log = logging.getLogger("pyxis.integrations")
+_payment_log = logging.getLogger("pyxis.payments")
+_proposal_log = logging.getLogger("pyxis.proposals")
+_ai_log = logging.getLogger("pyxis.assistant")
 
 # --- HTTP --------------------------------------------------------------------------------------
 HTTP_REQUESTS = Counter(
@@ -152,6 +162,9 @@ def ai_answered(engine: str, workspace: str, lang: str, intent: str, seconds: fl
     AI_REQUESTS.labels(engine, workspace, lang, outcome).inc()
     AI_LATENCY.labels(engine).observe(seconds)
     AI_INTENTS.labels(engine, label).inc()
+    log_event(_ai_log, logging.INFO, f"Assistant answered ({engine})", event="assistant_answer",
+              engine=engine, intent=label, outcome=outcome, workspace=workspace, lang=lang,
+              duration_ms=round(seconds * 1000, 1))  # fmt: skip
 
 
 def llm_call(model: str, stop_reason: str, seconds: float, usage: object | None) -> None:
@@ -211,6 +224,15 @@ def outcome_of(exc: BaseException) -> str:
 
 def proposal_event(agent: str, event: str) -> None:
     PROPOSALS.labels(agent=agent or "unknown", event=event).inc()
+    level = logging.WARNING if event == "failed" else logging.INFO
+    log_event(_proposal_log, level, f"Proposal {event} ({agent or 'unknown'})", event="proposal",
+              agent=agent or "unknown", outcome=event)  # fmt: skip
+
+
+def _log_payment(kind: str, outcome: str) -> None:
+    level = logging.INFO if outcome == "ok" else logging.WARNING
+    log_event(_payment_log, level, f"Payment {kind}: {outcome}", event="payment", kind=kind,
+              outcome=outcome)  # fmt: skip
 
 
 async def track_payment[T](kind: str, call: Awaitable[T]) -> T:
@@ -219,9 +241,12 @@ async def track_payment[T](kind: str, call: Awaitable[T]) -> T:
         result = await call
     except Exception as e:
         PAYMENTS.labels(kind=kind, outcome=outcome_of(e)).inc()
+        _log_payment(kind, outcome_of(e))
         raise
     status = getattr(result, "status", None)
-    PAYMENTS.labels(kind=kind, outcome="rejected" if status == "rejected" else "ok").inc()
+    outcome = "rejected" if status == "rejected" else "ok"
+    PAYMENTS.labels(kind=kind, outcome=outcome).inc()
+    _log_payment(kind, outcome)
     return result
 
 
@@ -254,17 +279,25 @@ def _wrap(fn: Callable[..., Awaitable[Any]], operation: str) -> Callable[..., Aw
         token = _active.set(provider)
         start = time.perf_counter()
         outcome = "ok"
+        error_type = None
         try:
             return await fn(self, *args, **kwargs)
         except Exception as e:
             outcome = outcome_of(e)
+            error_type = type(e).__name__
             raise
         finally:
             _active.reset(token)
+            seconds = time.perf_counter() - start
             INTEGRATION_CALLS.labels(provider, operation, mode, outcome).inc()
-            INTEGRATION_LATENCY.labels(provider, operation, mode).observe(
-                time.perf_counter() - start
-            )
+            INTEGRATION_LATENCY.labels(provider, operation, mode).observe(seconds)
+            log_event(
+                _integration_log,
+                logging.INFO if outcome == "ok" else logging.WARNING,
+                f"{provider} {operation} ({mode}): {outcome}",
+                event="integration_call", provider=provider, operation=operation, mode=mode,
+                outcome=outcome, error_type=error_type, duration_ms=round(seconds * 1000, 1),
+            )  # fmt: skip
 
     wrapper.__pyxis_metered__ = True  # type: ignore[attr-defined]
     return wrapper
@@ -296,7 +329,11 @@ class MeteredClient:
 
 
 def count_token(provider: str, grant: str, ok: bool) -> None:
-    INTEGRATION_TOKENS.labels(provider, grant, "ok" if ok else "error").inc()
+    outcome = "ok" if ok else "error"
+    INTEGRATION_TOKENS.labels(provider, grant, outcome).inc()
+    log_event(_integration_log, logging.INFO if ok else logging.WARNING,
+              f"{provider} token ({grant}): {outcome}", event="token_request", provider=provider,
+              grant=grant, outcome=outcome)  # fmt: skip
 
 
 # --- ASGI middleware ---------------------------------------------------------------------------

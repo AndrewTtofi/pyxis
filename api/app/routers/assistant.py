@@ -103,8 +103,14 @@ async def _answer(ctx: Ctx, body: ChatIn) -> tuple[Answer, str]:
             )
             return a, "claude"
         except Exception as e:  # noqa: BLE001 - any failure (incl. timeout) falls back to rules
-            log.warning("Claude engine failed, using rules: %s", type(e).__name__)
             timeout = isinstance(e, TimeoutError)
+            log.warning(
+                "Claude engine failed, using rules: %s",
+                type(e).__name__,
+                extra={"event": "assistant_fallback", "engine": "claude",
+                       "reason": "timeout" if timeout else "error",
+                       "error_type": type(e).__name__},
+            )  # fmt: skip
             metrics.ASSISTANT_FALLBACKS.labels(reason="timeout" if timeout else "error").inc()
             metrics.AI_REQUESTS.labels("claude", ctx.workspace, ctx.lang, "fallback").inc()
             ctx.db.rollback()  # a cancelled tool may have left the read transaction mid-way
