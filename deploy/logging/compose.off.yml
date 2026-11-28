@@ -1,0 +1,3 @@
+# PYXIS_LOGGING=off: the root docker-compose.yml includes this empty file instead of
+# compose.on.yml, so Elasticsearch, Kibana and Filebeat are left out (docs/logging.md).
+services: {}

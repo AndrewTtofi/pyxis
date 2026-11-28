@@ -12,8 +12,15 @@ Needs Docker only. No keys: everything runs on demo data.
 ```bash
 git clone https://github.com/AndrewTtofi/pyxis.git && cd pyxis
 cp .env.example .env              # MOCK_MODE=true: demo data, no secrets
-docker compose up -d --build      # web :3000, api :8000, Postgres :5432
+docker compose up -d --build      # everything: the app, monitoring and logs
+docker compose up -d --build db api web   # or just the app: web :3000, api :8000, Postgres :5432
 ```
+
+The full stack also starts Grafana (http://localhost:3001), Prometheus (:9090), Alertmanager (:9093),
+Kibana (http://localhost:5601) and Elasticsearch (:9200), all on `127.0.0.1`
+([docs/monitoring.md](docs/monitoring.md), [docs/logging.md](docs/logging.md)). The log stack needs about
+2.7 GB of memory; leave it out with `PYXIS_LOGGING=off` in `.env`. Every host port can be moved (`WEB_PORT`,
+`API_PORT`, `DB_PORT`, ...).
 
 Open http://localhost:3000 and click **Try the demo** (or **Connect Bank of Cyprus**): you land on Maria's
 bakery, see the February cash gap, approve the plan and take the bridge loan. The demo is pinned to
@@ -89,6 +96,7 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 | [docs/deploy-azure.md](docs/deploy-azure.md) | Azure Container Apps CI/CD (GitHub Actions + Bicep), and moving to a new repo |
 | [docs/deploy.md](docs/deploy.md) | Single-VM deploy (Lightsail) with HTTPS |
 | [docs/monitoring.md](docs/monitoring.md) | Monitoring and observability: Prometheus, Alertmanager, Grafana (app + AI dashboards), alerts, logs, audit trail, SLOs |
+| [docs/logging.md](docs/logging.md) | Log observability: Elasticsearch, Kibana and Filebeat, the API's JSON log fields, saved searches, example queries |
 | [docs/ios.md](docs/ios.md) | The native iOS app: build, run, test, API gaps |
 | [docs/brand/narrative.md](docs/brand/narrative.md) | Why "Pyxis": the compass constellation, the story in EN/EL, taglines, boilerplate |
 

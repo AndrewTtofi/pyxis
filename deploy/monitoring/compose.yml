@@ -1,29 +1,35 @@
 # Local monitoring for Pyxis: Prometheus, Alertmanager, Grafana and two exporters (docs/monitoring.md).
-# Off by default: plain `docker compose up` never starts it. Run it next to the normal stack:
-#
-#   docker compose -f docker-compose.yml -f deploy/monitoring/compose.yml --profile monitoring up -d
+# Included by the root docker-compose.yml, so `docker compose up -d` starts it with the app.
 #
 # Grafana http://localhost:3001 · Prometheus http://localhost:9090 · Alertmanager http://localhost:9093
-# Every port is bound to 127.0.0.1. Paths below are relative to the repo root (the first -f file).
+# Every port is bound to 127.0.0.1. Paths below are relative to this folder.
+# Filebeat reads Docker's json-file logs (the daemon default may be "local", which it can't read),
+# rotated so they never fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   prometheus:
-    profiles: [monitoring]
     image: prom/prometheus:v3.16.0
+    logging: *logging
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=7d
       - --web.enable-lifecycle
     volumes:
-      - ./deploy/monitoring/prometheus:/etc/prometheus:ro
+      - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
     ports:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     restart: unless-stopped
 
   alertmanager:
-    profiles: [monitoring]
     image: prom/alertmanager:v0.35.1
+    logging: *logging
     # start.sh adds Slack and/or email receivers when their ALERT_* variables are set (.env).
     entrypoint: ["/bin/sh", "/etc/alertmanager/start.sh"]
     environment:
@@ -35,7 +41,7 @@ services:
       ALERT_SMTP_USER: ${ALERT_SMTP_USER:-}
       ALERT_SMTP_PASSWORD: ${ALERT_SMTP_PASSWORD:-}
     volumes:
-      - ./deploy/monitoring/alertmanager:/etc/alertmanager:ro
+      - ./alertmanager:/etc/alertmanager:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
@@ -44,18 +50,18 @@ services:
     restart: unless-stopped
 
   # The default (and only) receiver: prints every alert Alertmanager sends as one JSON line.
-  #   docker compose -f docker-compose.yml -f deploy/monitoring/compose.yml logs -f alert-logger
+  #   docker compose logs -f alert-logger
   alert-logger:
-    profiles: [monitoring]
     image: python:3.12.16-slim
+    logging: *logging
     command: ["python", "-u", "/app/logger.py"]
     volumes:
-      - ./deploy/monitoring/alert-logger:/app:ro
+      - ./alert-logger:/app:ro
     restart: unless-stopped
 
   grafana:
-    profiles: [monitoring]
     image: grafana/grafana:13.3.2
+    logging: *logging
     environment:
       # Anyone on this machine can view the dashboards; sign in as admin to edit them.
       GF_AUTH_ANONYMOUS_ENABLED: "true"
@@ -68,8 +74,8 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
     volumes:
-      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
@@ -78,8 +84,8 @@ services:
     restart: unless-stopped
 
   postgres-exporter:
-    profiles: [monitoring]
     image: prometheuscommunity/postgres-exporter:v0.21.1
+    logging: *logging
     environment:
       # The local dev database from docker-compose.yml (app/app, not a secret).
       DATA_SOURCE_URI: db:5432/app?sslmode=disable
@@ -90,11 +96,11 @@ services:
     restart: unless-stopped
 
   blackbox-exporter:
-    profiles: [monitoring]
     image: prom/blackbox-exporter:v0.29.1
+    logging: *logging
     command: ["--config.file=/etc/blackbox/blackbox.yml"]
     volumes:
-      - ./deploy/monitoring/blackbox:/etc/blackbox:ro
+      - ./blackbox:/etc/blackbox:ro
     restart: unless-stopped
 
 volumes:

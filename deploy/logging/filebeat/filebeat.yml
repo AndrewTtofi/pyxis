@@ -1,0 +1,118 @@
+# Filebeat for the local Pyxis stack (docs/logging.md).
+# Every container of this compose project -> Elasticsearch data stream pyxis-logs-default.
+
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      # Hints: a container labelled co.elastic.logs/enabled: "false" is skipped (Elasticsearch,
+      # Kibana, Filebeat itself); every other container gets the default input below.
+      hints.enabled: true
+      hints.default_config:
+        type: filestream
+        id: container-${data.container.id}
+        prospector.scanner.symlinks: true
+        parsers:
+          - container: ~
+        paths:
+          - /var/lib/docker/containers/${data.container.id}/*-json.log
+
+processors:
+  # Only this compose project's containers (not other stacks on the same Docker).
+  - drop_event:
+      when:
+        not:
+          equals:
+            docker.container.labels.com_docker_compose_project: ${PYXIS_COMPOSE_PROJECT}
+  # service.name = the compose service (api, web, db, ...); the other labels are dropped below.
+  - copy_fields:
+      fields:
+        - from: docker.container.labels.com_docker_compose_service
+          to: service.name
+        - from: docker.container.labels.com_docker_compose_project
+          to: compose.project
+      fail_on_error: false
+      ignore_missing: true
+  # The API writes one JSON object per line (LOG_FORMAT=json): decode it into pyxis.*,
+  # so request_id, route, status, duration_ms, provider, ... are searchable fields.
+  - decode_json_fields:
+      when:
+        and:
+          - equals:
+              service.name: api
+          - regexp:
+              message: "^\\{"
+      fields: ["message"]
+      target: pyxis
+      max_depth: 2
+      add_error_key: true
+  - drop_fields:
+      when:
+        has_fields: ["pyxis.message"]
+      fields: ["message"]
+  - rename:
+      when:
+        has_fields: ["pyxis.message"]
+      fields:
+        - from: pyxis.message
+          to: message
+      fail_on_error: false
+      ignore_missing: true
+  # log.level: the API's own level; for plain-text lines (web, db, ...) a best guess from the text.
+  - script:
+      lang: javascript
+      source: >
+        function process(event) {
+          var level = event.Get("pyxis.level");
+          if (!level) {
+            var m = String(event.Get("message") || "");
+            if (/\b(ERROR|FATAL|PANIC|CRITICAL)\b|Traceback|Unhandled|⨯/i.test(m)) level = "error";
+            else if (/\bWARN(ING)?\b|⚠/i.test(m)) level = "warning";
+            else level = "info";
+          }
+          event.Put("log.level", String(level).toLowerCase());
+        }
+  - drop_fields:
+      fields: ["docker", "ecs", "input", "agent.ephemeral_id", "agent.id", "agent.name",
+               "log.offset", "log.file.fingerprint", "log.file.device_id", "log.file.inode"]
+      ignore_missing: true
+
+output.elasticsearch:
+  hosts: ["${ELASTICSEARCH_HOSTS}"]
+  index: "pyxis-logs-default"
+
+# Filebeat creates the data stream named after the template, so both are pyxis-logs-default.
+setup.template:
+  name: pyxis-logs-default
+  pattern: "pyxis-logs-*"
+  overwrite: true
+  settings:
+    index.number_of_shards: 1
+    index.number_of_replicas: 0  # single node: no replicas, so the cluster stays green
+  append_fields:
+    - {name: pyxis.timestamp, type: date}
+    - {name: pyxis.status, type: long}
+    - {name: pyxis.duration_ms, type: float}
+    - {name: pyxis.request_id, type: keyword}
+    - {name: pyxis.route, type: keyword}
+    - {name: pyxis.method, type: keyword}
+    - {name: pyxis.level, type: keyword}
+    - {name: pyxis.logger, type: keyword}
+    - {name: pyxis.provider, type: keyword}
+    - {name: pyxis.operation, type: keyword}
+    - {name: pyxis.mode, type: keyword}
+    - {name: pyxis.outcome, type: keyword}
+    - {name: pyxis.event, type: keyword}
+    - {name: pyxis.error_type, type: keyword}
+    - {name: pyxis.stack, type: text}
+
+# Retention: the pyxis-logs ILM policy (7 days by default). logging-setup sets it from
+# LOG_RETENTION on every start, so Filebeat only creates it when it is missing.
+setup.ilm:
+  enabled: true
+  policy_name: pyxis-logs
+  policy_file: /usr/share/filebeat/ilm-policy.json
+  overwrite: false
+
+logging.level: info
+logging.metrics.enabled: false
+monitoring.enabled: false
