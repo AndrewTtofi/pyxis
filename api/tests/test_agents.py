@@ -100,3 +100,30 @@ def test_demo_reset(client):
     assert client.post("/demo/reset").json() == {"status": "reset"}
     assert client.get("/proposals").json() == []
     assert client.get("/bank/status").json()["connected"] is False
+
+
+def test_approve_says_409_when_the_proposal_vanishes_mid_execution(client, monkeypatch):
+    """A demo reset while a slow (live sandbox) approval runs must not surface as a 500."""
+    from app.agents import orchestrator
+    from app.db import SessionLocal
+    from app.models import Proposal
+
+    client.post("/bank/connect")
+    client.post("/bank/callback", json={"code": "x"})
+    proposals = client.post("/agents/run").json()
+    target = next(p for p in proposals if p["agent"] == "payments")
+    real_execute = orchestrator.banking.execute
+
+    async def vanish_then_execute(ctx, kind, payload):
+        with SessionLocal() as other:
+            from sqlalchemy import delete, text
+
+            other.execute(text("SET LOCAL pyxis.allow_audit_delete = 'on'"))
+            other.execute(delete(Proposal).where(Proposal.id == target["id"]))
+            other.commit()
+        return await real_execute(ctx, kind, payload)
+
+    monkeypatch.setattr(orchestrator.banking, "execute", vanish_then_execute)
+    r = client.post(f"/proposals/{target['id']}/approve")
+    assert r.status_code == 409
+    assert "reset" in r.json()["detail"]

@@ -8,6 +8,7 @@ from dataclasses import asdict
 from datetime import date
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, funds
@@ -274,7 +275,17 @@ async def approve(
         summary_el=f"Ολοκληρώθηκε: {p.title_el}",
         details=result,
     )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # The demo was reset (or the proposal removed) while it was executing: say so plainly
+        # instead of a 500. Anything sent to the bank is in the logs and the bank's own status.
+        db.rollback()
+        log.warning("Proposal %s disappeared while executing", proposal_id)
+        raise ProposalError(
+            409,
+            "This suggestion was replaced while it ran (the demo was reset). Refresh and try again.",
+        ) from None
     await run_agents(db, bank, jinius, subscription_id)
     db.refresh(p)
     return p
