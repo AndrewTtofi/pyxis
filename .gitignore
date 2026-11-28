@@ -35,3 +35,8 @@ terraform.tfvars
 *.auto.tfvars
 *.auto.tfvars.json
 backend_override.tf
+
+# Demo video (local only, re-record with scripts/demo-video/run.sh)
+docs/demo/*.mp4
+web/public/pitch/demo.mp4
+web/public/pitch/demo-poster.jpg

@@ -42,9 +42,10 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
    briefing ("Good evening, Maria. Here's your CFO briefing."); the forecast and the plan are on **Cash flow**.
 3. Browser zoom 110–125% for the projector. Language: English (switch to Ελληνικά in step 5 if the
    room is Greek-speaking).
-4. Have the backup video open in another tab: `docs/demo/pyxis-demo.webm` (a paced recording of
-   the real flow, made with Playwright; plays in Chrome). Re-record Sunday morning if the UI changes:
-   see the note at the end.
+4. Have the backup video open in another tab: `docs/demo/pyxis-demo.mp4` (also served at `/pitch/demo.mp4`,
+   poster `/pitch/demo-poster.jpg`; local files, not in git: make them with the command at the end or copy them). It is the same story on the **web app and the iPhone side by side**, about
+   77 seconds with captions and no sound, recorded from the real apps on demo data. Re-record Sunday morning if
+   the UI changes: see the note at the end.
 
 ## Script (≈ 3 minutes)
 
@@ -184,6 +185,14 @@ the same. To go back to the sandbox, run `docker compose up -d api` without the 
 
 ## Re-recording the backup video
 
-With the API and web running locally, the Playwright recording used for `docs/demo/pyxis-demo.webm`
-can be regenerated in about a minute. Ask Claude Code to "re-record the demo video", or record the
-screen yourself while following the script above.
+`docs/demo/pyxis-demo.mp4` (1920×1080, H.264, about 77 s) is recorded and composed by `scripts/demo-video/`:
+Playwright drives the web app, an XCUITest (`ios/PyxisUITests/DemoVideoUITests.swift`, skipped unless
+`PYXIS_RECORD=1`) drives the iPhone simulator, both from one timeline against one demo API, and ffmpeg puts
+them side by side with a caption per step. With a demo API and web running (MOCK_MODE=true, not the stage
+stack: it resets the demo), one command re-records it:
+
+```bash
+scripts/demo-video/run.sh
+```
+
+See `scripts/demo-video/README.md` for the ports, the timeline and how to change a caption.
