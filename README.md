@@ -1,30 +1,61 @@
 # Pyxis
 
 **Every Cypriot small business gets an AI CFO that sees its cash crunch coming 60 days early, and fixes it
-with Bank of Cyprus before it happens.**
-
-Pyxis, named after the mariner's compass among the stars ([why](docs/brand/narrative.md)), connects a business's Bank of Cyprus accounts (Open Banking, PSD2) and Jinius,
-forecasts 90 days of cash, and runs a small team of agents that propose how to close a shortfall:
-chase overdue invoices, time supplier payments, set aside VAT, and, when a gap can't be avoided, offer a
-Bank of Cyprus loan at the right moment. Nothing moves without the owner's approval, and every action is
-audited.
-
-Built for **BoC Fintech Hackathon 7.0** (Nicosia, 27–29 Nov 2026).
+with Bank of Cyprus before it happens.** Built for **BoC Fintech Hackathon 7.0** (Nicosia, 27–29 Nov 2026).
 
 ![Dashboard: the February cash gap in red](docs/screenshots/dashboard-en.png)
 
-## What it does
+## Quick start (60 seconds)
 
-| | Feature | How |
+Needs Docker only. No keys: everything runs on demo data.
+
+```bash
+git clone https://github.com/AndrewTtofi/pyxis.git && cd pyxis
+cp .env.example .env              # MOCK_MODE=true: demo data, no secrets
+docker compose up -d --build      # web :3000, api :8000, Postgres :5432
+```
+
+Open http://localhost:3000 and click **Try the demo** (or **Connect Bank of Cyprus**): you land on Maria's
+bakery, see the February cash gap, approve the plan and take the bridge loan. The demo is pinned to
+27 Nov 2026 (`DEMO_TODAY`), so it tells the same story every time. Start over with
+`curl -X POST localhost:8000/demo/reset`. The pitch deck is at http://localhost:3000/pitch and the API docs at
+http://localhost:8000/docs. The demo, click by click: [docs/demo-script.md](docs/demo-script.md).
+
+**Live BoC sandbox.** Register an app on https://developer.bankofcyprus.com, put its `BOC_CLIENT_ID` and
+`BOC_CLIENT_SECRET` in `.env`, set `MOCK_MODE=false` and `BOC_STORY=overlay` (real consent, account, balance
+and mass-payment calls, with the demo story's invoices and bills on top), then `docker compose up -d --build`.
+At the bank's login page use the sandbox test user **999999**, passcode **112233**. Details in
+[docs/api-notes.md](docs/api-notes.md).
+
+**iOS app.** With the stack running: `brew install xcodegen`, then
+`cd ios && xcodegen generate && open Pyxis.xcodeproj` and run on an iPhone simulator
+([docs/ios.md](docs/ios.md)).
+
+## Features
+
+- **Connect in 60 seconds:** BoC Open Banking (PSD2) consent, accounts, balances and statements, plus Jinius
+  invoices and bills.
+- **90-day cash-flow forecast:** sales model, recurring costs, who pays late, bills, VAT and the 13th salary.
+  The gap is marked in red, with what-ifs ("new oven in January?").
+- **Agents that propose, never act alone:** Collections (bilingual reminders with a JCC pay link), Payments
+  (reschedule within terms, then one BoC bulk payment run), Compliance (VAT reserve).
+- **Just-in-time financing:** when a gap remains, a Bank of Cyprus bridge loan sized and timed to close it.
+- **Smart Nicosia:** city events and footfall adjust expected sales.
+- **Trust:** every action needs the owner's approval and goes to an append-only audit log.
+- **English and Greek** everywhere, on the web and in the native iOS app (with voice).
+
+## Partner integrations
+
+| Partner | Status | What Pyxis uses |
 | --- | --- | --- |
-| 1 | **Connect in 60 seconds** | BoC PSD2 consent (OAuth → subscription → accounts, balances, statements) + Jinius invoices and bills |
-| 2 | **Cash-flow crystal ball** | 90-day forecast: Holt-Winters revenue model, recurring costs, receivables by customer behaviour, bills, VAT calendar, 13th salary. The gap is marked in red |
-| 3 | **Autopilot agents** | *Collections* (bilingual reminders + JCC pay link), *Payments* (reschedule within terms + B2B bulk payment run), *Compliance* (VAT reserve) |
-| 4 | **Just-in-time financing** | When a gap remains: "Bank of Cyprus can cover €1,000 before 17 February. Apply in one tap" |
-| 5 | **Smart Nicosia signal** | City footfall (e.g. Christmas market week) adjusts expected sales |
-| | **Trust layer** | Proposals need approval; append-only audit log (enforced in Postgres); revocable, capped consent; no bank tokens stored |
+| Bank of Cyprus | **Real sandbox** (PSD2 + B2B) | OAuth consent, subscription, accounts, balances, statements; supplier run via `POST /v1/massPayments` signed with the sandbox signer |
+| Jinius | **Real integration environment**, in progress | Receivable and payable invoices, shops and remittance advice; features the API has no endpoint for (invites, tenders, shop) stay on the mock gateway |
+| JCC | Mock gateway (JCC test gateway optional, `JCC_MODE=test`) | "Pay this invoice" links in reminders, counter QR |
+| Nicosia Municipality | Real open data (data.gov.cy, CC BY 4.0) + sample footfall | Commercial streets, car parks, markets, squares, events; footfall index is sample data |
+| Loan decision, VAT calendar | Mocked | Canned approval; hardcoded Cyprus VAT dates |
 
-Everything is available in **English and Greek**.
+Every integration sits behind an interface, and `MOCK_MODE=true` falls back to local fixtures if the sandbox
+or the Wi-Fi fails.
 
 ### The app
 
@@ -42,20 +73,6 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 | **Weekly brief** `/brief` | The Monday note Pyxis sends: decisions, this week's money, late payers, what's coming |
 | **Settings** `/settings` | Consent details and expiry, disconnect, business profile, cash safety buffer, alerts, data export |
 | Alerts (header bell) | Shortfall, safety buffer, overdue invoices, VAT, bills due, decisions waiting, consent expiring |
-
-## Try it
-
-```bash
-cp .env.example .env            # MOCK_MODE=true: demo data, no keys needed
-docker compose up --build
-```
-
-Open http://localhost:3000 and click **Connect Bank of Cyprus**. The demo is pinned to 27 Nov 2026
-(`DEMO_TODAY`), so it always tells the same story. Reset any time with
-`curl -X POST localhost:8000/demo/reset`.
-
-- The pitch deck is at http://localhost:3000/pitch (arrow keys to navigate).
-- The API docs are at http://localhost:8000/docs.
 
 ## Documentation
 
@@ -145,10 +162,22 @@ the ship of the Argonauts, from stars Ptolemy had placed in its mast. Here the b
 is the captain; Pyxis is the compass on board, built from the business's own data. It shows the way, and the
 owner decides. In Greek, *η Pyxis* (Πυξίς), like *η πυξίδα*.
 
-## Licence
+## Licence and credits
 
-[CC BY-SA 4.0](LICENSE), as the hackathon rules require. Third-party dependencies keep their own
-licences (e.g. Next.js, shadcn/ui and Recharts are MIT; statsmodels is BSD-3; reportlab is BSD).
-The PDF reports embed DejaVu Sans (Bitstream Vera licence, free to redistribute; see
-`api/app/reports_pdf/fonts/LICENSE-DejaVu.txt`).
-Demo data is fictional: names, IBANs and invoices are invented.
+Code, designs and docs: [CC BY-SA 4.0](LICENSE), as the hackathon rules require. Demo data is fictional: names,
+IBANs and invoices are invented.
+
+- **Fonts:** Commissioner (web UI, via `next/font`, SIL Open Font License 1.1). DejaVu Sans in the PDF reports
+  (Bitstream Vera licence, free to redistribute; `api/app/reports_pdf/fonts/LICENSE-DejaVu.txt`). The iOS app
+  uses the system font.
+- **Logo:** traced by hand from public-domain, CC0 and CC BY-SA images (Lacaille 1763, Bode 1801, the Catalan
+  Atlas 1375, the Uluburun and Met Cypriot copper ingots); full credits in
+  [docs/brand/logo-sources.md](docs/brand/logo-sources.md).
+- **Open data:** Nicosia Municipality (Δήμος Λευκωσίας) via data.gov.cy; Cyprus Department of Meteorology
+  5-day point forecast; traffic alerts from the National Access Point (traffic4cyprus.org.cy); nextbike Nicosia
+  stations and Cyprus public-transport bus stops, all CC BY 4.0 (snapshot and links in
+  `api/data/nicosia_open_data.json`). Footfall indexes and the planned works are sample data, labelled as such.
+- **Dependencies** keep their own licences: Next.js, React, Tailwind CSS, shadcn/ui, Base UI, Recharts,
+  FastAPI, SQLAlchemy, Alembic, Pydantic and the Anthropic SDK (MIT); lucide icons (ISC); statsmodels, segno,
+  httpx and uvicorn (BSD-3-Clause); reportlab (BSD); psycopg (LGPL-3.0); Playwright (Apache-2.0); axe-core
+  (MPL-2.0).
