@@ -200,14 +200,14 @@ Details, launch arguments and deep links: [docs/ios.md](docs/ios.md).
 
 ## Tests
 
-Measured on 28 Nov 2026:
+Measured on 28 Nov 2026 (late evening):
 
 | Suite | Count | Run |
 | --- | --- | --- |
-| API (pytest, needs Postgres) | **794 passed** | `cd api && DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app uv run pytest -q` (creates and uses `<db>_test`) |
-| Web end to end (Playwright, desktop + mobile) | **204 tests in 26 files** | `cd web && pnpm test:e2e` (API and web running) |
+| API (pytest, needs Postgres) | **824 passed** | `cd api && DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app uv run pytest -q` (creates and uses `<db>_test`) |
+| Web end to end (Playwright, desktop + mobile) | **202 tests in 25 files** | `cd web && pnpm test:e2e` (API and web running) |
 | iOS unit (XCTest) | **48** | `xcodebuild ... test -only-testing:PyxisTests` |
-| iOS UI (XCUITest) | **27** | `xcodebuild ... test -only-testing:PyxisUITests` (API running, after `/demo/reset`) |
+| iOS UI (XCUITest) | **26** | `xcodebuild ... test -only-testing:PyxisUITests` (API running, after `/demo/reset`) |
 
 Guard rails: `web/e2e/demo.spec.ts` is the 3-minute demo in a browser; `web/e2e/pages.spec.ts` audits every page
 (axe accessibility + no overflow, EN/EL, before and after the plan); `api/tests/test_forecast.py` locks the demo

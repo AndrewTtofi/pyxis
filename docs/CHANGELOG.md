@@ -1,8 +1,8 @@
 # What was built
 
 Progress during BoC Fintech Hackathon 7.0, from the git history (111 commits up to the evening of 28 Nov 2026).
-Everything here is in the repo, licensed CC BY-SA 4.0. Numbers measured on 28 Nov: 173 API endpoints, 794 API
-tests, 204 browser tests, 75 iOS tests.
+Everything here is in the repo, licensed CC BY-SA 4.0. Numbers measured on 28 Nov: 173 API endpoints, 824 API
+tests, 202 browser tests, 74 iOS tests.
 
 ## 26 Nov: set-up
 

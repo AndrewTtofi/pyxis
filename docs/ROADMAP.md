@@ -36,7 +36,7 @@ Built in three days and running from one `docker compose up -d`. What changed da
 - **Operations:** Prometheus, Alertmanager and Grafana (app and AI dashboards); Elasticsearch, Kibana and Filebeat
   for logs; GitHub Actions CI; Terraform for Azure Container Apps (written and tested, not applied).
 - **Security:** three reviews with fixes and regression tests (`docs/security.md`).
-- **Tests (28 Nov):** 794 API, 204 browser (Playwright with axe, EN and EL), 75 iOS (48 unit, 27 UI).
+- **Tests (28 Nov):** 824 API, 202 browser (Playwright with axe, EN and EL), 74 iOS (48 unit, 26 UI).
 - **Not done yet:** user accounts and roles (single tenant, basic auth in front of the demo), production PSD2
   (eIDAS certificates), real loan decisions (a rules mock), measured forecast accuracy (synthetic history).
 

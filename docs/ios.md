@@ -171,7 +171,7 @@ ios/
   Pyxis/Features/Settings/       SettingsView, ActivityView
   Pyxis/Resources/               Assets (AppIcon, colours), Localizable.xcstrings
   PyxisTests/                    48 unit tests: money/date/catalog, decoding over Fixtures/*.json, parity, transactions
-  PyxisUITests/                  27 UI tests: the demo path, screens, parity, funding, loans, inventory,
+  PyxisUITests/                  26 UI tests: the demo path, screens, parity, funding, loans, inventory,
                                  opportunities, next moves, personal (most need PYXIS_API_URL)
   scripts/make_icon.swift        Renders the app icon
 ```
@@ -223,7 +223,7 @@ activity, personal transactions, coming up). Both in `Support/Paging.swift`, str
 
 ### Tests
 
-48 unit tests in `PyxisTests` and 27 UI tests in `PyxisUITests` (counted 28 Nov, `grep "func test"`).
+48 unit tests in `PyxisTests` and 26 UI tests in `PyxisUITests` (counted 28 Nov, `grep "func test"`).
 
 - `PyxisTests`: formatting, the string catalog, decoding of every fixture (incl. cash flow, agents, brief, alerts,
   audit, afford, import preview / status, transactions), euro parsing, and the assistant's web routes → screens.
