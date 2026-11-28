@@ -14,11 +14,12 @@ This guide shows how to see what Pyxis is doing and when it goes wrong. It cover
 | **Dashboards** | Grafana, "Pyxis" and "Pyxis · AI" | The metrics at a glance, in plain words |
 | **Alerts** | Prometheus rules → Alertmanager | Tell someone when something is wrong for long enough to matter |
 | **Health checks** | `GET /health`, `GET /integrations`, blackbox probes | Is it up right now, and which integrations are live |
-| **Logs** | `docker compose logs` | What happened on one request (errors, fallbacks) |
+| **Logs** | Elasticsearch + Kibana (Filebeat), or `docker compose logs`. See [logging.md](logging.md) | What happened on one request (errors, fallbacks), by request id |
 | **Audit trail** | `audit_log` table, `GET /audit`, the activity panel in the app | Who did what to the money: every proposal, approval and payment, append-only |
 
-The stack is **off by default**. `docker compose up` starts only the normal app (db, api and
-web), exactly as before. There is no distributed tracing. See [Next steps](#next-steps).
+The stack **starts with the app**: `docker compose up -d` brings up the app, this monitoring stack
+and the log stack ([logging.md](logging.md)). `docker compose up -d db api web` still starts only
+the app. There is no distributed tracing. See [Next steps](#next-steps).
 
 ## How it fits together
 
@@ -29,7 +30,7 @@ flowchart LR
     api[api :8000<br/>/metrics, /health]
     db[(Postgres)]
   end
-  subgraph mon [Monitoring profile]
+  subgraph mon [Monitoring]
     prom[Prometheus :9090<br/>scrape every 15 s, 7 days, alert rules]
     am[Alertmanager :9093]
     log[alert-logger<br/>JSON lines]
@@ -49,15 +50,16 @@ flowchart LR
 
 ## Start and stop
 
-From the repo root, whether or not the normal stack is running:
+From the repo root. The root `docker-compose.yml` includes `deploy/monitoring/compose.yml` and
+`deploy/logging/compose.on.yml`, so one command starts everything:
 
 ```bash
-docker compose up -d --build api     # once, so the API image has /metrics
-docker compose -f docker-compose.yml -f deploy/monitoring/compose.yml --profile monitoring up -d
+docker compose up -d --build              # app + monitoring + logging
+docker compose up -d --build db api web   # only the app
+PYXIS_LOGGING=off docker compose up -d    # app + monitoring, without Elasticsearch and Kibana
 ```
 
-The second command also starts db, api and web if they aren't running. Containers that are
-already up stay as they are.
+Containers that are already up and unchanged stay as they are.
 
 | What | URL | Sign-in |
 | --- | --- | --- |
@@ -67,14 +69,15 @@ already up stay as they are.
 | Raw API metrics | http://localhost:8000/metrics | None locally (see [Production](#production)) |
 
 Every port is bound to `127.0.0.1`, so nothing is reachable from other machines. If a port is
-taken, change it with `GRAFANA_PORT`, `PROMETHEUS_PORT` or `ALERTMANAGER_PORT` in `.env`.
+taken, change it with `GRAFANA_PORT`, `PROMETHEUS_PORT` or `ALERTMANAGER_PORT` in `.env` (the app's
+are `API_PORT`, `WEB_PORT` and `DB_PORT`).
 
 - **Stop monitoring and keep the app running:**
-  `docker compose -f docker-compose.yml -f deploy/monitoring/compose.yml --profile monitoring stop prometheus alertmanager alert-logger grafana postgres-exporter blackbox-exporter`
+  `docker compose stop prometheus alertmanager alert-logger grafana postgres-exporter blackbox-exporter`
 - **Delete the metrics history:**
   `docker volume rm boc-hackathon_prometheus-data boc-hackathon_grafana-data boc-hackathon_alertmanager-data`.
   The prefix is your compose project name.
-- **Never run `down -v` with these flags** unless you also want to delete the app's database
+- **Never run `docker compose down -v`** unless you also want to delete the app's database
   volume (`pgdata`).
 
 | Service | Image | Job |
@@ -88,7 +91,7 @@ taken, change it with `GRAFANA_PORT`, `PROMETHEUS_PORT` or `ALERTMANAGER_PORT` i
 
 Files live in `deploy/monitoring/`:
 
-- `compose.yml`
+- `compose.yml` (included by the root `docker-compose.yml`)
 - `prometheus/prometheus.yml` and `prometheus/alerts.yml`
 - `alertmanager/`
 - `grafana/provisioning/` and `grafana/dashboards/*.json`
@@ -218,12 +221,12 @@ three alerts.
 By default, alerts go to the **local logger only**, so nothing leaves your machine:
 
 ```bash
-docker compose -f docker-compose.yml -f deploy/monitoring/compose.yml logs -f alert-logger
+docker compose logs -f alert-logger
 # {"at": "...", "status": "firing", "alert": "PyxisApiDown", "severity": "critical", "summary": "The Pyxis API is not answering", ...}
 ```
 
 **To add Slack or email**, put the settings in `.env`, which is never committed. Then restart
-Alertmanager with the same `-f` and `--profile` flags: `... up -d alertmanager`.
+Alertmanager: `docker compose up -d alertmanager`.
 
 ```bash
 # Slack: an incoming-webhook URL (Slack app -> Incoming Webhooks)
@@ -365,21 +368,27 @@ gets no CORS headers, and scrapes don't count as API traffic.
 
 ## Logs
 
-The API logs to stdout: uvicorn's access log (method, path, status, time) plus warnings from the
-app. Typical warnings:
+Logs are searchable in **Kibana** at http://localhost:5601, and in Grafana → Explore → "Pyxis
+logs". The API writes one JSON object per line (`LOG_FORMAT=json` in compose) with the request id,
+the route template, the status and the time, and a line for each BoC, Jinius and JCC call. The
+full guide, with the fields, the saved searches and example queries, is [logging.md](logging.md).
 
-- "Claude engine failed, using rules: TimeoutError"
+Typical warnings:
+
+- "Claude engine failed, using rules: TimeoutError" (`pyxis.event : "assistant_fallback"`)
 - a proposal "disappeared while executing" after a demo reset
-- a Jinius token failure
+- a Jinius token failure (`pyxis.event : "token_request" and pyxis.outcome : "error"`)
+
+Without the log stack, read them with `docker compose logs`:
 
 ```bash
 docker compose logs -f api                 # follow
-docker compose logs api --since 10m | grep -iE "warn|error|traceback"
+docker compose logs api --since 10m | grep -iE '"level": "(warning|error)"|traceback'
 docker compose logs web --since 10m
 ```
 
-Logs carry no bank tokens, secrets or full request bodies. Payment details are in the audit log,
-not the logs.
+Logs carry no bank tokens, secrets, IBANs, amounts or request bodies. Payment details are in the
+audit log, not the logs.
 
 ## Audit trail (business observability)
 
@@ -406,7 +415,7 @@ at the bank before you retry.
 | Panels are blank (not even "No data") | The panel JSON is missing settings Grafana 13 expects (`mappings`, legend and tooltip). Copy them from a working panel in `pyxis.json`. The AI dashboard generator already does this |
 | The AI Claude panels are empty | Claude is off. Set `ASSISTANT_ENGINE=claude` and `ANTHROPIC_API_KEY` in `.env`, then rebuild the API |
 | A Grafana change disappeared | The dashboards are provisioned read-only. Edit the JSON, or the generator for the AI dashboard |
-| An alert never reaches Slack | Check `ALERT_SLACK_WEBHOOK_URL`, then `docker compose ... logs alertmanager`. The local logger always gets a copy |
+| An alert never reaches Slack | Check `ALERT_SLACK_WEBHOOK_URL`, then `docker compose logs alertmanager`. The local logger always gets a copy |
 | A port is already in use | Set `GRAFANA_PORT`, `PROMETHEUS_PORT` or `ALERTMANAGER_PORT` in `.env` |
 
 ## Production
@@ -432,8 +441,8 @@ Don't expose `/metrics` publicly. It shows traffic patterns and which integratio
 - **Tracing:** add OpenTelemetry (`opentelemetry-instrumentation-fastapi` and `-httpx`) with an
   OTLP exporter to Tempo or Jaeger. That would show one request across the API, the bank and
   Jinius calls, and the model calls.
-- **Logs in Grafana:** add Loki and Promtail to the monitoring profile, so logs sit next to the
-  metrics for the same minute.
+- **Logs next to metrics:** the "Pyxis logs" Elasticsearch data source is in Grafana already. A
+  next step is a logs panel on the "Pyxis" dashboard, linked from the error-rate panel.
 - **Web vitals:** report Next.js web-vitals (LCP, INP) to a small `/metrics/web` endpoint.
 - **Mobile:** count iOS screen loads and errors through the same API endpoints, which are already
   covered by the HTTP metrics.

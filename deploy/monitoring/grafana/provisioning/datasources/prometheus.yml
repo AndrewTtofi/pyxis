@@ -18,3 +18,17 @@ datasources:
     jsonData:
       implementation: prometheus
       handleGrafanaManagedAlerts: false
+  # The API's JSON logs in Elasticsearch (deploy/logging, docs/logging.md): Explore -> "Pyxis logs".
+  # Shows "No data" when the logging stack is off (PYXIS_LOGGING=off).
+  - name: Pyxis logs
+    uid: pyxis-logs
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    editable: false
+    jsonData:
+      index: pyxis-logs-*
+      timeField: "@timestamp"
+      logMessageField: message
+      logLevelField: log.level
+      maxConcurrentShardRequests: 5

@@ -89,12 +89,7 @@ class OverlayBankClient(BankClient):
         if account_id != await self._main_live_id(subscription_id):
             return live
         story = await self.story.get_balance(STORY_SUBSCRIPTION, await self._story_main_id())
-        log.info(
-            "Overlay: sandbox balance %s cents on %s, showing the demo story's %s",
-            live.current_cents,
-            account_id,
-            story.current_cents,
-        )
+        log.info("Overlay: showing the demo story's balance on the sandbox main account")
         return story.model_copy(update={"account_id": account_id, "currency": live.currency})
 
     async def list_transactions(

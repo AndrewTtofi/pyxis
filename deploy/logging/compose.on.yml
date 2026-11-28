@@ -1,0 +1,107 @@
+# Local log observability for Pyxis: Elasticsearch, Kibana and Filebeat (docs/logging.md).
+# Included by the root docker-compose.yml, so `docker compose up -d` starts it with the app.
+# Leave it out with PYXIS_LOGGING=off (the root file then includes compose.off.yml).
+#
+# Kibana http://localhost:5601 · Elasticsearch http://localhost:9200
+# LOCAL ONLY: Elasticsearch security is off, so every port is bound to 127.0.0.1.
+# Paths below are relative to this folder.
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.security.enrollment.enabled: "false"
+      xpack.ml.enabled: "false"
+      # Docker Desktop disks are often nearly full; don't stop writing at 85-95% disk use.
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+      ES_JAVA_OPTS: -Xms${ELASTICSEARCH_HEAP:-1g} -Xmx${ELASTICSEARCH_HEAP:-1g}
+    ulimits:
+      memlock: {soft: -1, hard: -1}
+      nofile: {soft: 65535, hard: 65535}
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    ports:
+      - "127.0.0.1:${ELASTICSEARCH_PORT:-9200}:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    labels:
+      co.elastic.logs/enabled: "false"  # its own logs stay in `docker compose logs elasticsearch`
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.5.7
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      SERVER_PUBLICBASEURL: http://localhost:${KIBANA_PORT:-5601}
+      TELEMETRY_OPTIN: "false"
+      TELEMETRY_ALLOWCHANGINGOPTINSTATUS: "false"
+      NEWSFEED_ENABLED: "false"
+      # Kibana's Node heap: ~1 GB (it takes more than 1.5 GB of memory otherwise)
+      NODE_OPTIONS: --max-old-space-size=${KIBANA_HEAP_MB:-1024}
+    ports:
+      - "127.0.0.1:${KIBANA_PORT:-5601}:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 60s
+    labels:
+      co.elastic.logs/enabled: "false"
+    restart: unless-stopped
+
+  # Ships every container log of this compose project to Elasticsearch (data stream pyxis-logs-*).
+  # Reads the Docker log files and asks the Docker socket for container names and labels, both
+  # read-only. Works on Docker Desktop for Mac too (the paths are inside its Linux VM).
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.5.7
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    environment:
+      # Only this project's containers (the compose project label), not everything on the machine.
+      PYXIS_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./filebeat/ilm-policy.json:/usr/share/filebeat/ilm-policy.json:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat-data:/usr/share/filebeat/data
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    labels:
+      co.elastic.logs/enabled: "false"
+    restart: unless-stopped
+
+  # One-shot: sets the retention policy, waits for Kibana, then creates the "Pyxis logs" data
+  # view and the saved searches.
+  # Safe to re-run (fixed ids, overwrite): docker compose up logging-setup
+  logging-setup:
+    image: python:3.12.16-slim
+    command: ["python", "-u", "/setup/setup.py"]
+    environment:
+      KIBANA_URL: http://kibana:5601
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      # How long logs are kept (ILM delete phase), e.g. 3d, 7d, 30d
+      LOG_RETENTION: ${LOG_RETENTION:-7d}
+    volumes:
+      - ./setup:/setup:ro
+    depends_on:
+      kibana:
+        condition: service_healthy
+    labels:
+      co.elastic.logs/enabled: "false"
+    restart: "no"
+
+volumes:
+  elasticsearch-data:
+  filebeat-data:

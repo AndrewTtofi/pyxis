@@ -1,15 +1,39 @@
-# Local development: Postgres + API + web.
-#   docker compose up --build        -> web on :3000, api on :8000, db on :5432
-#   docker compose up -d db          -> just Postgres, run api/web natively
+# The full local stack for testing: the app plus monitoring and log observability.
+#
+#   docker compose up -d --build              -> everything (app, monitoring, logging)
+#   docker compose up -d --build db api web   -> just the app (web :3000, api :8000, db :5432)
+#   docker compose up -d db                   -> just Postgres, run api/web natively
+#
+# The app is defined here. Monitoring (Prometheus, Alertmanager, Grafana, exporters) lives in
+# deploy/monitoring/compose.yml (docs/monitoring.md) and logging (Elasticsearch, Kibana,
+# Filebeat) in deploy/logging/compose.on.yml (docs/logging.md); both are included below.
+# Set PYXIS_LOGGING=off (in .env or the shell) to leave the logging stack out (it needs ~2.7 GB).
+#
+# Every host port is bound to 127.0.0.1 and can be moved with an env var (API_PORT, WEB_PORT,
+# DB_PORT, GRAFANA_PORT, PROMETHEUS_PORT, ALERTMANAGER_PORT, ELASTICSEARCH_PORT, KIBANA_PORT),
+# e.g. to run a second copy next to the first under another project name (-p).
+# Filebeat reads Docker's json-file logs (the daemon default may be "local", which it can't read),
+# rotated so they never fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+include:
+  - path: deploy/monitoring/compose.yml
+  - path: deploy/logging/compose.${PYXIS_LOGGING:-on}.yml
+
 services:
   db:
     image: postgres:19.0-alpine
+    logging: *logging
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
@@ -20,28 +44,49 @@ services:
 
   api:
     build: ./api
+    logging: *logging
     env_file:
       - path: .env
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
-      CORS_ORIGINS: http://localhost:3000
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-3000}
+      # Values from .env win; otherwise they follow the host ports above.
+      BOC_REDIRECT_URI: ${BOC_REDIRECT_URI:-http://localhost:${WEB_PORT:-3000}/callback/boc}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:${WEB_PORT:-3000}}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:${API_PORT:-8000}}
       # Tests run on demo data even when .env points at the sandbox: MOCK_MODE_OVERRIDE=true docker compose up -d api
       MOCK_MODE: ${MOCK_MODE_OVERRIDE:-${MOCK_MODE:-true}}
+      # One JSON object per log line (request_id, route, status, ...), read by Filebeat (docs/logging.md)
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     depends_on:
       db:
         condition: service_healthy
 
   web:
+    logging: *logging
     build:
       context: ./web
       args:
         # Baked in at build time; the browser calls the API on the host port.
-        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-8000}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     depends_on:
       - api
 
