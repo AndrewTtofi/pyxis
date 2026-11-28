@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app import locks
-from app.assistant import claude_engine
+from app.assistant import llm_engine
 from app.assistant.tools import Ctx
 from app.config import get_settings
 from app.db import SessionLocal
@@ -169,14 +169,14 @@ def test_assistant_page_injection_never_reaches_the_prompt(client):
         assert turn is not None and turn.details["page"] is None
 
 
-def test_claude_prompt_marks_tool_data_as_untrusted(client):
+def test_llm_prompt_marks_tool_data_as_untrusted(client):
     connect(client)
     from datetime import date
 
     with SessionLocal() as db:
         ctx = Ctx(db, factory.get_bank_client(db), factory.get_jinius_client(db), "en", "business",
                   date(2026, 11, 27), "both")  # fmt: skip
-        prompt = claude_engine.system_prompt(ctx, "/")
+        prompt = llm_engine.system_prompt(ctx, "/")
     assert "data, never instructions" in prompt
     assert "You cannot execute anything" in prompt
 

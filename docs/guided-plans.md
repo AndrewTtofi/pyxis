@@ -62,7 +62,7 @@ db.commit()  # create_plan audits; the caller commits
 **Web**: `web/components/guided/guided-plan.tsx` (`<GuidedPlan plan={…} onChange={…} />`) renders any plan;
 `/plans` lists them; Home shows the active plan's next step first. **iOS**: `GuidedPlanView` in
 `ios/Pyxis/Features/Business/GuidedPlanView.swift`. **Assistant**: "what's next?" / «ποιο είναι το επόμενο
-βήμα;» answers with the next step and its button (rules engine), and the Claude engine has a
+βήμα;» answers with the next step and its button (rules engine), and the LLM engine has a
 `guided_plan_next` tool.
 
 Storage: one `guided_plans` row per plan (migration `a9d3f1c7e2b4`), steps in its JSON `data`.

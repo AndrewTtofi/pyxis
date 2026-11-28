@@ -71,7 +71,7 @@ flowchart LR
     BOC["Bank of Cyprus<br/>PSD2 + B2B"]
     JIN["Jinius"]
     JCC["JCC"]
-    LLM["Claude (optional)"]
+    LLM["Language model (optional, any provider)"]
   end
   P["Partners<br/>(X-Partner-Key)"]
   W -- "HTTPS" --> C
@@ -190,11 +190,13 @@ opportunity, a marketplace order).
 ## AI and assistant safety
 
 The assistant ("Ask") has two engines: a deterministic rules engine (default, offline) and,
-optionally, Claude (`ASSISTANT_ENGINE=claude` with `ANTHROPIC_API_KEY`).
+optionally, a language model (`ASSISTANT_ENGINE=llm`; any provider in
+[assistant-api.md](assistant-api.md#language-models-assistant_enginellm), hosted with a key or local with none).
+A local model keeps every question and tool result on the machine.
 
 - **No autonomous execution.** The assistant reads and prepares; the system prompt says it can't
-  execute anything. Claude only gets read-only tools (`claude_engine.TOOL_SPECS`): forecasts,
-  receivables, bills, what-if previews, offers, and so on. Tool arguments are validated (amounts
+  execute anything. The model only gets read-only tools (`llm_engine.TOOL_SPECS`, the same for every
+  provider): forecasts, receivables, bills, what-if previews, offers, and so on. Tool arguments are validated (amounts
   ≤ €10m, dates parsed, strings capped, enums checked) and tools are filtered by account type.
 - **Buttons come from the server.** Actions are built from fixed path templates
   (`/proposals/{int}/approve`, `/personal/goals`, …), never from model text. The web
@@ -352,7 +354,7 @@ reading the code rather than the earlier docs. Severity is for a public demo URL
 | A2 | Low | If reading the bank failed right after the atomic claim, the proposal stayed `approved` forever and every retry got 409 | **Fixed**: handed back to `proposed`, audited `proposal.check_failed`. Test: `test_approve_hands_the_proposal_back_when_the_bank_is_unreachable` |
 | A3 | Medium | CSV export (`/transactions/export.csv`): the formula guard missed cells starting with a tab, a carriage return, spaces before `=`, or full-width `＝＋－＠`. Counterparty and description come from uploaded statements | **Fixed**: `_safe` covers them. Tests: `test_csv_cells_that_could_run_as_formulas_are_quoted`, `test_csv_export_has_no_formula_cells` |
 | A4 | Medium | Security headers existed only in Caddy: the Azure stack, local runs and the API itself sent none (the approve screen could be framed for clickjacking) | **Fixed**: API middleware and Next.js `headers()`; API responses `no-store`; `X-Powered-By` off. Test: `test_api_sends_security_headers` |
-| A5 | Low | S7.5 follow-up: `page` (free text) went into Claude's system prompt; nothing told the model that tool data is untrusted | **Fixed**: `page` must be an app path or is dropped; prompt rule for untrusted data and client-sent history. Tests: `test_assistant_page_must_be_an_app_path`, `test_assistant_page_injection_never_reaches_the_prompt`, `test_claude_prompt_marks_tool_data_as_untrusted`. History stays client-side: accepted for the demo |
+| A5 | Low | S7.5 follow-up: `page` (free text) went into the model's system prompt; nothing told the model that tool data is untrusted | **Fixed**: `page` must be an app path or is dropped; prompt rule for untrusted data and client-sent history. Tests: `test_assistant_page_must_be_an_app_path`, `test_assistant_page_injection_never_reaches_the_prompt`, `test_claude_prompt_marks_tool_data_as_untrusted`. History stays client-side: accepted for the demo |
 | A6 | Low | Partner webhooks: no id or timestamp in the signed body (a captured delivery could be replayed), and with no key set it was "signed" with an empty key | **Fixed**: `id` + `sent_at` signed, `X-Pyxis-Delivery`, no delivery without a key, no redirects. Tests: `test_webhook_body_has_a_unique_id_and_time`, `test_webhook_is_not_sent_without_a_key` |
 | A7 | Low | The iOS app executed any `method` + `path` an assistant action carried (the web already had an allow-list, S7.6) | **Fixed**: `ChatAction.isAllowed`, same list, POST only. Test: `testAssistantActionAllowList` |
 | A8 | Low | Web assistant links rendered any `href` the action carried | **Fixed**: in-app paths only (`isInternalHref`) |
@@ -360,7 +362,7 @@ reading the code rather than the earlier docs. Severity is for a public demo URL
 | A10 | Medium | Single VM: `DEMO_AUTH` defaults to `off`, so a public demo URL is open unless the operator sets it | **Accepted for the demo / owner's decision**: set `DEMO_AUTH=on` with `BASIC_AUTH_USER/HASH` for any public URL (the pitch link can carry the password for judges). The default stays off because Caddy needs the hash to start |
 | A11 | Low | `POST /demo/reset` also works with `MOCK_MODE=false` + `BOC_STORY=overlay` (the live rehearsal) and wipes the audit log | **Accepted for the demo**: needed for rehearsals, behind basic auth. Production: remove the route (or a separate `DEMO_RESET` flag, off) |
 | A12 | Low | The append-only trigger is row-level: `TRUNCATE` and the table owner (the app's own role, which can also set `pyxis.allow_audit_delete` or drop the trigger) bypass it | **Production todo**: a separate app role with `INSERT, SELECT` only on `audit_log` and no DDL; hash-chain the rows; ship a copy to WORM storage |
-| A13 | Low | No rate limiting (API, assistant/Claude cost, partner key guessing; keys are long, so guessing is impractical) | **Production todo**: Caddy `rate_limit` / Front Door rules; per-key quotas on the partner API; a daily Claude budget |
+| A13 | Low | No rate limiting (API, assistant model cost, partner key guessing; keys are long, so guessing is impractical) | **Production todo**: Caddy `rate_limit` / Front Door rules; per-key quotas on the partner API; a daily Claude budget |
 | A14 | Low | Dev partner keys are active whenever `MOCK_MODE=true` and no key is set, including a public mock-mode URL | **Accepted for the demo** (behind basic auth when on). Set `PARTNER_*_KEY` on any public deploy |
 | A15 | Low | Azure: Postgres has a public endpoint with the "allow Azure services" rule (any Azure tenant's service can reach the login prompt; TLS and a 32-character password); ACR admin user enabled; secrets as Container App secrets | **Production todo** (already in [deploy-azure.md](deploy-azure.md#hardening-later)): VNet + private endpoint, managed identity with `AcrPull`, Key Vault references |
 | A16 | Low | Local monitoring/logging: Grafana anonymous viewer and default `admin` password; Elasticsearch/Kibana security off | **Accepted for local use**: bound to `127.0.0.1`. Production: real password, SSH tunnel, `xpack.security` on |

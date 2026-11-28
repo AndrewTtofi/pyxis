@@ -60,7 +60,7 @@ def _card(ctx: Ctx, title: str, needs: list[dict]) -> dict:
 
 async def inventory_tool(ctx: Ctx, topic: str = "overview", asset: str | None = None,
                          stock: str | None = None) -> ToolResult:  # fmt: skip
-    """The data the Claude engine gets; the rules engine words it below."""
+    """The data the LLM engine gets; the rules engine words it below."""
     needs, assets, rows = await _data(ctx)
     live = [n for n in needs["needs"] if n["status"] == "open"]
     if topic == "service":

@@ -138,6 +138,13 @@ struct AssistantView: View {
         }
     }
 
+    /// Who answered the last question: the built-in rules engine, or a language model (by name).
+    private var engineNote: String {
+        let last = model.turns.last(where: { $0.response != nil })?.response
+        guard let last, last.engine == "llm" else { return app.t("assistant.engine.rules") }
+        return app.t("assistant.engine.llm", last.providerLabel ?? "AI")
+    }
+
     private var inputBar: some View {
         VStack(spacing: 6) {
             if speech.listening {
@@ -190,8 +197,7 @@ struct AssistantView: View {
                 .accessibilityLabel(app.t("assistant.send"))
                 .accessibilityIdentifier("sendQuestion")
             }
-            Text(app.t(model.turns.last(where: { $0.response != nil })?.response?.engine == "claude"
-                       ? "assistant.engine.claude" : "assistant.engine.rules")).font(.caption2).foregroundStyle(Color.mutedInk)
+            Text(engineNote).font(.caption2).foregroundStyle(Color.mutedInk)
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)

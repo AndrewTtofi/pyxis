@@ -52,35 +52,35 @@ stat("Answered", 'sum(increase(pyxis_ai_requests_total{outcome="answered"}[%s]))
      [{"color": "red", "value": None}, {"color": "orange", "value": 0.7}, {"color": "green", "value": 0.9}], 1)
 stat("Understood", '1 - sum(increase(pyxis_ai_requests_total{outcome="not_understood"}[%s])) / clamp_min(%s, 1)' % (R, q), 8, 4, "percentunit", "Share of questions Pyxis understood. The rest show suggestion chips instead.",
      [{"color": "red", "value": None}, {"color": "orange", "value": 0.7}, {"color": "green", "value": 0.85}], 1)
-stat("Claude fell back to rules", 'sum(increase(pyxis_ai_requests_total{engine="claude",outcome="fallback"}[%s])) / clamp_min(sum(increase(pyxis_ai_requests_total{engine="claude"}[%s])), 1)' % (R, R), 12, 4, "percentunit",
-     "When Claude is on: share of questions where it failed or timed out and the rules engine answered. 0 when Claude is off.",
+stat("Model fell back to rules", 'sum(increase(pyxis_ai_requests_total{engine="llm",outcome="fallback"}[%s])) / clamp_min(sum(increase(pyxis_ai_requests_total{engine="llm"}[%s])), 1)' % (R, R), 12, 4, "percentunit",
+     "When a language model is on (ASSISTANT_ENGINE=llm, any provider): share of questions where it failed or timed out and the rules engine answered. 0 with the rules engine.",
      [{"color": "green", "value": None}, {"color": "orange", "value": 0.1}, {"color": "red", "value": 0.25}], 1)
 stat("Answer time p95", 'histogram_quantile(0.95, sum by (le) (rate(pyxis_ai_response_seconds_bucket[%s])))' % R, 16, 4, "s", "95% of answers arrived faster than this.",
      [{"color": "green", "value": None}, {"color": "orange", "value": 3}, {"color": "red", "value": 6}], 2)
-stat("Claude tokens", 'round(sum(increase(pyxis_llm_tokens_total[%s]))) or vector(0)' % R, 20, 4, "short", "Model tokens used (input + output + cache) in the range. 0 with the rules engine.", decimals=0)
+stat("Model tokens", 'round(sum(increase(pyxis_llm_tokens_total[%s]))) or vector(0)' % R, 20, 4, "short", "Model tokens used (input + output + cache) in the range. 0 with the rules engine.", decimals=0)
 y[0] += 4
 ts("Questions per minute by engine and outcome", [('sum by (engine, outcome) (rate(pyxis_ai_requests_total[5m])) * 60', "{{engine}} · {{outcome}}")], 0, 12, unit="short", stack=True,
-   desc="answered, not_understood (chips shown), fallback (Claude failed, rules answered), error.")
+   desc="answered, not_understood (chips shown), fallback (the model failed, rules answered), error.")
 ts("Answer time p50 / p95 by engine (s)", [('histogram_quantile(0.5, sum by (le, engine) (rate(pyxis_ai_response_seconds_bucket[5m])))', "p50 {{engine}}"),
    ('histogram_quantile(0.95, sum by (le, engine) (rate(pyxis_ai_response_seconds_bucket[5m])))', "p95 {{engine}}")], 12, 12, unit="s")
 y[0] += 8
 bars("What people ask (top 12 intents)", 'round(topk(12, sum by (engine, intent) (increase(pyxis_ai_intents_total[%s]))))' % R, "{{intent}} ({{engine}})", 0, 12, h=9,
-     desc="The rules engine's intent, or the first tool Claude used. 'unknown' = not understood.")
+     desc="The rules engine's intent, or the first tool the model used. 'unknown' = not understood.")
 ts("Language and workspace", [('sum by (lang) (rate(pyxis_ai_requests_total[5m])) * 60', "{{lang}}"), ('sum by (workspace) (rate(pyxis_ai_requests_total[5m])) * 60', "{{workspace}}")], 12, 12, h=9, unit="short",
    desc="Questions per minute in English vs Greek, and from the business vs personal side.")
 y[0] += 9
 
-row("Claude: model calls, tokens and tools (when ASSISTANT_ENGINE=claude)")
-ts("Model calls per minute by stop reason", [('sum by (stop_reason) (rate(pyxis_llm_calls_total[5m])) * 60', "{{stop_reason}}")], 0, 8, unit="short", stack=True,
-   desc="tool_use = Claude asked for data; end_turn = final answer; refusal / error = it fell back to rules.")
-ts("Model call time p50 / p95 (s)", [('histogram_quantile(0.5, sum by (le) (rate(pyxis_llm_call_seconds_bucket[5m])))', "p50"), ('histogram_quantile(0.95, sum by (le) (rate(pyxis_llm_call_seconds_bucket[5m])))', "p95")], 8, 8, unit="s",
-   desc="One request to the model API. An answer can need several (tool rounds).")
-ts("Tokens per minute by kind", [('sum by (kind) (rate(pyxis_llm_tokens_total[5m])) * 60', "{{kind}}")], 16, 8, unit="short", stack=True,
-   desc="input, output, cache_read (cheap, reused prompt), cache_write.")
+row("Language model: calls, tokens and tools by provider (when ASSISTANT_ENGINE=llm)")
+ts("Model calls per minute by provider and stop reason", [('sum by (provider, stop_reason) (rate(pyxis_llm_calls_total[5m])) * 60', "{{provider}} · {{stop_reason}}")], 0, 8, unit="short", stack=True,
+   desc="tool_use = the model asked for data; end_turn = final answer; max_tokens = cut off; refusal / error = it fell back to rules.")
+ts("Model call time p50 / p95 by provider (s)", [('histogram_quantile(0.5, sum by (le, provider) (rate(pyxis_llm_call_seconds_bucket[5m])))', "p50 {{provider}}"), ('histogram_quantile(0.95, sum by (le, provider) (rate(pyxis_llm_call_seconds_bucket[5m])))', "p95 {{provider}}")], 8, 8, unit="s",
+   desc="One request to the model API (hosted or local). An answer can need several (tool rounds). Local models are usually slower: raise LLM_TIMEOUT_S.")
+ts("Tokens per minute by provider and kind", [('sum by (provider, kind) (rate(pyxis_llm_tokens_total[5m])) * 60', "{{provider}} · {{kind}}")], 16, 8, unit="short", stack=True,
+   desc="input, output, cache_read (cheap, reused prompt), cache_write. From each response's usage (Anthropic and OpenAI-compatible servers alike).")
 y[0] += 8
-bars("Tools Claude used", 'round(sum by (tool, outcome) (increase(pyxis_ai_tool_calls_total[%s])))' % R, "{{tool}} · {{outcome}}", 0, 12, h=8, desc="invalid_input = Claude sent arguments the tool refused.")
-ts("Tokens per answer", [('sum(rate(pyxis_llm_tokens_total{kind=~"input|output"}[15m])) / clamp_min(sum(rate(pyxis_ai_requests_total{engine="claude",outcome=~"answered|not_understood"}[15m])), 1e-9)', "tokens / answer")], 12, 12, h=8, unit="short",
-   desc="Average input + output tokens behind one Claude answer: the cost driver.")
+bars("Tools the model used", 'round(sum by (tool, outcome) (increase(pyxis_ai_tool_calls_total[%s])))' % R, "{{tool}} · {{outcome}}", 0, 12, h=8, desc="invalid_input = the model sent arguments the tool refused.")
+ts("Tokens per answer", [('sum(rate(pyxis_llm_tokens_total{kind=~"input|output"}[15m])) / clamp_min(sum(rate(pyxis_ai_requests_total{engine="llm",outcome=~"answered|not_understood"}[15m])), 1e-9)', "tokens / answer")], 12, 12, h=8, unit="short",
+   desc="Average input + output tokens behind one model answer: the cost driver (local models: no bill, but time).")
 y[0] += 8
 
 row("How people respond to Pyxis's suggestions")
@@ -95,7 +95,7 @@ y[0] += 8
 
 dash = {"uid": "pyxis-ai", "title": "Pyxis · AI", "tags": ["pyxis", "ai"], "timezone": "browser", "editable": False, "schemaVersion": 41, "version": 1,
         "refresh": "30s", "time": {"from": "now-6h", "to": "now"},
-        "description": "Questions to Pyxis, answer rates and times, Claude calls and tokens, and how people respond to suggestions (docs/monitoring.md).",
+        "description": "Questions to Pyxis, answer rates and times, model calls and tokens, and how people respond to suggestions (docs/monitoring.md).",
         "annotations": {"list": []}, "templating": {"list": []},
         "links": [{"title": "Pyxis (main)", "type": "link", "url": "/d/pyxis", "targetBlank": False}],
         "panels": panels}

@@ -82,7 +82,7 @@ Pitch line: *"City data that moves money: for the shop, the bank and the city."*
 
 | # | Idea | Effort |
 | --- | --- | --- |
-| X1 | **Claude as the default assistant on stage**, once you add the key. Open conversation in Greek, with the rules engine as the fallback. | S |
+| X1 | **A language model as the default assistant on stage** (e.g. Claude or a local model), once it is set up. Open conversation in Greek, with the rules engine as the fallback. | S |
 | X2 | **Re-record the backup demo video** with the new growth ending. | S |
 | X3 | **iOS:** let the bank login return to the app (the API needs to accept a return address), and add the screens still missing. | M |
 | X4 | **Multi-tenant accounts** (log in, one business per user) to move beyond the single shared demo. | Roadmap |

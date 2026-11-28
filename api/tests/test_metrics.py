@@ -198,6 +198,8 @@ def test_ai_requests_latency_and_intents_are_counted(client):
 def test_ai_intent_label_keeps_cardinality_low():
     assert metrics.ai_intent_label("claude:forecast_summary,list_invoices") == "forecast_summary"
     assert metrics.ai_intent_label("claude:chat") == "chat"
+    assert metrics.ai_intent_label("llm:receivables,vat") == "receivables"
+    assert metrics.ai_intent_label("llm:chat") == "chat"
     assert metrics.ai_intent_label("lowest") == "lowest"
     assert metrics.ai_intent_label("") == "unknown"
 
@@ -209,18 +211,48 @@ def test_llm_calls_count_tokens_by_kind():
         cache_read_input_tokens = 900
         cache_creation_input_tokens = 0
 
-    before_in = value("pyxis_llm_tokens_total", model="test-model", kind="input")
-    before_calls = value("pyxis_llm_calls_total", model="test-model", stop_reason="end_turn")
+    before_in = value(
+        "pyxis_llm_tokens_total", provider="anthropic", model="test-model", kind="input"
+    )
+    before_calls = value(
+        "pyxis_llm_calls_total", provider="anthropic", model="test-model", stop_reason="end_turn"
+    )
     metrics.llm_call("test-model", "end_turn", 0.8, Usage())
-    assert value("pyxis_llm_tokens_total", model="test-model", kind="input") == before_in + 1200
-    assert value("pyxis_llm_tokens_total", model="test-model", kind="cache_read") >= 900
-    assert value("pyxis_llm_tokens_total", model="test-model", kind="cache_write") == 0
     assert (
-        value("pyxis_llm_calls_total", model="test-model", stop_reason="end_turn")
+        value("pyxis_llm_tokens_total", provider="anthropic", model="test-model", kind="input")
+        == before_in + 1200
+    )
+    assert (
+        value("pyxis_llm_tokens_total", provider="anthropic", model="test-model", kind="cache_read")
+        >= 900
+    )
+    assert (
+        value(
+            "pyxis_llm_tokens_total", provider="anthropic", model="test-model", kind="cache_write"
+        )
+        == 0
+    )
+    assert (
+        value(
+            "pyxis_llm_calls_total",
+            provider="anthropic",
+            model="test-model",
+            stop_reason="end_turn",
+        )
         == before_calls + 1
     )
     metrics.llm_call("test-model", "error", 0.1, None)  # a failed call has no usage
-    assert value("pyxis_llm_calls_total", model="test-model", stop_reason="error") >= 1
+    assert (
+        value(
+            "pyxis_llm_calls_total", provider="anthropic", model="test-model", stop_reason="error"
+        )
+        >= 1
+    )
+    metrics.llm_call("llama3.1", "tool_use", 2.0, None, "ollama")
+    assert (
+        value("pyxis_llm_calls_total", provider="ollama", model="llama3.1", stop_reason="tool_use")
+        >= 1
+    )
 
 
 def test_suggestion_responses_are_counted(client):

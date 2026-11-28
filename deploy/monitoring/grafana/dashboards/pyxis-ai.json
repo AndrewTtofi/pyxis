@@ -14,7 +14,7 @@
   "from": "now-6h",
   "to": "now"
  },
- "description": "Questions to Pyxis, answer rates and times, Claude calls and tokens, and how people respond to suggestions (docs/monitoring.md).",
+ "description": "Questions to Pyxis, answer rates and times, model calls and tokens, and how people respond to suggestions (docs/monitoring.md).",
  "annotations": {
   "list": []
  },
@@ -232,9 +232,9 @@
   },
   {
    "type": "stat",
-   "title": "Claude fell back to rules",
+   "title": "Model fell back to rules",
    "id": 6,
-   "description": "When Claude is on: share of questions where it failed or timed out and the rules engine answered. 0 when Claude is off.",
+   "description": "When a language model is on (ASSISTANT_ENGINE=llm, any provider): share of questions where it failed or timed out and the rules engine answered. 0 with the rules engine.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -252,7 +252,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(increase(pyxis_ai_requests_total{engine=\"claude\",outcome=\"fallback\"}[$__range])) / clamp_min(sum(increase(pyxis_ai_requests_total{engine=\"claude\"}[$__range])), 1)",
+     "expr": "sum(increase(pyxis_ai_requests_total{engine=\"llm\",outcome=\"fallback\"}[$__range])) / clamp_min(sum(increase(pyxis_ai_requests_total{engine=\"llm\"}[$__range])), 1)",
      "instant": true
     }
    ],
@@ -362,7 +362,7 @@
   },
   {
    "type": "stat",
-   "title": "Claude tokens",
+   "title": "Model tokens",
    "id": 8,
    "description": "Model tokens used (input + output + cache) in the range. 0 with the rules engine.",
    "datasource": {
@@ -421,7 +421,7 @@
    "type": "timeseries",
    "title": "Questions per minute by engine and outcome",
    "id": 9,
-   "description": "answered, not_understood (chips shown), fallback (Claude failed, rules answered), error.",
+   "description": "answered, not_understood (chips shown), fallback (the model failed, rules answered), error.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -542,7 +542,7 @@
    "type": "bargauge",
    "title": "What people ask (top 12 intents)",
    "id": 11,
-   "description": "The rules engine's intent, or the first tool Claude used. 'unknown' = not understood.",
+   "description": "The rules engine's intent, or the first tool the model used. 'unknown' = not understood.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -672,7 +672,7 @@
   },
   {
    "type": "row",
-   "title": "Claude: model calls, tokens and tools (when ASSISTANT_ENGINE=claude)",
+   "title": "Language model: calls, tokens and tools by provider (when ASSISTANT_ENGINE=llm)",
    "id": 13,
    "collapsed": false,
    "gridPos": {
@@ -685,9 +685,9 @@
   },
   {
    "type": "timeseries",
-   "title": "Model calls per minute by stop reason",
+   "title": "Model calls per minute by provider and stop reason",
    "id": 14,
-   "description": "tool_use = Claude asked for data; end_turn = final answer; refusal / error = it fell back to rules.",
+   "description": "tool_use = the model asked for data; end_turn = final answer; max_tokens = cut off; refusal / error = it fell back to rules.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -705,8 +705,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (stop_reason) (rate(pyxis_llm_calls_total[5m])) * 60",
-     "legendFormat": "{{stop_reason}}"
+     "expr": "sum by (provider, stop_reason) (rate(pyxis_llm_calls_total[5m])) * 60",
+     "legendFormat": "{{provider}} \u00b7 {{stop_reason}}"
     }
    ],
    "options": {
@@ -741,9 +741,9 @@
   },
   {
    "type": "timeseries",
-   "title": "Model call time p50 / p95 (s)",
+   "title": "Model call time p50 / p95 by provider (s)",
    "id": 15,
-   "description": "One request to the model API. An answer can need several (tool rounds).",
+   "description": "One request to the model API (hosted or local). An answer can need several (tool rounds). Local models are usually slower: raise LLM_TIMEOUT_S.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -761,8 +761,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "histogram_quantile(0.5, sum by (le) (rate(pyxis_llm_call_seconds_bucket[5m])))",
-     "legendFormat": "p50"
+     "expr": "histogram_quantile(0.5, sum by (le, provider) (rate(pyxis_llm_call_seconds_bucket[5m])))",
+     "legendFormat": "p50 {{provider}}"
     },
     {
      "refId": "B",
@@ -770,8 +770,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "histogram_quantile(0.95, sum by (le) (rate(pyxis_llm_call_seconds_bucket[5m])))",
-     "legendFormat": "p95"
+     "expr": "histogram_quantile(0.95, sum by (le, provider) (rate(pyxis_llm_call_seconds_bucket[5m])))",
+     "legendFormat": "p95 {{provider}}"
     }
    ],
    "options": {
@@ -806,9 +806,9 @@
   },
   {
    "type": "timeseries",
-   "title": "Tokens per minute by kind",
+   "title": "Tokens per minute by provider and kind",
    "id": 16,
-   "description": "input, output, cache_read (cheap, reused prompt), cache_write.",
+   "description": "input, output, cache_read (cheap, reused prompt), cache_write. From each response's usage (Anthropic and OpenAI-compatible servers alike).",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -826,8 +826,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (kind) (rate(pyxis_llm_tokens_total[5m])) * 60",
-     "legendFormat": "{{kind}}"
+     "expr": "sum by (provider, kind) (rate(pyxis_llm_tokens_total[5m])) * 60",
+     "legendFormat": "{{provider}} \u00b7 {{kind}}"
     }
    ],
    "options": {
@@ -862,9 +862,9 @@
   },
   {
    "type": "bargauge",
-   "title": "Tools Claude used",
+   "title": "Tools the model used",
    "id": 17,
-   "description": "invalid_input = Claude sent arguments the tool refused.",
+   "description": "invalid_input = the model sent arguments the tool refused.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -931,7 +931,7 @@
    "type": "timeseries",
    "title": "Tokens per answer",
    "id": 18,
-   "description": "Average input + output tokens behind one Claude answer: the cost driver.",
+   "description": "Average input + output tokens behind one model answer: the cost driver (local models: no bill, but time).",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -949,7 +949,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(rate(pyxis_llm_tokens_total{kind=~\"input|output\"}[15m])) / clamp_min(sum(rate(pyxis_ai_requests_total{engine=\"claude\",outcome=~\"answered|not_understood\"}[15m])), 1e-9)",
+     "expr": "sum(rate(pyxis_llm_tokens_total{kind=~\"input|output\"}[15m])) / clamp_min(sum(rate(pyxis_ai_requests_total{engine=\"llm\",outcome=~\"answered|not_understood\"}[15m])), 1e-9)",
      "legendFormat": "tokens / answer"
     }
    ],

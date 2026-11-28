@@ -150,7 +150,7 @@ This setup creates paid resources, so check with the account owner before you ru
    | `BOC_CLIENT_ID`, `BOC_CLIENT_SECRET` | for the live sandbox | From developer.bankofcyprus.com → My Apps |
    | `JINIUS_API_BASE_URL`, `JINIUS_CLIENT_ID`, `JINIUS_CLIENT_SECRET` | for real Jinius | `https://api.integration.platform.cy` and the Developer keys |
    | `PARTNER_BOC_KEY`, `PARTNER_JINIUS_KEY` | recommended | Long random values. They protect `/partner/v1` |
-   | `ANTHROPIC_API_KEY` | optional | Claude answers in the assistant (also set `ASSISTANT_ENGINE` below) |
+   | `LLM_API_KEY` (or `ANTHROPIC_API_KEY`) | optional | A language model answers in the assistant: also set `ASSISTANT_ENGINE=llm` and `LLM_PROVIDER` in `AZURE_API_SETTINGS` below ([providers](assistant-api.md#language-models-assistant_enginellm)) |
    | `JCC_USERNAME`, `JCC_PASSWORD` | optional | JCC test gateway |
 
    The Postgres password is no longer a secret you set: Terraform generates it and keeps it only in

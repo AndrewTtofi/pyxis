@@ -135,6 +135,7 @@ jobs:
               "PARTNER_BOC_KEY": ${{ toJSON(secrets.PARTNER_BOC_KEY) }},
               "PARTNER_JINIUS_KEY": ${{ toJSON(secrets.PARTNER_JINIUS_KEY) }},
               "ANTHROPIC_API_KEY": ${{ toJSON(secrets.ANTHROPIC_API_KEY) }},
+              "LLM_API_KEY": ${{ toJSON(secrets.LLM_API_KEY) }},
               "JCC_USERNAME": ${{ toJSON(secrets.JCC_USERNAME) }},
               "JCC_PASSWORD": ${{ toJSON(secrets.JCC_PASSWORD) }}
             }

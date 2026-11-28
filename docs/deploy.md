@@ -100,7 +100,7 @@ baked in at build time, so they need a rebuild.
 | `BOC_REDIRECT_URI` | defaults to `https://DOMAIN/callback/boc`; register it in the BoC app | must match exactly |
 | `BASIC_AUTH_HASH` | server `~/app/.env` (single-quoted) | bcrypt hash of the demo password |
 | `JINIUS_API_BASE_URL` / `JINIUS_CLIENT_ID` / `JINIUS_CLIENT_SECRET` | server `~/app/.env` | Jinius → Settings → Developer (see `docs/jinius-setup.md`) |
-| `LLM_API_KEY` (+ watsonx vars) | server `~/app/.env` | |
+| `ASSISTANT_ENGINE`, `LLM_PROVIDER`, `LLM_API_KEY` | server `~/app/.env` | optional: a language model for Ask Pyxis ([assistant-api.md](assistant-api.md#language-models-assistant_enginellm)) |
 
 Nothing needs to be set in GitHub: CI only lints and tests, and deploys are run from a laptop.
 

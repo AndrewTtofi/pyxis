@@ -138,7 +138,7 @@ The metrics are defined in `api/app/metrics.py`.
   `failed`.
 - **Forecast runs and duration**: how often the 90-day forecast is computed and how long one run
   takes. What-ifs and agents run it many times per page, so a high rate is normal.
-- **Assistant answers by engine**: answers from the `rules` and `claude` engines. The AI
+- **Assistant answers by engine**: answers from the `rules` and `llm` engines. The AI
   dashboard has the detail.
 
 **Probes and database**: how long each probe takes, connections by state (active, idle, ...),
@@ -152,8 +152,11 @@ Open it from the "Pyxis · AI" link, or at `/d/pyxis-ai`. The time picker sets t
 totals. Pyxis's assistant has two engines:
 
 - **rules**: offline, deterministic, always on.
-- **claude**: on when `ASSISTANT_ENGINE=claude` and `ANTHROPIC_API_KEY` are set. If Claude fails
-  or takes longer than 8 s, the rules engine answers instead.
+- **llm**: a language model (any provider: Claude, OpenAI, Gemini, Mistral, Groq, OpenRouter, Azure
+  OpenAI, or a local Ollama / LM Studio / vLLM / llama.cpp server), on when `ASSISTANT_ENGINE=llm` and the
+  provider is set up ([assistant-api.md](assistant-api.md#language-models-assistant_enginellm)). If the
+  model fails or takes longer than `LLM_TIMEOUT_S` (8 s), the rules engine answers instead. The model
+  panels show the `provider` and `model` labels, so two providers can be compared side by side.
 
 **Asking Pyxis: questions and answers**
 
@@ -162,23 +165,23 @@ totals. Pyxis's assistant has two engines:
 | Questions | Questions asked in the range | |
 | Answered | Share that got a real answer: not "I can't do that yet", not an error | ≥ 90% |
 | Understood | Share Pyxis understood. The rest get suggestion chips instead | ≥ 85% |
-| Claude fell back to rules | With Claude on, the share where it failed or timed out and rules answered. 0 when Claude is off | < 10% |
-| Answer time p95 | 95% of answers arrive faster than this | rules < 0.5 s, Claude < 6 s |
-| Claude tokens | Model tokens used in the range (input + output + cache). 0 with rules | |
-| Questions per minute by engine and outcome | `answered`, `not_understood` (chips shown), `fallback` (Claude failed, rules answered), `error` | Mostly `answered` |
-| Answer time p50 / p95 by engine | Per engine, so a slow Claude doesn't hide a fast rules engine | |
-| What people ask (top 12 intents) | The rules intent (`lowest_point`, `receivables`, `afford`, ...), or the first tool Claude used. `unknown` = not understood | Use it to decide what to teach Pyxis next |
+| Model fell back to rules | With a model on, the share where it failed or timed out and rules answered. 0 with the rules engine | < 10% |
+| Answer time p95 | 95% of answers arrive faster than this | rules < 0.5 s, hosted model < 6 s |
+| Model tokens | Model tokens used in the range (input + output + cache), any provider. 0 with rules | |
+| Questions per minute by engine and outcome | `answered`, `not_understood` (chips shown), `fallback` (the model failed, rules answered), `error` | Mostly `answered` |
+| Answer time p50 / p95 by engine | Per engine, so a slow model doesn't hide a fast rules engine | |
+| What people ask (top 12 intents) | The rules intent (`lowest_point`, `receivables`, `afford`, ...), or the first tool the model used. `unknown` = not understood | Use it to decide what to teach Pyxis next |
 | Language and workspace | English vs Greek, business vs personal | |
 
-**Claude: model calls, tokens and tools** (empty unless Claude is on)
+**Language model: calls, tokens and tools by provider** (empty unless `ASSISTANT_ENGINE=llm`)
 
 | Panel | What it means |
 | --- | --- |
-| Model calls per minute by stop reason | `tool_use` = Claude asked for data (one answer can need several calls), `end_turn` = final answer, `refusal` / `error` = it fell back |
-| Model call time p50 / p95 | One request to the model API |
-| Tokens per minute by kind | `input`, `output`, `cache_read` (the reused system prompt, cheap), `cache_write` |
-| Tools Claude used | Each tool (`forecast_summary`, `list_invoices`, ...) with `ok` or `invalid_input` (Claude sent arguments the tool refused) |
-| Tokens per answer | Average input + output tokens behind one Claude answer, which is what drives cost |
+| Model calls per minute by provider and stop reason | `tool_use` = the model asked for data (one answer can need several calls), `end_turn` = final answer, `max_tokens` = cut off, `refusal` / `error` = it fell back. OpenAI-compatible finish reasons use the same names (`stop` → `end_turn`, `tool_calls` → `tool_use`, `length` → `max_tokens`, `content_filter` → `refusal`) |
+| Model call time p50 / p95 by provider | One request to the model API. Local models are usually slower |
+| Tokens per minute by provider and kind | `input`, `output`, `cache_read` (the reused system prompt, cheap), `cache_write`. From each response's `usage` (Anthropic, and `prompt_tokens` / `completion_tokens` / `cached_tokens` on OpenAI-compatible servers) |
+| Tools the model used | Each tool (`forecast_summary`, `list_invoices`, ...) with `ok` or `invalid_input` (the model sent arguments the tool refused) |
+| Tokens per answer | Average input + output tokens behind one model answer, which is what drives cost (a local model has no bill, but costs time) |
 
 **How people respond to Pyxis's suggestions**
 
@@ -210,8 +213,8 @@ last before the alert fires, so a short blip doesn't fire it.
 | JiniusErrorRateHigh (warning) | More than 20% of live Jinius calls fail for 5 min | Check the Jinius integration environment and the credentials |
 | IntegrationTokenFailures (warning) | Any BoC or Jinius token request failed in the last 15 min | Check `BOC_CLIENT_*` / `JINIUS_CLIENT_*` in `.env` |
 | PaymentsFailing (critical) | Any payment was rejected, errored or timed out in the last 15 min | Open the Agents page and the audit log. The payment may have reached the bank, so check its status before you retry |
-| AssistantFallbackRateHigh (warning) | With Claude on, more than 25% of questions fell back to rules for 10 min | People still get answers, but plainer ones. Check `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL` and the "Model calls by stop reason" panel |
-| AssistantSlow (warning) | Answer p95 is over 6 s for 10 min | Close to the 8 s budget, after which Claude falls back. Check "Model call time" and "Tokens per answer" |
+| AssistantFallbackRateHigh (warning) | With a model on, more than 25% of questions fell back to rules for 10 min | People still get answers, but plainer ones. Check `LLM_PROVIDER`, the key (or that the local server is running), `LLM_MODEL` (does it support tools?), `LLM_TIMEOUT_S` and the "Model calls by provider and stop reason" panel |
+| AssistantSlow (warning) | Answer p95 is over 6 s for 10 min | Close to the 8 s default budget (`LLM_TIMEOUT_S`), after which the model falls back. Expected with a local model; check "Model call time" and "Tokens per answer" |
 
 When PyxisApiDown fires, the error-rate and latency alerts are muted, so one outage doesn't send
 three alerts.
@@ -270,7 +273,7 @@ Use these as starting targets. They are proposals, not commitments made to anyon
 | No server errors | < 0.5% of requests are 5xx | `sum(rate(pyxis_http_requests_total{status=~"5.."}[30d])) / sum(rate(pyxis_http_requests_total[30d]))` |
 | Payments | 99% accepted by the bank | `sum(increase(pyxis_payments_total{outcome="ok"}[30d])) / sum(increase(pyxis_payments_total[30d]))` |
 | Assistant answers | ≥ 90% answered | `sum(increase(pyxis_ai_requests_total{outcome="answered"}[30d])) / sum(increase(pyxis_ai_requests_total[30d]))` |
-| Assistant speed | p95 < 3 s with Claude | `histogram_quantile(0.95, sum by (le) (rate(pyxis_ai_response_seconds_bucket{engine="claude"}[30d])))` |
+| Assistant speed | p95 < 3 s with a hosted model | `histogram_quantile(0.95, sum by (le) (rate(pyxis_ai_response_seconds_bucket{engine="llm"}[30d])))` |
 
 ## Useful queries
 
@@ -291,8 +294,11 @@ sum(increase(pyxis_ai_intents_total{intent="unknown"}[24h]))
 # Greek share of questions
 sum(rate(pyxis_ai_requests_total{lang="el"}[1h])) / sum(rate(pyxis_ai_requests_total[1h]))
 
-# Claude tokens per day by kind (cost)
-sum by (kind) (increase(pyxis_llm_tokens_total[24h]))
+# Model tokens per day by provider and kind (cost)
+sum by (provider, kind) (increase(pyxis_llm_tokens_total[24h]))
+
+# Compare providers: p95 model call time
+histogram_quantile(0.95, sum by (le, provider) (rate(pyxis_llm_call_seconds_bucket[1h])))
 
 # Payments by kind this week
 sum by (kind, outcome) (increase(pyxis_payments_total[7d]))
@@ -318,15 +324,15 @@ amounts, IBANs, names, question text or other user data go into a label.**
 | `pyxis_proposals_total` | counter | `agent`, `event` (created, approved, dismissed, executed, failed) |
 | `pyxis_payments_total` | counter | `kind` (mass_payment, payroll, bill, standing_order, city_fee), `outcome` (ok, rejected, error, timeout) |
 | `pyxis_forecast_computations_total`, `pyxis_forecast_duration_seconds` | counter, histogram | |
-| `pyxis_assistant_answers_total` | counter | `engine` (rules, claude) |
+| `pyxis_assistant_answers_total` | counter | `engine` (rules, llm) |
 | `pyxis_assistant_fallbacks_total` | counter | `reason` (error, timeout) |
 | `pyxis_ai_requests_total` | counter | `engine`, `workspace` (business, personal), `lang` (en, el), `outcome` (answered, not_understood, fallback, error) |
 | `pyxis_ai_response_seconds` | histogram | `engine`: question to answer, including tool rounds |
-| `pyxis_ai_intents_total` | counter | `engine`, `intent` (the rules intent, or Claude's first tool; `chat` = no tool, `unknown` = not understood) |
+| `pyxis_ai_intents_total` | counter | `engine`, `intent` (the rules intent, or the model's first tool; `chat` = no tool, `unknown` = not understood) |
 | `pyxis_ai_tool_calls_total` | counter | `tool`, `outcome` (ok, invalid_input) |
-| `pyxis_llm_calls_total` | counter | `model`, `stop_reason` (end_turn, tool_use, refusal, pause_turn, error, ...) |
-| `pyxis_llm_call_seconds` | histogram | `model`: one model API request |
-| `pyxis_llm_tokens_total` | counter | `model`, `kind` (input, output, cache_read, cache_write), from the response's `usage` |
+| `pyxis_llm_calls_total` | counter | `provider` (anthropic, openai, ollama, ...), `model`, `stop_reason` (end_turn, tool_use, max_tokens, refusal, pause_turn, error, ...) |
+| `pyxis_llm_call_seconds` | histogram | `provider`, `model`: one model API request |
+| `pyxis_llm_tokens_total` | counter | `provider`, `model`, `kind` (input, output, cache_read, cache_write), from the response's `usage` |
 | `pyxis_suggestion_responses_total` | counter | `source` (suggestion, tip), `response` (approved, dismissed) |
 
 **How the integration calls are counted.** `BankClient`, `JiniusClient` and `JccGateway` mix in
@@ -338,8 +344,8 @@ imported and empty clients) are not counted, so each call is counted once.
 **How the AI calls are counted.**
 - `app/routers/assistant.py` times the whole answer and records its outcome, intent, language
   and workspace.
-- `app/assistant/claude_engine.py` records each model call (time, stop reason, tokens) and each
-  tool call.
+- `app/assistant/llm_engine.py` records each model call (provider, model, time, stop reason,
+  tokens) and each tool call, for both provider kinds (Anthropic SDK and OpenAI-compatible).
 - The personal suggestion and tip endpoints record approve and dismiss.
 
 The series that a dashboard divides by start at 0 when the API starts, so a rate shows from the
@@ -379,7 +385,7 @@ full guide, with the fields, the saved searches and example queries, is [logging
 
 Typical warnings:
 
-- "Claude engine failed, using rules: TimeoutError" (`pyxis.event : "assistant_fallback"`)
+- "LLM engine (ollama) failed, using rules: TimeoutError" (`pyxis.event : "assistant_fallback"`)
 - a proposal "disappeared while executing" after a demo reset
 - a Jinius token failure (`pyxis.event : "token_request" and pyxis.outcome : "error"`)
 
@@ -419,7 +425,7 @@ in [security.md](security.md#monitoring-and-incident-response).
 | Prometheus target `pyxis-api` is DOWN, but the app works | The API image predates `/metrics`. Run `docker compose up -d --build api` |
 | A counter panel shows 0 right after a restart | `increase()` needs two samples. Wait one scrape (15 s) after the next event |
 | Panels are blank (not even "No data") | The panel JSON is missing settings Grafana 13 expects (`mappings`, legend and tooltip). Copy them from a working panel in `pyxis.json`. The AI dashboard generator already does this |
-| The AI Claude panels are empty | Claude is off. Set `ASSISTANT_ENGINE=claude` and `ANTHROPIC_API_KEY` in `.env`, then rebuild the API |
+| The AI model panels are empty | No model is on. Set `ASSISTANT_ENGINE=llm`, `LLM_PROVIDER` and its key (none for a local server) in `.env`, then rebuild the API |
 | A Grafana change disappeared | The dashboards are provisioned read-only. Edit the JSON, or the generator for the AI dashboard |
 | An alert never reaches Slack | Check `ALERT_SLACK_WEBHOOK_URL`, then `docker compose logs alertmanager`. The local logger always gets a copy |
 | A port is already in use | Set `GRAFANA_PORT`, `PROMETHEUS_PORT` or `ALERTMANAGER_PORT` in `.env` |

@@ -1192,7 +1192,7 @@
       "type": "timeseries",
       "title": "Assistant answers by engine",
       "id": 23,
-      "description": "Answers from the offline rules engine vs Claude, and times Claude failed and the rules engine answered instead.",
+      "description": "Answers from the offline rules engine vs a language model (any provider), and times the model failed and the rules engine answered instead.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

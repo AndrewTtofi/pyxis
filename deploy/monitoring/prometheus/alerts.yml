@@ -103,15 +103,15 @@ groups:
     rules:
       - alert: AssistantFallbackRateHigh
         expr: |
-          sum(rate(pyxis_ai_requests_total{engine="claude", outcome="fallback"}[15m]))
-            / sum(rate(pyxis_ai_requests_total{engine="claude"}[15m])) > 0.25
-          and sum(rate(pyxis_ai_requests_total{engine="claude"}[15m])) > 0.005
+          sum(rate(pyxis_ai_requests_total{engine="llm", outcome="fallback"}[15m]))
+            / sum(rate(pyxis_ai_requests_total{engine="llm"}[15m])) > 0.25
+          and sum(rate(pyxis_ai_requests_total{engine="llm"}[15m])) > 0.005
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "Claude fails on more than 25% of questions; the rules engine is answering instead"
-          description: "{{ $value | humanizePercentage }} of Claude turns fell back to rules. People still get answers, but plainer ones: check ANTHROPIC_API_KEY, the model name and pyxis_llm_calls_total by stop_reason."
+          summary: "The language model fails on more than 25% of questions; the rules engine is answering instead"
+          description: "{{ $value | humanizePercentage }} of model turns fell back to rules. People still get answers, but plainer ones: check LLM_PROVIDER, the API key (or that the local server is running), LLM_MODEL, LLM_TIMEOUT_S and pyxis_llm_calls_total by provider and stop_reason."
 
       - alert: AssistantSlow
         expr: histogram_quantile(0.95, sum by (le) (rate(pyxis_ai_response_seconds_bucket[10m]))) > 6
@@ -120,4 +120,4 @@ groups:
           severity: warning
         annotations:
           summary: "Answers take longer than 6 s (p95)"
-          description: "p95 answer time is {{ $value | humanizeDuration }}. Close to the 8 s budget, after which Claude falls back to rules."
+          description: "p95 answer time is {{ $value | humanizeDuration }}. Close to the 8 s default budget (LLM_TIMEOUT_S), after which the model falls back to rules. Expected with a slower local model."

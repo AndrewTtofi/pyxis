@@ -71,8 +71,10 @@ If there's time, the Personal side (sidebar **Personal**: "Pyxis found **€1,91
 
 Backup lines for the assistant (all give real answers on the demo data, EN and EL): "Who owes me money?" / "Ποιος μου χρωστάει;", "What's my lowest point?", in Personal "How should I invest €200 a month?".
 If the microphone fails (noisy room, browser permission), type the question; the answer is the same.
-To use Claude instead of the built-in rules engine, set `ANTHROPIC_API_KEY` and `ASSISTANT_ENGINE=claude`
-in `.env`; it falls back to the rules engine after 8 seconds, so the demo never hangs.
+To use a language model instead of the built-in rules engine, set `ASSISTANT_ENGINE=llm`, `LLM_PROVIDER`
+(e.g. `anthropic`, `openai`, `gemini`, or a local `ollama`) and its key in `.env`
+([providers](assistant-api.md#language-models-assistant_enginellm)); it falls back to the rules engine after
+`LLM_TIMEOUT_S` (8 s), so the demo never hangs.
 
 ## If there's time, or in Q&A: the rest of the app
 

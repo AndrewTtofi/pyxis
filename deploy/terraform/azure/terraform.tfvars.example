@@ -19,7 +19,8 @@ api_settings = {
   # BOC_STORY               = "overlay"
   # JINIUS_STORY            = "overlay"
   # PARTNER_AUTO_DECISION_S = "2"
-  # ASSISTANT_ENGINE        = "claude"
+  # ASSISTANT_ENGINE        = "llm"
+  # LLM_PROVIDER            = "anthropic"  # or openai, gemini, mistral, groq, openrouter, azure_openai, custom
 }
 
 # Secrets: prefer TF_VAR_api_secrets='{"BOC_CLIENT_SECRET":"..."}' in the shell over writing them
@@ -32,7 +33,7 @@ api_settings = {
 #   JINIUS_CLIENT_SECRET = ""
 #   PARTNER_BOC_KEY      = ""
 #   PARTNER_JINIUS_KEY   = ""
-#   ANTHROPIC_API_KEY    = ""
+#   ANTHROPIC_API_KEY    = ""  # or LLM_API_KEY for any provider
 #   JCC_USERNAME         = ""
 #   JCC_PASSWORD         = ""
 # }

@@ -1,6 +1,6 @@
 """Staff get Pyxis free (app/staff): consent, invitations, the public join page, the mock salary
 account that switches the next payroll line, the owner's counts, next best moves, the guided plan
-and the assistant (rules and Claude engines). Values come from the API, not hardcoded."""
+and the assistant (rules and LLM engines). Values come from the API, not hardcoded."""
 
 import sys
 import types
@@ -190,7 +190,7 @@ class _Block:
         self.__dict__.update(kw)
 
 
-def test_assistant_claude_engine_tool(client, monkeypatch):
+def test_assistant_llm_engine_tool(client, monkeypatch):
     connect(client)
     s = get_settings()
     monkeypatch.setattr(s, "assistant_engine", "claude")
@@ -215,7 +215,7 @@ def test_assistant_claude_engine_tool(client, monkeypatch):
     fake.AsyncAnthropic = AsyncAnthropic
     monkeypatch.setitem(sys.modules, "anthropic", fake)
     body = ask(client, "My payroll is done. Anything else?")
-    assert body["engine"] == "claude"
+    assert body["engine"] == "llm"
     names = {t["name"] for t in log[0]["tools"]}
     assert {"staff_invite_status", "checkout_quote", "goal_readiness"} <= names
     assert "staff_invite_status" in log[0]["system"]  # the prompt says when to recommend it

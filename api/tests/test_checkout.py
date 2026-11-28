@@ -1,7 +1,7 @@
 """Buy now, pay with Bank of Cyprus on Jinius: checkout instalments (3/6/12) from the person's cash
 flow, the instant pre-approval in the BoC queue, the order with the merchant paid in full upfront,
 the instalments in the upcoming payments, never when unaffordable (D/E), the guided plan and the
-assistant (rules and Claude engines). Values come from the API, not hardcoded."""
+assistant (rules and LLM engines). Values come from the API, not hardcoded."""
 
 import sys
 import types
@@ -171,7 +171,7 @@ class _Block:
         self.__dict__.update(kw)
 
 
-def test_assistant_claude_engine_tool(client, monkeypatch):
+def test_assistant_llm_engine_tool(client, monkeypatch):
     connect(client)
     s = get_settings()
     monkeypatch.setattr(s, "assistant_engine", "claude")
@@ -198,7 +198,7 @@ def test_assistant_claude_engine_tool(client, monkeypatch):
     r = client.post("/assistant/chat", json={"messages": [{"role": "user", "content": "laptop?"}],
                                              "workspace": "personal", "lang": "en"})  # fmt: skip
     body = r.json()
-    assert body["engine"] == "claude"
+    assert body["engine"] == "llm"
     names = {t["name"] for t in log[0]["tools"]}
     assert "checkout_quote" in names
     result = log[1]["messages"][-1]["content"][0]

@@ -4677,19 +4677,19 @@
         }
       }
     },
-    "assistant.engine.claude": {
+    "assistant.engine.llm": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Answers by Claude, from your data"
+            "value": "Answers by AI (%@), from your data"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Απαντήσεις από το Claude, με βάση τα δεδομένα σας"
+            "value": "Απαντήσεις από AI (%@), με βάση τα δεδομένα σας"
           }
         }
       }

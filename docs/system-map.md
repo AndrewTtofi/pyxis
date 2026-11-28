@@ -25,7 +25,7 @@ flowchart LR
     FC["Forecast engine<br/>90 days + 12-month path"]
     AG["Helpers (agents)<br/>Collections · Payments · Compliance<br/>Financing · Procurement · Funding<br/>banking actions"]
     ORC["Orchestrator<br/>proposal → approve → execute"]
-    AST["Ask Pyxis<br/>rules engine · Claude (optional)<br/>read-only tools"]
+    AST["Ask Pyxis<br/>rules engine · language model (optional)<br/>read-only tools"]
     PF["Personal engine<br/>budgets · goals · goal paths · invest"]
     BIZ["Business modules<br/>offers · growth · loans · funding<br/>guided plans · inventory · staff<br/>transactions · value · reports PDF"]
     CITY["Smart Nicosia<br/>events · footfall · parking<br/>fees · roadworks · pulse PDF"]
@@ -43,7 +43,7 @@ flowchart LR
     JINM["Jinius mock gateway<br/>invites · tenders · shop set-up"]
     JCC["JCC<br/>mock gateway · test gateway"]
     NIC["Nicosia open data<br/>data.gov.cy snapshot + samples"]
-    CLAUDE["Claude API<br/>(only with a key)"]
+    LLM["Language model<br/>Claude · OpenAI · Gemini · ... · local Ollama<br/>(only with ASSISTANT_ENGINE=llm)"]
   end
 
   OWNER & HOME --> WEB & IOS
@@ -60,7 +60,7 @@ flowchart LR
   AG --> ORC
   BIZ --> ORC
   AST -. "suggests a button" .-> ORC
-  AST -.-> CLAUDE
+  AST -.-> LLM
   ORC --> LOCK
   LOCK --> BOC
   ORC --> JIN & JINM & JCC
@@ -170,4 +170,4 @@ flowchart TB
 | Card payments | JCC mock gateway | JCC test gateway (`JCC_MODE=test`) | JCC production |
 | City | Sample footfall events (in the forecast), sample cohort and works | Snapshot of real open data: Municipality events, car parks, squares, markets; traffic alerts; Met forecast; bus stops; nextbike (`CITY_LIVE=true` refreshes) | Smart Parking and pedestrian-counter feeds from the Municipality |
 | Loans | Canned decision (auto after `PARTNER_AUTO_DECISION_S`) or an officer in `/partner/boc` | n/a | BoC credit APIs |
-| Assistant | Rules engine | Claude with `ANTHROPIC_API_KEY` | n/a |
+| Assistant | Rules engine | Any language model with `ASSISTANT_ENGINE=llm` (hosted with a key, or local) | n/a |

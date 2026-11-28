@@ -28,7 +28,7 @@ switch to demo data. Diagrams: [system-map.md](system-map.md). Every endpoint: [
 | `demo/scenario.py` | Maria's bakery: deterministic history, invoices, bills and sales relative to `DEMO_TODAY` |
 | `forecast/` | `engine.py` (pure 90-day forecast), `service.py` (gathers inputs and approved plan adjustments) |
 | `agents/` | The helpers and the orchestrator (below) |
-| `assistant/` | Ask Pyxis: `rules_engine.py`, optional `claude_engine.py`, shared read-only `tools.py`, intents |
+| `assistant/` | Ask Pyxis: `rules_engine.py`, optional `llm_engine.py` (any provider, `llm_providers.py`), shared read-only `tools.py`, intents |
 | `personal/` | Personal side: scenario, budgets, goals, big goals, goal paths, interests and tips |
 | `offers/`, `growth/`, `loans/`, `funding/`, `plans_guided/`, `inventory/`, `staff/`, `opportunities/`, `jinius_hub/` | Business features: cheaper suppliers, the growth plan and 12-month path, smart loans and the lender pack, cash or loan, guided plans, inventory, staff accounts, Jinius Marketplace opportunities, Jinius invites, tenders and shop |
 | `signals/` | Smart Nicosia: footfall events, open data, city fees, roadworks, parking pricing, city life |
@@ -107,8 +107,9 @@ and its numbers stay fixed. Banking actions create and approve the proposal in o
 (`orchestrator.create_and_approve`), still audited as proposed by the helper and approved by the owner.
 
 **Ask Pyxis** uses the same read-only tools in both engines. An action it suggests is a button that calls an
-existing endpoint, so it goes through the same approval. Claude (`ASSISTANT_ENGINE=claude`) has an 8-second
-timeout and falls back to the rules engine ([assistant-api.md](assistant-api.md)).
+existing endpoint, so it goes through the same approval. A language model (`ASSISTANT_ENGINE=llm`: Claude,
+OpenAI, Gemini, Mistral, Groq, OpenRouter, Azure OpenAI, or a local Ollama / LM Studio / vLLM / llama.cpp server)
+has an 8-second timeout (`LLM_TIMEOUT_S`) and falls back to the rules engine ([assistant-api.md](assistant-api.md#language-models-assistant_enginellm)).
 
 ## Where money moves
 

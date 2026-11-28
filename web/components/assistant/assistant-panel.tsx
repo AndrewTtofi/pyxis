@@ -425,7 +425,9 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
                     )}
                   </LangScope>
                   <p className="text-xs text-muted-foreground">
-                    {t(turn.reply.engine === "claude" ? "assistant.engine.claude" : "assistant.engine.rules")}
+                    {turn.reply.engine === "llm"
+                      ? t("assistant.engine.llm", { name: turn.reply.provider_label || "AI" })
+                      : t("assistant.engine.rules")}
                   </p>
                 </li>
               );

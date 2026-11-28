@@ -25,7 +25,7 @@ Built in three days and running from one `docker compose up -d`. What changed da
 - **AI helpers:** six of them (Collections, Payments, Compliance, Financing, Funding, Procurement). Every action is a
   proposal you approve, and every step goes to an append-only audit log the database enforces.
 - **Assistant ("Ask Pyxis"):** chat and voice in English and Greek, answers from your own data with charts, prepares
-  actions you still approve. A rules engine by default; Claude with tool use when a key is set.
+  actions you still approve. A rules engine by default; any major language model with tool use (hosted or local) when turned on.
 - **Personal side:** overview, spending, savings goals with a step-by-step path, big goals (home, car), investing,
   household bills, picks on Jinius Marketplace, spending tips.
 - **Smart Nicosia:** real open data (municipality, Waze closures, the Met forecast, bus stops, nextbike) plus sample

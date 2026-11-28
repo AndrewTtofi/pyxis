@@ -35,7 +35,7 @@ them.
 3. ✅ **Assistant ("Ask")**: chat panel on every page, voice in and out (browser speech, free), EN/EL.
    Answers from live data, renders figures and charts, and prepares actions (approve a plan item, move money
    to savings, check a purchase, chase an invoice) that still need a tap to approve. Rules engine by default;
-   Claude with tool use when a key is configured.
+   a language model with tool use (any provider, hosted or local) when configured.
 4. ✅ **Share to WhatsApp / Viber / email** for the weekly brief and collection reminders (criterion 4).
 5. ✅ New name and identity (see `docs/brand/`), applied across UI, deck and README.
 6. ✅ Deck: 7 slides in 4 minutes plus 9 appendix slides, one per criterion group (`docs/pitch-deck.md`).
