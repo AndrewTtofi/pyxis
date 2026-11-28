@@ -69,8 +69,7 @@ const slides: Slide[] = [
             Every SME in Cyprus has a bank.
             <span className="block text-sea">Almost none has a CFO.</span>
           </Display>
-          <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
-          <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
+          <Small className="mt-12 opacity-70">IDEA Innovation Center, Nicosia · 29 November 2026</Small>
         </div>
         <Image
           src="/pitch/constellation.png"
@@ -82,8 +81,7 @@ const slides: Slide[] = [
           priority
         />
         <p className="text-center text-sm italic opacity-70 lg:col-start-2">
-          Why Pyxis? It is the constellation of the mariner&rsquo;s compass, the instrument that keeps a ship on course. Pyxis keeps an
-          SME&rsquo;s cash on course.
+          It keeps ships on course. Pyxis keeps cash on course.
         </p>
       </div>
     ),
