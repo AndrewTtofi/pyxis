@@ -107,7 +107,7 @@ export type ForecastSummary = {
 };
 export type Signal = { id: string; name: string; name_el: string; start: string; end: string; footfall_index: number; uplift: number };
 export type Forecast = { summary: ForecastSummary; points: ForecastPoint[]; events: ForecastEvent[]; signals: Signal[] };
-export type Integrations = { mock_mode: boolean; story?: "demo" | "overlay" | "sandbox"; bank: string; jinius: "demo" | "api_key" | "missing"; smart_city_signal: boolean };
+export type Integrations = { mock_mode: boolean; story?: "demo" | "overlay" | "sandbox"; bank: string; jinius: "demo" | "overlay" | "live" | "missing"; smart_city_signal: boolean };
 
 export type Proposal = {
   id: number;
