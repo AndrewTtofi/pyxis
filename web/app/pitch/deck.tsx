@@ -213,7 +213,7 @@ const slides: Slide[] = [
     body: (
       <>
         <Display>Appendix</Display>
-        <Lead>The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning.</Lead>
+        <Lead>The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning, roadmap.</Lead>
       </>
     ),
     notes:
@@ -402,6 +402,39 @@ const slides: Slide[] = [
     ),
     notes:
       "Accounting software looks back. Bank apps show today's balance. Forecasting tools stop at a chart. Pyxis sees seventy-five days ahead, acts with a yes, and is wired into the bank's lending and Jinius's network. That's also our moat: the partners distribute it.",
+  },
+  {
+    id: "roadmap",
+    appendix: true,
+    time: "Q&A",
+    body: (
+      <>
+        <Title>Roadmap</Title>
+        <RoadmapTimeline />
+      </>
+    ),
+    notes:
+      "Next month we finish what the demo implies on real data. In the first quarter, a pilot with twenty Nicosia businesses on their real accounts. Then lock-screen approvals and VAT returns, real lending decisions through the bank, and by the end of 2027 every Bank of Cyprus business client.",
+  },
+  {
+    id: "roadmap-board",
+    appendix: true,
+    time: "Q&A",
+    body: (
+      <>
+        <Title>Done and next, on GitHub</Title>
+        <Image
+          src="/pitch/roadmap-board.jpg"
+          alt="The Pyxis roadmap project on GitHub: a board with a column of work built during the hackathon, then columns for Phase 0 to Phase 4"
+          width={1532}
+          height={384}
+          className="mt-6 h-auto w-full rounded-xl border border-ink/15"
+        />
+        <Small className="mt-3 opacity-70">The Pyxis roadmap project: 16 items built during the hackathon, 26 planned, each one a GitHub issue.</Small>
+      </>
+    ),
+    notes:
+      "Every item is a GitHub issue. Sixteen were built during these three days; twenty-six are planned, grouped by phase.",
   },
 ];
 
@@ -705,5 +738,46 @@ export function Deck() {
         </div>
       )}
     </main>
+  );
+}
+
+const ROADMAP: { phase: string; when: string; from: number; to: number; what: string; done?: boolean }[] = [
+  { phase: "Built", when: "27–29 Nov 2026", from: 0, to: 0, what: "Live BoC sandbox and Jinius, web and iPhone, six AI helpers", done: true },
+  { phase: "Follow-through", when: "Dec 2026", from: 0, to: 1, what: "Jinius on real documents, JCC test pay links" },
+  { phase: "Pilot", when: "Q1 2027", from: 1, to: 4, what: "20 Nicosia businesses, logins and roles, production PSD2" },
+  { phase: "Product", when: "Q2 2027", from: 4, to: 7, what: "Lock-screen approvals, VAT returns, an accountant view" },
+  { phase: "Bank integration", when: "Q3 2027", from: 7, to: 10, what: "Real BoC lending decisions, 1bank signing for batches" },
+  { phase: "Scale", when: "Q4 2027", from: 10, to: 13, what: "Every BoC business client, more Cypriot cities" },
+];
+
+/** The phases on a Dec 2026 → Dec 2027 track (13 months); the hackathon is a dot at the start. */
+function RoadmapTimeline() {
+  const pct = (m: number) => `${(m / 13) * 100}%`;
+  return (
+    <figure aria-label="Roadmap from the hackathon in November 2026 to every BoC business client by December 2027" className="mt-8 w-full max-w-6xl">
+      <ol className="space-y-4">
+        {ROADMAP.map((r) => (
+          <li key={r.phase} className="grid grid-cols-1 items-center gap-x-6 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.3fr)]">
+            <div>
+              <div className={cn("text-lg font-semibold", r.done && "text-verdigris-deep")}>{r.phase}</div>
+              <div className="text-sm opacity-60">{r.when}</div>
+            </div>
+            <div aria-hidden className="relative hidden h-4 rounded-full bg-ink/10 sm:block">
+              {r.done ? (
+                <span className="absolute top-1/2 size-4 -translate-y-1/2 rounded-full bg-verdigris-deep" style={{ left: 0 }} />
+              ) : (
+                <span className="absolute inset-y-0 rounded-full bg-copper" style={{ left: pct(r.from), width: pct(r.to - r.from) }} />
+              )}
+            </div>
+            <p className="text-base sm:text-lg">{r.what}</p>
+          </li>
+        ))}
+      </ol>
+      <div aria-hidden className="mt-3 hidden grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.3fr)] gap-x-6 text-sm opacity-60 sm:grid">
+        <span />
+        <div className="flex justify-between"><span>Dec 2026</span><span>Dec 2027</span></div>
+        <span />
+      </div>
+    </figure>
   );
 }

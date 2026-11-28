@@ -146,6 +146,8 @@ If the video fails, click the same path in the live app (connected before your s
 | Smart Nicosia | Roadworks priced: moving the Onasagorou works leaves 8 businesses short instead of 13. Footfall goes into the forecast. Residents see their fees, parking and weekend events. All from open city data. |
 | Market | 64,586 SMEs in Cyprus, 780,630 in Greece, 25.8M in the EU, on the same rails (PSD2 and e-invoicing). The partners distribute us. |
 | Positioning | Accounting software looks back, bank apps show today, and forecasting tools stop at the chart. Pyxis sees ahead, acts with a yes and funds growth through BoC and Jinius. |
+| Roadmap | Dec 2026 follow-through, Q1 2027 pilot with 20 Nicosia businesses, Q2 product (lock-screen approvals, VAT returns), Q3 real BoC lending decisions, Q4 every BoC business client. |
+| Done and next, on GitHub | The Pyxis roadmap project (GitHub Projects): 16 items built during the hackathon, 26 planned, one issue each. |
 
 Full answers to 30 likely questions are in `docs/qa-prep.md`.
 

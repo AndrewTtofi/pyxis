@@ -27,7 +27,7 @@ const THEME = {
 // Speaker notes, in slide order, straight from the web deck.
 const deck = fs.readFileSync(path.join(REPO, "web/app/pitch/deck.tsx"), "utf8");
 const NOTES = [...deck.matchAll(/notes:\s*\n?\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]));
-if (NOTES.length !== 16) throw new Error(`expected 16 notes, got ${NOTES.length}`);
+if (NOTES.length !== 18) throw new Error(`expected 18 notes, got ${NOTES.length}`);
 const TIMES = [...deck.matchAll(/time:\s*"([^"]+)"/g)].map((m) => m[1]);
 
 async function png(svgOrPath, width) {
@@ -208,7 +208,7 @@ async function main() {
   {
     const s = slide("Pyxis Dark", "Appendix");
     T(s, "Appendix", { x: X, y: 2.3, w: CW, h: 1.4, fontSize: 64, bold: true, color: C.background1, fontFace: THEME.headFontFace });
-    T(s, "The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning.", { x: X, y: 3.8, w: CW, h: 0.8, fontSize: 24, color: C.background2 });
+    T(s, "The evaluation, criterion by criterion; unit economics, trust, Smart Nicosia, market, positioning, roadmap.", { x: X, y: 3.8, w: CW, h: 0.8, fontSize: 24, color: C.background2 });
   }
   const line = [{ type: "solid", pt: 0.75, color: "C9D3D1" }, { type: "none" }, { type: "none" }, { type: "none" }];
   const tableOpts = (extra = {}) => ({ x: X, w: CW, fontFace: THEME.bodyFontFace, color: HEX.ink, border: { type: "solid", pt: 0.75, color: "C9D3D1" }, margin: [5, 8, 5, 0], valign: "top", ...extra });
@@ -284,6 +284,40 @@ async function main() {
       head.map((h) => ({ text: h, options: { fontSize: 15, color: HEX.muted, border: [{ type: "none" }, { type: "none" }, { type: "none" }, { type: "none" }] } })),
       ...rows.map((r, k) => r.map((c, j) => ({ text: c, options: { fontSize: 19, bold: k === 3 || j === 0, color: k === 3 ? HEX.verdigrisDeep : HEX.ink, fill: k === 3 ? { color: HEX.accent } : undefined, border: line } }))),
     ], tableOpts({ y: 2.0, colW: [3.6, 2.6, 2.4, CW - 8.6], margin: [8, 8, 8, 6] }));
+  }
+
+  // Roadmap: the phases on a Dec 2026 -> Dec 2027 track
+  {
+    const s = slide("Pyxis Title Light", "Appendix");
+    s.addText("Roadmap", { placeholder: "title", align: "left" });
+    const R = [
+      ["Built", "27–29 Nov 2026", 0, 0, "Live BoC sandbox and Jinius, web and iPhone, six AI helpers", true],
+      ["Follow-through", "Dec 2026", 0, 1, "Jinius on real documents, JCC test pay links"],
+      ["Pilot", "Q1 2027", 1, 4, "20 Nicosia businesses, logins and roles, production PSD2"],
+      ["Product", "Q2 2027", 4, 7, "Lock-screen approvals, VAT returns, an accountant view"],
+      ["Bank integration", "Q3 2027", 7, 10, "Real BoC lending decisions, 1bank signing for batches"],
+      ["Scale", "Q4 2027", 10, 13, "Every BoC business client, more Cypriot cities"],
+    ];
+    const tx = X + 2.4, tw = 3.3, dx = tx + tw + 0.4, dw = W - X - dx;
+    R.forEach(([ph, when, a, b, what, done], k) => {
+      const y = 1.95 + k * 0.72;
+      T(s, ph, { x: X, y, w: 2.3, h: 0.34, fontSize: 17, bold: true, color: done ? C.accent1 : C.text1 });
+      T(s, when, { x: X, y: y + 0.32, w: 2.3, h: 0.28, fontSize: 12, color: C.text2 });
+      s.addShape(pres.ShapeType.roundRect, { x: tx, y: y + 0.17, w: tw, h: 0.2, rectRadius: 0.1, fill: { color: "DCE3E1" }, line: { color: "DCE3E1", width: 0 }, objectName: `Track ${k + 1}` });
+      if (done) s.addShape(pres.ShapeType.ellipse, { x: tx, y: y + 0.17, w: 0.2, h: 0.2, fill: { color: HEX.verdigrisDeep }, line: { color: HEX.verdigrisDeep, width: 0 }, objectName: "Built" });
+      else s.addShape(pres.ShapeType.roundRect, { x: tx + (a / 13) * tw, y: y + 0.17, w: ((b - a) / 13) * tw, h: 0.2, rectRadius: 0.1, fill: { color: HEX.copper }, line: { color: HEX.copper, width: 0 }, objectName: `Phase ${ph}` });
+      T(s, what, { x: dx, y: y + 0.02, w: dw, h: 0.5, fontSize: 16, color: C.text1, valign: "middle" });
+    });
+    T(s, "Dec 2026", { x: tx, y: 6.3, w: 1.5, h: 0.3, fontSize: 12, color: C.text2 });
+    T(s, "Dec 2027", { x: tx + tw - 1.5, y: 6.3, w: 1.5, h: 0.3, fontSize: 12, color: C.text2, align: "right" });
+  }
+  // Done and next: the GitHub project board
+  {
+    const s = slide("Pyxis Title Light", "Appendix");
+    s.addText("Done and next, on GitHub", { placeholder: "title", align: "left" });
+    const iw = CW, ih = (iw * 384) / 1532;
+    s.addImage({ path: path.join(REPO, "web/public/pitch/roadmap-board.jpg"), x: X, y: 1.75, w: iw, h: ih, altText: "The Pyxis roadmap project on GitHub: built during the hackathon, then Phase 0 to Phase 4" });
+    T(s, "The Pyxis roadmap project: 16 items built during the hackathon, 26 planned, each one a GitHub issue.", { x: X, y: 1.75 + ih + 0.2, w: CW, h: 0.4, fontSize: 15, color: C.text2 });
   }
 
   await pres.writeFile({ fileName: OUT });

@@ -3,6 +3,8 @@
 Where Pyxis goes after the hackathon. Each phase is a GitHub milestone, and the work items are
 GitHub issues labelled by area (`area:bank`, `area:agents`, `area:forecast`, `area:web`, `area:security`,
 `area:infra`, `area:business`).
+The board is the [Pyxis roadmap project](https://github.com/users/AndrewTtofi/projects/9): what was built during the hackathon,
+then one column per phase, with Start and Target dates for a timeline view.
 
 ## Where we are (end of the hackathon, 29 Nov 2026)
 
