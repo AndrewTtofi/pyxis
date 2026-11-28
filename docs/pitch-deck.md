@@ -4,7 +4,7 @@
 
 **The organisers' rules** (Pitching Template):
 
-- **4 minutes in total, including the judges' questions.** The talk is **3 minutes**: the scripts below come to about 2:53 at a calm pace, with the demo at 85 s. That leaves 1 minute for questions.
+- **4 minutes in total, including the judges' questions.** The pitch fills the **4 minutes**: the scripts below come to about 3:58 at a calm pace, with the demo at 85 s (an 80 s video). If the judges start asking questions early, skip to the close.
 - Not PowerPoint-centric: a short intro (the idea and the business case), then the **live demo**.
 - **Don't present the team.**
 - Be in the room 10–15 minutes before your slot. Connect to the screen and test the demo before your turn.
@@ -32,7 +32,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 3. Leave the app on **Home**, and the deck at `/pitch` on slide 1, in another tab.
 4. Check the screen, Wi-Fi and sound. Have the fallback command ready (`docs/demo-script.md`).
 
-## 1. Title (0:00–0:10)
+## 1. Title (0:00–0:15)
 
 **On screen:**
 
@@ -40,9 +40,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.
 - BoC Fintech Hackathon 7.0, Sunday 29 November 2026.
 
-**Say:** Read the slide slowly (about 9 seconds). Then go straight to the problem.
+**Say:** Read the slide, slowly. Then: "It makes money for the SME, the bank and Jinius at the same time." (about 15 s; no team slide: the organisers' rule)
 
-## 2. The problem (0:10–0:30)
+## 2. The problem (0:15–0:45)
 
 **On screen:**
 
@@ -50,9 +50,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - The cash line dips below zero in mid-February, when VAT, a big supplier order and late payers collide.
 - 64,586 SMEs in Cyprus employ 82.7% of the people in its business economy. Almost none has a finance team.
 
-**Say:** "A profitable bakery can still bounce a payment. In February, VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the only products left are expensive."
+**Say:** "A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. There are 64,586 SMEs in Cyprus, they employ most of its people, and almost none has a finance team." (about 30 s)
 
-## 3. Our solution, and the challenges it answers (0:30–0:50)
+## 3. Our solution, and the challenges it answers (0:45–1:15)
 
 **On screen:**
 
@@ -60,9 +60,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - The challenges it answers: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.
 - Two phone screens: Home, and "Cash or loan?".
 
-**Say:** "Pyxis reads the SME's Bank of Cyprus account and its Jinius invoices, and forecasts 75 days ahead. AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves without a yes. And Pyxis shows, in euros, what it has found you." (about 20 s)
+**Say:** "Pyxis is a CFO in your pocket. It reads the SME's Bank of Cyprus account through Open Banking and its invoices and bills on Jinius, and forecasts 75 days ahead. AI helpers then prepare the fix: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action is in an audit log. Pyxis shows, in euros, what it has found you. In Greek or English, by voice." (about 30 s)
 
-## 4. Goal, audience and business model (0:50–1:10)
+## 4. Goal, audience and business model (1:15–1:55)
 
 **On screen:**
 
@@ -75,9 +75,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 | **+€19,087** a year more, from one growth plan | **12×**: the oven loan's repayments covered | **€9,900** of marketplace sales from one bakery |
 | €29 a month | On the loans and payments we originate | On invoices, tenders and the marketplace |
 
-**Say:** "Bank of Cyprus can switch this on now: only its published APIs, plus a partner portal. Three winners: Maria keeps €19,087 more and pays a subscription. The bank lends with 12× cover and shares revenue. Jinius gains €9,900 of sales and shares fees." (about 20 s. Unit economics are in the appendix.)
+**Say:** "Our goal: a CFO for every Bank of Cyprus business client, and Bank of Cyprus can switch it on now. It uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME." (about 40 s)
 
-## 5. Built during the hackathon (1:10–1:25)
+## 5. Built during the hackathon (1:55–2:15)
 
 **On screen:**
 
@@ -93,9 +93,9 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 The stack: Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
 
-**Say:** "All built here, on the real APIs: eighteen Bank of Cyprus endpoints, the Jinius API, Nicosia open data, web and iOS, monitoring and about a thousand tests. Let me show you." (about 15 s)
+**Say:** "Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web app and an iOS app, monitoring and about a thousand automated tests. Let me show you." (about 20 s) Then start the video.
 
-## 6. Live demo (1:25–2:50)
+## 6. Live demo (2:15–3:40)
 
 **On screen** (shown before and after the demo):
 
@@ -116,11 +116,11 @@ The oven pays for itself in 9 months.
 
 Then come back to the deck.
 
-## 7. Close (2:50–3:00)
+## 7. Close (3:40–4:00)
 
 **On screen:** *Maria found out in November, not February.* Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.
 
-**Say:** Read the slide and pause. "Thank you." The remaining minute is for the judges' questions.
+**Say:** Say the slide, slowly. Then: "The same rails work for any EU bank and any SME sector. Thank you." Pause. (about 20 s)
 
 ---
 

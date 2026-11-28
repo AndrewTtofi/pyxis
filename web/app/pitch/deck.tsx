@@ -60,7 +60,7 @@ const slides: Slide[] = [
   {
     id: "hook",
     tone: "dark",
-    time: "0:00–0:10",
+    time: "0:00–0:15",
     body: (
       <>
         <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
@@ -73,11 +73,11 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Read the slide, slowly (about 9 seconds). Then go straight to the problem. No team slide: the organisers' rule.",
+      "Read the slide, slowly. Then: \"It makes money for the SME, the bank and Jinius at the same time.\" (about 15 s; no team slide: the organisers' rule)",
   },
   {
     id: "problem",
-    time: "0:10–0:30",
+    time: "0:15–0:45",
     body: (
       <>
         <Title>SMEs don&rsquo;t run out of profit. They run out of timing.</Title>
@@ -88,11 +88,11 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the only products left are expensive.\"",
+      "\"A profitable bakery can still bounce a payment. In February VAT is due, the big quarterly supplier order lands and two customers pay late, all in the same week. The owner finds out when the payment bounces. The bank finds out last, when the account is already overdrawn and the only products left are expensive. There are 64,586 SMEs in Cyprus, they employ most of its people, and almost none has a finance team.\" (about 30 s)",
   },
   {
     id: "solution",
-    time: "0:30–0:50",
+    time: "0:45–1:15",
     body: (
       <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
@@ -110,11 +110,11 @@ const slides: Slide[] = [
       </div>
     ),
     notes:
-      "\"Pyxis reads the SME's Bank of Cyprus account and its Jinius invoices, and forecasts 75 days ahead. AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves without a yes. And Pyxis shows, in euros, what it has found you.\" (about 20 s)",
+      "\"Pyxis is a CFO in your pocket. It reads the SME's Bank of Cyprus account through Open Banking and its invoices and bills on Jinius, and forecasts 75 days ahead. AI helpers then prepare the fix: chase late payers with a JCC pay link, time supplier payments, set VAT aside. Nothing moves until the owner taps yes, and every action is in an audit log. Pyxis shows, in euros, what it has found you. In Greek or English, by voice.\" (about 30 s)",
   },
   {
     id: "business",
-    time: "0:50–1:10",
+    time: "1:15–1:55",
     body: (
       <>
         <Title>Goal, audience and business model.</Title>
@@ -131,11 +131,11 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Bank of Cyprus can switch this on now: only its published APIs, plus a partner portal. Three winners: Maria keeps €19,087 more and pays a subscription. The bank lends with 12× cover and shares revenue. Jinius gains €9,900 of sales and shares fees.\" (about 20 s; unit economics in the appendix)",
+      "\"Our goal: a CFO for every Bank of Cyprus business client, and Bank of Cyprus can switch it on now. It uses only the bank's published APIs, and we built the bank and Jinius a partner API and portal for the leads. One CFO, three winners, three revenue lines. Maria keeps €19,087 more in year one and pays a subscription. Bank of Cyprus lends at the right moment, with the repayments covered 12 times by the new cash, and shares the revenue. Jinius gains a merchant with €9,900 of marketplace sales and shares its fees. About €490 a year per SME.\" (about 40 s)",
   },
   {
     id: "built",
-    time: "1:10–1:25",
+    time: "1:55–2:15",
     body: (
       <>
         <Title>Built during the hackathon.</Title>
@@ -156,12 +156,12 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"All built here, on the real APIs: eighteen Bank of Cyprus endpoints, the Jinius API, Nicosia open data, web and iOS, monitoring and about a thousand tests. Let me show you.\" (about 15 s) Then start the video.",
+      "\"Everything you'll see was built here, on the real APIs: eighteen Bank of Cyprus sandbox endpoints (consent, accounts, signed payments, payroll, bills, standing orders), the Jinius integration API, six Nicosia open-data feeds, a web app and an iOS app, monitoring and about a thousand automated tests. Let me show you.\" (about 20 s) Then start the video.",
   },
   {
     id: "demo",
     tone: "dark",
-    time: "1:25–2:50",
+    time: "2:15–3:40",
     body: (
       <>
         <Small className="opacity-70">Live demo: Maria&rsquo;s bakery, Nicosia</Small>
@@ -174,12 +174,12 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Switch to the app, already connected before the slot (docs/demo-script.md). 85 seconds: Home: \"fine until 11 February, then €4,607 short\" → Cash flow: the red dip, \"growth, not decline\" → Approve all (a signed Bank of Cyprus mass payment) → the dip shrinks to €668 → Apply in one tap: €1,000 bridge → Now grow: +€19,087 in year one, oven pays for itself in 9 months → Apply. Only if time allows: ask Pyxis in Greek. Come back to this slide to close.",
+      "Play the side-by-side video (web and iPhone, 80 s) and talk over it, one line per step: Home \"fine until 11 February, then €4,607 short\" → Cash flow, \"growth, not decline\" → Approve all, a signed Bank of Cyprus payment, €668 left → the €1,000 bridge closes it → Now grow, +€19,087, the oven pays for itself in 9 months, applied from the phone. If the video fails, click the same path in the live app (already connected before the slot). Come back to this slide to close.",
   },
   {
     id: "close",
     tone: "dark",
-    time: "2:50–3:00",
+    time: "3:40–4:00",
     body: (
       <>
         <IngotMark tone="dark" className="mb-10 size-16 sm:size-20" />
@@ -187,7 +187,8 @@ const slides: Slide[] = [
         <Lead className="max-w-4xl">Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.</Lead>
       </>
     ),
-    notes: "Say the slide. Pause. \"Thank you.\" The rest of the 4 minutes is questions; the appendix follows this slide.",
+    notes:
+      "Say the slide, slowly. Then: \"The same rails work for any EU bank and any SME sector. Thank you.\" Pause. (about 20 s)",
   },
   {
     id: "appendix",

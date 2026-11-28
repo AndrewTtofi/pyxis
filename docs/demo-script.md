@@ -2,8 +2,8 @@
 
 **The organisers' rules (Pitching Template):**
 
-- **4 minutes in total, including the judges' questions.** Talk for about 3 minutes, so a minute stays free
-  for questions.
+- **4 minutes in total**, judges' questions included. The talk fills the 4 minutes; if questions start early, skip
+  to the close.
 - A short intro, then the **live demo**. Not PowerPoint-centric.
 - **Don't present the team.**
 - Be in the room 10–15 minutes early and test the demo on the screen before your turn.
@@ -13,14 +13,15 @@ script is in `docs/pitch-deck.md`.
 
 | Time | Slide | Say (short) |
 | --- | --- | --- |
-| 0:00–0:10 | 1. Title | "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius." |
-| 0:10–0:30 | 2. The problem | "SMEs don't run out of profit, they run out of timing: VAT, a big supplier order and late payers in the same week. The owner finds out when a payment bounces." |
-| 0:30–0:50 | 3. Solution and challenges | "A CFO in your pocket: sees cash problems 75 days ahead, fixes them with your yes, turns them into growth. SMEs and Open Banking, AI, financial wellbeing, Smart Cities, RegTech." |
-| 0:50–1:10 | 4. Goal, audience, business model | "A CFO for every BoC business client. Three winners, three revenue lines: subscription, revenue share with BoC, fees with Jinius. About €490 a year per SME." |
-| 1:10–1:25 | 5. Built during the hackathon | "Built here on the real APIs: 18 BoC sandbox endpoints, the Jinius API, Nicosia open data, web and iOS. 981 tests." |
-| 1:25–2:50 | 6. **Live demo** (85 s) | Home: fine until 11 February → Cash flow: €4,607 short → **Approve all** → €668 → **Apply in one tap** (€1,000 bridge) → **Now grow**: +€19,087, the oven pays for itself in 9 months → apply |
-| 2:50–3:00 | 7. Close | "Maria found out in November, not February. Thank you." |
-| 3:00–4:00 | Questions | The appendix slides: evaluation, unit economics, trust, Smart Nicosia, market, positioning |
+| 0:00–0:15 | 1. Title | "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO … it makes money for the SME, the bank and Jinius." |
+| 0:15–0:45 | 2. The problem | "SMEs don't run out of profit, they run out of timing. The owner finds out when the payment bounces; the bank finds out last. 64,586 SMEs, almost none with a finance team." |
+| 0:45–1:15 | 3. Solution and challenges | "A CFO in your pocket: forecasts 75 days ahead from BoC and Jinius, AI helpers prepare the fix, nothing moves without a yes, and it shows in euros what it found you." |
+| 1:15–1:55 | 4. Goal, audience, business model | "Bank of Cyprus can switch it on now. Three winners, three revenue lines: €19,087 for Maria, 12× cover for the bank, €9,900 of sales for Jinius. About €490 a year per SME." |
+| 1:55–2:15 | 5. Built during the hackathon | "Built here on the real APIs: 18 BoC endpoints, Jinius, Nicosia open data, web and iOS, about a thousand tests. Let me show you." |
+| 2:15–3:40 | 6. **Demo** (85 s) | The side-by-side web and iPhone video (80 s), one line per step. If it fails, click the same path in the live app |
+| 3:40–4:00 | 7. Close | "Maria found out in November, not February … The same rails work for any EU bank and any SME sector. Thank you." |
+
+The pitch fills the 4 minutes. If the judges cut in with questions, jump to the close (**End** in `/pitch`).
 
 **Connect Bank of Cyprus before your slot, not on stage.** Use 999999 / 112233, tick **every account**, and enter
 any one-time code. That way the demo starts on Home.
