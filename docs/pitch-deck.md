@@ -4,7 +4,7 @@
 
 **The organisers' rules** (Pitching Template):
 
-- **4 minutes in total, including the judges' questions.** The pitch fills the **4 minutes**: the scripts below come to about 3:58 at a calm pace, with the demo at 85 s (an 80 s video). If the judges start asking questions early, skip to the close.
+- **4 minutes in total, including the judges' questions.** The pitch fills the **4 minutes**: the scripts below come to about 3:58 at a calm pace, with the demo at 85 s (a 77 s video). If the judges start asking questions early, skip to the close.
 - Not PowerPoint-centric: a short intro (the idea and the business case), then the **live demo**.
 - **Don't present the team.**
 - Be in the room 10–15 minutes before your slot. Connect to the screen and test the demo before your turn.
