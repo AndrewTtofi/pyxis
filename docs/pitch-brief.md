@@ -3,29 +3,29 @@
 > **Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, and it makes money for the SME,
 > the bank and Jinius at the same time.**
 
-A 4-minute investor-style pitch, demo included. No ask. The deck is `/pitch` (`web/app/pitch/deck.tsx`):
-ten slides, one idea each, then an appendix for Q&A. Press **n** for speaker notes with timings; Home jumps to
-the hook, End to the close. Open source under CC BY-SA 4.0.
+A 4-minute pitch, judges' questions included, demo included. No ask, and the team is not presented. The
+word-for-word script is **`docs/pitch-deck.md`** (the source of truth); this page is the one-page summary and the
+sources behind the numbers.
 
-## The ten slides
+The deck is `/pitch` in the app (`web/app/pitch/deck.tsx`): 7 slides, then 9 appendix slides for questions. Press
+**n** for the speaker notes, **End** to jump to the close. The same deck is in `docs/pitch/Pyxis-pitch.pptx` and
+`docs/pitch/Pyxis-pitch.pdf`, generated from `deck.tsx` (`docs/pitch/source/`). Open source under CC BY-SA 4.0.
 
-| Time | Slide | On screen | The point |
-| --- | --- | --- | --- |
-| 0:00–0:20 | 1. Hook | The sentence above | The gap: a bank, but no CFO |
-| 0:20–0:45 | 2. Problem | "SMEs don't run out of profit. They run out of timing." + a cash line dipping in February | VAT, a big supplier order and late payers collide; the owner finds out too late, the bank last |
-| 0:45–1:10 | 3. Product | "A CFO in your pocket." Sees cash problems 75 days ahead, fixes them with your yes, turns them into growth. App screenshots (Home, Cash or loan?) | Greek or English, by voice, one tap per decision |
-| 1:10–2:10 | 4. Live proof | Maria's bakery: −€4,607 on 12 February → €0 after free fixes and a €1,000 bridge → +€19,087 in year one from the growth package (oven loan, Jinius shop, cheaper flour) | 60-second live demo (`docs/demo-script.md`) |
-| 2:10–2:45 | 5. Three winners | SME +€19,087 a year; Bank of Cyprus: the oven loan's repayments covered 12× by the plan's extra cash; Jinius €9,900 marketplace sales (assumed) | Every action is help first, product second |
-| 2:45–3:05 | 6. Business model | SME subscription; revenue share on BoC loans and payments; Jinius transaction fees | Households and staff free: the funnel |
-| 3:05–3:20 | 7. Distribution | "Our partners hand us our customers." | BoC business clients, the Jinius network, every SME brings its staff |
-| 3:20–3:35 | 8. Market | 64,586 SMEs in Cyprus, 780,630 in Greece, 25.8M in the EU | Same rails everywhere: PSD2 and EU e-invoicing |
-| 3:35–3:48 | 9. Why now | Open banking works; e-invoicing by law; AI can act. Built this week (first commit 26 Nov). Next: SME pilot → live Jinius API → every BoC business client | |
-| 3:48–4:00 | 10. Close | "Maria found out in November, not February." + logo | Now imagine every SME in Cyprus with a CFO |
+## The seven slides
 
-Full Q&A prep: `docs/qa-prep.md`.
+| Time | Slide | The point |
+| --- | --- | --- |
+| 0:00–0:15 | 1. Title | Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, on BoC Open Banking and Jinius |
+| 0:15–0:45 | 2. The problem | SMEs don't run out of profit, they run out of timing. 64,586 SMEs, almost none with a finance team |
+| 0:45–1:15 | 3. Solution and challenges | A CFO in your pocket: sees cash problems 75 days ahead, fixes them with your yes. Five hackathon challenges |
+| 1:15–1:55 | 4. Goal, audience, business model | Ready for BoC now. Three winners: +€19,087 for Maria, 12× repayment cover for the bank, €9,900 of sales for Jinius. About €490 a year per SME |
+| 1:55–2:15 | 5. Built during the hackathon | 18 live BoC sandbox endpoints, the Jinius API, 6 Nicosia open-data feeds, web + iOS + two partner portals, about 1,000 tests |
+| 2:15–3:40 | 6. Live demo | The side-by-side web and iPhone video (about 77 s): −€4,607 on 12 Feb → €668 after the plan → €0 with a €1,000 bridge → +€19,087 in year one |
+| 3:40–4:00 | 7. Close | "Maria found out in November, not February." Every SME deserves a CFO |
 
-Appendix (Q&A): unit economics (illustrative), security and trust, Smart Nicosia, the eleven hackathon criteria,
-positioning. Team line: *[Team: names and roles]*, in the close slide's notes.
+Appendix (questions only): technology and integration, impact and business model, innovation (one each, matching
+the jury's 40/40/20 weights; full matrix in `docs/evaluation.md`), unit economics, trust, Smart Nicosia, market,
+positioning. Full Q&A prep: `docs/qa-prep.md`. The stage checklist and fallback: `docs/demo-script.md`.
 
 ## The numbers and where they come from
 
@@ -43,9 +43,9 @@ non-financial business economy): Cyprus 64,586 SMEs, 92.8% micro, 82.7% of emplo
 (docsroom 60558); Greece 780,630 SMEs (60566); EU27 25.8 million SMEs (61039).
 
 **Unit economics (illustrative assumptions, not a forecast):** €29 a month subscription (€348), 10% of BoC
-interest on loans Pyxis originates (€100 for Maria, on €995 of interest over the loans' full terms; on year-one
-interest alone it would be about €40), 1% of Jinius marketplace volume (€99): about €550 per SME in its first year
-(about €490 counting only year-one interest), with partner channels instead of paid acquisition.
+interest on loans Pyxis originates in year one (€41 for Maria; €100 over the loans' full terms), 1% of Jinius
+marketplace volume (€99): about €490 per SME a year, the figure on the slide, with partner channels instead of paid
+acquisition.
 
 ## Answers to likely questions
 
@@ -61,9 +61,10 @@ interest alone it would be about €40), 1% of Jinius marketplace volume (€99)
   statements, signed mass payments and their status, payroll, utility bills, standing orders, funds check,
   cancelling a payment, loan facts): `docs/api-notes.md`. On stage the demo runs on demo data (`MOCK_MODE`), so the
   supplier batch only reaches the sandbox in the live-sandbox variant. Maria's bakery is synthetic; loan decisions
-  are a rules mock; Smart Nicosia footfall and the business cohort are sample data. Jinius: a client for the
-  Integrations API is being wired; until it has run live, Jinius data is the mock, and invitations, Tenders and
-  shop creation have no API endpoint yet. Full list: `docs/qa-prep.md`.
+  are a rules mock; Smart Nicosia footfall and the business cohort are sample data. Jinius: the real Integrations API
+  client ran live on 28 Nov (token, invoices, shops, orders, legal-entity checks, a validation-only remittance);
+  our test entity has no documents yet, so the demo story is laid over the real calls (`JINIUS_STORY=overlay`), and
+  invitations, Tenders and shop creation have no API endpoint, so they stay mocked. Full list: `docs/qa-prep.md`.
 
 ## Why the name
 

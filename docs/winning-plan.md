@@ -5,8 +5,12 @@ by an Evaluation Committee on an online form. Committee includes Bank of Cyprus,
 Cyprus, JCC, Cytabusiness, Jinius, Kyndryl, IBM and Crowdpolicy. Prizes: €7k / €4k / €2k, plus **Best use
 of the Jinius APIs (+€2k)** and **Best Smart Cities idea, by Nicosia Municipality (+€1k)**.
 
-Confirmed: **the pitch is 4 minutes** (demo included; see `docs/demo-script.md`). Not published yet (ask the organisers on site): Q&A length, code freeze time, where to submit,
-whether the demo must be live.
+Confirmed: **the pitch is 4 minutes in total, judges' questions included** (demo included; the script is
+`docs/pitch-deck.md`, the stage checklist `docs/demo-script.md`). Coding stops Sunday 29 Nov at 15:30 and pitches
+start at 16:30; the final code goes to a new repo the organisers provide. On the day the jury scores with the
+Pitching Template's three weighted groups (technology and integration 40%, impact and business model 40%,
+innovation 20%): our answers are in `docs/evaluation.md`. The eleven Terms criteria below are the longer list behind
+them.
 
 ## The eleven criteria
 
@@ -17,7 +21,7 @@ whether the demo must be live.
 | 3 | Complementarity with other participants | Open REST API (OpenAPI at `/docs`); deck slide "Open to other teams" | Open API (`/docs` OpenAPI) + "plug your agent in" story; the assistant's tools are an extension point other teams' services can join |
 | 4 | Social media and open public/private APIs | BoC PSD2 + B2B payments, Jinius, JCC, Nicosia data. Share to WhatsApp / Viber / email (done) | Share the weekly brief and collection reminders to WhatsApp / Viber / email (deep links, no paid API) |
 | 5 | Innovation | Agents that propose and act with approval | **Conversational CFO**: talk or type in Greek or English, it answers from your own data and prepares actions you approve |
-| 6 | Technical soundness | Real sandbox client, 134 API tests, 22 browser tests, security reviews | Keep everything green; assistant works offline (rules engine), Claude optional |
+| 6 | Technical soundness | Real sandbox client (18 live endpoints), real Jinius client, 794 API, 204 browser and 75 iOS tests (28 Nov), security reviews | Keep everything green; assistant works offline (rules engine), Claude optional |
 | 7 | Automated data visualisation | Forecast timeline, cash flow, reports, spending, investment projection; every chart has a table | The assistant answers with live charts and figures, not only text |
 | 8 | Interdisciplinary | Deck slide "Six disciplines behind one answer" | Forecasting (statistics) + behavioural finance (nudges, round-ups) + urban data (footfall) + regulation (VAT) + accessibility (EN/EL, voice) |
 | 9 | Feasibility / production | Built on BoC's API store, deploy config, audit log, approval on every action | Show the audit trail during the demo |
@@ -30,13 +34,13 @@ whether the demo must be live.
 2. ✅ Personal finance: overview, spending, save (suggestions, safety net, goals, subscriptions), invest.
 3. ✅ **Assistant ("Ask")**: chat panel on every page, voice in and out (browser speech, free), EN/EL.
    Answers from live data, renders figures and charts, and prepares actions (approve a plan item, move money
-   to savings, check an purchase, chase an invoice) that still need a tap to approve. Rules engine by default;
+   to savings, check a purchase, chase an invoice) that still need a tap to approve. Rules engine by default;
    Claude with tool use when a key is configured.
 4. ✅ **Share to WhatsApp / Viber / email** for the weekly brief and collection reminders (criterion 4).
 5. ✅ New name and identity (see `docs/brand/`), applied across UI, deck and README.
-6. ✅ Deck: one slide per criterion group, the 11-row table above in the appendix.
+6. ✅ Deck: 7 slides in 4 minutes plus 9 appendix slides, one per criterion group (`docs/pitch-deck.md`).
 
-## Demo (3 minutes): Pyxis turns a cash squeeze into growth the bank funds
+## Demo (the full 3-minute walk-through; 85 s on stage): Pyxis turns a cash squeeze into growth the bank funds
 
 Connect BoC → "You'll be €4,607 short on 12 February", **and why: a profitable bakery's timing squeeze, growth not
 decline** (≈ €23k a year profit, 8%; best month December +32%, Fri/Sat 35% of sales and oven-bound; the 13th salary,

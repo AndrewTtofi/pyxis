@@ -67,11 +67,21 @@ stay green.
   until the Jinius API is shared.
 
 **API** (customer side, `app/routers/opportunities.py`, prefix `/opportunities`):
-- `GET /opportunities` lists open opportunities for this business.
+- `GET /opportunities` lists open opportunities for this business; `GET /opportunities/{id}` one of them.
 - `POST /opportunities/{id}/accept` (consent) sends it to Jinius.
+- `POST /opportunities/{id}/confirm` takes an order Jinius approved: its cash flows join the forecast (audited).
 - `POST /opportunities/{id}/dismiss`
-- `GET /marketplace/search?q=&workspace=personal` returns Jinius Marketplace listings for personal purchases.
-- `POST /marketplace/orders` `{listing_id, pay_with: "cash" | "loan", application_id?}`
+- `GET /marketplace/search?q=&workspace=personal|business&max_cents=` returns Jinius Marketplace listings.
+- `GET /marketplace/listings/{id}/instalments` is the read-only "Pyxis suggests" line on a listing ("Spread it
+  over 6 months for €133 a month: you can afford it"): a quote worked out and not saved, `available: false`
+  when instalments don't fit.
+- `POST /marketplace/orders` `{listing_id, pay_with: "cash" | "loan" | "instalments", application_id?}` places
+  the order (cash moves from the personal account; a loan needs an accepted application). Webhook `order.placed`.
+- `POST /marketplace/checkout` `{listing_id, quote_id, option_id, consent: true, lang}`: "Pay in 3, 6 or 12
+  instalments with Bank of Cyprus" in one tap after the quote. The application goes to the BoC queue (instant
+  decision on demo data), the offer is accepted (instalments join the upcoming payments) and the order is
+  placed; the merchant is paid in full upfront by the bank. Audited.
+- `GET /marketplace/orders` lists the person's orders.
 
 ## 3. Partner APIs and portals (what Bank of Cyprus and Jinius connect to)
 
@@ -108,6 +118,22 @@ minimal header and no customer sidebar, and you sign in by entering the partner 
 is a queue with filters, a detail view (risk grade, factors, projections chart, pack download), and decision
 buttons. A clear label says "Partner portal (demo)". Designed for a credit officer or a Jinius operations person:
 dense and fast.
+
+## 4. Funding: cash or loan, and can I hire?
+
+The Funding agent (`app/funding/`, `app/routers/funding.py`, web `/funding`) compares paying cash with
+borrowing from Bank of Cyprus on the business's own 12-month cash path. GETs are read only and need the
+business connection (`409` otherwise). `purchase` is `oven` (the demo's deck oven) or `custom` (with `label`,
+`amount_cents` and optionally `date`).
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/funding/compare?purchase=&label=&amount_cents=&date=&salary_cents=&lang=` | Cash or loan side by side over 12 months: lowest point each way, cost of the loan, what the kept cash can do, and Pyxis's recommendation |
+| GET | `/funding/hire?salary_cents=&with_oven=true` | Can I hire a baker? Cost with Cyprus employer contributions (indicative), extra sales, payback, cash needed |
+| GET | `/funding/nudge?context=&label=&amount_cents=&date=` | One "Pyxis suggests" line for the oven (Inventory, growth plan) or a "Can I afford it?" of €1,000 and up: `{show, text, text_el, href}` |
+| GET | `/funding/agent` | The Funding agent's current proposal for the oven (worked out now, not stored), or null |
+| POST | `/funding/accept` | `{purchase, label?, amount_cents?, date?}`: the owner accepts the advice. Stored as the Funding agent's proposal and approved (audited), and a guided plan is created ([guided-plans.md](guided-plans.md)). The loan itself still needs pre-approval and consent (section 1) |
+| GET | `/funding/check-in` | A month after the purchase: real card sales against the plan (`no_plan` / `waiting` / `ready` with `actual_month_cents`, `planned_month_cents`, `on_track`). Nothing changes |
 
 ## iOS
 

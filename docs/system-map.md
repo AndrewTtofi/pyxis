@@ -1,5 +1,8 @@
 # How Pyxis fits together
 
+Five diagrams: the whole system, the demo story, the approval chain, how it is run and watched, and where the data
+comes from. Detail per component: [architecture.md](architecture.md). Every endpoint: [api-reference.md](api-reference.md).
+
 ## 1. The whole system
 
 ```mermaid
@@ -7,68 +10,64 @@ flowchart LR
   subgraph People
     OWNER["Business owner<br/>(Maria's bakery)"]
     HOME["Household<br/>(Maria at home)"]
-    MUNI["Nicosia Municipality"]
+    STAFF["Staff<br/>(join link)"]
+    OFFICER["BoC loan officer<br/>Jinius team"]
   end
 
-  subgraph Web["Web app · Next.js (EN / EL)"]
-    BIZ["Business pages<br/>Overview · Cash flow · Invoices & bills<br/>Agents · Can I afford it? · Reports + PDF<br/>Financing + Growth · Suppliers & offers<br/>Smart Nicosia · Weekly brief"]
-    PER["Personal pages<br/>Overview · Spending · Save<br/>Invest · Better deals"]
-    ASK["Ask Pyxis<br/>chat + voice, EN / EL"]
-    IMP["Upload statement<br/>(1bank CSV / OFX)"]
-    SHARE["Share<br/>WhatsApp · Viber · Email"]
+  subgraph Clients["Clients (EN / EL)"]
+    WEB["Web app · Next.js<br/>business + personal pages<br/>Ask Pyxis · statement upload<br/>/pitch deck"]
+    IOS["iOS app · SwiftUI<br/>same screens, voice"]
+    PORTAL["Partner portals<br/>/partner/boc · /partner/jinius"]
   end
 
-  subgraph API["API · FastAPI"]
-    SRC{"Data source per side<br/>demo · BoC · statement"}
-    FC["Forecast engine<br/>90 days + 12-month growth path"]
-    AG["Agents<br/>Collections · Payments · Compliance<br/>Financing · Procurement"]
-    AST["Assistant<br/>rules engine · Claude (optional)"]
-    PF["Personal engine<br/>budgets · subscriptions · goals · invest"]
-    OFF["Offers engine<br/>same-quality cheaper suppliers"]
-    GR["Growth plan<br/>oven loan · marketplace · tenders"]
-    CITY["Smart Nicosia<br/>events · footfall · street view<br/>city fees · roadworks simulator · parking pricing"]
-    PDF["Report PDF"]
-    APPR["Approval gate<br/>nothing runs without a tap"]
+  subgraph API["API · FastAPI (api/app)"]
+    SRC{"Data source per workspace<br/>demo · BoC · statement<br/>(sources.py, factory.py)"}
+    FC["Forecast engine<br/>90 days + 12-month path"]
+    AG["Helpers (agents)<br/>Collections · Payments · Compliance<br/>Financing · Procurement · Funding<br/>banking actions"]
+    ORC["Orchestrator<br/>proposal → approve → execute"]
+    AST["Ask Pyxis<br/>rules engine · Claude (optional)<br/>read-only tools"]
+    PF["Personal engine<br/>budgets · goals · goal paths · invest"]
+    BIZ["Business modules<br/>offers · growth · loans · funding<br/>guided plans · inventory · staff<br/>transactions · value · reports PDF"]
+    CITY["Smart Nicosia<br/>events · footfall · parking<br/>fees · roadworks · pulse PDF"]
+    PAPI["Partner API /partner/v1<br/>X-Partner-Key"]
+    WH["Webhooks<br/>HMAC-SHA256, replay-safe"]
+    LOCK["Money locks<br/>(Postgres advisory lock)"]
+    OBS["/metrics · JSON logs<br/>X-Request-ID"]
   end
 
-  DB[("Postgres<br/>append-only audit log")]
+  DB[("Postgres<br/>proposals · plan adjustments<br/>workspace state · partner items<br/>audit_log (append-only trigger)")]
 
-  subgraph Partners["Prize partners"]
-    BOC["Bank of Cyprus<br/>PSD2 accounts · B2B mass payments<br/>loans · deposits · investments"]
-    JIN["Jinius<br/>invoices · bills · sales<br/>Marketplace · Tenders"]
-    NIC["Nicosia Municipality<br/>open data (real snapshot + samples)"]
+  subgraph Partners["Partner APIs"]
+    BOC["Bank of Cyprus sandbox<br/>PSD2 consent · accounts · balances · statements<br/>payments · B2B mass payments + signer"]
+    JIN["Jinius integration API v3<br/>invoices · mark paid · shops · orders<br/>legal entities · remittances"]
+    JINM["Jinius mock gateway<br/>invites · tenders · shop set-up"]
+    JCC["JCC<br/>mock gateway · test gateway"]
+    NIC["Nicosia open data<br/>data.gov.cy snapshot + samples"]
+    CLAUDE["Claude API<br/>(only with a key)"]
   end
 
-  JCC["JCC pay links"]
-  CLAUDE["Claude API<br/>(only with a key)"]
+  OWNER & HOME --> WEB & IOS
+  STAFF --> WEB
+  OFFICER --> PORTAL
 
-  OWNER --> BIZ
-  HOME --> PER
-  OWNER & HOME --> ASK
-  OWNER & HOME --> IMP
-  MUNI --> CITY
-
-  BIZ & PER & ASK & IMP --> API
-  BIZ --> SHARE
-
-  SRC --> FC & PF
+  WEB & IOS & PORTAL --> API
   BOC --> SRC
-  IMP --> SRC
+  SRC --> FC & PF
   JIN --> FC & AG
   NIC --> CITY --> FC
-  FC --> AG & GR & AST & PDF
+  FC --> AG & BIZ & AST
   PF --> AST
-  OFF --> AST & GR
-  JIN --> OFF
+  AG --> ORC
+  BIZ --> ORC
+  AST -. "suggests a button" .-> ORC
   AST -.-> CLAUDE
-  AG --> APPR
-  AST --> APPR
-  GR --> APPR
-  OFF --> APPR
-  APPR --> BOC
-  APPR --> JIN
-  AG --> JCC
-  APPR --> DB
+  ORC --> LOCK
+  LOCK --> BOC
+  ORC --> JIN & JINM & JCC
+  BIZ --> PAPI
+  PORTAL --> PAPI
+  PAPI --> WH
+  ORC & PAPI --> DB
   API --> DB
 ```
 
@@ -81,7 +80,7 @@ sequenceDiagram
   participant P as Pyxis
   participant B as Bank of Cyprus
   participant J as Jinius
-  participant N as Nicosia Municipality
+  participant N as Nicosia open data
 
   M->>P: Connect Bank of Cyprus (Open Banking consent)
   P->>B: Accounts, balances, 6 months of transactions
@@ -89,36 +88,86 @@ sequenceDiagram
   P->>N: City events and footfall
   P-->>M: "€4,607 short on 12 February": timing, not losses<br/>(13th salary, then VAT and the quarterly flour order before two late customers pay)
   P-->>M: Plan: chase invoices, time payments, set VAT aside
-  M->>P: Approve all (audited)
+  M->>P: Yes to all (audited)
   P->>B: Supplier batch as a B2B mass payment
   P->>J: Reminders with JCC pay links
   P-->>M: Gap shrinks to €668
-  B-->>M: Bridge offer sized to the gap
+  B-->>M: €1,000 bridge offer sized to the gap
   M->>B: Apply in one tap → cash stays above zero
   P-->>M: Now grow: oven loan + Jinius Marketplace shop + Jinius Tenders
   M->>B: Apply for the growth package
   P-->>M: 12-month view rises: +€19,087 in year 1, oven paid back in 9 months
-  Note over M,B: Win-win: Maria grows · BoC lends €7,500 at 12.2× cover<br/>Jinius gains a merchant · Municipality sees the street
-  M->>P: "Μπορώ να αγοράσω φούρνο 3.000 ευρώ;" (voice, Greek)
-  P-->>M: Answer with chart and the next step to approve
+  Note over M,B: Win-win: Maria grows · BoC lends with repayments covered 12×<br/>Jinius gains a merchant (€9,900 of sales) · the city sees the street
+  M->>P: "Πώς μπορώ να αναπτυχθώ#59;" (voice, Greek)
+  P-->>M: Answer with a chart and the next step to approve
 ```
 
 ## 3. Every action goes through approval
 
 ```mermaid
 flowchart LR
-  A["Agent or assistant<br/>prepares a proposal"] --> B{"Owner taps<br/>Approve?"}
-  B -- yes --> C["Execute<br/>(BoC payment, Jinius reminder,<br/>quote via Jinius Tenders,<br/>loan application, savings move)"]
-  B -- no --> D["Dismissed"]
+  A["Helper or assistant<br/>prepares a proposal"] --> B{"Owner taps<br/>Yes, do it?"}
+  B -- yes --> L["Lock the item<br/>(no double payment)"]
+  L --> C["Execute<br/>BoC mass payment · reminder with JCC link<br/>quote via Jinius Tenders · loan application<br/>savings move · payroll · utility bill"]
+  B -- "not now" --> D["Dismissed<br/>(never proposed again)"]
   C --> E[("Audit log<br/>append-only, enforced by the database")]
   D --> E
+  C -. "loan application" .-> Q["Partner queue<br/>BoC officer decides in /partner/boc<br/>(or auto-decision in demo)"]
+  Q --> E
 ```
 
-## 4. Where the data comes from
+## 4. How it is run, watched and shipped
 
-| Side | Demo (default) | Real today | Real next |
+```mermaid
+flowchart TB
+  subgraph Local["docker compose up -d (one command)"]
+    direction LR
+    W["web :3000"] --> A["api :8000"] --> P[("Postgres :5432")]
+    subgraph Mon["Monitoring (deploy/monitoring)"]
+      PR["Prometheus :9090"] --> AM["Alertmanager :9093"]
+      PR --> GR["Grafana :3001<br/>Pyxis · Pyxis AI dashboards"]
+      PGX["postgres-exporter"] --> PR
+      BB["blackbox probes"] --> PR
+      AM --> AL["alert-logger / Slack / email"]
+    end
+    subgraph Log["Logging (deploy/logging, PYXIS_LOGGING=off to skip)"]
+      FB["Filebeat"] --> ES["Elasticsearch :9200"] --> KB["Kibana :5601"]
+    end
+    A -- "/metrics" --> PR
+    A -- "JSON logs (stdout)" --> FB
+    BB -.-> W & A
+    PGX -.-> P
+  end
+
+  subgraph CI["GitHub Actions"]
+    direction LR
+    CIY["ci.yml<br/>web lint/typecheck/build<br/>api ruff + pytest<br/>Playwright e2e"]
+    TF["terraform.yml<br/>fmt · validate · test · tflint"]
+    DEP["deploy-azure.yml<br/>off until AZURE_DEPLOY_ENABLED"]
+    CIY --> DEP
+  end
+
+  subgraph Azure["Azure (Terraform, written and tested, NOT deployed)"]
+    direction LR
+    ACR["Container Registry"] --> CA["Container Apps<br/>web · api · Prometheus · Grafana"]
+    CA --> PGF[("PostgreSQL Flexible Server")]
+    CA --> LA["Log Analytics"]
+  end
+
+  DEP -. "OIDC, plan + apply" .-> Azure
+  VM["Single VM option<br/>deploy/compose.prod.yml<br/>Caddy HTTPS + web + api + Postgres"]
+```
+
+## 5. Where the data comes from
+
+| Side | Demo (default, `MOCK_MODE=true`) | Real today | Real next |
 | --- | --- | --- | --- |
-| Business | Scenario for Maria's bakery | 1bank statement upload | BoC PSD2 live (credentials pending), Jinius API (contract pending) |
+| Business bank | Scenario for Maria's bakery | BoC PSD2 sandbox (`MOCK_MODE=false`; `BOC_STORY=overlay` keeps the story); 1bank statement upload (CSV / OFX) | BoC production (eIDAS certificates, TPP onboarding) |
+| Business invoices and bills | Scenario | Jinius integration environment (`JINIUS_STORY=overlay` keeps the story) | Jinius production (Enterprise entity) |
+| Jinius invites, tenders, shop set-up | Mock gateway | n/a (no API endpoint) | Jinius endpoints when they exist |
 | Personal | Scenario for Maria at home | 1bank statement upload | BoC PSD2 live |
 | Offers | Demo catalogue (fictional suppliers) | n/a | Jinius Marketplace and Tenders API |
-| City | Sample footfall events (in the forecast), sample cohort and works | Snapshot of real open data: Municipality events, car parks, squares; Waze closures; Met forecast; bus stops; nextbike (`CITY_LIVE=true` refreshes) | Smart Parking and pedestrian-counter feeds from the Municipality |
+| Card payments | JCC mock gateway | JCC test gateway (`JCC_MODE=test`) | JCC production |
+| City | Sample footfall events (in the forecast), sample cohort and works | Snapshot of real open data: Municipality events, car parks, squares, markets; traffic alerts; Met forecast; bus stops; nextbike (`CITY_LIVE=true` refreshes) | Smart Parking and pedestrian-counter feeds from the Municipality |
+| Loans | Canned decision (auto after `PARTNER_AUTO_DECISION_S`) or an officer in `/partner/boc` | n/a | BoC credit APIs |
+| Assistant | Rules engine | Claude with `ANTHROPIC_API_KEY` | n/a |

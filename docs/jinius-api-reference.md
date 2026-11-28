@@ -316,6 +316,26 @@ The debtor account is `JINIUS_DEBTOR_ACCOUNT`, or the batch's debtor account wit
 Supplier tax fields come from Jinius bills. The demo bills have none, so live validation reports
 them as unmatched, which is the honest result.
 
+## 7a. Pyxis's own `/jinius` endpoints (the "Through Jinius" page)
+
+`api/app/routers/jinius.py`, `api/app/jinius_hub/`. These are the app's endpoints, not Jinius's.
+Supplier invitations, Tenders and the shop have no Jinius API endpoint, so they always run on the
+mock gateway (`JINIUS_MOCK_FEATURES=invites,tenders,shop`; leave a feature out and it answers `503`).
+Every write is the owner's tap on a proposal and is audited. None of it changes the forecast or
+the cash plan, and none of it is part of `/agents/run`. All need the business connection (`409`).
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/jinius/suppliers` | J2: suppliers not on Jinius, each with the Procurement agent's proposed invitation, plus counts |
+| POST | `/jinius/suppliers/{id}/invite` | Sends that invitation through Jinius (audited) |
+| POST | `/jinius/suppliers/{id}/dismiss` | "Not now" on that invitation (audited) |
+| GET | `/jinius/tenders` | J3: quote requests sent as Jinius tenders (opened from a cost cut, `POST /offers/savings/{id}/switch`, or from Inventory), their replies and Pyxis's recommended winner (the cheapest same-quality reply below today's price) |
+| POST | `/jinius/tenders/{id}/simulate-replies` | Demo control: the suppliers reply now instead of in about a minute. `403` unless the numbers are the demo story |
+| POST | `/jinius/tenders/{id}/award` | Award to Pyxis's recommendation, or body `{reply_id}`. Jinius is told; audited. Not an order or a payment |
+| GET | `/jinius/shop` | J4: the Marketplace shop (real shops are read from `GET /v3/marketplace/shops` when live) and its orders |
+| POST | `/jinius/shop` | Creates the shop draft with the bakery's products for Jinius to review (mock: the API can't create shops) |
+| GET | `/jinius/activity` | J5: the activity panel: invoices sent and paid, public-sector invoices, supplier counts, shop orders |
+
 ## 8. Open questions for the Jinius team
 
 1. What is the production base URL, and is there a sandbox for 1bank payment settings?

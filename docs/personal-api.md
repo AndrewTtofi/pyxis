@@ -84,6 +84,34 @@ Demo ids: `sub-netflix-dup`, `sub-gym-unused`, `sub-disney-plan` (switch_plan), 
   current → savings. `400` if the current account can't cover it, `404` unknown goal.
 - `DELETE /personal/goals/{id}` → `{ "ok": true }`. The goal's saved money stays in savings.
 
+### Big goals: a home or a car (`app/routers/big_goals.py`, `app/personal/big_goals.py`)
+
+- `GET /personal/goals/templates` → `{ big: [home, car templates with an example plan from this
+  household's numbers], simple: [...], rules_en, rules_el, capacity_cents, start_cents }`.
+  `capacity_cents` is what the household usually keeps a month after its other goals;
+  `start_cents` is idle cash in the current account that could be a head start. Read only.
+- `GET /personal/goals/big` → `{ goals: [goal + readiness], today, ...templates }`.
+- `POST /personal/goals/big` `{ "template": "home" | "car", "price_cents" (€1,000–€5m),
+  "place"?: str, "monthly_cents"?: int, "start_cents"?: int }` → the big goal with its readiness
+  (201). The deposit target and the monthly saving come from the template and capacity. A
+  `start_cents` head start moves money current → savings now (opt-in). Audited
+  (`personal.goal.created`); a guided plan is created ([guided-plans.md](guided-plans.md)).
+- `GET /personal/goals/{id}/readiness` → readiness for a Bank of Cyprus mortgage or car-loan
+  pre-approval: score, grade, `ready`, a sentence (EN/EL) and what to improve. `404` if not a big goal.
+- `POST /personal/goals/{id}/check` → "Check now": the same readiness worked out again from
+  today's numbers, audited (`personal.goal.readiness_checked`).
+
+The standing order and the pre-approval reuse `POST /personal/goals/{id}/standing-order` and the
+loans flow (`POST /loans/quote` + `/loans/applications`, [smart-loans-and-partner-apis.md](smart-loans-and-partner-apis.md)).
+Pre-approval is indicative; nothing is signed.
+
+## Household bills (B2)
+
+- `GET /personal/bills` → electricity, phone and broadband bills due in the next 30 days.
+- `POST /personal/bills/{id}/pay` → pays the bill with Bank of Cyprus on its due date (biller code
+  and bill number). **Moves money**: a funds check runs first, one payment at a time (a double tap
+  waits, then sees "already paid"), audited.
+
 Emergency fund: `target_cents` = 6 × essential monthly costs (average rent, bills, groceries,
 transport and health over the last 3 full months); `current_cents` = savings balance not
 earmarked for a goal.

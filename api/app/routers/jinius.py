@@ -1,8 +1,9 @@
 """Jinius network features: supplier invitations (J2), Tenders (J3), the Marketplace shop (J4) and
 the "Through Jinius" activity panel (J5).
 
-Jinius has no public API yet, so in MOCK_MODE these run against the mock gateway
-(integrations/jinius/mock.py); the real client answers 503 until the API is shared. Every write is
+The Jinius Integrations API has no endpoint for these, so they run against the mock gateway
+(integrations/jinius/mock.py), also with a real Jinius connection (JINIUS_MOCK_FEATURES; a feature
+left out of that list answers 503). Every write is
 the owner's tap on a proposal and is audited. None of it changes the forecast or the cash plan,
 and none of it is part of /agents/run.
 """

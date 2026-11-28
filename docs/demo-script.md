@@ -18,7 +18,7 @@ script is in `docs/pitch-deck.md`.
 | 0:45–1:15 | 3. Solution and challenges | "A CFO in your pocket: forecasts 75 days ahead from BoC and Jinius, AI helpers prepare the fix, nothing moves without a yes, and it shows in euros what it found you." |
 | 1:15–1:55 | 4. Goal, audience, business model | "Bank of Cyprus can switch it on now. Three winners, three revenue lines: €19,087 for Maria, 12× cover for the bank, €9,900 of sales for Jinius. About €490 a year per SME." |
 | 1:55–2:15 | 5. Built during the hackathon | "Built here on the real APIs: 18 BoC endpoints, Jinius, Nicosia open data, web and iOS, about a thousand tests. Let me show you." |
-| 2:15–3:40 | 6. **Demo** (85 s) | The side-by-side web and iPhone video (80 s), one line per step. If it fails, click the same path in the live app |
+| 2:15–3:40 | 6. **Demo** (85 s) | The side-by-side web and iPhone video (about 77 s), one line per step. If it fails, click the same path in the live app |
 | 3:40–4:00 | 7. Close | "Maria found out in November, not February … The same rails work for any EU bank and any SME sector. Thank you." |
 
 The pitch fills the 4 minutes. If the judges cut in with questions, jump to the close (**End** in `/pitch`).
@@ -40,7 +40,7 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 1. Open the app and reset: `curl -X POST https://<DOMAIN>/api/demo/reset`
    (locally: `curl -X POST localhost:8000/demo/reset`).
 2. Reload the page; you should see "See your cash 90 days ahead". After connecting, Home is the CFO's
-   briefing ("Good evening, Maria. Here's your CFO briefing."); the forecast and the plan are on **Cash flow**.
+   briefing ("Good evening, Maria. Here's your day."); the forecast and the plan are on **Cash flow**.
 3. Browser zoom 110–125% for the projector. Language: English (switch to Ελληνικά in step 5 if the
    room is Greek-speaking).
 4. Have the backup video open in another tab: `docs/demo/pyxis-demo.mp4` (also served at `/pitch/demo.mp4`,
@@ -54,7 +54,7 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 | --- | --- | --- |
 | 0:00 | (landing page) | "This is Maria. She runs a bakery on Onasagorou Street. Like most Cypriot small businesses, she finds out about a cash problem when a payment bounces." |
 | 0:12 | **Connect Bank of Cyprus** | "She connects her Bank of Cyprus account through Open Banking: revocable consent, and no payment without her tap. Jinius brings in her invoices and supplier bills." |
-| 0:20 | (Home opens: the CFO's briefing) | "Welcome, Maria: here's your day. Good evening, Maria, here's your CFO briefing: cash is safe until 11 February, then it runs short; her finance team has a plan and 5 decisions are waiting for her. Collections has reminders ready, Compliance has the VAT, Procurement found cheaper flour. Every line comes from Bank of Cyprus, Jinius and Nicosia data." |
+| 0:20 | (Home opens: the CFO's briefing) | "Good evening, Maria. Here's your day: cash is safe until 11 February, then it runs short; her finance team has a plan and 5 decisions are waiting for her. Collections has reminders ready, Compliance has the VAT, Procurement found cheaper flour. Every line comes from Bank of Cyprus, Jinius and Nicosia data." |
 | 0:30 | **See your cash flow** (or the **Lowest point** line) | Cash flow opens with the forecast on top. |
 | 0:35 | Point at the headline, the line under it and the red dip | "It's November, and Pyxis already sees February: **€4,607 short on 12 February.** The bakery makes money; this is timing, and growth, not decline. December is her best month, Fridays and Saturdays are a third of her sales and her oven can't keep up. The 13th salary takes the top off December, then the VAT and the quarterly flour order fall due before the hotel and the café pay." |
 | 0:45 | Scroll to **Pyxis's plan** | "Her agents propose moves, each with its effect on the gap: chase the hotel and the café with a polite reminder and a JCC pay link, pay the flour mill later within terms, pay suppliers as one Bank of Cyprus batch, set aside VAT." |
