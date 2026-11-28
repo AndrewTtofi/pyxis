@@ -9,6 +9,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 os.environ["MOCK_MODE"] = "true"
+# Never reach the real Jinius integration environment from tests, even when .env has credentials.
+for _k in ("JINIUS_API_BASE_URL", "JINIUS_CLIENT_ID", "JINIUS_CLIENT_SECRET"):
+    os.environ[_k] = ""
 _base_url = make_url(
     os.environ.get("DATABASE_URL", "postgresql+psycopg://app:app@localhost:5432/app")
 )

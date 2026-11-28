@@ -1,0 +1,3 @@
+{"shops": [{"shopName": "maria's bakery", "shopId": "2105",
+            "address": {"street": "Test 1", "city": "nicosia", "zipCode": "1010", "country": "CYP"}}],
+ "pageResponse": null}

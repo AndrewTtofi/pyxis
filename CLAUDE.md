@@ -26,7 +26,7 @@ Pyxis is an agentic AI CFO for Cypriot small businesses, built for BoC Fintech H
 | --- | --- | --- |
 | BoC PSD2 Accounts API | Real (sandbox) | https://developer.bankofcyprus.com/psd2-apis · sandbox: https://sandbox.bankofcyprus.com · flow: OAuth → POST Subscription → accounts/balances/statements |
 | BoC B2B Payments API | Real (sandbox) | Bulk supplier run = `POST /v1/massPayments` after signing the batch with the sandbox signer (`jwssignverifyapi/sign`); app token + `subscriptionId` header, no user redirect. See `docs/boc-api-reference.md` |
-| Jinius API | Real (pending contract) | Invoices, supplier bills, marketplace sales; no public docs yet, so `JiniusApiClient` is a stub until the organisers share the API |
+| Jinius API | Real (integration env) | `https://api.integration.platform.cy`, OAuth client credentials (`JINIUS_CLIENT_ID/SECRET` in `.env`). Invoices receivable/payable, legal-entity checks, marketplace shops/orders, remittance (advice mode by default). Tenders, supplier invites, opportunities and marketplace catalogue have no API: mocked (`JINIUS_MOCK_FEATURES`). `JINIUS_STORY=overlay` keeps the demo story on real calls. See `docs/jinius-api-reference.md` |
 | JCC pay link | Stub or test mode | "Pay this invoice" link in collection reminders |
 | Loan decision | Mocked | Canned approval response |
 | Nicosia footfall | Mocked | Small sample dataset in `api/data/` |

@@ -5,6 +5,8 @@ from fastapi.responses import JSONResponse
 from app import db, sources
 from app.config import get_settings
 from app.funds import LocalizedError
+from app.integrations.factory import jinius_mode
+from app.integrations.jinius.base import JiniusUnavailable
 from app.partner import PARTNER_TAG_META
 from app.routers import (
     actions,
@@ -98,6 +100,12 @@ async def data_sources_snapshot(request: Request, call_next):
         sources.reset_request(token)
 
 
+@app.exception_handler(JiniusUnavailable)
+async def jinius_unavailable(request: Request, exc: JiniusUnavailable) -> JSONResponse:
+    """Jinius can't be reached or lacks the feature: 503, like the routers' own handling."""
+    return JSONResponse({"detail": str(exc)}, status_code=503)
+
+
 @app.exception_handler(LocalizedError)
 async def localized_error(request: Request, exc: LocalizedError) -> JSONResponse:
     """An error the owner reads, in both languages (e.g. B3 "the account can't cover it")."""
@@ -124,9 +132,8 @@ def integrations() -> dict:
         "bank": "demo" if settings.mock_mode else "boc_sandbox",
         # demo | overlay (live sandbox calls, demo story numbers) | sandbox
         "story": settings.story,
-        "jinius": "demo"
-        if settings.demo_story
-        else ("api_key" if settings.jinius_api_key else "missing"),
+        # demo | overlay (live Jinius calls, demo story numbers) | live | missing
+        "jinius": jinius_mode(settings),
         "smart_city_signal": settings.smart_city_signal,
     }
 

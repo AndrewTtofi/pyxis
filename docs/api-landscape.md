@@ -106,7 +106,7 @@ Paths are relative to `…/df-boc-org-sb/sb/psd2` (sandbox) or `…/df-boc-org-p
 | 1bank (internet/mobile banking) | Business and personal online banking; business users approve pending B2B payments in the app | Only via the APIs above | [business digital services](https://www.bankofcyprus.com/wholesale/w_digital-banking/Services/), [Mobile app](https://bankofcyprus.com/en-gb/Personal/Digital_Channels/digital-banking/BoC_MobileApp) |
 | QuickPay | P2P payments by phone number; QR-code QuickPay since Dec 2024 | No | [QuickPay](https://www.bankofcyprus.com/en-gb/Personal/Digital_Channels/digital-banking/QuickPay/), [Cyprus Mail](https://cyprus-mail.com/2024/12/13/boc-app-enables-instant-qr-code-payments) |
 | B2B APIs | ERP connectivity: balances, history, payroll, multiple payments, file uploads | Yes (section 1.3) | [BoC B2B page](https://bankofcyprus.com/en-gb/Personal/Digital_Channels/services/B2B_APIs) |
-| Jinius | B2B platform (section 2) | Not public | |
+| Jinius | B2B platform (section 2) | Shared at the event (Integrations API v3) | Our summary: `docs/jinius-api-reference.md` |
 | Internet Factoring, Factors eSettlement | Online factoring and settlement (invoice finance) | No | [services page](https://www.bankofcyprus.com/wholesale/w_digital-banking/Services/) |
 | Pay-in Machines, IBU Gateway, CISCO Online (brokerage) | Listed on the business digital page | No | same |
 | Beneficiary verification, instant transfers | Payment features in 1bank | No | same |
@@ -156,6 +156,7 @@ So **an API exists commercially** ("automated invoice management via API", "remi
 | Standards | Not stated (no Peppol, UBL or EN 16931 mention). Cyprus central government must accept EN 16931 e-invoices; Peppol BIS Billing 3.0 is most common; **no B2G or B2B mandate for suppliers** as of Oct 2026 ([EC eInvoicing in Cyprus](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus)). Whether Jinius is a Peppol access point is ⚠️ unverified |
 | Relationship to BoC APIs | Jinius *consumes* the 1bank B2B APIs for payments ([support](https://business.jinius.com.cy/support/)) |
 | Hackathon "Jinius APIs" | The site names the prize but **publishes no API or requirement**. Our stub stays until the organisers share the contract |
+| **Update 2026-11-28** | The organisers shared the Jinius Integrations API (v3: OAuth client credentials, invoices, credit notes, legal entities, marketplace shops/orders, payments, remittances). Our own summary and the Pyxis mapping: [`jinius-api-reference.md`](jinius-api-reference.md); setup: [`jinius-setup.md`](jinius-setup.md). The real client is `api/app/integrations/jinius/api_client.py` |
 
 ### 2.4 What Jinius evidently cares about (from its own pages)
 

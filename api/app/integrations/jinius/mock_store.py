@@ -18,7 +18,14 @@ GATEWAY_ROW = 1
 
 
 def empty_state() -> dict[str, Any]:
-    return {"counters": {}, "invitations": {}, "tenders": {}, "shop": None}
+    return {
+        "counters": {},
+        "invitations": {},
+        "tenders": {},
+        "shop": None,
+        "remittances": {},
+        "paid_marks": {},
+    }
 
 
 class Store(Protocol):

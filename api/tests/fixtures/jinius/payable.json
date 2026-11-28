@@ -1,0 +1,14 @@
+{"documents": [
+  {"kind": "Invoice", "id": "44444444-4444-4444-8444-444444444444", "documentNumber": "PF-77",
+   "status": "Approved", "issueDate": "2026-11-15T00:00:00Z", "dueDate": "2026-12-05T00:00:00Z",
+   "description": "Flour, 40 sacks", "issuerVatNumber": "40000004D",
+   "issuerTaxIdNumber": "40000004D", "issuerCompanyRegistrationNumber": "HE400004",
+   "issuerLegalEntityDetails": {"registeredBusinessName": "Mill Test Ltd"},
+   "net": 500, "vatAmount": 25, "totalAmount": 525.0, "discount": 0, "initial": 500,
+   "payments": []},
+  {"kind": "Invoice", "id": "55555555-5555-4555-8555-555555555555", "documentNumber": "PF-70",
+   "status": "Paid", "issueDate": "2026-10-15T00:00:00Z", "dueDate": "2026-11-05T00:00:00Z",
+   "issuerVatNumber": "40000004D", "net": 10, "vatAmount": 0.5, "totalAmount": 10.5,
+   "discount": 0, "initial": 10, "payments": []}
+ ],
+ "pageResponse": {"currentPage": 1, "totalPages": 1, "totalItems": 2}}

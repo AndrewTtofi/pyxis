@@ -95,7 +95,7 @@ baked in at build time, so they need a rebuild.
 | `BOC_CLIENT_ID` / `BOC_CLIENT_SECRET` | server `~/app/.env` | BoC developer portal app |
 | `BOC_REDIRECT_URI` | defaults to `https://DOMAIN/callback/boc`; register it in the BoC app | must match exactly |
 | `BASIC_AUTH_HASH` | server `~/app/.env` (single-quoted) | bcrypt hash of the demo password |
-| `JINIUS_API_KEY` | server `~/app/.env` | Jinius account settings |
+| `JINIUS_API_BASE_URL` / `JINIUS_CLIENT_ID` / `JINIUS_CLIENT_SECRET` | server `~/app/.env` | Jinius → Settings → Developer (see `docs/jinius-setup.md`) |
 | `LLM_API_KEY` (+ watsonx vars) | server `~/app/.env` | |
 
 Nothing needs to be set in GitHub: CI only lints and tests, and deploys are run from a laptop.

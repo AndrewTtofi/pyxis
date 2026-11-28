@@ -337,3 +337,93 @@ replayed offline by `api/tests/test_boc_live.py` (fixtures in `api/tests/fixture
   No `interestRate` on this account (the spec lists it). Dates are `d/m/yyyy` without leading
   zeros; the test data is old (2018/2019). The overlay hides this account from the account list
   but `/banking/loans` and the lender pack read it.
+
+## Jinius integration environment, live on 2026-11-28
+
+`{base}` = `https://api.integration.platform.cy`. These calls ran from `api/` through
+`JiniusApiClient` against our team's test legal entity, which was newly approved and has **no
+documents yet**, so every list is empty. They were read-only, plus one validation-only remittance
+call that moves no money. Then the app ran on a private port (`MOCK_MODE=false`, first
+`JINIUS_STORY=overlay` and then `off`). Our summary of the API is in
+[`jinius-api-reference.md`](jinius-api-reference.md). The response shapes we learned are replayed
+offline by `api/tests/test_jinius_api.py`.
+
+| # | Call | Result |
+| --- | --- | --- |
+| 1 | `POST /oauth/token` (client credentials) | ✅ 200, JWT, `expires_in` 300, no refresh token |
+| 2 | `GET /v3/invoices/receivable?page=1&pageSize=5` | ✅ 200 `{"documents": [], "pageResponse": {"currentPage": 1, "totalPages": 1, "totalItems": 0}}` |
+| 3 | `GET /v3/invoices/payable?page=1&pageSize=5` | ✅ 200, same shape, empty |
+| 4 | `GET /v3/creditNotes/issued`, `/received` | ✅ 200, same shape, empty |
+| 5 | `GET /v3/marketplace/shops` | ✅ 200 `{"shops": [], "pageResponse": null}` |
+| 6 | `GET /v3/remittances/sent/payments`, `/received/payments` | ⚠️ **404** with `{"pageResponse": {...}, "payments": []}`: "empty" is a 404 |
+| 7 | `GET /v3/remittances/processingIds?submissionDateFrom=2025-01-01` | ⚠️ **404** `{"remittanceProcessStatuses": []}` |
+| 8 | `GET /v3/legalEntities/exists?VatNumber=…` (one field) | 400 `InvalidArgument`: "At least two the following fields must be provided" |
+| 9 | `GET /v3/legalEntities/exists?VatNumber=…&TaxIdentificationNumber=…` (unknown) | 404 `NotFound`: "Could not find a legal entity with the provided taxation fields" |
+| 10 | `GET /v3/legalEntities?VatNumber=…&TaxIdentificationNumber=…` (unknown) | 404, same message |
+| 11 | `GET /v3/invoices/{random GUID}` | 404 `NotFound`: "Document not found - Document with Id=[…] not found - 295" |
+| 12 | `GET /v3/invoices/00000000-0000-0000-0000-000000000000` | 400 "Empty Guid cannot be allowed" |
+| 13 | `GET /v3/invoices/INV-0001` (not a GUID) | 403, empty body |
+| 14 | `GET /v3/payments/{random GUID}` | 404 "Transactions with Ids […] could not be found - 1026" |
+| 15 | `GET /v3/remittances/{random GUID}` | 404, empty body |
+| 16 | `GET /v3/invoices/receivable?status=Bogus` | 400 " - Value: Bogus is not valid status type" |
+| 17 | `GET /v3/invoices/receivable?orderBy=bogus&sortOrder=Asc` | 400 "Ordering cannot be performed on the provided field bogus" |
+| 18 | `POST /v3/remittances/filevalidation` (a one-payment test file) | 400 "OneBank payments deactivated. Please configure or re-authorize your OneBank payment settings" (Payment Settings not linked yet) |
+
+Each call took about 230–390 ms. No rate-limit or request-id headers came back.
+
+### Jinius: token
+
+```http
+POST {base}/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=<id>&client_secret=<secret>
+```
+
+```json
+{ "access_token": "<redacted JWT>", "expires_in": 300, "refresh_expires_in": 0,
+  "token_type": "Bearer", "not-before-policy": 0, "scope": "profile email" }
+```
+
+The JWT's claims include `legalEntity` (the entity's GUID), `client_id`, `azp`, `iss`, `exp`, and
+others. That claim is how the API knows the calling entity, so no entity header is sent. Pyxis
+renews the token 60 s before it expires.
+
+### Jinius: a list call
+
+```http
+GET {base}/v3/invoices/receivable?page=1&pageSize=100
+Authorization: Bearer <token>
+Accept: application/json
+```
+
+```json
+{ "documents": [], "pageResponse": { "currentPage": 1, "totalPages": 1, "totalItems": 0 } }
+```
+
+### Jinius: remittance file validation (no payment)
+
+```http
+POST {base}/v3/remittances/filevalidation
+Authorization: Bearer <token>
+Content-Type: multipart/form-data; boundary=…
+
+file=@20261201_PYXISTEST0001_PX.json (application/json)   remittanceExecutionMethod=Mass
+```
+
+```json
+{ "StatusCode": "InvalidArgument",
+  "Detail": "OneBank payments deactivated. Please configure or re-authorize your OneBank payment settings" }
+```
+
+### Pyxis end to end on Jinius (private port, 2026-11-28)
+
+- `MOCK_MODE=false BOC_STORY=overlay JINIUS_STORY=overlay`: `GET /integrations` returns
+  `"jinius": "overlay"`. `GET /ledger` returns 200 with the demo story's receivables (EUR 9,150, 9
+  invoices), and the live Jinius list calls were made alongside.
+- `MOCK_MODE=false BOC_STORY=off JINIUS_STORY=off`: `"jinius": "live"`, and `GET /ledger` returns
+  200 with `"source": "jinius"` and empty receivables and payables (the entity's real state).
+
+Not run yet: invoice creation between two test entities, `markAsPaid`, a real remittance
+submission, and marketplace orders. Each of these needs a second registered entity, the 1bank
+Payment Settings, or a shop.

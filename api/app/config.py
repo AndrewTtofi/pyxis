@@ -50,9 +50,33 @@ class Settings(BaseSettings):
     # Seconds to reuse an account-information response (accounts, balance, statement)
     boc_ais_cache_s: float = 300.0
 
-    # Jinius
+    # Jinius Integrations API (docs/jinius-api-reference.md, docs/jinius-setup.md). OAuth 2.0 client
+    # credentials from Jinius -> Settings -> Developer; the token carries the legal entity.
+    # Integration environment: https://api.integration.platform.cy
     jinius_api_base_url: str = ""
-    jinius_api_key: str = ""
+    jinius_client_id: str = ""
+    jinius_client_secret: str = ""
+    jinius_api_key: str = ""  # deprecated (pre-docs guess); ignored by the real client
+    jinius_timeout_s: float = 20.0
+    # Seconds to reuse a list response (receivable/payable invoices, shops, orders)
+    jinius_cache_s: float = 120.0
+    # With real Jinius credentials and MOCK_MODE=false, what the Jinius numbers are:
+    #   overlay: real calls (token, invoice lists, shops, remittance file validation), but the
+    #            invoices, bills and sales shown are the demo scenario's, so the pitch story holds.
+    #   off:     the Jinius legal entity's own documents only.
+    jinius_story: Literal["overlay", "off"] = "overlay"
+    # Features the Jinius API has no endpoint for; with real Jinius they keep using the mock
+    # gateway (comma-separated: invites, tenders, shop). Leave one out and it answers 503.
+    jinius_mock_features: str = "invites,tenders,shop"
+    # What happens on Jinius when the owner approves the BoC supplier batch:
+    #   advice: validate the batch as a Jinius remittance advice file (no money moves) and mark
+    #           the supplier invoices that came from Jinius as paid there, with the batch reference.
+    #   pay:    Jinius pays instead of the BoC mass payment (POST /v3/remittances: Jinius initiates
+    #           the payments in 1bank and emails each supplier its remittance advice).
+    #   off:    nothing on Jinius.
+    jinius_remittance_mode: Literal["advice", "pay", "off"] = "advice"
+    # BoC account number (digits only) that pays remittances; empty = the batch's debtor account
+    jinius_debtor_account: str = ""
 
     # JCC card payments (pay links in reminders, counter QR). mock = Pyxis's own test page and a
     # simulated gateway (default, no account needed); test = JCC's test gateway with the API
@@ -116,6 +140,16 @@ class Settings(BaseSettings):
             if is_demo_now(workspace):
                 return self.demo_today
         return date.today()
+
+    @property
+    def jinius_configured(self) -> bool:
+        return bool(
+            self.jinius_api_base_url and self.jinius_client_id and self.jinius_client_secret
+        )
+
+    @property
+    def jinius_mocked(self) -> set[str]:
+        return {f.strip() for f in self.jinius_mock_features.split(",") if f.strip()}
 
     @property
     def cors_origin_list(self) -> list[str]:

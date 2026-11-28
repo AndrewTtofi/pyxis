@@ -13,7 +13,7 @@ from app.db import SessionLocal
 from app.demo.scenario import PRODUCTS, SUPPLIER_BY_ID
 from app.integrations.jinius import mock as mock_mod
 from app.integrations.jinius.api_client import JiniusApiClient
-from app.integrations.jinius.base import JiniusUnavailable, ShopDraft, TenderRequest
+from app.integrations.jinius.base import JiniusUnavailable, TenderRequest
 from app.integrations.jinius.mock import MockJiniusClient, reply_price
 from app.integrations.jinius.mock_store import MemoryStore
 from app.models import AuditLog, JiniusState, PlanAdjustment, Proposal
@@ -73,12 +73,12 @@ def test_scenario_marks_two_suppliers_off_jinius_without_changing_amounts():
     assert all(sup.email.endswith(".example") for sup in SUPPLIER_BY_ID.values())
 
 
-def test_real_client_is_a_stub_until_the_api_is_shared():
-    c = JiniusApiClient(base_url="https://jinius.invalid", api_key="k")
-    with pytest.raises(JiniusUnavailable, match="until the Jinius API is shared"):
-        asyncio.run(c.network_status(["SUP-DAIRY"]))
-    with pytest.raises(JiniusUnavailable):
-        asyncio.run(c.create_shop(ShopDraft(name="x", name_el="x", city="Nicosia", products=[])))
+def test_real_client_has_no_invitation_or_tender_endpoints():
+    c = JiniusApiClient(base_url="https://jinius.invalid", client_id="i", client_secret="s")
+    with pytest.raises(JiniusUnavailable, match="no endpoint for supplier invitations"):
+        asyncio.run(c.invite_supplier("SUP-DAIRY", "Dairy", "a@b.example", "hi"))
+    with pytest.raises(JiniusUnavailable, match="no endpoint for Tenders"):
+        asyncio.run(c.list_tenders())
 
 
 # ---- Mock gateway (no database) ---------------------------------------------------------------

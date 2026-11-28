@@ -8,6 +8,8 @@ persistent state (`jinius_state` row 1, see mock_store.py):
   "simulate replies" demo control). The supplier Pyxis picked quotes its listed price; the others
   quote 1-2% under their listing, so the comparison has something to weigh.
 - Marketplace: one shop per business, created as a draft (Jinius reviews it before it goes live).
+- Remittance: a file is valid when its counts and totals add up; a submitted batch is "Submitted"
+  with its payments "Pending" (a signatory approves them in 1bank), once per batch number.
 Nothing is sent anywhere.
 """
 
@@ -24,6 +26,9 @@ from app.integrations.jinius.base import (
     InvoiceStatus,
     JiniusClient,
     NetworkMember,
+    RemittanceAdvice,
+    RemittanceCheck,
+    RemittanceSubmission,
     Sale,
     Shop,
     ShopDraft,
@@ -215,3 +220,60 @@ class MockJiniusClient(JiniusClient):
     async def get_shop(self) -> Shop | None:
         raw = self._store.read().get("shop")
         return Shop.model_validate(raw) if raw else None
+
+    # ---- Remittance management and payment records ---------------------------------------------
+    async def validate_remittance(self, advice: RemittanceAdvice) -> RemittanceCheck:
+        errors = []
+        for pay in advice.payments:
+            if pay.invoices and sum(i.amount_cents for i in pay.invoices) != pay.amount_cents:
+                errors.append(
+                    {
+                        "errorCode": "AmountMismatch",
+                        "errorDescription": "Invoice amounts do not add up to the payment",
+                        "company": pay.supplier_name,
+                        "field": "amount",
+                    }
+                )
+        status = "ValidationFailed" if errors else "ValidationSuccessful"
+        return RemittanceCheck(status=status, errors=errors)
+
+    async def submit_remittance(self, advice: RemittanceAdvice) -> RemittanceSubmission:
+        check = await self.validate_remittance(advice)
+
+        def go(state: dict[str, Any]) -> RemittanceSubmission:
+            prev = state["remittances"].get(advice.remittance_advice_id)
+            if prev:
+                return RemittanceSubmission.model_validate({**prev, "already_submitted": True})
+            ok = check.status == "ValidationSuccessful"
+            sub = RemittanceSubmission(
+                processing_id=_next(state, "RMT"),
+                batch_no=advice.remittance_advice_id,
+                status="Submitted" if ok else "ValidationFailed",
+                payments_status="Pending" if ok else "Unspecified",
+                errors=check.errors,
+            )
+            state["remittances"][advice.remittance_advice_id] = sub.model_dump(mode="json")
+            return sub
+
+        return self._store.mutate(go)
+
+    async def remittance_status(self, processing_id: str) -> RemittanceSubmission:
+        for raw in self._store.read()["remittances"].values():
+            if raw["processing_id"] == processing_id:
+                return RemittanceSubmission.model_validate(raw)
+        raise KeyError(processing_id)
+
+    async def mark_bill_paid(
+        self, bill: Bill, paid_on: date, reference: str, comment: str = ""
+    ) -> dict[str, Any]:
+        def go(state: dict[str, Any]) -> dict[str, Any]:
+            if bill.bill_id in state["paid_marks"]:
+                return {"invoice_id": bill.bill_id, "status": "already_recorded"}
+            state["paid_marks"][bill.bill_id] = {"on": paid_on.isoformat(), "ref": reference}
+            return {"invoice_id": bill.bill_id, "status": "recorded"}
+
+        return self._store.mutate(go)
+
+    async def einvoice_status(self, invoice_id: str) -> dict[str, Any]:
+        inv = await self.get_invoice(invoice_id)
+        return {"invoice_id": inv.invoice_id, "document_number": inv.number, "jinius_status": None}

@@ -31,7 +31,7 @@ from app.integrations.bank.base import (
     PaymentRequest,
     PaymentStatus,
 )
-from app.integrations.jinius.base import Invoice, InvoiceStatus
+from app.integrations.jinius.base import Invoice, InvoiceStatus, JiniusUnavailable
 from app.models import PlanAdjustment, Proposal
 
 EINVOICE_DAYS = 20  # government bodies prioritise Jinius e-invoices for payment within 20 days
@@ -148,14 +148,25 @@ def einvoice_drafts(ctx: Context) -> list[Draft]:
 
 
 async def execute_einvoice(ctx: Context, payload: dict[str, Any]) -> dict[str, Any]:
-    # No public Jinius API yet (docs/api-landscape.md §2.3): the e-invoice is queued exactly as it
-    # would be sent; JiniusApiClient takes over once the organisers share the contract.
-    return {
+    out = {
         "channel": "jinius_einvoice",
         "delivery": "queued" if ctx.settings.demo_story else "pending_jinius_api",
         "invoice_id": payload["invoice_id"],
         "expected_by": payload["einvoice_date"],
     }
+    s = ctx.settings
+    if s.mock_mode or not s.jinius_configured:
+        return out
+    # Real Jinius: an invoice read from Jinius is already a Jinius e-invoice, so we confirm its
+    # state there. Creating one (POST /v3/invoices) needs line items and a recipient registered on
+    # Jinius, which Pyxis's invoices don't carry (docs/jinius-api-reference.md, J1).
+    try:
+        st = await ctx.jinius.einvoice_status(payload["invoice_id"])
+    except (JiniusUnavailable, KeyError):
+        return out
+    if st.get("jinius_status"):
+        out.update(delivery="on_jinius", jinius_status=st["jinius_status"])
+    return out
 
 
 # --- B4: payroll as one group payment -----------------------------------------------------

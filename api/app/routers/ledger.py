@@ -24,7 +24,13 @@ from app.db import get_db
 from app.forecast.engine import Adjustments, customer_delays, receivable_events
 from app.forecast.service import apply_adjustment
 from app.integrations.factory import get_jinius_client
-from app.integrations.jinius.base import Bill, Invoice, InvoiceStatus, JiniusClient
+from app.integrations.jinius.base import (
+    Bill,
+    Invoice,
+    InvoiceStatus,
+    JiniusClient,
+    JiniusUnavailable,
+)
 from app.models import PlanAdjustment, Proposal
 
 router = APIRouter(prefix="/ledger", tags=["ledger"])
@@ -389,8 +395,8 @@ async def get_ledger(db: DbDep, jinius: JiniusDep) -> LedgerOut:
         invoices = await jinius.list_invoices()
         bills = await jinius.list_bills()
         sales = await jinius.list_sales(today - timedelta(days=SALES_WINDOW_DAYS), today)
-    except NotImplementedError as e:
-        raise HTTPException(status_code=503, detail="Jinius is not connected yet") from e
+    except (NotImplementedError, JiniusUnavailable) as e:
+        raise HTTPException(status_code=503, detail="Jinius is not available right now") from e
 
     adj, collections = _plan(db)
     pending_invoices, pending_bills = _pending(db)

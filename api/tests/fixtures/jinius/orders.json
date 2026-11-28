@@ -1,0 +1,8 @@
+{"orders": [
+  {"orderId": "00069224-A", "shopId": "2105", "orderState": "Received",
+   "createdDate": "2026-11-20T14:04:00.499Z", "orderLines": [],
+   "shippingDetails": {"shippingStatus": "CarrierNotified", "shippingType": "Standard"}},
+  {"orderId": "00069225-A", "shopId": "2105", "orderState": "Canceled",
+   "createdDate": "2026-11-21T14:04:00Z", "orderLines": []}
+ ],
+ "pageResponse": {"currentPage": 1, "totalPages": 1, "totalItems": 2}}

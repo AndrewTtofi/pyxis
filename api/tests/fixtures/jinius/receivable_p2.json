@@ -1,0 +1,10 @@
+{"documents": [
+  {"kind": "Invoice", "id": "33333333-3333-4333-8333-333333333333", "documentNumber": "INV-0990",
+   "status": "Paid", "issueDate": "2026-09-01T00:00:00Z", "dueDate": "2026-09-30T00:00:00Z",
+   "modificationDate": "2026-09-25T10:00:00Z", "recipientVatNumber": "30000003C",
+   "recipientLegalEntityDetails": {"registeredBusinessName": "Kafe Ledra Ltd"},
+   "net": 50, "vatAmount": 9.5, "totalAmount": 59.5, "discount": 0, "initial": 50,
+   "payments": [{"kind": "OneBankB2B", "id": "p2", "transactionId": "t2", "amount": 59.5,
+                 "status": "Successful", "invoicePaymentDate": "2026-09-24T00:00:00Z"}]}
+ ],
+ "pageResponse": {"currentPage": 2, "totalPages": 2, "totalItems": 3}}

@@ -26,6 +26,7 @@ from app.integrations.jcc import service as jcc_service
 from app.integrations.jcc.base import JccGateway
 from app.integrations.jinius.api_client import JiniusApiClient
 from app.integrations.jinius.base import JiniusClient
+from app.integrations.jinius.composite import LiveJiniusClient, OverlayJiniusClient
 from app.integrations.jinius.empty import EmptyJiniusClient
 from app.integrations.jinius.mock import MockJiniusClient
 from app.integrations.offers.base import OffersProvider
@@ -52,25 +53,48 @@ def build_bank_client(settings: Settings, source: str | None = None) -> BankClie
     return live
 
 
+def build_jinius_api(settings: Settings) -> JiniusApiClient:
+    return JiniusApiClient(
+        base_url=settings.jinius_api_base_url,
+        client_id=settings.jinius_client_id,
+        client_secret=settings.jinius_client_secret,
+        timeout_s=settings.jinius_timeout_s,
+        cache_s=settings.jinius_cache_s,
+    )
+
+
 def build_jinius_client(settings: Settings, source: str | None = None) -> JiniusClient:
+    """demo -> mock. Otherwise real Jinius when its credentials are set (docs/jinius-setup.md):
+    JINIUS_STORY=overlay keeps the demo story's invoices and bills on top of live calls, off shows
+    the legal entity's own documents. Without credentials: the mock under the BoC overlay (the
+    story needs its invoices), else no invoices or bills (rather than a client that fails)."""
     source = source or ("demo" if settings.mock_mode else "boc")
-    if source == "demo" or (source == "boc" and settings.story_overlay):
-        # The overlay keeps the demo story's invoices and bills (no live Jinius API yet).
-        return MockJiniusClient(today=settings.today())
-    if source in ("import", "boc") and not (
-        settings.jinius_api_key and settings.jinius_api_base_url
-    ):
-        # No Jinius credentials: no invoices or bills, rather than a stub that raises.
+    mock = MockJiniusClient(today=settings.today())
+    if source == "demo":
+        return mock
+    if not settings.jinius_configured:
+        if source == "boc" and settings.story_overlay:
+            return mock
         return EmptyJiniusClient()
-    return JiniusApiClient(base_url=settings.jinius_api_base_url, api_key=settings.jinius_api_key)
+    live = build_jinius_api(settings)
+    if source == "boc" and settings.jinius_story == "overlay":
+        return OverlayJiniusClient(live, mock, settings.jinius_mocked)
+    return LiveJiniusClient(live, mock, settings.jinius_mocked)
+
+
+def jinius_mode(settings: Settings) -> str:
+    """For /integrations: demo | overlay (live calls, demo story) | live | missing."""
+    if settings.mock_mode:
+        return "demo"
+    if not settings.jinius_configured:
+        return "demo" if settings.story_overlay else "missing"
+    return "overlay" if settings.jinius_story == "overlay" else "live"
 
 
 def build_offers_provider(settings: Settings) -> OffersProvider:
     if settings.demo_story:
         return DemoCatalogueOffers()
-    return JiniusMarketplaceOffers(
-        base_url=settings.jinius_api_base_url, api_key=settings.jinius_api_key
-    )
+    return JiniusMarketplaceOffers()
 
 
 # Cached per source so mocks keep their in-memory state (consents, payments) across requests.

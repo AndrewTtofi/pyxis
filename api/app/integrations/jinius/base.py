@@ -3,9 +3,11 @@
 Covers what the app needs from Jinius: issued invoices (to find overdue ones), supplier
 bills to pay, and marketplace sales (as revenue history). Money is integer cents.
 
-The network features (J2 supplier invitations, J3 Tenders, J4 Marketplace shop) are mocked: Jinius
-has no public API yet, so `MockJiniusClient` keeps their state in the `jinius_state` table and the
-real `JiniusApiClient` raises until the organisers share the API contract.
+The real client (`api_client.py`, docs/jinius-api-reference.md) reads invoices, supplier invoices,
+marketplace shops and orders, checks legal entities and sends remittance advice files. The Jinius
+Integrations API has no endpoints for supplier invitations (J2), Tenders (J3) or creating a
+Marketplace shop (J4): those stay on the mock gateway (`MockJiniusClient`, state in the
+`jinius_state` table) per JINIUS_MOCK_FEATURES, or answer 503 (`JiniusUnavailable`).
 """
 
 from abc import ABC, abstractmethod
@@ -52,6 +54,15 @@ class Bill(BaseModel):
     latest_date: date  # last day payable within the supplier's terms
     amount_cents: int
     currency: str = "EUR"
+    # Known when the bill is a Jinius payable invoice (needed for remittance advice files and for
+    # marking it paid on Jinius); None for the demo scenario's bills.
+    source: Literal["demo", "jinius"] = "demo"
+    supplier_vat: str | None = None
+    supplier_tin: str | None = None
+    supplier_reg_no: str | None = None
+    supplier_email: str | None = None
+    invoice_number: str | None = None
+    issue_date: date | None = None
 
 
 class Sale(BaseModel):
@@ -157,6 +168,59 @@ class Shop(ShopDraft):
     public_url: str | None = None
 
 
+# ---- Remittance management (Jinius pays suppliers and emails them the remittance advice) --------
+class RemittanceInvoice(BaseModel):
+    buyer_reference: str  # our bill id
+    supplier_invoice_number: str
+    amount_cents: int
+    issue_date: date
+    discount_cents: int = 0
+
+
+class RemittancePayment(BaseModel):
+    payment_reference: str  # unique across every batch (Jinius rule)
+    debtor_account_number: str  # BoC account number, digits only
+    creditor_iban: str
+    creditor_name: str
+    amount_cents: int
+    currency: str = "EUR"
+    supplier_name: str
+    supplier_vat: str | None = None
+    supplier_tin: str | None = None
+    supplier_reg_no: str | None = None
+    supplier_email: str | None = None
+    invoices: list[RemittanceInvoice] = Field(default_factory=list)
+
+
+class RemittanceAdvice(BaseModel):
+    """One remittance advice file (the JSON format in Jinius's API guide)."""
+
+    remittance_advice_id: str  # unique per file; Pyxis uses the BoC batch id
+    created_at: datetime
+    execution_date: date
+    payments: list[RemittancePayment]
+
+    @property
+    def total_cents(self) -> int:
+        return sum(p.amount_cents for p in self.payments)
+
+
+class RemittanceCheck(BaseModel):
+    """Result of validating (not submitting) a remittance advice file."""
+
+    status: str  # ValidationSuccessful | ValidationFailed
+    errors: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class RemittanceSubmission(BaseModel):
+    processing_id: str
+    batch_no: str
+    status: str = "Processing"  # Processing | ValidationSuccessful | Submitted | Failed | ...
+    payments_status: str = "Unspecified"  # Unspecified | Pending | Failed | Completed
+    errors: list[dict[str, Any]] = Field(default_factory=list)
+    already_submitted: bool = False
+
+
 class JiniusNetwork(ABC):
     """Supplier invitations, Tenders and the Marketplace shop."""
 
@@ -205,3 +269,25 @@ class JiniusClient(JiniusNetwork):
     @abstractmethod
     async def list_bills(self) -> list[Bill]:
         """Unpaid supplier invoices (purchase documents)."""
+
+    # ---- Optional capabilities (real API and mock); default: not available -----------------------
+    async def validate_remittance(self, advice: RemittanceAdvice) -> RemittanceCheck:
+        """Run Jinius's checks on a remittance advice file without paying anything."""
+        raise JiniusUnavailable("Remittance management is not available")
+
+    async def submit_remittance(self, advice: RemittanceAdvice) -> RemittanceSubmission:
+        """Submit the file: Jinius initiates the payments in 1bank and emails each supplier."""
+        raise JiniusUnavailable("Remittance management is not available")
+
+    async def remittance_status(self, processing_id: str) -> RemittanceSubmission:
+        raise JiniusUnavailable("Remittance management is not available")
+
+    async def mark_bill_paid(
+        self, bill: Bill, paid_on: date, reference: str, comment: str = ""
+    ) -> dict[str, Any]:
+        """Record on Jinius that we paid this supplier invoice outside Jinius (a BoC batch)."""
+        raise JiniusUnavailable("Marking invoices paid is not available")
+
+    async def einvoice_status(self, invoice_id: str) -> dict[str, Any]:
+        """Is this invoice on Jinius as an e-invoice, and in which state (J1)?"""
+        raise JiniusUnavailable("Jinius e-invoicing is not available")
