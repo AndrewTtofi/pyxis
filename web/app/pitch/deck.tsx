@@ -62,15 +62,26 @@ const slides: Slide[] = [
     tone: "dark",
     time: "0:00–0:15",
     body: (
-      <>
-        <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
-        <Display className="max-w-5xl">
-          Every SME in Cyprus has a bank.
-          <span className="block text-sea">Almost none has a CFO.</span>
-        </Display>
-        <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
-        <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
-      </>
+      <div className="grid items-center gap-10 lg:grid-cols-[1.5fr_0.5fr]">
+        <div>
+          <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
+          <Display className="max-w-5xl text-[clamp(2.4rem,4.9vw,4.75rem)] leading-[1.04]">
+            Every SME in Cyprus has a bank.
+            <span className="block text-sea">Almost none has a CFO.</span>
+          </Display>
+          <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
+          <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
+        </div>
+        <Image
+          src="/pitch/iphone-home.png"
+          alt="Pyxis Home on an iPhone: €4,607 short on 12 February, 6 ideas worth €5,574 a year waiting"
+          width={895}
+          height={1709}
+          sizes="(min-width: 1024px) 22vw, 0px"
+          className="mx-auto hidden h-auto max-h-[78vh] w-auto lg:block"
+          priority
+        />
+      </div>
     ),
     notes:
       "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. And it makes money for the SME, the bank and Jinius.",
@@ -124,9 +135,9 @@ const slides: Slide[] = [
           APIs, plus a partner API and portal for the bank and Jinius.
         </p>
         <div className="mt-8 grid gap-8 md:grid-cols-3">
-          <Winner who="The SME pays a subscription" n={FIG.yearOne} label="a year more, from one growth plan" more={["€29 a month"]} />
-          <Winner who="BoC shares revenue" n={FIG.cover} label="the oven loan's repayments covered" more={["Loans and payments we originate"]} />
-          <Winner who="Jinius shares fees" n={FIG.marketplace} label="marketplace sales from one bakery" more={["Invoices, tenders, marketplace"]} />
+          <Winner who="The SME: subscription" n={FIG.yearOne} label="a year more, from one growth plan" more={["€29 a month"]} />
+          <Winner who="BoC: revenue share" n={FIG.cover} label="the oven loan's repayments covered" more={["Loans and payments we originate"]} />
+          <Winner who="Jinius: fees" n={FIG.marketplace} label="marketplace sales from one bakery" more={["Invoices, tenders, marketplace"]} />
         </div>
       </>
     ),
@@ -139,16 +150,38 @@ const slides: Slide[] = [
     body: (
       <>
         <Title>Built during the hackathon.</Title>
-        <ol className="mt-8 grid gap-6 sm:mt-10 md:grid-cols-3">
-          <BuiltDay when="Thu–Fri" what="Idea, Bank of Cyprus sandbox connected, the forecast and the AI helpers" />
-          <BuiltDay when="Saturday" what="Jinius integration, approvals and payments, web and iOS apps, bank and Jinius portals" />
-          <BuiltDay when="Sunday" what="Live payments on the sandbox, tests, monitoring, this pitch" />
-        </ol>
-        <div className="mt-10 grid gap-6 border-t border-ink/15 pt-8 sm:grid-cols-4">
-          <NowItem t="18" d="Bank of Cyprus sandbox endpoints, live" />
-          <NowItem t="Jinius" d="Integration API: invoices, bills, shop" />
-          <NowItem t="6" d="Nicosia open-data feeds" />
-          <NowItem t="1,000" d="automated tests (API, browser, iOS)" />
+        <div className="mt-8 grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <ol className="space-y-3">
+              {[
+                ["Thu–Fri", "Idea, BoC sandbox connected, forecast, AI helpers"],
+                ["Saturday", "Jinius, approvals and payments, web and iOS apps, partner portals"],
+                ["Sunday", "Live payments on the sandbox, tests, monitoring, this pitch"],
+              ].map(([when, what]) => (
+                <li key={when} className="grid grid-cols-[6.5rem_1fr] gap-3 text-base sm:text-lg">
+                  <span className="font-semibold text-copper-deep">{when}</span>
+                  <span>{what}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 grid grid-cols-2 gap-6 border-t border-ink/15 pt-6">
+              <NowItem t="18" d="live BoC sandbox endpoints" />
+              <NowItem t="Jinius" d="integration API" />
+              <NowItem t="6" d="Nicosia open-data feeds" />
+              <NowItem t="1,000" d="automated tests" />
+            </div>
+          </div>
+          <figure>
+            <Image
+              src="/pitch/phones-built.png"
+              alt="Four iPhone screens: All transactions, Your path to a goal, Picked for you on Jinius, Your city"
+              width={2311}
+              height={1148}
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="h-auto w-full"
+            />
+            <figcaption className="mt-3 text-center text-sm opacity-60">All transactions · Your path to a goal · Picked for you on Jinius · Your city</figcaption>
+          </figure>
         </div>
         <Small className="mt-6">
           Next.js 16 and React 19, FastAPI and PostgreSQL, SwiftUI, Claude with tool use, Prometheus, Grafana and Elastic, Terraform.
@@ -175,6 +208,18 @@ const slides: Slide[] = [
         <IngotMark tone="dark" className="mb-10 size-16 sm:size-20" />
         <Display className="max-w-5xl">Maria found out in November, not February.</Display>
         <Lead className="max-w-4xl">Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them. Thank you.</Lead>
+        <ol className="mt-12 grid max-w-4xl gap-8 sm:grid-cols-3">
+          {[
+            [`−${FIG.gap}`, "text-copper-light", "seen in November"],
+            ["€0", "text-white", `after the fixes and a ${FIG.bridge} bridge`],
+            [FIG.yearOne, "text-sea", "in year one"],
+          ].map(([n, color, t]) => (
+            <li key={n}>
+              <p className={cn("text-[clamp(2rem,3.4vw,3rem)] leading-none font-bold whitespace-nowrap tabular-nums", color)}>{n}</p>
+              <p className="mt-3 text-base opacity-80 sm:text-lg">{t}</p>
+            </li>
+          ))}
+        </ol>
       </>
     ),
     notes:
@@ -536,16 +581,6 @@ function Market({ n, where, size }: { n: string; where: string; size: string }) 
       <dd className={cn("leading-none font-bold text-verdigris-deep tabular-nums", size)}>{n}</dd>
       <dd className="mt-3 text-lg sm:text-xl">{where}</dd>
     </div>
-  );
-}
-
-/** One day of the hackathon build. */
-function BuiltDay({ when, what }: { when: string; what: string }) {
-  return (
-    <li className="rounded-2xl border border-ink/15 bg-white p-5">
-      <p className="text-base font-semibold text-copper-deep sm:text-lg">{when}</p>
-      <p className="mt-2 text-lg leading-snug sm:text-xl">{what}</p>
-    </li>
   );
 }
 
