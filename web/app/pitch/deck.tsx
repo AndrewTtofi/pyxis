@@ -604,14 +604,14 @@ function SystemDiagram() {
     </li>
   );
   return (
-    <figure aria-label="Pyxis connects Bank of Cyprus, Jinius, Nicosia open data, JCC and Claude, and serves a web app, an iPhone app and partner portals" className="grid grid-cols-[1fr_auto_0.9fr_auto_1fr] items-center gap-3">
+    <figure aria-label="Pyxis connects Bank of Cyprus, Jinius, Nicosia open data, JCC and Claude, and serves a web app, an iPhone app and partner portals" className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_0.9fr_auto_1fr]">
       <ul className="space-y-2">{src.map(([t, d]) => <Box key={t} t={t} d={d} tone="in" />)}</ul>
-      <span aria-hidden className="text-2xl opacity-40">→</span>
+      <span aria-hidden className="text-center text-2xl opacity-40"><span className="sm:hidden">↓</span><span className="hidden sm:inline">→</span></span>
       <div className="rounded-2xl bg-ink px-5 py-6 text-white">
         <p className="text-xl font-bold">Pyxis</p>
         <p className="mt-1 text-sm opacity-80">forecast · 6 AI helpers · approvals · audit log</p>
       </div>
-      <span aria-hidden className="text-2xl opacity-40">→</span>
+      <span aria-hidden className="text-center text-2xl opacity-40"><span className="sm:hidden">↓</span><span className="hidden sm:inline">→</span></span>
       <ul className="space-y-3">{out.map(([t, d]) => <Box key={t} t={t} d={d} tone="out" />)}</ul>
     </figure>
   );
