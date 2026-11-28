@@ -161,6 +161,10 @@ test("live: connect Bank of Cyprus, fix February, finance the oven, ask in Greek
     const paid = audit.find((e) => /batch/i.test(e.summary) && /execut|paid|sent/i.test(`${e.action} ${e.summary}`));
     expect(paid, JSON.stringify(audit.slice(0, 15).map((e) => [e.action, e.summary]))).toBeTruthy();
     console.log(`        activity: [${paid!.action}] ${paid!.summary}`);
-    await expect(activity.getByText(paid!.summary, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+    // The log shows the newest few; page back ("Show N more") to the batch, as on stage.
+    const entry = activity.getByText(paid!.summary, { exact: true }).first();
+    const more = activity.getByRole("button", { name: /^Show \d+ more$/ }).first();
+    for (let i = 0; i < 15 && !(await entry.isVisible()) && (await more.isVisible()); i++) await more.click();
+    await expect(entry).toBeVisible({ timeout: 15_000 });
   });
 });

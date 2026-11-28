@@ -123,6 +123,57 @@ Then restart the API (`docker compose up -d --build api`). The mode badge then r
 - **Fallback:** if the sandbox or Wi-Fi fails, set `MOCK_MODE=true` again and restart the API.
   Every request and response, and the two sandbox gotchas, are in `docs/api-notes.md`.
 
+## Live sandbox stage checklist
+
+Rehearsed end to end on 28 Nov with `web/e2e/live-sandbox.spec.ts` (real BoC sandbox, real Jinius, two
+clean runs). Rerun it any time: `cd web && E2E_LIVE=1 pnpm exec playwright test live-sandbox --project=desktop`.
+The rehearsal leaves the stack reset, on the landing page.
+
+**Ten minutes before**
+
+1. `.env`: `MOCK_MODE=false`, `BOC_STORY=overlay`, `JINIUS_STORY=overlay`,
+   `BOC_REDIRECT_URI=http://localhost:3000/callback/boc`. Start with `docker compose up -d` (no `MOCK_MODE_OVERRIDE`).
+2. `curl localhost:8000/bank/status` should show `"mock_mode": false` and `"story": "overlay"`.
+3. `curl -X POST localhost:8000/demo/reset`, then open `http://localhost:3000`. You should see the landing page
+   with **Connect Bank of Cyprus**. Use `localhost`, not `127.0.0.1`: the BoC redirect is registered for `localhost`.
+4. Open the BoC sandbox login once in another tab (`https://sandbox.bankofcyprus.com`) so DNS and TLS are warm,
+   then close it.
+5. Keep a terminal open with the fallback command (below) typed, ready to run.
+6. Have the backup video open in another tab, as for the demo-data run.
+
+**Logging in fast (about 20 s by hand)**: **Connect Bank of Cyprus**, username `999999`, Enter, passcode
+`112233`, Enter. Tick account **351012345671**, **Submit**, type OTP `123456` (any value works), **Confirm**.
+Talk over it: "This is the real Bank of Cyprus sandbox login, and this is the consent screen."
+
+**What each step takes on the sandbox** (rehearsal, app time without the presenter's clicks):
+
+| Step | Time | Note |
+| --- | --- | --- |
+| Landing → BoC login page | 0.9 s | real subscription created first |
+| BoC login + consent + OTP | 1 s scripted, ~20 s by hand | the BoC pages |
+| Back to Home "Here's your day" | 2.4–2.8 s | code → token, activate, accounts, balance, statement, agents |
+| Cash flow ("short on 12 February") | 0.2 s | |
+| **Approve all** → bridge offer | 2.9–3.4 s | real signed `POST /v1/massPayments` and status read-back; the button says "Sending the batch to Bank of Cyprus…" |
+| Apply in one tap → gap closed | 0.2 s | |
+| Cash or loan? for the oven | 0.4 s | |
+| Get pre-approved → "Bank of Cyprus said yes" | 4.6 s | the mocked bank "reviews" for `PARTNER_AUTO_DECISION_S` (4 s) while the card says "Sent to Bank of Cyprus". Set it to 2 in `.env` for a faster beat |
+| 12-month line | 0.3 s | |
+| Ask Pyxis in Greek ("Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;") | 0.2 s | rules engine; answers "Όχι ακόμα…" in Greek, with Greek cards |
+| Activity log | 0.1 s | the batch appears as "Done: Pay 3 supplier bills (€2,155) in one Bank of Cyprus batch" (tap **Show more** to reach it) |
+
+The batch goes to the sandbox as `PDNG` (waiting for a 1bank signatory), with three BoC payment ids. Every approve
+button is disabled while it runs, so a second tap can't send the batch twice; a repeat request gets a 409.
+
+**If the sandbox or Wi-Fi fails: 10-second fallback to demo data**
+
+```
+MOCK_MODE_OVERRIDE=true docker compose up -d api && curl -X POST localhost:8000/demo/reset
+```
+
+(or set `MOCK_MODE=true` in `.env` and run `docker compose up -d api`). Reload the page, click
+**Connect Bank of Cyprus** (it now connects at once with no BoC login), and continue the script. The numbers are
+the same. To go back to the sandbox, run `docker compose up -d api` without the override, then reset.
+
 ## Re-recording the backup video
 
 With the API and web running locally, the Playwright recording used for `docs/demo/pyxis-demo.webm`

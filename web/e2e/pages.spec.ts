@@ -120,13 +120,15 @@ test("the assistant answers a spoken-style question with figures and an action",
   else await page.getByRole("banner").getByRole("button", { name: "Ask Pyxis" }).click();
   const panel = page.getByRole("dialog", { name: "Pyxis assistant" });
   await panel.getByRole("textbox").fill("Who owes me money?");
-  await panel.getByRole("button", { name: "Send" }).click();
+  await panel.getByRole("button", { name: "Send", exact: true }).click();
   await expect(panel.getByRole("listitem").last()).toContainText("€", { timeout: 15_000 });
   await axe(page);
   // A Greek question in the English app (the stage's spoken one) gets a Greek answer.
   await panel.getByRole("textbox").fill("Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;");
-  await panel.getByRole("button", { name: "Send" }).click();
-  await expect(panel.getByRole("listitem").last()).toContainText("Όχι ακόμα", { timeout: 15_000 });
+  await panel.getByRole("button", { name: "Send", exact: true }).click();
+  // The answer's own paragraph (its cards hold nested list items), and its cards are in Greek too.
+  await expect(panel.getByText(/^Όχι ακόμα/)).toBeVisible({ timeout: 15_000 });
+  await expect(panel.getByText("Yes, you can afford it")).toHaveCount(0);
 });
 
 test("business offers show yearly savings and a quote request is marked requested", async ({ page, request }) => {

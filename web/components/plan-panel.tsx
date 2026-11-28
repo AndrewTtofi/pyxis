@@ -17,12 +17,14 @@ type Props = {
   proposals: Proposal[] | undefined;
   error: Error | undefined;
   busy: Set<number>;
+  /** The proposal executing right now (approvals run one after another). */
+  current?: number;
   onApprove: (ids: number[]) => void;
   onReject: (id: number) => void;
   onRetry: () => void;
 };
 
-export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry }: Props) {
+export function PlanPanel({ proposals, error, busy, current, onApprove, onReject, onRetry }: Props) {
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useState(false);
   // One proposal at a time on a phone, three on wider screens ("Approve all" still approves every one).
@@ -30,6 +32,15 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
   const actions = (proposals ?? []).filter((p) => p.agent !== "financing");
   const pending = actions.filter((p) => p.status === "proposed");
   const done = actions.filter((p) => p.status !== "proposed");
+  // A live B2B batch takes a few seconds (sign + POST /v1/massPayments + status), so say what's happening.
+  const running = actions.find((p) => p.id === current);
+  const busyIds = [...busy];
+  const workingLabel =
+    running?.kind === "payments.batch"
+      ? t("plan.sendingBatch")
+      : busyIds.length > 1 && current !== undefined
+        ? t("plan.workingStep", { n: String(busyIds.indexOf(current) + 1), total: String(busyIds.length) })
+        : t("plan.working");
 
   return (
     <Section
@@ -37,8 +48,8 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
       subtitle={t("plan.subtitle")}
       action={
         pending.length > 1 ? (
-          <Button onClick={() => onApprove(pending.map((p) => p.id))} disabled={busy.size > 0}>
-            {busy.size > 0 ? t("plan.working") : t("plan.approveAll", { count: pending.length })}
+          <Button onClick={() => onApprove(pending.map((p) => p.id))} disabled={busy.size > 0} aria-live="polite">
+            {busy.size > 0 ? workingLabel : t("plan.approveAll", { count: pending.length })}
           </Button>
         ) : undefined
       }
@@ -61,7 +72,7 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
           pageSize={pageSize}
           getKey={(p) => p.id}
           className="space-y-3"
-          render={(p) => <ProposalCard p={p} busy={busy.has(p.id)} onApprove={() => onApprove([p.id])} onReject={() => onReject(p.id)} />}
+          render={(p) => <ProposalCard p={p} busy={busy.has(p.id)} working={p.id === current ? workingLabel : undefined} onApprove={() => onApprove([p.id])} onReject={() => onReject(p.id)} />}
         />
       )}
       {done.length > 0 && (
@@ -88,7 +99,7 @@ export function PlanPanel({ proposals, error, busy, onApprove, onReject, onRetry
   );
 }
 
-function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boolean; onApprove: () => void; onReject: () => void }) {
+function ProposalCard({ p, busy, working, onApprove, onReject }: { p: Proposal; busy: boolean; working?: string; onApprove: () => void; onReject: () => void }) {
   const { t, lang, locale } = useI18n();
   const [preview, setPreview] = useState(false);
   const [payments, setPayments] = useState(false);
@@ -111,7 +122,7 @@ function ProposalCard({ p, busy, onApprove, onReject }: { p: Proposal; busy: boo
 
       <div className="mt-3 flex flex-wrap gap-3">
         <button type="button" className={decisionBtn.primary} onClick={onApprove} disabled={busy}>
-          {busy ? t("plan.working") : t("plan.approve")}
+          {busy ? (working ?? t("plan.working")) : t("plan.approve")}
         </button>
         <button type="button" className={decisionBtn.secondary} onClick={onReject} disabled={busy}>
           {t("plan.dismiss")}

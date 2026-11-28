@@ -36,20 +36,29 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     setLangState(next);
   }, []);
 
-  const value = useMemo<Ctx>(() => {
-    const dict = dictionaries[lang];
-    return {
-      lang,
-      setLang,
-      locale: lang === "el" ? "el-CY" : "en-CY",
-      t: (key, vars) => {
-        let text: string = dict[key] ?? en[key] ?? String(key);
-        for (const [k, v] of Object.entries(vars ?? {})) text = text.replaceAll(`{${k}}`, String(v));
-        return text;
-      },
-    };
-  }, [lang, setLang]);
+  const value = useMemo(() => makeCtx(lang, setLang), [lang, setLang]);
 
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+function makeCtx(lang: Lang, setLang: (lang: Lang) => void): Ctx {
+  const dict = dictionaries[lang];
+  return {
+    lang,
+    setLang,
+    locale: lang === "el" ? "el-CY" : "en-CY",
+    t: (key, vars) => {
+      let text: string = dict[key] ?? en[key] ?? String(key);
+      for (const [k, v] of Object.entries(vars ?? {})) text = text.replaceAll(`{${k}}`, String(v));
+      return text;
+    },
+  };
+}
+
+/** Render a subtree in another language (e.g. an assistant answer to a Greek question in the English app). */
+export function LangScope({ lang, children }: { lang: Lang | undefined; children: React.ReactNode }) {
+  const parent = useI18n();
+  const value = useMemo(() => makeCtx(lang ?? parent.lang, parent.setLang), [lang, parent.lang, parent.setLang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

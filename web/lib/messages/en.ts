@@ -132,6 +132,8 @@ export const en = {
   "plan.dismiss": "Not now",
   "plan.approveAll": "Approve all ({count})",
   "plan.working": "Working…",
+  "plan.workingStep": "Working… {n} of {total}",
+  "plan.sendingBatch": "Sending the batch to Bank of Cyprus…",
   "plan.impact": "+{amount} when money is tightest",
   "plan.noImpact": "Keeps you on track",
   "plan.preview": "Preview message",

@@ -134,6 +134,8 @@ export const el: Messages = {
   "plan.dismiss": "Όχι τώρα",
   "plan.approveAll": "Έγκριση όλων ({count})",
   "plan.working": "Σε εξέλιξη…",
+  "plan.workingStep": "Σε εξέλιξη… {n} από {total}",
+  "plan.sendingBatch": "Στέλνουμε τις πληρωμές στην Τράπεζα Κύπρου…",
   "plan.impact": "+{amount} όταν τα χρήματα είναι λιγότερα",
   "plan.noImpact": "Σας κρατά σε τάξη",
   "plan.preview": "Προεπισκόπηση μηνύματος",

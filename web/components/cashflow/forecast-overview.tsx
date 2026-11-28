@@ -44,6 +44,8 @@ export function ForecastOverview({
   const [proposals, setProposals] = useState<Proposal[]>();
   const [planError, setPlanError] = useState<Error>();
   const [busy, setBusy] = useState<Set<number>>(new Set());
+  // The proposal being executed right now, so a multi-second live approval says what it's doing.
+  const [current, setCurrent] = useState<number>();
   const [auditKey, setAuditKey] = useState(0);
 
   const runAgents = useCallback(async () => {
@@ -77,6 +79,7 @@ export function ForecastOverview({
     async (ids: number[]) => {
       setBusy(new Set(ids));
       for (const id of ids) {
+        setCurrent(id);
         try {
           await api.post(`/proposals/${id}/approve`);
         } catch (e) {
@@ -84,6 +87,7 @@ export function ForecastOverview({
           break;
         }
       }
+      setCurrent(undefined);
       setBusy(new Set());
       await afterChange();
     },
@@ -146,6 +150,7 @@ export function ForecastOverview({
                 proposals={proposals}
                 error={planError}
                 busy={busy}
+                current={current}
                 onApprove={approve}
                 onReject={reject}
                 onRetry={runAgents}

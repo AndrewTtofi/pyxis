@@ -622,7 +622,8 @@ export function ApplicationCard({ id, workspace, onChange }: { id: number; works
 
   useEffect(() => {
     if (!waiting) return;
-    const timer = setInterval(() => void refresh(), 2000);
+    // Poll every second so the (mock) bank's answer shows as soon as it's made (PARTNER_AUTO_DECISION_S).
+    const timer = setInterval(() => void refresh(), 1000);
     return () => clearInterval(timer);
   }, [waiting, refresh]);
   const lastStatus = useRef<string | undefined>(undefined);

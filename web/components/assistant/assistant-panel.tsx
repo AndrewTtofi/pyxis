@@ -13,7 +13,7 @@ import {
   type Workspace,
 } from "@/lib/assistant-api";
 import { formatMoney } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { LangScope, type Lang, useI18n } from "@/lib/i18n";
 import { DATA_CHANGED_EVENT } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,8 @@ import { AssistantCards } from "./cards";
 
 const RECENT_TURNS = 10;
 
-type Turn = { role: "user"; content: string } | { role: "assistant"; content: string; reply: AssistantReply };
+// `lang` is the answer's language (a Greek question gets Greek cards too); older stored turns have none.
+type Turn = { role: "user"; content: string } | { role: "assistant"; content: string; reply: AssistantReply; lang?: Lang };
 
 const STORAGE = "pyxis.assistant";
 /** Greek letters (basic and extended): the question is in Greek. */
@@ -257,7 +258,7 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
           lang: answerLang,
           page: window.location.pathname,
         });
-        setTurns((ts) => [...ts, { role: "assistant", content: reply.reply, reply }]);
+        setTurns((ts) => [...ts, { role: "assistant", content: reply.reply, reply, lang: answerLang }]);
         if (voiceOut) speak(reply.reply, answerLang);
       } catch (e) {
         setError((e as Error).message);
@@ -407,14 +408,16 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
                   <p className="max-w-[92%] rounded-2xl rounded-bl-md bg-limestone px-4 py-2.5 text-sm break-words whitespace-pre-line text-ink">
                     {turn.content}
                   </p>
-                  <AssistantCards cards={turn.reply.cards} />
-                  {turn.reply.actions.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {turn.reply.actions.map((a) => (
-                        <ActionButton key={a.id} action={a} onDone={changed} />
-                      ))}
-                    </div>
-                  )}
+                  <LangScope lang={turn.lang}>
+                    <AssistantCards cards={turn.reply.cards} />
+                    {turn.reply.actions.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {turn.reply.actions.map((a) => (
+                          <ActionButton key={a.id} action={a} onDone={changed} />
+                        ))}
+                      </div>
+                    )}
+                  </LangScope>
                   <p className="text-xs text-muted-foreground">
                     {t(turn.reply.engine === "claude" ? "assistant.engine.claude" : "assistant.engine.rules")}
                   </p>
