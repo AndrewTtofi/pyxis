@@ -86,7 +86,7 @@ const slides: Slide[] = [
       </div>
     ),
     notes:
-      "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. And it earns for the business, its bank and its invoicing network alike. (Only if you're ahead of time: \"Why Pyxis? It's the constellation of the mariner's compass. It keeps ships on course, and we keep cash on course.\")",
+      "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius, and it earns for all three. (Only if you're ahead of time: \"Why Pyxis? It's the mariner's compass in the stars. It keeps ships on course; we keep cash on course.\")",
   },
   {
     id: "problem",
@@ -101,7 +101,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT is due, the big quarterly flour order lands, and two customers pay late, all in one week. The owner learns about it when a payment bounces. The lender learns last, when only expensive options remain. Cyprus has 64,586 of these firms, and hardly any has a finance team.",
+      "SMEs don't run out of profit. They run out of timing. Take a profitable bakery. In February, VAT, the quarterly flour order and two late payers all land in one week. The owner finds out when a payment bounces, and the lender when only expensive options remain. Cyprus has 64,586 of these firms, and hardly any has a finance team.",
   },
   {
     id: "solution",
@@ -123,7 +123,7 @@ const slides: Slide[] = [
       </div>
     ),
     notes:
-      "Pyxis is a finance director in your pocket. Through Open Banking it reads the company's current account, plus its invoices and bills on Jinius, and it spots cash problems seventy-five days ahead. Its AI helpers then prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. And it shows, in euros, what it has found. One product, five of the hackathon's challenges.",
+      "Pyxis is a finance director in your pocket. Through Open Banking it reads the company's account, plus its invoices on Jinius, and spots cash problems seventy-five days ahead. Its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. One product, five of the hackathon's challenges.",
   },
   {
     id: "business",
@@ -144,7 +144,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Our goal is a CFO for every business client of Bank of Cyprus, and the bank can switch it on now: it runs only on its published APIs, with a partner portal for both the bank and Jinius. Three winners. Maria keeps nineteen thousand euros more in year one, and pays a monthly subscription. The bank lends at the right moment, with repayments covered twelve times, and shares that revenue. Jinius gains a merchant selling close to ten thousand on its marketplace, and shares its fees. Roughly four hundred and ninety a year per client.",
+      "Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners. Maria keeps nineteen thousand euros more in year one, for a monthly subscription. The bank lends at the right moment, with repayments covered twelve times, and shares that revenue. Jinius gains a merchant selling close to ten thousand on its marketplace, and shares its fees. About four hundred and ninety a year per client.",
   },
   {
     id: "built",
@@ -178,7 +178,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "All of this was built here, on live APIs: eighteen sandbox endpoints from the bank, the Jinius API and Nicosia open data, feeding a web app, an iPhone app and two partner portals, on a modern stack of Next.js, FastAPI, SwiftUI and Claude, with about a thousand automated tests. Let me show you.",
+      "All of this was built here, on live APIs: eighteen Bank of Cyprus sandbox endpoints, Jinius and Nicosia open data, behind a web app, an iPhone app and two partner portals. Next.js, FastAPI, SwiftUI and Claude, with about a thousand automated tests. Let me show you.",
   },
   {
     id: "demo",
@@ -186,7 +186,7 @@ const slides: Slide[] = [
     time: "2:15–3:40",
     body: <DemoSlide />,
     notes:
-      "[0:00, Home on both screens] This is Maria's bakery, on the web and on her iPhone. Her cash looks fine until the eleventh.\n[0:09, Cash flow] But look further: four thousand six hundred euros short, on the twelfth of February. This isn't decline. December is her busiest month and her oven is full. It's timing.\n[0:22, Approve all] Pyxis already has a plan: chase the hotel, pay the flour mill later within its terms, and send the supplier payments as one batch. One tap approves it all. The gap shrinks to six hundred and sixty-eight, on both screens.\n[0:37, the bridge] For the rest, the bank offers a one-thousand bridge, sized exactly to the gap. Another tap, and the month is safe.\n[0:51, Now grow] And because the dip comes from growth, it goes further: a new oven on a loan, a Jinius shop and cheaper flour. Nineteen thousand more in year one.\n[0:58, applied on the iPhone] Maria applies from her phone, and the laptop shows it straight away. The oven pays for itself in nine months.",
+      "[0:00, Home on both screens] Maria's bakery, on the web and on her iPhone. Her cash looks fine until the eleventh.\n[0:09, Cash flow] But look further: four thousand six hundred short, on the twelfth of February. Not decline: December is her busiest month. It's timing.\n[0:22, Approve all] Pyxis has a plan: chase the hotel, pay the flour mill later within its terms, batch the supplier payments. One tap approves it all. The gap falls to six hundred and sixty-eight.\n[0:37, the bridge] The bank offers a one-thousand bridge, sized to the gap. One more tap, and the month is safe.\n[0:51, Now grow] And because the dip comes from growth: a new oven on a loan, a Jinius shop, cheaper flour. Nineteen thousand more in year one.\n[0:58, applied on the iPhone] Maria applies from her phone, and the laptop updates at once. The oven pays for itself in nine months.",
   },
   {
     id: "close",
@@ -203,7 +203,7 @@ const slides: Slide[] = [
       </div>
     ),
     notes:
-      "Maria found out in November, not February. Every SME deserves a CFO. Pyxis gives them one, and their bank and Jinius grow alongside. It works with any lender in Europe and any sector, and we're ready for a pilot with Nicosia's small businesses. Thank you.",
+      "Maria found out in November, not February. Every SME deserves a CFO. Pyxis gives them one, and their bank and Jinius grow with them. It works for any lender in Europe and any sector, and we're ready to pilot with Nicosia's small businesses. Thank you.",
   },
   {
     id: "appendix",
