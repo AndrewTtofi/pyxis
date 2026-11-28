@@ -1,7 +1,7 @@
-// Business overview, kept simple for owners who are not used to apps: one sentence about the cash ("Your
-// cash is fine until …" or "You'll be €4,607 short on 12 February."), the one decision that matters now
-// (one main button + "Not now"), four big tiles, the forecast chart, and everything else under "More".
-// Mirrors web/components/dashboard.tsx. CC BY-SA 4.0.
+// Business Home, opening like the web Home (web/components/home/business-home.tsx): the date, "Good morning,
+// Maria. Here's your day.", one sentence about the cash ("You'll be €4,607 short on 12 February.") with
+// "Why is this happening?" behind a disclosure, then Decisions · Next moves · Opportunities as tabs (one
+// decision card at a time), four big tiles, the forecast chart, and everything else under "More". CC BY-SA 4.0.
 import SwiftUI
 
 enum ChartPeriod: String, Hashable { case days, months }
@@ -14,11 +14,18 @@ struct BusinessOverviewView: View {
     @State private var putAside: Set<String> = []
     /// "Now grow" stays on screen (as "sent") right after the owner applies.
     @State private var growthJustSent = false
+    /// Decisions · Next moves · Opportunities.
+    @State private var homeTab = "decisions"
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    GreetingHeader(
+                        day: Greeting.longDay(model.forecast?.summary.today, app.lang),
+                        greeting: Greeting.text(app, name: model.ownerName.map { Greeting.localName(app, $0) } ?? ""),
+                        role: app.t("home.briefing"))
+
                     if let f = model.forecast {
                         CashStoryCard(forecast: f, path: model.path)
                             .id("top")
@@ -28,12 +35,21 @@ struct BusinessOverviewView: View {
                         LoadingCard(text: app.t("plan.thinking"), height: 320)
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(app.t("overview.next"))
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(Color.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        topDecision(proxy)
+                    VStack(alignment: .leading, spacing: 12) {
+                        PageTabs(label: app.t("moves.tabsLabel"), items: [
+                            TabItem(id: "decisions", title: app.t("moves.tab.decisions"),
+                                    count: model.proposals == nil ? nil : model.openCount),
+                            TabItem(id: "moves", title: app.t("moves.tab.moves"), count: model.movesCount),
+                            TabItem(id: "opportunities", title: app.t("opps.homeTitle"), count: model.oppsCount),
+                        ], selection: $homeTab, name: "homeTab")
+                        switch homeTab {
+                        case "moves":
+                            NextMovesSection(workspace: "business", exclude: { $0.isPlan }, shown: 2, showHeader: false)
+                        case "opportunities":
+                            OpportunitiesSection(shown: 2, showHeader: false)
+                        default:
+                            topDecision(proxy)
+                        }
                     }
                     .id("decision")
 
@@ -57,7 +73,9 @@ struct BusinessOverviewView: View {
             }
             .refreshable { await model.load(app.api) }
             .task(id: app.dataVersion) {
+                async let counts: Void = model.loadHome(app.api, lang: app.lang, profile: app.profile)
                 await model.load(app.api)
+                await counts
                 if let target = app.scrollTarget, model.forecast != nil {
                     app.scrollTarget = nil
                     try? await Task.sleep(for: .milliseconds(400))
@@ -73,6 +91,9 @@ struct BusinessOverviewView: View {
                     withAnimation { proxy.scrollTo(target, anchor: .top) }
                 }
             }
+            .onAppear { takeTabRequest() }
+            .onChange(of: app.tabRequest) { takeTabRequest() }
+            .onChange(of: app.lang) { Task { await model.loadHome(app.api, lang: app.lang, profile: app.profile) } }
         }
         .screenBackground()
         .navigationTitle(app.t("nav.overview"))
@@ -84,10 +105,14 @@ struct BusinessOverviewView: View {
         .inkNavigationBar()
     }
 
+    private func takeTabRequest() {
+        if let t = app.tabRequest.removeValue(forKey: "home") { homeTab = t }
+    }
+
     // MARK: The one decision that matters now
 
-    /// In order: Pyxis's open steps, the Bank of Cyprus bridge offer, "Now grow", a running guided plan's
-    /// next step, then the best next move.
+    /// In order: Pyxis's open steps, the Bank of Cyprus bridge offer, "Now grow", then a running guided plan's
+    /// next step (the next moves have their own tab).
     @ViewBuilder
     private func topDecision(_ proxy: ScrollViewProxy) -> some View {
         if model.proposals == nil && model.loadError == nil {
@@ -122,7 +147,19 @@ struct BusinessOverviewView: View {
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 GuidedNextStepRow()
-                NextMovesSection(workspace: "business", exclude: { $0.isPlan }, shown: 1, compact: true)
+                Label(app.t("home.decisions.none"), systemImage: "checkmark.circle.fill")
+                    .font(.body)
+                    .foregroundStyle(Color.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .pyxisCard()
+                    .accessibilityIdentifier("decisionsNone")
+                if (model.movesCount ?? 0) > 0 {
+                    Button(app.t("home.decisions.seeMoves", String(model.movesCount ?? 0))) {
+                        withAnimation { homeTab = "moves" }
+                    }
+                    .buttonStyle(SecondaryButtonStyle(tint: .verdigrisDeep))
+                    .accessibilityIdentifier("decisionsSeeMoves")
+                }
             }
         }
     }

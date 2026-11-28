@@ -1,0 +1,344 @@
+{
+  "today": "2026-11-27",
+  "months": [
+    "2026-12",
+    "2027-01",
+    "2027-02",
+    "2027-03",
+    "2027-04",
+    "2027-05",
+    "2027-06",
+    "2027-07",
+    "2027-08",
+    "2027-09",
+    "2027-10",
+    "2027-11"
+  ],
+  "baseline_month_cents": [
+    300698,
+    -114467,
+    70867,
+    176773,
+    388584,
+    256202,
+    123820,
+    -8562,
+    -220373,
+    256202,
+    256202,
+    362107
+  ],
+  "with_plan_month_cents": [
+    409079,
+    26930,
+    215757,
+    387661,
+    539466,
+    404587,
+    333710,
+    134831,
+    -80974,
+    468588,
+    404588,
+    512488
+  ],
+  "repayments_month_cents": [
+    0,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535,
+    15535
+  ],
+  "levers": [
+    {
+      "id": "oven",
+      "included": true,
+      "title": "New energy-efficient deck oven",
+      "title_el": "Νέος ενεργειακά αποδοτικός φούρνος",
+      "detail": "Your Fridays, Saturdays and December are limited by what the oven can bake. A bigger, efficient deck oven lets you sell 8% more on those days, uses about €85 less electricity a month and, under warranty, ends the €640 quarterly service bills from Kition Oven Services. Baking from 15 December.",
+      "detail_el": "Τις Παρασκευές, τα Σάββατα και τον Δεκέμβριο ο φούρνος σας δεν προλαβαίνει. Ένας μεγαλύτερος, αποδοτικός φούρνος σάς επιτρέπει να πουλάτε 8% περισσότερα αυτές τις μέρες, καίει περίπου 85 € λιγότερο ρεύμα τον μήνα και, με την εγγύηση, σταματούν τα τριμηνιαία σέρβις των 640 € από την Kition Oven Services. Ψήνει από τις 15 Δεκεμβρίου.",
+      "product": "BoC equipment loan, 48 months, 6.9% APR (indicative)",
+      "product_el": "Δάνειο εξοπλισμού Τράπεζας Κύπρου, 48 μήνες, 6,9% ΣΕΠΕ (ενδεικτικά)",
+      "investment_cents": 650000,
+      "gain_year_cents": 919047,
+      "month_cents": [
+        108381,
+        51432,
+        54926,
+        120923,
+        60917,
+        58421,
+        119925,
+        53428,
+        49435,
+        122421,
+        58421,
+        60417
+      ],
+      "assumptions": {
+        "uplift_pct": 8.0,
+        "peak_share_pct": 34.8,
+        "margin_pct": 67.6,
+        "electricity_month_cents": 8500,
+        "service_quarter_cents": 64000,
+        "service_supplier": "Kition Oven Services",
+        "live_from": "2026-12-15"
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "marketplace",
+      "included": true,
+      "title": "Sell on Jinius Marketplace",
+      "title_el": "Πωλήσεις στο Jinius Marketplace",
+      "detail": "Office catering trays and Christmas boxes for offices and hotels, through your own Jinius Marketplace shop. Your business customers (an office, a school, a hotel, a café) already buy from you. €900 a month in extra sales from January 2027, counted at your 67.6% margin.",
+      "detail_el": "Δίσκοι catering για γραφεία και χριστουγεννιάτικα κουτιά για γραφεία και ξενοδοχεία, από το δικό σας κατάστημα στο Jinius Marketplace. Οι επαγγελματίες πελάτες σας (ένα γραφείο, ένα σχολείο, ένα ξενοδοχείο, ένα καφέ) ήδη αγοράζουν από εσάς. 900 € τον μήνα επιπλέον πωλήσεις από τον Ιανουάριο του 2027, με το περιθώριο κέρδους σας (67,6%).",
+      "product": "Jinius Marketplace shop, paid through Jinius/JCC",
+      "product_el": "Κατάστημα στο Jinius Marketplace, πληρωμές μέσω Jinius/JCC",
+      "investment_cents": 0,
+      "gain_year_cents": 669713,
+      "month_cents": [
+        0,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883,
+        60883
+      ],
+      "assumptions": {
+        "sales_month_cents": 90000,
+        "margin_pct": 67.6,
+        "from_month": "2027-01"
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "suppliers",
+      "included": true,
+      "title": "Buy smarter through Jinius Tenders",
+      "title_el": "Καλύτερες αγορές μέσω Jinius Tenders",
+      "detail": "Same-quality suppliers found through Jinius Tenders save €5,354 a year on what you already buy, from January 2027.",
+      "detail_el": "Προμηθευτές ίδιας ποιότητας μέσω Jinius Tenders εξοικονομούν 5.354 € τον χρόνο σε όσα ήδη αγοράζετε, από τον Ιανουάριο του 2027.",
+      "product": "Jinius Tenders",
+      "product_el": "Jinius Tenders",
+      "investment_cents": 0,
+      "gain_year_cents": 490783,
+      "month_cents": [
+        0,
+        44617,
+        44616,
+        44617,
+        44617,
+        44616,
+        44617,
+        44617,
+        44616,
+        44617,
+        44617,
+        44616
+      ],
+      "assumptions": {
+        "saving_year_cents": 535400,
+        "items": 5,
+        "excluded_oven_service_cents": 22000,
+        "from_month": "2027-01",
+        "available": true
+      },
+      "source": "offers"
+    }
+  ],
+  "loan": {
+    "product": "BoC equipment loan",
+    "product_el": "Δάνειο εξοπλισμού Τράπεζας Κύπρου",
+    "amount_cents": 650000,
+    "apr": 0.069,
+    "term_months": 48,
+    "monthly_cents": 15535,
+    "total_interest_cents": 95674,
+    "payout_date": "2026-12-15",
+    "first_repayment_date": "2027-01-15"
+  },
+  "summary": {
+    "gain_year_cents": 2079543,
+    "repayments_year_cents": 170885,
+    "net_year_cents": 1908658,
+    "coverage": 12.2,
+    "payback_months": 9
+  },
+  "win_win": {
+    "business": [
+      {
+        "id": "net_year",
+        "label": "Extra cash in year 1, after repayments",
+        "label_el": "Επιπλέον μετρητά τον 1ο χρόνο, μετά τις δόσεις",
+        "value_cents": 1908658
+      },
+      {
+        "id": "bridge",
+        "label": "No February shortfall: the working-capital loan covers it",
+        "label_el": "Κανένα έλλειμμα τον Φεβρουάριο: το καλύπτει το δάνειο κεφαλαίου κίνησης",
+        "value_cents": 550000
+      },
+      {
+        "id": "oven",
+        "label": "A new, efficient oven of your own",
+        "label_el": "Ένας νέος, αποδοτικός φούρνος, δικός σας",
+        "value_cents": 650000
+      },
+      {
+        "id": "supplies",
+        "label": "Cheaper supplies a year, same quality",
+        "label_el": "Φθηνότερες προμήθειες τον χρόνο, ίδια ποιότητα",
+        "value_cents": 535400
+      }
+    ],
+    "bank": [
+      {
+        "id": "interest",
+        "label": "Interest income over the loans' terms (equipment and working capital)",
+        "label_el": "Έσοδα από τόκους σε όλη τη διάρκεια των δανείων (εξοπλισμός και κεφάλαιο κίνησης)",
+        "value_cents": 116444
+      },
+      {
+        "id": "lending",
+        "label": "New lending, with repayments covered 12.2× by the extra cash",
+        "label_el": "Νέα δάνεια, με δόσεις που καλύπτονται 12,2 φορές από τα επιπλέον μετρητά",
+        "value_cents": 1200000
+      },
+      {
+        "id": "marketplace",
+        "label": "New Jinius merchant: marketplace payments in year 1",
+        "label_el": "Νέος έμπορος στο Jinius: πληρωμές μέσω marketplace τον 1ο χρόνο",
+        "value_cents": 990000
+      },
+      {
+        "id": "deposits",
+        "label": "Extra deposits kept at Bank of Cyprus in year 1",
+        "label_el": "Επιπλέον καταθέσεις που μένουν στην Τράπεζα Κύπρου τον 1ο χρόνο",
+        "value_cents": 1908658
+      }
+    ]
+  },
+  "baseline": {
+    "avg_net_month_cents": 123238,
+    "avg_sales_month_cents": 2514673,
+    "peak_share_pct": 34.8,
+    "margin_pct": 67.6,
+    "thirteenth_salary_cents": 802747
+  },
+  "headline": "The oven pays for itself in 9 months. With the steps you picked, you keep €19,087 a year more after repayments.",
+  "headline_el": "Ο φούρνος αποπληρώνει τον εαυτό του σε 9 μήνες. Με τα βήματα που επιλέξατε κρατάτε 19.087 € τον χρόνο παραπάνω μετά τις δόσεις.",
+  "disclaimer": "Estimates from your own account history and the assumptions above; extra sales count only at your margin. Loan terms are indicative and the lending decision is made by Bank of Cyprus. The working-capital loan for February is separate and unchanged.",
+  "disclaimer_el": "Εκτιμήσεις από το ιστορικό του λογαριασμού σας και τις παραπάνω παραδοχές· οι επιπλέον πωλήσεις μετρούν μόνο με το περιθώριο κέρδους σας. Οι όροι των δανείων είναι ενδεικτικοί και την απόφαση δανειοδότησης την παίρνει η Τράπεζα Κύπρου. Το δάνειο κεφαλαίου κίνησης για τον Φεβρουάριο είναι ξεχωριστό και δεν αλλάζει.",
+  "optional_levers": [
+    {
+      "id": "counter",
+      "included": false,
+      "title": "Second counter at a high-footfall spot",
+      "title_el": "Δεύτερος πάγκος σε σημείο με πολλή κίνηση",
+      "detail": "Kiosk in Eleftheria Square (weekends, busier in city-event weeks): about €17,388 of extra sales from January 2027, counted at your 67.6% margin after the pitch fee and staffing. The €4,500 fit-out goes on the same Bank of Cyprus equipment loan as the oven. Where it is and when it trades come from Nicosia Municipality open data; footfall on event days from the city's footfall index.",
+      "detail_el": "Περίπτερο στην Πλατεία Ελευθερίας (σαββατοκύριακα, με περισσότερη κίνηση τις εβδομάδες εκδηλώσεων): περίπου 17.388 € επιπλέον πωλήσεις από τον Ιανουάριο του 2027, με το περιθώριο κέρδους σας (67,6%), μετά το τέλος θέσης και το προσωπικό. Η διαμόρφωση των 4.500 € μπαίνει στο ίδιο δάνειο εξοπλισμού της Τράπεζας Κύπρου με τον φούρνο. Το σημείο και οι μέρες λειτουργίας προέρχονται από τα ανοικτά δεδομένα του Δήμου Λευκωσίας· η κίνηση τις μέρες εκδηλώσεων από τον δείκτη κίνησης της πόλης.",
+      "product": "Same BoC equipment loan as the oven (fit-out added)",
+      "product_el": "Το ίδιο δάνειο εξοπλισμού ΤΚ με τον φούρνο (μαζί η διαμόρφωση)",
+      "investment_cents": 450000,
+      "gain_year_cents": 558252,
+      "month_cents": [
+        0,
+        66636,
+        45848,
+        43412,
+        43412,
+        61765,
+        43412,
+        52589,
+        52589,
+        43412,
+        61765,
+        43412
+      ],
+      "assumptions": {
+        "location": "eleftheria-kiosk",
+        "place": "Πλατεία Ελευθερίας",
+        "days": "weekends",
+        "passers_per_day": 4000,
+        "capture_rate": 0.01,
+        "ticket_cents": 450,
+        "pitch_month_cents": 30000,
+        "staff_day_cents": 3000,
+        "sales_year_cents": 1738800,
+        "margin_pct": 67.6,
+        "from_month": "2027-01",
+        "source": "Nicosia Municipality open data (data.gov.cy, CC BY 4.0) + sample footfall"
+      },
+      "source": "estimate"
+    }
+  ],
+  "counter_locations": [
+    {
+      "id": "eleftheria-kiosk",
+      "name": "Kiosk in Eleftheria Square",
+      "name_el": "Περίπτερο στην Πλατεία Ελευθερίας",
+      "when": "Weekends, busier in city-event weeks",
+      "when_el": "Σαββατοκύριακα, με περισσότερη κίνηση τις εβδομάδες εκδηλώσεων",
+      "place": "Πλατεία Ελευθερίας",
+      "lat": 35.169651,
+      "lon": 33.360632,
+      "url": "https://www.nicosia.org.cy/el-GR/discover/squares/eleftheria-square/",
+      "fitout_cents": 450000,
+      "sales_year_cents": 1738800,
+      "gain_year_cents": 558252,
+      "selected": true
+    },
+    {
+      "id": "ochi-market-stall",
+      "name": "Stall at the OXI open-air market",
+      "name_el": "Πάγκος στην υπαίθρια λαϊκή αγορά ΟΧΙ",
+      "when": "Every Wednesday",
+      "when_el": "Κάθε Τετάρτη",
+      "place": "Υπαίθρια Λαϊκή Αγορά ΟΧΙ",
+      "lat": 35.169397,
+      "lon": 33.366136,
+      "url": "https://www.nicosia.org.cy/el-GR/discover/markets/ochi-market/",
+      "fitout_cents": 180000,
+      "sales_year_cents": 1057500,
+      "gain_year_cents": 508373,
+      "selected": false
+    },
+    {
+      "id": "agios-antonios-stall",
+      "name": "Stall in the Agios Antonios Municipal Market",
+      "name_el": "Πάγκος στη Δημοτική Αγορά Αγίου Αντωνίου",
+      "when": "Monday to Saturday",
+      "when_el": "Δευτέρα με Σάββατο",
+      "place": "Δημοτική Αγορά Αγίου Αντωνίου",
+      "lat": 35.168068,
+      "lon": 33.371259,
+      "url": "https://www.nicosia.org.cy/el-GR/discover/markets/agios-antonios-market/",
+      "fitout_cents": 350000,
+      "sales_year_cents": 2574000,
+      "gain_year_cents": 388244,
+      "selected": false
+    }
+  ],
+  "city_source": {
+    "title": "Πλατείες Δήμου Λευκωσίας",
+    "url": "https://data.gov.cy/el/dataset/i/431a4ee1-d13b-45f9-af46-811c6e4e8742",
+    "licence": "CC BY 4.0",
+    "fetched": "2026-11-27",
+    "attribution": "Nicosia Municipality (Δήμος Λευκωσίας), via data.gov.cy",
+    "live": false
+  }
+}

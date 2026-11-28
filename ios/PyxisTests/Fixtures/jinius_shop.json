@@ -1,0 +1,52 @@
+{
+  "shop": null,
+  "draft": {
+    "name": "Maria's Bakery",
+    "name_el": "Φούρνος της Μαρίας",
+    "city": "Nicosia",
+    "products": [
+      {
+        "product_id": "P-BREAD",
+        "name": "Village bread loaf",
+        "name_el": "Χωριάτικο ψωμί",
+        "unit": "loaf",
+        "unit_el": "καρβέλι",
+        "price_cents": 220
+      },
+      {
+        "product_id": "P-PASTRY",
+        "name": "Pastry box (6 pieces)",
+        "name_el": "Κουτί αρτοσκευασμάτων (6 τεμάχια)",
+        "unit": "box",
+        "unit_el": "κουτί",
+        "price_cents": 950
+      },
+      {
+        "product_id": "P-XMAS",
+        "name": "Christmas box: melomakarona and kourabiedes (1 kg)",
+        "name_el": "Χριστουγεννιάτικο κουτί: μελομακάρονα και κουραμπιέδες (1 κιλό)",
+        "unit": "box",
+        "unit_el": "κουτί",
+        "price_cents": 2400
+      },
+      {
+        "product_id": "P-TRAY",
+        "name": "Office catering tray (20 pieces)",
+        "name_el": "Δίσκος catering για γραφεία (20 τεμάχια)",
+        "unit": "tray",
+        "unit_el": "δίσκος",
+        "price_cents": 4500
+      },
+      {
+        "product_id": "P-VASILOPITA",
+        "name": "Vasilopita (New Year cake)",
+        "name_el": "Βασιλόπιτα",
+        "unit": "cake",
+        "unit_el": "πίτα",
+        "price_cents": 1600
+      }
+    ]
+  },
+  "source_note": "Jinius (mock until the API is shared)",
+  "source_note_el": "Jinius (προσομοίωση μέχρι να διατεθεί το API)"
+}

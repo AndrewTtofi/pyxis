@@ -1,0 +1,60 @@
+{
+  "today": "2026-11-27",
+  "days": [
+    {
+      "date": "2026-11-27",
+      "rain_mm": 0.0,
+      "temp_max_c": 20.3,
+      "market_day": true,
+      "impact_pct": 0,
+      "takings_cents": 101369,
+      "effect_cents": 0
+    },
+    {
+      "date": "2026-11-28",
+      "rain_mm": 0.0,
+      "temp_max_c": 20.6,
+      "market_day": true,
+      "impact_pct": 0,
+      "takings_cents": 79736,
+      "effect_cents": 0
+    },
+    {
+      "date": "2026-11-29",
+      "rain_mm": 0.2,
+      "temp_max_c": 19.8,
+      "market_day": false,
+      "impact_pct": 0,
+      "takings_cents": 60330,
+      "effect_cents": 0
+    },
+    {
+      "date": "2026-11-30",
+      "rain_mm": 2.8,
+      "temp_max_c": 16.7,
+      "market_day": false,
+      "impact_pct": -15,
+      "takings_cents": 57085,
+      "effect_cents": -8600
+    },
+    {
+      "date": "2026-12-01",
+      "rain_mm": 0.0,
+      "temp_max_c": 15.4,
+      "market_day": false,
+      "impact_pct": 0,
+      "takings_cents": 78215,
+      "effect_cents": 0
+    }
+  ],
+  "total_effect_cents": -8600,
+  "in_forecast": false,
+  "summary": "Rain (2.8 mm) on 30 November: about €86 less in takings that day. The base forecast doesn't include the weather.",
+  "source": {
+    "title": "Met Department 5-day point forecast for Lefkosia (WRF 2 km, with the Cyprus Institute)",
+    "url": "https://www.data.gov.cy/el/dataset/trehoyses-problepseis-kairoy-point-values",
+    "licence": "CC BY 4.0",
+    "fetched": "2026-11-27",
+    "live": false
+  }
+}

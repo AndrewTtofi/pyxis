@@ -1,0 +1,121 @@
+{
+  "as_of": "2026-11-27",
+  "network_available": true,
+  "invoices": {
+    "sent": 50,
+    "sent_cents": 4497498,
+    "paid": 41,
+    "paid_cents": 3582498,
+    "open": 7,
+    "open_cents": 637000,
+    "overdue": 2,
+    "overdue_cents": 278000
+  },
+  "public_sector": {
+    "pay_days": 20,
+    "invoices": [
+      {
+        "invoice_id": "INV-0047",
+        "number": "0047",
+        "customer_name": "Strovolos Primary Canteen",
+        "amount_cents": 111000,
+        "issue_date": "2026-11-15",
+        "due_date": "2026-12-15",
+        "promise_date": "2026-12-05",
+        "status": "open",
+        "paid_date": null,
+        "days_to_pay": null,
+        "within_promise": null
+      },
+      {
+        "invoice_id": "INV-0038",
+        "number": "0038",
+        "customer_name": "Strovolos Primary Canteen",
+        "amount_cents": 98098,
+        "issue_date": "2026-10-02",
+        "due_date": "2026-11-01",
+        "promise_date": "2026-10-22",
+        "status": "paid",
+        "paid_date": "2026-11-02",
+        "days_to_pay": 31,
+        "within_promise": false
+      },
+      {
+        "invoice_id": "INV-0032",
+        "number": "0032",
+        "customer_name": "Strovolos Primary Canteen",
+        "amount_cents": 104941,
+        "issue_date": "2026-09-04",
+        "due_date": "2026-10-04",
+        "promise_date": "2026-09-24",
+        "status": "paid",
+        "paid_date": "2026-10-12",
+        "days_to_pay": 38,
+        "within_promise": false
+      },
+      {
+        "invoice_id": "INV-0025",
+        "number": "0025",
+        "customer_name": "Strovolos Primary Canteen",
+        "amount_cents": 105761,
+        "issue_date": "2026-08-01",
+        "due_date": "2026-08-31",
+        "promise_date": "2026-08-21",
+        "status": "paid",
+        "paid_date": "2026-09-06",
+        "days_to_pay": 36,
+        "within_promise": false
+      },
+      {
+        "invoice_id": "INV-0018",
+        "number": "0018",
+        "customer_name": "Strovolos Primary Canteen",
+        "amount_cents": 103268,
+        "issue_date": "2026-07-01",
+        "due_date": "2026-07-31",
+        "promise_date": "2026-07-21",
+        "status": "paid",
+        "paid_date": "2026-08-07",
+        "days_to_pay": 37,
+        "within_promise": false
+      },
+      {
+        "invoice_id": "INV-0011",
+        "number": "0011",
+        "customer_name": "Strovolos Primary Canteen",
+        "amount_cents": 99329,
+        "issue_date": "2026-06-02",
+        "due_date": "2026-07-02",
+        "promise_date": "2026-06-22",
+        "status": "paid",
+        "paid_date": "2026-07-04",
+        "days_to_pay": 32,
+        "within_promise": false
+      }
+    ],
+    "count": 7,
+    "unpaid_cents": 111000,
+    "nudges": []
+  },
+  "tenders": {
+    "requested": 0,
+    "waiting": 0,
+    "replies_in": 0,
+    "awarded": 0,
+    "awarded_year_cents": 0
+  },
+  "suppliers": {
+    "on_jinius": 2,
+    "invited": 0,
+    "to_invite": 2
+  },
+  "marketplace": {
+    "orders": 10,
+    "orders_cents": 51227,
+    "days": 30,
+    "shop_status": null,
+    "shop_products": 0
+  },
+  "source_note": "Jinius (mock until the API is shared)",
+  "source_note_el": "Jinius (προσομοίωση μέχρι να διατεθεί το API)"
+}

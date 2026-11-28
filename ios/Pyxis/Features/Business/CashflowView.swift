@@ -1,24 +1,54 @@
-// Cash flow: the 90-day plan item by item, week by week, and the owner's what-ifs (GET /cashflow,
-// POST/DELETE /cashflow/what-ifs). Mirrors web/components/cashflow/*. CC BY-SA 4.0.
+// Cash flow (web /cashflow): the headline and totals on top, then tabs like the web's
+// (web/components/cashflow/cashflow-tabs.tsx): Plan (the bridge offer and Pyxis's steps), Grow (the growth plan,
+// apply after "Do this now?"), Expected payments (every payment, 10 per page, week by week, and the what-ifs
+// as "Test a scenario"), Activity (the audit log). GET /cashflow, POST/DELETE /cashflow/what-ifs. CC BY-SA 4.0.
 import SwiftUI
 
 struct CashflowView: View {
     @Environment(AppModel.self) private var app
+    @State private var tab = "plan"
+    @State private var scenarioOpen = false
     @State private var filter = "all"
     @State private var showForm = false
     @State private var status: String?
     @State private var statusError = false
     @State private var removing: Int?
+    @State private var plan: BusinessOverviewModel = {
+        let m = BusinessOverviewModel()
+        m.ranAgents = true  // the overview starts the agents; this screen only reads the proposals
+        return m
+    }()
 
     var body: some View {
         Page(title: app.t("cashflow.title"), subtitle: app.t("cashflow.subtitle")) {
             Loaded({ try await $0.get("/cashflow", as: Cashflow.self) }) { cf, reload in
                 VStack(alignment: .leading, spacing: 20) {
                     summary(cf)
-                    if let status { StatusNote(text: status, error: statusError) }
-                    whatIfs(cf, reload: reload)
-                    events(cf)
-                    weeks(cf)
+                    PageTabs(label: app.t("cashflow.tabs.label"), items: [
+                        TabItem(id: "plan", title: app.t("cashflow.tabs.plan"), count: plan.pending.count),
+                        TabItem(id: "grow", title: app.t("cashflow.tabs.grow")),
+                        TabItem(id: "payments", title: app.t("cashflow.tabs.payments")),
+                        TabItem(id: "activity", title: app.t("cashflow.tabs.activity")),
+                    ], selection: $tab, name: "cashflowTab")
+                    switch tab {
+                    case "grow": GrowPlanTab()
+                    case "payments":
+                        if let status { StatusNote(text: status, error: statusError) }
+                        DetailsDisclosure(title: app.t("cashflow.whatif.disclosure"), identifier: "scenarioDisclosure",
+                                          isOpen: $scenarioOpen) {
+                            whatIfs(cf, reload: reload)
+                        }
+                        .pyxisCard(padding: 12)
+                        events(cf)
+                        DetailsDisclosure(title: app.t("cashflow.weeks.title"), identifier: "weeksDisclosure") {
+                            weeks(cf)
+                        }
+                    case "activity":
+                        SectionHeader(title: app.t("audit.title"), subtitle: app.t("audit.subtitle"))
+                        ActivityList(pageSize: 10)
+                    default:
+                        planTab(cf)
+                    }
                 }
                 .sheet(isPresented: $showForm) {
                     WhatIfForm(data: cf) { message in
@@ -28,6 +58,38 @@ struct CashflowView: View {
                     }
                     .environment(app)
                     .environment(\.locale, app.lang.locale)
+                }
+            }
+        }
+        .task(id: app.dataVersion) { await plan.load(app.api) }
+        .onAppear { takeTabRequest() }
+        .onChange(of: app.tabRequest) { takeTabRequest() }
+    }
+
+    private func takeTabRequest() {
+        if let t = app.tabRequest.removeValue(forKey: "cashflow") { tab = t }
+        if app.tabRequest.removeValue(forKey: "cashflowScenario") != nil { scenarioOpen = true }
+    }
+
+    // MARK: Plan
+
+    @ViewBuilder
+    private func planTab(_ cf: Cashflow) -> some View {
+        if let offer = plan.offer {
+            FinancingOfferCard(offer: offer, busy: plan.busy.contains(offer.id)) {
+                await plan.approve([offer.id], api: app.api)
+                app.dataChanged()
+            }
+        }
+        PlanSection(model: plan)
+        let rows = cf.adjustments.filter { $0.source == "agent" }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(app.t("cashflow.plan.title")).font(.headline).foregroundStyle(Color.ink)
+            if rows.isEmpty {
+                Text(app.t("cashflow.plan.empty")).font(.subheadline).foregroundStyle(Color.mutedInk)
+            } else {
+                ShowMoreList(rows, name: "planRows", spacing: 8) { a in
+                    Text(describe(a)).font(.subheadline).foregroundStyle(Color.ink).pyxisCard(padding: 12)
                 }
             }
         }
@@ -74,9 +136,9 @@ struct CashflowView: View {
 
     private func whatIfs(_ cf: Cashflow, reload: @escaping () async -> Void) -> some View {
         let mine = cf.adjustments.filter { $0.source == "user" }
-        let plan = cf.adjustments.filter { $0.source == "agent" }
         return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: app.t("cashflow.whatif.title"), subtitle: app.t("cashflow.whatif.subtitle"))
+            Text(app.t("cashflow.whatif.subtitle")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
             Button {
                 status = nil
                 showForm = true
@@ -111,18 +173,10 @@ struct CashflowView: View {
                     }
                     .pyxisCard(padding: 12)
                     .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("whatIfRow")
+                    .accessibilityIdentifier("whatIfRow")
                 }
             }
 
-            Text(app.t("cashflow.plan.title")).font(.headline).foregroundStyle(Color.ink).padding(.top, 4)
-            if plan.isEmpty {
-                Text(app.t("cashflow.plan.empty")).font(.subheadline).foregroundStyle(Color.mutedInk)
-            } else {
-                ShowMoreList(plan, name: "planRows", spacing: 8) { a in
-                    Text(describe(a)).font(.subheadline).foregroundStyle(Color.ink).pyxisCard(padding: 12)
-                }
-            }
         }
     }
 
@@ -242,7 +296,8 @@ struct CashflowView: View {
 
     private func weeks(_ cf: Cashflow) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: app.t("cashflow.weeks.title"), subtitle: app.t("cashflow.weeks.subtitle"))
+            Text(app.t("cashflow.weeks.subtitle")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
             PagedList(cf.weeks, pageSize: 5, name: "weeks") { w in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {

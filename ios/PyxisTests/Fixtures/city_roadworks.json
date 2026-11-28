@@ -1,0 +1,190 @@
+{
+  "today": "2026-11-27",
+  "lang": "en",
+  "sample": true,
+  "source": "Municipality works programme (sample)",
+  "k_min": 5,
+  "works": [
+    {
+      "id": "roadworks-onasagorou-2027",
+      "name": "Onasagorou Street resurfacing",
+      "place": "Lane closed, no deliveries 07:00–19:00",
+      "start": "2027-01-18",
+      "end": "2027-01-31",
+      "streets": 3,
+      "businesses": 56
+    },
+    {
+      "id": "ledra-paving-2027",
+      "name": "Ledra Street paving renewal",
+      "place": "Half of the street fenced off in sections",
+      "start": "2027-03-01",
+      "end": "2027-03-28",
+      "streets": 4,
+      "businesses": 66
+    },
+    {
+      "id": "faneromenis-sewer-2027",
+      "name": "Faneromeni area sewer upgrade",
+      "place": "Street closures around Faneromeni Square",
+      "start": "2027-02-01",
+      "end": "2027-02-28",
+      "streets": 4,
+      "businesses": 38
+    }
+  ],
+  "selected": "roadworks-onasagorou-2027",
+  "shift_min": 0,
+  "shift_max": 16,
+  "planned": {
+    "start": "2027-01-18",
+    "end": "2027-01-31",
+    "shift_weeks": 0,
+    "streets": 3,
+    "businesses": 56,
+    "below_buffer": 13,
+    "pushed_below": 2,
+    "sales_at_risk_cents": 3055236,
+    "bridge_cents": 1050000
+  },
+  "moved": {
+    "start": "2027-01-18",
+    "end": "2027-01-31",
+    "shift_weeks": 0,
+    "streets": 3,
+    "businesses": 56,
+    "below_buffer": 13,
+    "pushed_below": 2,
+    "sales_at_risk_cents": 3055236,
+    "bridge_cents": 1050000
+  },
+  "best": {
+    "start": "2027-02-15",
+    "end": "2027-02-28",
+    "shift_weeks": 4,
+    "streets": 3,
+    "businesses": 56,
+    "below_buffer": 8,
+    "pushed_below": 2,
+    "sales_at_risk_cents": 3303918,
+    "bridge_cents": 700000
+  },
+  "streets": [
+    {
+      "id": "onasagorou",
+      "name": "Onasagorou Street",
+      "businesses": 14,
+      "is_your_street": true,
+      "footfall_index": 88,
+      "planned": {
+        "below_buffer": 4,
+        "pushed_below": 1,
+        "worst_pct": 28,
+        "sales_at_risk_cents": 1502592,
+        "bridge_cents": 600000
+      },
+      "moved": {
+        "below_buffer": 4,
+        "pushed_below": 1,
+        "worst_pct": 28,
+        "sales_at_risk_cents": 1502592,
+        "bridge_cents": 600000
+      }
+    },
+    {
+      "id": "faneromenis",
+      "name": "Faneromenis area",
+      "businesses": 11,
+      "is_your_street": false,
+      "footfall_index": 95,
+      "planned": {
+        "below_buffer": 3,
+        "pushed_below": 0,
+        "worst_pct": 26,
+        "sales_at_risk_cents": 368940,
+        "bridge_cents": 150000
+      },
+      "moved": {
+        "below_buffer": 3,
+        "pushed_below": 0,
+        "worst_pct": 26,
+        "sales_at_risk_cents": 368940,
+        "bridge_cents": 150000
+      }
+    },
+    {
+      "id": "ledra",
+      "name": "Ledra Street",
+      "businesses": 31,
+      "is_your_street": false,
+      "footfall_index": 97,
+      "planned": {
+        "below_buffer": 6,
+        "pushed_below": 1,
+        "worst_pct": 18,
+        "sales_at_risk_cents": 1183704,
+        "bridge_cents": 300000
+      },
+      "moved": {
+        "below_buffer": 6,
+        "pushed_below": 1,
+        "worst_pct": 18,
+        "sales_at_risk_cents": 1183704,
+        "bridge_cents": 300000
+      }
+    }
+  ],
+  "groups_hidden": 1,
+  "insight": "Moved to 15–28 February, 8 businesses would drop below their cash buffer instead of 13, and the bridge financing needed falls to €7,000 from €10,500.",
+  "car_parks": [
+    {
+      "name": "Solonos",
+      "distance_m": 130,
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50706/"
+    },
+    {
+      "name": "D'Avila moat",
+      "distance_m": 234,
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47922/"
+    },
+    {
+      "name": "Tripoli Bastion",
+      "distance_m": 327,
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50704/"
+    }
+  ],
+  "car_parks_source": {
+    "title": "Δημοτικοί Χώροι Στάθμευσης του Δήμου Λευκωσίας",
+    "url": "https://data.gov.cy/el/dataset/i/579ad554-7039-410a-8049-521ff95277eb",
+    "licence": "CC BY 4.0",
+    "fetched": "2026-11-27",
+    "attribution": "Nicosia Municipality (Δήμος Λευκωσίας), via data.gov.cy",
+    "live": false
+  },
+  "closures": [
+    {
+      "street": "Konstantinou Palaiologou Ave",
+      "distance_m": 328,
+      "reported": "2026-09-06 12:14:55"
+    }
+  ],
+  "closures_total": 34,
+  "closures_source": {
+    "title": "Waze alerts, DATEX II (National Access Point for traffic, traffic4cyprus.org.cy)",
+    "url": "https://traffic4cyprus.org.cy/dataset/waze_alerts",
+    "licence": "CC BY 4.0",
+    "fetched": "2026-11-27",
+    "live": false
+  },
+  "shop_offer": {
+    "product": "Bank of Cyprus roadworks bridge",
+    "amount_cents": 100000,
+    "term_months": 6,
+    "apr": 0.069,
+    "monthly_cents": 17004,
+    "lost_sales_cents": 58606,
+    "start": "2027-01-18",
+    "end": "2027-01-31"
+  },
+  "requests": []
+}

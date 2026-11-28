@@ -89,11 +89,13 @@ struct DetailsDisclosure<Content: View>: View {
     @Environment(AppModel.self) private var app
     var title: String?
     var identifier: String?
+    /// Opened from outside (e.g. a link to `/cashflow#whatifs` opens "Test a scenario").
+    var isOpen: Binding<Bool>?
     @ViewBuilder let content: () -> Content
     @State private var open = false
 
     var body: some View {
-        DisclosureGroup(isExpanded: $open) {
+        DisclosureGroup(isExpanded: isOpen ?? $open) {
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 4)
@@ -103,9 +105,10 @@ struct DetailsDisclosure<Content: View>: View {
                 .foregroundStyle(Color.verdigrisDeep)
                 .frame(maxWidth: .infinity, minHeight: Metrics.minTap, alignment: .leading)
                 .contentShape(Rectangle())
+                // On the label only: on the whole group it would replace the identifiers of the buttons inside.
+                .accessibilityIdentifier(identifier ?? "details")
         }
         .tint(.verdigrisDeep)
-        .accessibilityIdentifier(identifier ?? "details")
     }
 }
 

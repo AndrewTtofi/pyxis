@@ -14,6 +14,15 @@ final class BusinessOverviewModel {
     /// Set by screens that only show proposals, so they don't start the agents again.
     var ranAgents = false
 
+    // Home's greeting and tab counts (web/components/home/business-home.tsx).
+    /// The owner's first name for the greeting; empty for imported data (no name to greet).
+    var ownerName: String?
+    var movesCount: Int?
+    var oppsCount: Int?
+
+    /// Every open proposal, as the web's "Decisions (n)".
+    var openCount: Int { (proposals ?? []).filter(\.isOpen).count }
+
     /// The bridge offer: the financing agent's proposal, open or already taken.
     var offer: Proposal? {
         proposals?.first { $0.agent == "financing" && ($0.status == "proposed" || $0.status == "executed") }
@@ -47,6 +56,20 @@ final class BusinessOverviewModel {
         } catch {
             loadError = error.localizedDescription
         }
+    }
+
+    /// The greeting's name and the counts on the Home tabs (Next moves, Opportunities).
+    func loadHome(_ api: APIClient, lang: Lang, profile: Profile?) async {
+        async let status: ImportStatus? = try? api.get("/import/status")
+        async let moves: NextActions? = try? api.get("/actions/next?workspace=business&lang=\(lang.rawValue)&limit=20")
+        async let opps: OpportunitiesResponse? = try? api.get("/opportunities")
+        let imported = await status?.business.source == "import"
+        var owner = profile?.ownerName
+        if owner == nil { owner = (try? await api.get("/profile", as: Profile.self))?.ownerName }
+        ownerName = imported ? "" : (owner ?? "")
+        let hidden = NextMovesSection.hiddenToday()
+        if let m = await moves { movesCount = m.actions.filter { !$0.isPlan && !hidden.contains($0.id) }.count }
+        if let o = await opps { oppsCount = o.open }
     }
 
     func approve(_ ids: [Int], api: APIClient) async {

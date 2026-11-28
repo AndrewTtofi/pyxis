@@ -25,9 +25,10 @@ final class ScreensUITests: XCTestCase {
         wait(for: [done], timeout: 20)
     }
 
-    private func launch(_ route: String? = nil, tab: String? = nil) {
+    private func launch(_ route: String? = nil, tab: String? = nil, href: String? = nil) {
         app = XCUIApplication()
         app.launchArguments = ["-PyxisLang", lang, "-PyxisBaseURL", apiURL]
+        if let href { app.launchArguments += ["-PyxisHref", href] }
         if let route { app.launchArguments += ["-PyxisRoute", route] }
         if let tab { app.launchArguments += ["-PyxisTab", tab] }
         app.launch()
@@ -49,9 +50,13 @@ final class ScreensUITests: XCTestCase {
     // MARK: Cash flow
 
     func testCashflowPagingAndWhatIf() {
-        launch("cashflow")
+        // `/cashflow#whatifs` opens the Expected payments tab with "Test a scenario" open (as the web link does).
+        launch("cashflow", href: "/cashflow#whatifs")
         XCTAssertTrue(app.staticTexts["cashflowHeadline"].waitForExistence(timeout: 20))
         shot("10-cashflow")
+        let payments = app.buttons["cashflowTab.payments"]
+        XCTAssertTrue(payments.waitForExistence(timeout: 10))
+        if !payments.isSelected { payments.tap() }
 
         // Paged events: 10 per page, next page shows 11–20.
         let next = app.buttons["events.next"]
@@ -65,6 +70,14 @@ final class ScreensUITests: XCTestCase {
         // Add a one-off what-if, see it listed, remove it.
         scrollToTop()
         let add = app.buttons["addWhatIf"]
+        if !add.waitForExistence(timeout: 3) {
+            // "Test a scenario" is a disclosure on the Expected payments tab: open it.
+            let title = lang == "el" ? "Δοκιμάστε ένα σενάριο" : "Test a scenario"
+            let byID = app.buttons["scenarioDisclosure"]
+            let disclosure = byID.exists ? byID : app.buttons[title].firstMatch
+            scrollTo(disclosure)
+            disclosure.tap()
+        }
         scrollTo(add)
         add.tap()
         let name = app.textFields["whatIfName"]

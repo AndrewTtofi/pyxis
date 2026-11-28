@@ -1,0 +1,925 @@
+{
+  "today": "2026-11-27",
+  "base_cents": 100,
+  "areas": [
+    {
+      "car_park": "Σόλωνος",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50706/",
+      "street": "Οδός Ονασαγόρου",
+      "distance_m": 106,
+      "closures_nearby": 2,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 116,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "2 πραγματικές εκδηλώσεις κοντά",
+            "2 κλειστοί δρόμοι κοντά σήμερα (Waze)"
+          ]
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 140,
+          "price_cents": 200,
+          "change_cents": 100,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)",
+            "2 πραγματικές εκδηλώσεις κοντά"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 130,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 130,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 111,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 102,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 112,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 98,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 88,
+          "price_cents": 60,
+          "change_cents": -40,
+          "reasons": [
+            "λιγότερη κίνηση (έργα ή χαμηλή περίοδος)"
+          ]
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 95,
+          "price_cents": 80,
+          "change_cents": -20,
+          "reasons": [
+            "λιγότερη κίνηση (έργα ή χαμηλή περίοδος)"
+          ]
+        }
+      ]
+    },
+    {
+      "car_park": "Τρίπολις",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50704/",
+      "street": "Πλατεία Ελευθερίας",
+      "distance_m": 315,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "2 πραγματικές εκδηλώσεις κοντά"
+          ]
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 145,
+          "price_cents": 200,
+          "change_cents": 100,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)",
+            "2 πραγματικές εκδηλώσεις κοντά"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 113,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 104,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Βύρωνος & Κωστή Παλαμά",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47924/",
+      "street": "Πλατεία Ελευθερίας",
+      "distance_m": 497,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 113,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 104,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Μυκόνου",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50708/",
+      "street": "Πλατεία Ελευθερίας",
+      "distance_m": 592,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 113,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 104,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Τάφρος Νταβίλα",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47922/",
+      "street": "Λαϊκή Γειτονιά",
+      "distance_m": 30,
+      "closures_nearby": 2,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 116,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "2 πραγματικές εκδηλώσεις κοντά",
+            "2 κλειστοί δρόμοι κοντά σήμερα (Waze)"
+          ]
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 135,
+          "price_cents": 180,
+          "change_cents": 80,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)",
+            "2 πραγματικές εκδηλώσεις κοντά"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 125,
+          "price_cents": 160,
+          "change_cents": 60,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 125,
+          "price_cents": 160,
+          "change_cents": 60,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 109,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 104,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 102,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Κωστάντζα (ΟΧΙ)",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47923/",
+      "street": "Λαϊκή Γειτονιά",
+      "distance_m": 304,
+      "closures_nearby": 2,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 106,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "2 κλειστοί δρόμοι κοντά σήμερα (Waze)"
+          ]
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 125,
+          "price_cents": 160,
+          "change_cents": 60,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 125,
+          "price_cents": 160,
+          "change_cents": 60,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 125,
+          "price_cents": 160,
+          "change_cents": 60,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 109,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 104,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 102,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Πολυώροφος χώρος Λήδρας - Αριάνδης",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47919/",
+      "street": "Περιοχή Φανερωμένης",
+      "distance_m": 122,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 120,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 120,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 120,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 109,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 103,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 98,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 95,
+          "price_cents": 80,
+          "change_cents": -20,
+          "reasons": [
+            "λιγότερη κίνηση (έργα ή χαμηλή περίοδος)"
+          ]
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 98,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Υπόγειος χώρος Φανερωμένης",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/47920/",
+      "street": "Περιοχή Φανερωμένης",
+      "distance_m": 143,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 120,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 120,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 120,
+          "price_cents": 140,
+          "change_cents": 40,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 109,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 103,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 98,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 95,
+          "price_cents": 80,
+          "change_cents": -20,
+          "reasons": [
+            "λιγότερη κίνηση (έργα ή χαμηλή περίοδος)"
+          ]
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 98,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Πενταδακτύλου",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50707/",
+      "street": "Οδός Ερμού",
+      "distance_m": 155,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 103,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 103,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "car_park": "Ποδοκάταρο",
+      "url": "https://www.nicosia.org.cy/el-GR/discover/parking/50705/",
+      "street": "Οδός Ερμού",
+      "distance_m": 557,
+      "closures_nearby": 0,
+      "weeks": [
+        {
+          "start": "2026-11-27",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2026-12-04",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-11",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-18",
+          "demand_index": 110,
+          "price_cents": 120,
+          "change_cents": 20,
+          "reasons": [
+            "περισσότερη κίνηση (εκδηλώσεις)"
+          ]
+        },
+        {
+          "start": "2026-12-25",
+          "demand_index": 103,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-01",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-08",
+          "demand_index": 103,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-15",
+          "demand_index": 101,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-22",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        },
+        {
+          "start": "2027-01-29",
+          "demand_index": 100,
+          "price_cents": 100,
+          "change_cents": 0,
+          "reasons": []
+        }
+      ]
+    }
+  ],
+  "summary": "10 δημοτικοί χώροι στάθμευσης στην παλιά πόλη, 10 εβδομάδες: 46 φορές υψηλότερη τιμή όταν ο δρόμος γεμίζει, 4 φορές χαμηλότερη για να επιστρέψουν οι πελάτες όταν αδειάζει.",
+  "sources": {
+    "car_parks": {
+      "title": "Δημοτικοί Χώροι Στάθμευσης του Δήμου Λευκωσίας",
+      "url": "https://data.gov.cy/el/dataset/i/579ad554-7039-410a-8049-521ff95277eb",
+      "licence": "CC BY 4.0",
+      "fetched": "2026-11-27",
+      "live": false
+    },
+    "events": {
+      "title": "Εκδηλώσεις του Δήμου Λευκωσίας (RSS)",
+      "url": "https://data.gov.cy/el/dataset/i/9cd2b9f3-ce22-4f18-8dd7-9009c09ce0fa",
+      "licence": "CC BY 4.0",
+      "fetched": "2026-11-27",
+      "live": false
+    },
+    "road_closures": {
+      "title": "Waze alerts, DATEX II (National Access Point for traffic, traffic4cyprus.org.cy)",
+      "url": "https://traffic4cyprus.org.cy/dataset/waze_alerts",
+      "licence": "CC BY 4.0",
+      "fetched": "2026-11-27",
+      "live": false
+    }
+  }
+}

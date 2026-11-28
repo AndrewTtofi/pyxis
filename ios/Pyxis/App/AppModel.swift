@@ -8,7 +8,7 @@ enum AppTab: String, Hashable { case business, personal, settings }
 
 /// In-app destinations reachable from lists and from the assistant's navigation actions.
 enum Route: String, Hashable, Identifiable {
-    case ledger, offers, city, reports
+    case ledger, offers, city, reports, jinius
     case cashflow, agents, brief, alerts, afford, activity, inventory
     case importer = "import"
     case save, invest, deals, transactions
@@ -66,6 +66,9 @@ final class AppModel {
     var pendingQuestion: String?
     /// A section to scroll to on the business overview (launch argument), e.g. "plan", "grow".
     var scrollTarget: String?
+    /// A tab to open on a screen with tabs, keyed by screen ("home", "cashflow", "city", "jinius"); the screen
+    /// takes it (and removes it) when it appears. Set by web routes like `/city#roadworks`.
+    var tabRequest: [String: String] = [:]
     /// A purchase (or an application) the loans screen should open with (smart loans).
     var loanRequest: LoanRequest?
 
@@ -97,6 +100,50 @@ final class AppModel {
         default: scrollTarget = args.scrollTo
         }
         pendingHref = args.href
+        if let t = args.homeTab { tabRequest["home"] = Self.homeTab(t) ?? t }
+    }
+
+    // MARK: Tabs named by web anchors (web: `/cashflow#grow`, `/city#owe`, `/jinius#shop`)
+
+    static func homeTab(_ anchor: String) -> String? {
+        switch anchor.lowercased() {
+        case "decisions", "home-decisions", "plan", "offer", "grow": "decisions"
+        case "moves", "home-moves", "next": "moves"
+        case "opps", "opportunities", "home-opps": "opportunities"
+        default: nil
+        }
+    }
+
+    static func cashflowTab(_ anchor: String) -> String? {
+        switch anchor.lowercased() {
+        case "plan": "plan"
+        case "grow", "growth": "grow"
+        case "payments", "events", "whatifs", "what-ifs", "whatif", "weeks": "payments"
+        case "activity", "audit", "transactions": "activity"
+        default: nil
+        }
+    }
+
+    static func cityTab(_ anchor: String) -> String? {
+        switch anchor.lowercased() {
+        case "street", "suggestions": "street"
+        case "events", "footfall": "events"
+        case "today", "weather", "live": "today"
+        case "owe", "fees", "pay": "owe"
+        case "municipality", "pulse", "parking", "city": "municipality"
+        case "roadworks", "sim", "simulator", "bridge": "roadworks"
+        default: nil
+        }
+    }
+
+    static func jiniusTab(_ anchor: String) -> String? {
+        switch anchor.lowercased() {
+        case "opportunities", "customers", "orders": "opportunities"
+        case "invoices", "public", "public-sector": "invoices"
+        case "suppliers", "jinius-suppliers", "tenders", "invite": "suppliers"
+        case "shop", "marketplace": "shop"
+        default: nil
+        }
     }
 
     /// A web route to open once the app has booted (launch argument `-PyxisHref`, for demos and screenshots).
@@ -223,12 +270,23 @@ final class AppModel {
         let parts = href.split(separator: "#", maxSplits: 1).map(String.init)
         let path = (parts.first ?? href).split(separator: "?").first.map(String.init) ?? href
         let anchor = parts.count > 1 ? parts[1] : nil
+        // `?tab=grow` works like `#grow` (the web's cash-flow tabs read both; the hash wins).
+        let queryTab = URLComponents(string: href)?.queryItems?.first { $0.name == "tab" }?.value
+        let tabName = anchor ?? queryTab
         switch path {
         case "/invoices", "/ledger": go(.business, [.ledger])
         case "/offers": go(.business, [.offers])
-        case "/city": go(.business, [.city])
+        case "/city":
+            go(.business, [.city])
+            if let t = tabName.flatMap(Self.cityTab) { tabRequest["city"] = t }
+        case "/jinius":
+            go(.business, [.jinius])
+            if let t = tabName.flatMap(Self.jiniusTab) { tabRequest["jinius"] = t }
         case "/reports": go(.business, [.reports])
-        case "/cashflow": go(.business, [.cashflow])
+        case "/cashflow":
+            go(.business, [.cashflow])
+            if let t = tabName.flatMap(Self.cashflowTab) { tabRequest["cashflow"] = t }
+            if let a = tabName?.lowercased(), a.hasPrefix("what") { tabRequest["cashflowScenario"] = "open" }
         case "/agents": go(.business, [.agents])
         case "/brief": go(.business, [.brief])
         case "/afford": go(.business, [.afford])
@@ -244,6 +302,7 @@ final class AppModel {
             // No separate financing screen: the overview carries the bridge offer and "Now grow".
             go(.business, [])
             scrollTarget = "decision"
+            tabRequest["home"] = "decisions"
         case "/loans", "/personal/loans":
             let items = URLComponents(string: href)?.queryItems ?? []
             func q(_ n: String) -> String? { items.first { $0.name == n }?.value }
@@ -259,6 +318,10 @@ final class AppModel {
         default:
             go(.business, [])
             if let anchor, ["plan", "offer", "grow"].contains(anchor) { scrollTarget = "decision" }
+            if let t = anchor.flatMap(Self.homeTab) {
+                tabRequest["home"] = t
+                scrollTarget = "decision"
+            }
             if anchor == "chart" { scrollTarget = "chart" }
         }
         showAssistant = false
@@ -320,6 +383,7 @@ struct LaunchArgs {
     var scrollTo: String?
     var webConsent = false
     var href: String?
+    var homeTab: String?
 
     static let current: LaunchArgs = {
         let d = UserDefaults.standard  // -Key value arguments land in the argument domain
@@ -331,6 +395,7 @@ struct LaunchArgs {
             ask: d.string(forKey: "PyxisAsk"),
             scrollTo: d.string(forKey: "PyxisScrollTo"),
             webConsent: d.bool(forKey: "PyxisWebConsent"),
-            href: d.string(forKey: "PyxisHref"))
+            href: d.string(forKey: "PyxisHref"),
+            homeTab: d.string(forKey: "PyxisHomeTab"))
     }()
 }

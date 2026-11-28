@@ -87,6 +87,23 @@
         }
       }
     },
+    "action.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That didn't go through: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ολοκληρώθηκε: %@"
+          }
+        }
+      }
+    },
     "afford.add.adding": {
       "extractionState": "manual",
       "localizations": {
@@ -5663,6 +5680,91 @@
         }
       }
     },
+    "cashflow.tabs.activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ιστορικό"
+          }
+        }
+      }
+    },
+    "cashflow.tabs.grow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grow"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανάπτυξη"
+          }
+        }
+      }
+    },
+    "cashflow.tabs.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash-flow sections"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενότητες ταμειακών ροών"
+          }
+        }
+      }
+    },
+    "cashflow.tabs.payments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected payments"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναμενόμενες πληρωμές"
+          }
+        }
+      }
+    },
+    "cashflow.tabs.plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πλάνο"
+          }
+        }
+      }
+    },
     "cashflow.title": {
       "extractionState": "manual",
       "localizations": {
@@ -6135,6 +6237,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Κατεύθυνση"
+          }
+        }
+      }
+    },
+    "cashflow.whatif.disclosure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test a scenario"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δοκιμάστε ένα σενάριο"
           }
         }
       }
@@ -6904,6 +7023,40 @@
         }
       }
     },
+    "city.events.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same numbers Pyxis uses for what's coming."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι ίδιοι αριθμοί που χρησιμοποιεί η Pyxis για όσα έρχονται."
+          }
+        }
+      }
+    },
+    "city.events.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City events that move your sales"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκδηλώσεις της πόλης που επηρεάζουν τις πωλήσεις σας"
+          }
+        }
+      }
+    },
     "city.footfall": {
       "extractionState": "manual",
       "localizations": {
@@ -6938,6 +7091,74 @@
         }
       }
     },
+    "city.headline.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis already counts them in what's coming: busy weeks bring more customers past your door, roadworks fewer."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis τις υπολογίζει ήδη σε όσα έρχονται: οι γεμάτες εβδομάδες φέρνουν περισσότερους πελάτες έξω από την πόρτα σας, τα οδικά έργα λιγότερους."
+          }
+        }
+      }
+    },
+    "city.headline.down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City events take about %@ off your expected sales in the next 3 months."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι εκδηλώσεις της πόλης αφαιρούν περίπου %@ από τις αναμενόμενες πωλήσεις σας τους επόμενους 3 μήνες."
+          }
+        }
+      }
+    },
+    "city.headline.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No city events move your sales in the next 3 months."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καμία εκδήλωση της πόλης δεν επηρεάζει τις πωλήσεις σας τους επόμενους 3 μήνες."
+          }
+        }
+      }
+    },
+    "city.headline.up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City events add about %@ to your expected sales in the next 3 months."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι εκδηλώσεις της πόλης προσθέτουν περίπου %@ στις αναμενόμενες πωλήσεις σας τους επόμενους 3 μήνες."
+          }
+        }
+      }
+    },
     "city.indexValue": {
       "extractionState": "manual",
       "localizations": {
@@ -6955,6 +7176,125 @@
         }
       }
     },
+    "city.kind.festival": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Festival"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γιορτή"
+          }
+        }
+      }
+    },
+    "city.kind.market": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Market"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αγορά"
+          }
+        }
+      }
+    },
+    "city.kind.parking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parking"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στάθμευση"
+          }
+        }
+      }
+    },
+    "city.kind.roadworks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roadworks"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οδικά έργα"
+          }
+        }
+      }
+    },
+    "city.kind.sales": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shop sales"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκπτώσεις"
+          }
+        }
+      }
+    },
+    "city.muni.businesses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ businesses"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ επιχειρήσεις"
+          }
+        }
+      }
+    },
+    "city.muni.yours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your street"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο δρόμος σας"
+          }
+        }
+      }
+    },
     "city.notice": {
       "extractionState": "manual",
       "localizations": {
@@ -6968,6 +7308,1230 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ανακοίνωση"
+          }
+        }
+      }
+    },
+    "city.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Smart Nicosia signal is switched off, so Pyxis ignores city events."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το σήμα Έξυπνη Λευκωσία είναι κλειστό, οπότε η Pyxis αγνοεί τις εκδηλώσεις της πόλης."
+          }
+        }
+      }
+    },
+    "city.owe.business": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιχείρηση"
+          }
+        }
+      }
+    },
+    "city.owe.confirmBoc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule %1$@ to %2$@ (%3$@) from your Bank of Cyprus account on %4$@? It is recorded in the audit log."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να προγραμματιστεί πληρωμή %1$@ προς %2$@ (%3$@) από τον λογαριασμό σας στην Τράπεζα Κύπρου στις %4$@; Καταγράφεται στο ημερολόγιο ελέγχου."
+          }
+        }
+      }
+    },
+    "city.owe.confirmJcc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay %1$@ to %2$@ by card on its JCCsmart page? Pyxis records it in the audit log and opens the page."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρωμή %1$@ προς %2$@ με κάρτα στη σελίδα JCCsmart; Η Pyxis το καταγράφει στο ημερολόγιο ελέγχου και ανοίγει τη σελίδα."
+          }
+        }
+      }
+    },
+    "city.owe.due": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Λήγει %@"
+          }
+        }
+      }
+    },
+    "city.owe.estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκτίμηση"
+          }
+        }
+      }
+    },
+    "city.owe.household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σπίτι"
+          }
+        }
+      }
+    },
+    "city.owe.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing left to pay the Municipality."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν μένει τίποτα να πληρώσετε στον Δήμο."
+          }
+        }
+      }
+    },
+    "city.owe.openJcc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the Municipality's JCCsmart page"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα της σελίδας JCCsmart του Δήμου"
+          }
+        }
+      }
+    },
+    "city.owe.payBoc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule via Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προγραμματισμός μέσω Τράπεζας Κύπρου"
+          }
+        }
+      }
+    },
+    "city.owe.payJcc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay by card (JCCsmart)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρωμή με κάρτα (JCCsmart)"
+          }
+        }
+      }
+    },
+    "city.owe.scheduled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled through Bank of Cyprus for %1$@ · ref. %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προγραμματίστηκε μέσω Τράπεζας Κύπρου για %1$@ · αρ. %2$@"
+          }
+        }
+      }
+    },
+    "city.owe.sources": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where these come from"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Από πού προέρχονται"
+          }
+        }
+      }
+    },
+    "city.owe.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicosia Municipality's yearly fees and taxes, with due dates. Pay through Bank of Cyprus or by card after one tap."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα ετήσια τέλη και οι φόροι του Δήμου Λευκωσίας, με τις ημερομηνίες λήξης. Πληρωμή μέσω Τράπεζας Κύπρου ή με κάρτα, με ένα πάτημα."
+          }
+        }
+      }
+    },
+    "city.owe.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you owe the city"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι οφείλετε στην πόλη"
+          }
+        }
+      }
+    },
+    "city.owe.total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ to Nicosia Municipality, next due %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ στον Δήμο Λευκωσίας, επόμενη λήξη %2$@"
+          }
+        }
+      }
+    },
+    "city.owe.who": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whose fees"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τέλη για"
+          }
+        }
+      }
+    },
+    "city.parking.down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ less"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ φθηνότερα"
+          }
+        }
+      }
+    },
+    "city.parking.near": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serves %1$@ · %2$@ m"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εξυπηρετεί: %1$@ · %2$@ μ."
+          }
+        }
+      }
+    },
+    "city.parking.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week: %@ an hour"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή την εβδομάδα: %@ την ώρα"
+          }
+        }
+      }
+    },
+    "city.parking.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual price"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κανονική τιμή"
+          }
+        }
+      }
+    },
+    "city.parking.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automated parking pricing based on traffic data: a suggested hourly price for each municipal car park, week by week, from the street's footfall, real events nearby and today's Waze road closures. Base tariff %@ an hour (sample setting)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτόματη τιμολόγηση στάθμευσης με βάση τα δεδομένα κυκλοφορίας: προτεινόμενη τιμή την ώρα για κάθε δημοτικό χώρο στάθμευσης, ανά εβδομάδα, από την κίνηση του δρόμου, πραγματικές εκδηλώσεις κοντά και τους σημερινούς κλειστούς δρόμους στο Waze. Βασική χρέωση %@ την ώρα (δειγματική ρύθμιση)."
+          }
+        }
+      }
+    },
+    "city.parking.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parking prices that follow the street"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τιμές στάθμευσης που ακολουθούν τον δρόμο"
+          }
+        }
+      }
+    },
+    "city.parking.up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ακριβότερα"
+          }
+        }
+      }
+    },
+    "city.parking.weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next weeks"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι επόμενες εβδομάδες"
+          }
+        }
+      }
+    },
+    "city.parking.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γιατί: %@"
+          }
+        }
+      }
+    },
+    "city.partner.boc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "city.partner.jinius": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius"
+          }
+        }
+      }
+    },
+    "city.partner.pyxis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis"
+          }
+        }
+      }
+    },
+    "city.pulse.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the PDF…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ετοιμάζεται το PDF…"
+          }
+        }
+      }
+    },
+    "city.pulse.download": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly Economic pulse of Nicosia (PDF)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εβδομαδιαίος Οικονομικός παλμός της Λευκωσίας (PDF)"
+          }
+        }
+      }
+    },
+    "city.pulse.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PDF couldn't be made. Try again."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το PDF δεν δημιουργήθηκε. Δοκιμάστε ξανά."
+          }
+        }
+      }
+    },
+    "city.pulse.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymised: streets with fewer than 5 businesses are left out."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανώνυμα: δρόμοι με λιγότερες από 5 επιχειρήσεις μένουν εκτός."
+          }
+        }
+      }
+    },
+    "city.shopBridge.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The works take about %1$@ off your expected sales. %2$@: %3$@ over %4$@ months, about %5$@ a month. Only an offer: nothing is lent until you accept it."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα έργα αφαιρούν περίπου %1$@ από τις αναμενόμενες πωλήσεις σας. %2$@: %3$@ σε %4$@ μήνες, περίπου %5$@ τον μήνα. Είναι μόνο προσφορά: δεν δίνεται δάνειο αν δεν τη δεχτείτε."
+          }
+        }
+      }
+    },
+    "city.shopBridge.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Bank of Cyprus for this offer"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ζητήστε την προσφορά από την Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "city.shopBridge.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send your request to Bank of Cyprus? A business banker follows up. It is recorded and changes nothing in what's coming."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να σταλεί το αίτημά σας στην Τράπεζα Κύπρου; Θα σας καλέσει σύμβουλος επιχειρήσεων. Καταγράφεται και δεν αλλάζει τίποτα σε όσα έρχονται."
+          }
+        }
+      }
+    },
+    "city.shopBridge.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The works take about %@ off your expected sales. Bank of Cyprus can bridge it."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα έργα αφαιρούν περίπου %@ από τις αναμενόμενες πωλήσεις σας. Η Τράπεζα Κύπρου μπορεί να το καλύψει."
+          }
+        }
+      }
+    },
+    "city.shopBridge.product": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus roadworks bridge"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γέφυρα οδικών έργων Τράπεζας Κύπρου"
+          }
+        }
+      }
+    },
+    "city.shopBridge.rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interest rate: %@%% a year (indicative)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιτόκιο: %@%% τον χρόνο (ενδεικτικά)."
+          }
+        }
+      }
+    },
+    "city.shopBridge.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request sent to Bank of Cyprus · ref. %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το αίτημα στάλθηκε στην Τράπεζα Κύπρου · αρ. %@"
+          }
+        }
+      }
+    },
+    "city.shopBridge.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) on your street"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) στον δρόμο σας"
+          }
+        }
+      }
+    },
+    "city.sim.arrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ → %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "city.sim.asPlanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As planned"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όπως προγραμματίστηκαν"
+          }
+        }
+      }
+    },
+    "city.sim.better": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Better"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλύτερα"
+          }
+        }
+      }
+    },
+    "city.sim.bridgeBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the dates you picked (%1$@): %2$@ of Bank of Cyprus bridge loans for the %3$@ businesses expected below their safety cushion."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για τις ημερομηνίες που διαλέξατε (%1$@): %2$@ σε δάνεια-γέφυρα της Τράπεζας Κύπρου για τις %3$@ επιχειρήσεις που αναμένεται να πέσουν κάτω από το μαξιλάρι ασφαλείας τους."
+          }
+        }
+      }
+    },
+    "city.sim.bridgeButton": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propose it to Bank of Cyprus"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρόταση στην Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "city.sim.bridgeConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Bank of Cyprus to offer the bridge loan to these businesses? Only a proposal: each business decides, and it is recorded in the audit log."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να ζητηθεί από την Τράπεζα Κύπρου να προσφέρει το δάνειο-γέφυρα σε αυτές τις επιχειρήσεις; Είναι μόνο πρόταση: κάθε επιχείρηση αποφασίζει, και καταγράφεται στο ημερολόγιο ελέγχου."
+          }
+        }
+      }
+    },
+    "city.sim.bridgeNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With these dates no business on these streets is expected below its safety cushion."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με αυτές τις ημερομηνίες καμία επιχείρηση σε αυτούς τους δρόμους δεν αναμένεται κάτω από το μαξιλάρι ασφαλείας της."
+          }
+        }
+      }
+    },
+    "city.sim.bridgeSent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposal sent · ref. %1$@ · %2$@ businesses, %3$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η πρόταση στάλθηκε · αρ. %1$@ · %2$@ επιχειρήσεις, %3$@"
+          }
+        }
+      }
+    },
+    "city.sim.bridgeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bridge loan for the businesses on these streets"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δάνειο-γέφυρα για τις επιχειρήσεις σε αυτούς τους δρόμους"
+          }
+        }
+      }
+    },
+    "city.sim.col.below": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below their cushion, planned → moved"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάτω από το μαξιλάρι, αρχικά → μετά"
+          }
+        }
+      }
+    },
+    "city.sim.col.footfall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Footfall during the works"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κίνηση στα έργα"
+          }
+        }
+      }
+    },
+    "city.sim.col.sales": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales at risk, moved"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πωλήσεις σε κίνδυνο, μετά"
+          }
+        }
+      }
+    },
+    "city.sim.compareValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ as planned, %2$@ after the move"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ όπως προγραμματίστηκαν, %2$@ μετά τη μετακίνηση"
+          }
+        }
+      }
+    },
+    "city.sim.dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As planned: %1$@. Moved: %2$@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όπως προγραμματίστηκαν: %1$@. Μετά τη μετακίνηση: %2$@."
+          }
+        }
+      }
+    },
+    "city.sim.earlier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One week earlier"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μία εβδομάδα νωρίτερα"
+          }
+        }
+      }
+    },
+    "city.sim.hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ affected street is left out for that reason."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ δρόμος που επηρεάζεται μένει εκτός γι' αυτόν τον λόγο."
+          }
+        }
+      }
+    },
+    "city.sim.kNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streets with fewer than %@ businesses are never shown or counted."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δρόμοι με λιγότερες από %@ επιχειρήσεις δεν εμφανίζονται ούτε μετρούν ποτέ."
+          }
+        }
+      }
+    },
+    "city.sim.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One week later"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μία εβδομάδα αργότερα"
+          }
+        }
+      }
+    },
+    "city.sim.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Street by street"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανά δρόμο"
+          }
+        }
+      }
+    },
+    "city.sim.move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the works"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετακίνηση των έργων"
+          }
+        }
+      }
+    },
+    "city.sim.row.below": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Businesses below their safety cushion"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιχειρήσεις κάτω από το μαξιλάρι ασφαλείας τους"
+          }
+        }
+      }
+    },
+    "city.sim.row.bridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge loans needed"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δάνεια-γέφυρα που χρειάζονται"
+          }
+        }
+      }
+    },
+    "city.sim.row.pushed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Of which because of the works"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Από αυτές, λόγω των έργων"
+          }
+        }
+      }
+    },
+    "city.sim.row.sales": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales at risk"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πωλήσεις σε κίνδυνο"
+          }
+        }
+      }
+    },
+    "city.sim.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the Municipality: pick planned works and move their dates. See how many businesses on those streets drop below their safety cushion, the sales at risk and the bridge loans they'd need."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για τον Δήμο: διαλέξτε προγραμματισμένα έργα και μετακινήστε τις ημερομηνίες. Δείτε πόσες επιχειρήσεις σε αυτούς τους δρόμους πέφτουν κάτω από το μαξιλάρι ασφαλείας τους, τις πωλήσεις σε κίνδυνο και τα δάνεια-γέφυρα που θα χρειαστούν."
+          }
+        }
+      }
+    },
+    "city.sim.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roadworks simulator"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσομοιωτής οδικών έργων"
+          }
+        }
+      }
+    },
+    "city.sim.useBest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the least harmful dates: %1$@ weeks later (%2$@)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι λιγότερο επιβαρυντικές ημερομηνίες: %1$@ εβδομάδες αργότερα (%2$@)"
+          }
+        }
+      }
+    },
+    "city.sim.week1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 week later"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 εβδομάδα αργότερα"
+          }
+        }
+      }
+    },
+    "city.sim.weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ weeks later"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ εβδομάδες αργότερα"
+          }
+        }
+      }
+    },
+    "city.sim.works": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned works"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προγραμματισμένα έργα"
+          }
+        }
+      }
+    },
+    "city.sim.worse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worse"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χειρότερα"
           }
         }
       }
@@ -7006,6 +8570,210 @@
         }
       }
     },
+    "city.tabs.events": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκδηλώσεις"
+          }
+        }
+      }
+    },
+    "city.tabs.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Nicosia sections"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενότητες Έξυπνης Λευκωσίας"
+          }
+        }
+      }
+    },
+    "city.tabs.municipality": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the city"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για την πόλη"
+          }
+        }
+      }
+    },
+    "city.tabs.owe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you owe"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι οφείλετε"
+          }
+        }
+      }
+    },
+    "city.tabs.roadworks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roadworks"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οδικά έργα"
+          }
+        }
+      }
+    },
+    "city.tabs.street": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your street"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο δρόμος σας"
+          }
+        }
+      }
+    },
+    "city.tabs.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σήμερα"
+          }
+        }
+      }
+    },
+    "city.weather.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day by day"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μέρα με τη μέρα"
+          }
+        }
+      }
+    },
+    "city.weather.market": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "market day"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "μέρα αγοράς"
+          }
+        }
+      }
+    },
+    "city.weather.rain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mm rain"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mm βροχή"
+          }
+        }
+      }
+    },
+    "city.weather.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Met Department's 5-day forecast for Lefkosia. Rain keeps customers at home, more so on market days. Pyxis shows this separately; it is not in what's coming."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η 5ήμερη πρόγνωση του Τμήματος Μετεωρολογίας για τη Λευκωσία. Η βροχή κρατά τους πελάτες στο σπίτι, περισσότερο τις μέρες αγοράς. Η Pyxis το δείχνει χωριστά· δεν μπαίνει σε όσα έρχονται."
+          }
+        }
+      }
+    },
+    "city.weather.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather risk this week"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κίνδυνος από τον καιρό αυτή την εβδομάδα"
+          }
+        }
+      }
+    },
     "city.weekOf": {
       "extractionState": "manual",
       "localizations": {
@@ -7019,6 +8787,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Εβδομάδα %1$@"
+          }
+        }
+      }
+    },
+    "city.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
           }
         }
       }
@@ -7716,6 +9501,431 @@
           "stringUnit": {
             "state": "translated",
             "value": "Τράπεζα Κύπρου"
+          }
+        }
+      }
+    },
+    "financing.grow.apply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply for the growth plan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αίτηση για το πλάνο ανάπτυξης"
+          }
+        }
+      }
+    },
+    "financing.grow.applyAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send an updated application"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στείλτε ενημερωμένη αίτηση"
+          }
+        }
+      }
+    },
+    "financing.grow.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send this plan to Bank of Cyprus? A business banker will call you within 2 working days. Nothing is signed and no money moves yet."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να σταλεί αυτό το πλάνο στην Τράπεζα Κύπρου; Ένας σύμβουλος επιχειρήσεων θα σας τηλεφωνήσει μέσα σε 2 εργάσιμες μέρες. Δεν υπογράφετε τίποτα και δεν μετακινούνται χρήματα ακόμη."
+          }
+        }
+      }
+    },
+    "financing.grow.confirmYes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the application"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποστολή αίτησης"
+          }
+        }
+      }
+    },
+    "financing.grow.disclaimerTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What these numbers assume"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι υποθέτουν αυτά τα ποσά"
+          }
+        }
+      }
+    },
+    "financing.grow.include": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include in the plan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μέσα στο πλάνο"
+          }
+        }
+      }
+    },
+    "financing.grow.kpi.gain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra cash, year 1"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιπλέον μετρητά, 1ος χρόνος"
+          }
+        }
+      }
+    },
+    "financing.grow.kpi.months": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ months"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ μήνες"
+          }
+        }
+      }
+    },
+    "financing.grow.kpi.net": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left after repayments"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μένουν μετά τις δόσεις"
+          }
+        }
+      }
+    },
+    "financing.grow.kpi.noLoan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No loan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίς δάνειο"
+          }
+        }
+      }
+    },
+    "financing.grow.kpi.payback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pays for itself in"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποπληρώνεται μόνο του σε"
+          }
+        }
+      }
+    },
+    "financing.grow.kpi.repay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loan repayments, year 1"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δόσεις δανείου, 1ος χρόνος"
+          }
+        }
+      }
+    },
+    "financing.grow.leverGain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %@ more a year"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περίπου %@ περισσότερα τον χρόνο"
+          }
+        }
+      }
+    },
+    "financing.grow.levers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three steps you can take"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τρία βήματα που μπορείτε να κάνετε"
+          }
+        }
+      }
+    },
+    "financing.grow.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working out your growth plan…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ετοιμάζουμε το πλάνο ανάπτυξής σας…"
+          }
+        }
+      }
+    },
+    "financing.grow.loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The equipment loan"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το δάνειο εξοπλισμού"
+          }
+        }
+      }
+    },
+    "financing.grow.loan.first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First repayment"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρώτη δόση"
+          }
+        }
+      }
+    },
+    "financing.grow.loan.interest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total interest"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συνολικοί τόκοι"
+          }
+        }
+      }
+    },
+    "financing.grow.loan.rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interest rate a year"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιτόκιο τον χρόνο"
+          }
+        }
+      }
+    },
+    "financing.grow.loanNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The steps you picked don't need a loan."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα βήματα που επιλέξατε δεν χρειάζονται δάνειο."
+          }
+        }
+      }
+    },
+    "financing.grow.loanPlain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank of Cyprus lends you %1$@. You pay about %2$@ a month for %3$@ months."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Τράπεζα Κύπρου σας δανείζει %1$@. Πληρώνετε περίπου %2$@ τον μήνα για %3$@ μήνες."
+          }
+        }
+      }
+    },
+    "financing.grow.sending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποστολή…"
+          }
+        }
+      }
+    },
+    "financing.grow.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application sent"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η αίτηση στάλθηκε"
+          }
+        }
+      }
+    },
+    "financing.grow.sentRef": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αριθμός αναφοράς %@"
+          }
+        }
+      }
+    },
+    "financing.grow.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grow out of it"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανάπτυξη, όχι μόνο μπάλωμα"
           }
         }
       }
@@ -10385,6 +12595,278 @@
           "stringUnit": {
             "state": "translated",
             "value": "Τα πλάνα σας"
+          }
+        }
+      }
+    },
+    "home.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's your day."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείτε τη μέρα σας."
+          }
+        }
+      }
+    },
+    "home.decisions.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to decide right now. Pyxis keeps watching and will ask you when something needs you."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τίποτα για απόφαση τώρα. Η Pyxis παρακολουθεί και θα σας ρωτήσει όταν χρειαστεί."
+          }
+        }
+      }
+    },
+    "home.decisions.seeMoves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the next moves (%@)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείτε τις επόμενες κινήσεις (%@)"
+          }
+        }
+      }
+    },
+    "home.greeting.afternoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good afternoon, %@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλό απόγευμα, %@."
+          }
+        }
+      }
+    },
+    "home.greeting.afternoonAnon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good afternoon."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλό απόγευμα."
+          }
+        }
+      }
+    },
+    "home.greeting.evening": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good evening, %@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλησπέρα, %@."
+          }
+        }
+      }
+    },
+    "home.greeting.eveningAnon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good evening."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλησπέρα."
+          }
+        }
+      }
+    },
+    "home.greeting.morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning, %@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλημέρα, %@."
+          }
+        }
+      }
+    },
+    "home.greeting.morningAnon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καλημέρα."
+          }
+        }
+      }
+    },
+    "home.p.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's your money coach's briefing."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η ενημέρωση του συμβούλου χρημάτων σας."
+          }
+        }
+      }
+    },
+    "home.p.status.calm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing needs you today."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τίποτα δεν χρειάζεται την προσοχή σας σήμερα."
+          }
+        }
+      }
+    },
+    "home.p.status.over": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've spent %1$@ more than came in this month, with %2$@ days to go."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ξοδέψατε %1$@ περισσότερα από όσα μπήκαν αυτόν τον μήνα· μένουν %2$@ μέρες."
+          }
+        }
+      }
+    },
+    "home.p.status.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've spent %1$@ of the %2$@ that came in this month, with %3$@ days to go."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ξοδέψατε %1$@ από τα %2$@ που μπήκαν αυτόν τον μήνα· μένουν %3$@ μέρες."
+          }
+        }
+      }
+    },
+    "home.p.status.suggestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 suggestion could keep %@ a year in your pocket."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 πρόταση μπορεί να σας κρατήσει %@ τον χρόνο."
+          }
+        }
+      }
+    },
+    "home.p.status.suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ suggestions could keep %2$@ a year in your pocket."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ προτάσεις μπορούν να σας κρατήσουν %2$@ τον χρόνο."
+          }
+        }
+      }
+    },
+    "home.personName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maria Georgiou"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μαρία Γεωργίου"
           }
         }
       }
@@ -13228,6 +15710,1094 @@
         }
       }
     },
+    "jinius.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That didn't go through: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ολοκληρώθηκε: %@"
+          }
+        }
+      }
+    },
+    "jinius.inv.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ invoices"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ τιμολόγια"
+          }
+        }
+      }
+    },
+    "jinius.inv.count1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 invoice"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 τιμολόγιο"
+          }
+        }
+      }
+    },
+    "jinius.inv.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not due yet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν έληξαν ακόμα"
+          }
+        }
+      }
+    },
+    "jinius.inv.overdue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καθυστερημένα"
+          }
+        }
+      }
+    },
+    "jinius.inv.paid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρώθηκαν"
+          }
+        }
+      }
+    },
+    "jinius.inv.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στάλθηκαν"
+          }
+        }
+      }
+    },
+    "jinius.inv.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices on Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τιμολόγια στο Jinius"
+          }
+        }
+      }
+    },
+    "jinius.invite.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Pyxis's invitation to %1$@ (%2$@) through Jinius?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να σταλεί η πρόσκληση της Pyxis προς %1$@ (%2$@) μέσω Jinius;"
+          }
+        }
+      }
+    },
+    "jinius.invite.dismissed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not invited"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίς πρόσκληση"
+          }
+        }
+      }
+    },
+    "jinius.invite.invited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invited %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσκλήθηκε %@"
+          }
+        }
+      }
+    },
+    "jinius.invite.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your suppliers are on Jinius or already invited."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όλοι οι προμηθευτές σας είναι στο Jinius ή έχουν ήδη προσκληθεί."
+          }
+        }
+      }
+    },
+    "jinius.invite.onJinius": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of your suppliers are already on Jinius."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ από τους προμηθευτές σας είναι ήδη στο Jinius."
+          }
+        }
+      }
+    },
+    "jinius.invite.onJinius1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 of your suppliers is already on Jinius."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 από τους προμηθευτές σας είναι ήδη στο Jinius."
+          }
+        }
+      }
+    },
+    "jinius.invite.openBills": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in bills to pay"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Λογαριασμοί για πληρωμή %@"
+          }
+        }
+      }
+    },
+    "jinius.invite.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the invitation"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείτε την πρόσκληση"
+          }
+        }
+      }
+    },
+    "jinius.invite.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send invitation"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποστολή πρόσκλησης"
+          }
+        }
+      }
+    },
+    "jinius.invite.subject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subject: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Θέμα: %@"
+          }
+        }
+      }
+    },
+    "jinius.invite.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis wrote an invitation for each. Nothing is sent until you tap."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis ετοίμασε πρόσκληση για τον καθένα. Τίποτα δεν στέλνεται χωρίς το πάτημά σας."
+          }
+        }
+      }
+    },
+    "jinius.invite.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppliers not on Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προμηθευτές εκτός Jinius"
+          }
+        }
+      }
+    },
+    "jinius.invite.to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προς: %@"
+          }
+        }
+      }
+    },
+    "jinius.market.noShop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No shop yet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχει ακόμα κατάστημα"
+          }
+        }
+      }
+    },
+    "jinius.market.orders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ orders in the last %2$@ days"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ παραγγελίες τις τελευταίες %2$@ ημέρες"
+          }
+        }
+      }
+    },
+    "jinius.market.shopDraft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shop draft ready (%@ products)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έτοιμο προσχέδιο καταστήματος (%@ προϊόντα)"
+          }
+        }
+      }
+    },
+    "jinius.market.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketplace orders"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Παραγγελίες στο Marketplace"
+          }
+        }
+      }
+    },
+    "jinius.mock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius (mock until the API is shared)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius (προσομοίωση μέχρι να διατεθεί το API)"
+          }
+        }
+      }
+    },
+    "jinius.page.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How you get paid, buy and sell on Jinius, the Bank of Cyprus business platform."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πώς πληρώνεστε, αγοράζετε και πουλάτε στο Jinius, την επιχειρηματική πλατφόρμα της Τράπεζας Κύπρου."
+          }
+        }
+      }
+    },
+    "jinius.page.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Through Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μέσω Jinius"
+          }
+        }
+      }
+    },
+    "jinius.public.issued": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issued %1$@, due %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκδόθηκε %1$@, λήγει %2$@"
+          }
+        }
+      }
+    },
+    "jinius.public.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No public-sector invoices yet."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχουν ακόμα τιμολόγια προς το Δημόσιο."
+          }
+        }
+      }
+    },
+    "jinius.public.nudge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis suggests: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis προτείνει: %@"
+          }
+        }
+      }
+    },
+    "jinius.public.paidIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid in %@ days"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρώθηκε σε %@ ημέρες"
+          }
+        }
+      }
+    },
+    "jinius.public.promise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid by %1$@ under the %2$@-day promise"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πληρωμή ως τις %1$@ με τη δέσμευση των %2$@ ημερών"
+          }
+        }
+      }
+    },
+    "jinius.public.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Government e-invoices sent through Jinius are paid first, within %@ days."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα ηλεκτρονικά τιμολόγια προς το Δημόσιο μέσω Jinius πληρώνονται κατά προτεραιότητα μέσα σε %@ ημέρες."
+          }
+        }
+      }
+    },
+    "jinius.public.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Public-sector customers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πελάτες του δημόσιου τομέα"
+          }
+        }
+      }
+    },
+    "jinius.shop.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a Jinius Marketplace shop draft with %@ of your products? Nothing is sold until Jinius approves it."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργία προσχεδίου καταστήματος στο Jinius Marketplace με %@ προϊόντα σας; Τίποτα δεν πωλείται πριν το εγκρίνει το Jinius."
+          }
+        }
+      }
+    },
+    "jinius.shop.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create the draft"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργία προσχεδίου"
+          }
+        }
+      }
+    },
+    "jinius.shop.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create my shop draft"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργία προσχεδίου καταστήματος"
+          }
+        }
+      }
+    },
+    "jinius.shop.ctaNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyxis lists your bread, pastries, Christmas boxes and catering trays on Jinius Marketplace as a draft. Jinius reviews it before it goes live."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η Pyxis βάζει τα ψωμιά, τα αρτοσκευάσματα, τα χριστουγεννιάτικα κουτιά και τους δίσκους catering σας στο Jinius Marketplace ως προσχέδιο. Το Jinius το ελέγχει πριν δημοσιευτεί."
+          }
+        }
+      }
+    },
+    "jinius.shop.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius Marketplace (mock)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius Marketplace (προσομοίωση)"
+          }
+        }
+      }
+    },
+    "jinius.shop.per": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ανά %@"
+          }
+        }
+      }
+    },
+    "jinius.shop.products": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of your products, ready to list"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ προϊόντα σας, έτοιμα για το κατάστημα"
+          }
+        }
+      }
+    },
+    "jinius.shop.status.draft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft, waiting for review"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσχέδιο, αναμονή ελέγχου"
+          }
+        }
+      }
+    },
+    "jinius.shop.status.in_review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In review"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σε έλεγχο"
+          }
+        }
+      }
+    },
+    "jinius.shop.status.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενεργό"
+          }
+        }
+      }
+    },
+    "jinius.shop.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A preview of the draft. Jinius reviews it before customers can see it."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προεπισκόπηση του προσχεδίου. Το Jinius το ελέγχει πριν το δουν οι πελάτες."
+          }
+        }
+      }
+    },
+    "jinius.shop.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Marketplace shop"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κατάστημά σας στο Marketplace"
+          }
+        }
+      }
+    },
+    "jinius.suppliers.invited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invited"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσκλήθηκαν"
+          }
+        }
+      }
+    },
+    "jinius.suppliers.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Jinius"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στο Jinius"
+          }
+        }
+      }
+    },
+    "jinius.suppliers.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppliers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προμηθευτές"
+          }
+        }
+      }
+    },
+    "jinius.suppliers.toInvite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To invite"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για πρόσκληση"
+          }
+        }
+      }
+    },
+    "jinius.tab.invoices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τιμολόγια"
+          }
+        }
+      }
+    },
+    "jinius.tab.opportunities": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New customers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νέοι πελάτες"
+          }
+        }
+      }
+    },
+    "jinius.tab.shop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shop"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κατάστημά σας"
+          }
+        }
+      }
+    },
+    "jinius.tab.suppliers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppliers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προμηθευτές"
+          }
+        }
+      }
+    },
+    "jinius.tab.suppliersMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quotes, suppliers and marketplace in numbers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσφορές, προμηθευτές και αγορά σε αριθμούς"
+          }
+        }
+      }
+    },
+    "jinius.tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jinius sections"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενότητες Jinius"
+          }
+        }
+      }
+    },
+    "jinius.tenders.awarded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awarded"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανατέθηκαν"
+          }
+        }
+      }
+    },
+    "jinius.tenders.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Offers & suppliers"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα Προσφορών & προμηθευτών"
+          }
+        }
+      }
+    },
+    "jinius.tenders.repliesIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replies to look at"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαντήσεις για να δείτε"
+          }
+        }
+      }
+    },
+    "jinius.tenders.requested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked for prices"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ζητήθηκαν τιμές"
+          }
+        }
+      }
+    },
+    "jinius.tenders.saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year saved by awarded tenders"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ τον χρόνο εξοικονόμηση από διαγωνισμούς που ανατέθηκαν"
+          }
+        }
+      }
+    },
+    "jinius.tenders.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenders"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διαγωνισμοί"
+          }
+        }
+      }
+    },
+    "jinius.tenders.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for replies"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναμονή απαντήσεων"
+          }
+        }
+      }
+    },
     "ledger.bills": {
       "extractionState": "manual",
       "localizations": {
@@ -15897,6 +19467,57 @@
         }
       }
     },
+    "moves.tab.decisions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decisions"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποφάσεις"
+          }
+        }
+      }
+    },
+    "moves.tab.moves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next moves"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κινήσεις"
+          }
+        }
+      }
+    },
+    "moves.tabsLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Pyxis suggests"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι προτείνει η Pyxis"
+          }
+        }
+      }
+    },
     "moves.title": {
       "extractionState": "manual",
       "localizations": {
@@ -16879,6 +20500,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Έχετε τον χρόνο στην κουζίνα και τα μετρητά."
+          }
+        }
+      }
+    },
+    "opps.homeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opportunities"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ευκαιρίες"
           }
         }
       }
@@ -20793,6 +24431,40 @@
         }
       }
     },
+    "status.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εντάξει"
+          }
+        }
+      }
+    },
+    "status.soon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soon"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σύντομα"
+          }
+        }
+      }
+    },
     "suggests.label": {
       "extractionState": "manual",
       "localizations": {
@@ -20806,6 +24478,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Η Pyxis προτείνει"
+          }
+        }
+      }
+    },
+    "tabs.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to look at"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ για να δείτε"
           }
         }
       }

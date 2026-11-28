@@ -1,0 +1,61 @@
+{
+  "items": [
+    {
+      "supplier_id": "SUP-DAIRY",
+      "name": "Troodos Dairy Co-op",
+      "email": "office@troodos-dairy.example",
+      "status": "proposed",
+      "bills": 2,
+      "open_cents": 208500,
+      "invited_at": null,
+      "title": "Invite Troodos Dairy Co-op to Jinius",
+      "title_el": "Πρόσκληση της Troodos Dairy Co-op στο Jinius",
+      "rationale": "You have €2,085 of open bills from Troodos Dairy Co-op, and their invoices still arrive outside Jinius. On Jinius they arrive as e-invoices you pay in one tap.",
+      "rationale_el": "Έχετε ανοιχτούς λογαριασμούς 2.085 € από την Troodos Dairy Co-op και τα τιμολόγιά της έρχονται ακόμα εκτός Jinius. Στο Jinius θα έρχονται ως ηλεκτρονικά τιμολόγια που πληρώνετε με ένα πάτημα.",
+      "subject": "Maria's Bakery invites you to Jinius",
+      "subject_el": "Η επιχείρηση Φούρνος της Μαρίας σας προσκαλεί στο Jinius",
+      "message": "Hello Troodos Dairy Co-op,\n\nMaria's Bakery now sends and receives invoices on Jinius, the Bank of Cyprus business platform. If you join, your invoices reach us the moment you send them and we can pay them through 1bank, with the remittance advice attached, so you get paid sooner and with less chasing.\n\nSigning up takes a few minutes; Jinius reviews new accounts in about two business days. The link is in this invitation from Jinius.\n\nThank you,\nMaria, Maria's Bakery",
+      "message_el": "Προς: Troodos Dairy Co-op\n\nΚαλημέρα σας,\n\nΗ επιχείρηση Φούρνος της Μαρίας στέλνει και λαμβάνει πλέον τιμολόγια μέσω Jinius, της επιχειρηματικής πλατφόρμας της Τράπεζας Κύπρου. Αν εγγραφείτε, τα τιμολόγιά σας θα φτάνουν σε εμάς αμέσως και θα τα πληρώνουμε μέσω 1bank με συνημμένη την ανάλυση πληρωμής, ώστε να πληρώνεστε πιο γρήγορα και χωρίς υπενθυμίσεις.\n\nΗ εγγραφή παίρνει λίγα λεπτά· το Jinius εγκρίνει τους νέους λογαριασμούς σε περίπου δύο εργάσιμες. Ο σύνδεσμος βρίσκεται σε αυτή την πρόσκληση του Jinius.\n\nΕυχαριστώ,\nMaria, Φούρνος της Μαρίας"
+    },
+    {
+      "supplier_id": "SUP-OVEN",
+      "name": "Kition Oven Services",
+      "email": "service@kition-ovens.example",
+      "status": "proposed",
+      "bills": 1,
+      "open_cents": 64000,
+      "invited_at": null,
+      "title": "Invite Kition Oven Services to Jinius",
+      "title_el": "Πρόσκληση της Kition Oven Services στο Jinius",
+      "rationale": "You have €640 of open bills from Kition Oven Services, and their invoices still arrive outside Jinius. On Jinius they arrive as e-invoices you pay in one tap.",
+      "rationale_el": "Έχετε ανοιχτούς λογαριασμούς 640 € από την Kition Oven Services και τα τιμολόγιά της έρχονται ακόμα εκτός Jinius. Στο Jinius θα έρχονται ως ηλεκτρονικά τιμολόγια που πληρώνετε με ένα πάτημα.",
+      "subject": "Maria's Bakery invites you to Jinius",
+      "subject_el": "Η επιχείρηση Φούρνος της Μαρίας σας προσκαλεί στο Jinius",
+      "message": "Hello Kition Oven Services,\n\nMaria's Bakery now sends and receives invoices on Jinius, the Bank of Cyprus business platform. If you join, your invoices reach us the moment you send them and we can pay them through 1bank, with the remittance advice attached, so you get paid sooner and with less chasing.\n\nSigning up takes a few minutes; Jinius reviews new accounts in about two business days. The link is in this invitation from Jinius.\n\nThank you,\nMaria, Maria's Bakery",
+      "message_el": "Προς: Kition Oven Services\n\nΚαλημέρα σας,\n\nΗ επιχείρηση Φούρνος της Μαρίας στέλνει και λαμβάνει πλέον τιμολόγια μέσω Jinius, της επιχειρηματικής πλατφόρμας της Τράπεζας Κύπρου. Αν εγγραφείτε, τα τιμολόγιά σας θα φτάνουν σε εμάς αμέσως και θα τα πληρώνουμε μέσω 1bank με συνημμένη την ανάλυση πληρωμής, ώστε να πληρώνεστε πιο γρήγορα και χωρίς υπενθυμίσεις.\n\nΗ εγγραφή παίρνει λίγα λεπτά· το Jinius εγκρίνει τους νέους λογαριασμούς σε περίπου δύο εργάσιμες. Ο σύνδεσμος βρίσκεται σε αυτή την πρόσκληση του Jinius.\n\nΕυχαριστώ,\nMaria, Φούρνος της Μαρίας"
+    },
+    {
+      "supplier_id": "SUP-FLOUR",
+      "name": "Pentadaktylos Flour Mills Ltd",
+      "email": "orders@pentadaktylos-mills.example",
+      "status": "on_jinius",
+      "bills": 2,
+      "open_cents": 966000,
+      "invited_at": null
+    },
+    {
+      "supplier_id": "SUP-PACK",
+      "name": "Lemesos Packaging Ltd",
+      "email": "sales@lemesos-packaging.example",
+      "status": "on_jinius",
+      "bills": 1,
+      "open_cents": 41000,
+      "invited_at": null
+    }
+  ],
+  "to_invite": 2,
+  "invited": 0,
+  "on_jinius": 2,
+  "source_note": "Jinius (mock until the API is shared)",
+  "source_note_el": "Jinius (προσομοίωση μέχρι να διατεθεί το API)"
+}

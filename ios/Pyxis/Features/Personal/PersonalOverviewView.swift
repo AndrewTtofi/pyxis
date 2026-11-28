@@ -3,6 +3,10 @@ import SwiftUI
 
 struct PersonalOverviewView: View {
     @Environment(AppModel.self) private var app
+    /// Statement imported on the personal side: no name to greet (web: data.source === "import").
+    @State private var imported = false
+    /// Savings suggestions still waiting, for the status sentence.
+    @State private var suggestions: [PersonalSavings.Suggestion]?
 
     var body: some View {
         ScrollView {
@@ -21,6 +25,12 @@ struct PersonalOverviewView: View {
                 .padding(.bottom, 24)
             }
         }
+        .task(id: "\(app.dataVersion)") {
+            async let status: ImportStatus? = try? app.api.get("/import/status")
+            async let savings: PersonalSavings? = try? app.api.get("/personal/savings")
+            imported = await status?.personal.source == "import"
+            suggestions = await savings?.suggestions.filter { $0.status == "proposed" }
+        }
         .screenBackground()
         .navigationTitle(app.t("nav.personal"))
         .navigationBarTitleDisplayMode(.inline)
@@ -29,25 +39,42 @@ struct PersonalOverviewView: View {
     }
 
     private func header(_ o: PersonalOverview) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(greeting(o.person.firstName))
-                .font(.title.weight(.bold))
+        VStack(alignment: .leading, spacing: 14) {
+            GreetingHeader(
+                day: Greeting.longDay(o.asOf, app.lang),
+                greeting: Greeting.text(app, name: imported ? "" : Greeting.localName(app, o.person.firstName)),
+                role: app.t("home.p.briefing"))
+            Text(status(o))
+                .font(.body)
                 .foregroundStyle(Color.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(app.t("p.netWorth")).font(.subheadline).foregroundStyle(Color.mutedInk)
-            Text(app.money(o.netWorthCents))
-                .font(.largeTitle.weight(.bold))
-                .monospacedDigit()
-                .foregroundStyle(Color.ink)
-                .accessibilityIdentifier("netWorth")
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("personalStatus")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(app.t("p.netWorth")).font(.subheadline).foregroundStyle(Color.mutedInk)
+                Text(app.money(o.netWorthCents))
+                    .font(.largeTitle.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.ink)
+                    .accessibilityIdentifier("netWorth")
+            }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
     }
 
-    private func greeting(_ name: String) -> String {
-        let h = Calendar.current.component(.hour, from: .now)
-        let part = h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"
-        return name.isEmpty ? app.t("p.greeting.\(part)Anon") : app.t("p.greeting.\(part)", name)
+    /// "You've spent €1,888 of the €2,600 that came in this month, with 3 days to go. 2 suggestions could keep
+    /// €1,320 a year in your pocket." (web: home.p.status.*)
+    private func status(_ o: PersonalOverview) -> String {
+        let m = o.month
+        let spent = abs(m.spentCents)
+        let first = spent <= m.incomeCents
+            ? app.t("home.p.status.spent", app.money(spent), app.money(m.incomeCents), String(m.daysLeft))
+            : app.t("home.p.status.over", app.money(spent - m.incomeCents), String(m.daysLeft))
+        guard let open = suggestions else { return first }
+        let total = open.reduce(0) { $0 + $1.yearlySavingCents }
+        let second = open.isEmpty ? app.t("home.p.status.calm")
+            : open.count == 1 ? app.t("home.p.status.suggestion", app.money(total))
+            : app.t("home.p.status.suggestions", String(open.count), app.money(total))
+        return first + " " + second
     }
 
     private func accounts(_ o: PersonalOverview) -> some View {

@@ -20,6 +20,7 @@ struct BusinessMoreView: View {
                 (.afford, "nav.afford", "cart"),
                 (.loans, "loans.title", "banknote"),
                 (.agents, "nav.agents", "person.3"),
+                (.jinius, "jinius.page.title", "network"),
                 (.brief, "nav.brief", "envelope.open"),
                 (.offers, "nav.offers", "tag"),
                 (.city, "nav.city", "building.2"),

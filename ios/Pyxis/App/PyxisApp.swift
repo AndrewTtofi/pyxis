@@ -125,6 +125,7 @@ struct RouteView: View {
         case .ledger: LedgerView()
         case .offers: OffersView(workspace: "business")
         case .city: CityView()
+        case .jinius: JiniusView()
         case .reports: ReportsView()
         case .save: SaveView()
         case .invest: InvestView()
