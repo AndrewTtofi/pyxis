@@ -292,14 +292,12 @@ variables. To transfer:
    ```bash
    git clone --mirror git@github.com:AndrewTtofi/pyxis.git pyxis-mirror
    cd pyxis-mirror
-   # The presentation and demo video are not part of the submission, but older commits hold the
-   # PowerPoint: drop docs/pitch/ and docs/demo/*.mp4 from the copied history (pip install git-filter-repo)
-   git filter-repo --path docs/pitch --path-glob 'docs/demo/*.mp4' --invert-paths
+   # The standalone demo video is kept out of the repo (the pitch deck in docs/pitch/ embeds it).
    git push --mirror <new-repo-url>   # rewrites the new repo's refs: use it on an empty repo
    ```
 
-   This rewrites the history of the **copy** only. The original repo keeps its history. Check the result with
-   `git log --all -- docs/pitch` (it should print nothing).
+   The pitch deck (`docs/pitch/Pyxis-pitch.pptx` and `.pdf`) and its sources (`docs/pitch/source/`) are part of the
+   submission and travel with the code.
 
    If the new repo already has commits, push branches instead, so nothing of theirs is overwritten:
    `git push <new-repo-url> 'refs/heads/*:refs/heads/*' --tags`.
