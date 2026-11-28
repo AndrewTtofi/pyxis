@@ -175,7 +175,9 @@ def readiness(g: dict, pf: E.PersonalFacts, rent: int, today: date,
     tpl = TEMPLATES[big["template"]]
     kind = big["kind"]
     so = g.get("standing_order") or {}
-    pace = int(so.get("amount_cents") or big["monthly_cents"])
+    # Plus what the goal's path freed up (app/personal/goal_path.py, a second standing order).
+    extra = sum(int(o["amount_cents"]) for o in (g.get("path") or {}).get("extra_orders", []))
+    pace = int(so.get("amount_cents") or big["monthly_cents"]) + extra
     target, saved = int(g["target_cents"]), int(g["saved_cents"])
     left = max(0, target - saved)
     months = math.ceil(left / pace) if left and pace else 0

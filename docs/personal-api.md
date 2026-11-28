@@ -120,3 +120,32 @@ Allocations: cautious 30/50/20, balanced 10/40/50, growth 5/15/80 (deposits/bond
 `expected_return_pct` is the allocation-weighted illustrative return (2.0 / 3.2 / 6.5%).
 `fits`: product risk 1–2 for cautious, 2–4 balanced, 3–5 growth; horizons under 3 years fit only
 risk 1–2. The projection starts from `investable_cents` plus current holdings.
+
+## The path to a goal (`/personal/goals/{id}/path`)
+
+Any goal (a simple one from `POST /personal/goals`, or a home/car big goal) gets a step-by-step
+path with Bank of Cyprus and Jinius (`app/personal/goal_path.py`, `app/routers/goal_path.py`; UI at
+`/personal/goals/path?goal=<id>`).
+
+`GET /personal/goals/{id}/path` → `left_cents`, `monthly_needed_cents`, `planned_cents` (the
+standing order, or the plan), `capacity_cents` (what the household usually keeps after its other
+goals), `affordable` / `affordable_with_path` with a sentence, `reach.without` / `reach.with` (the
+month it's reached with the planned saving only / plus the money step 2 frees up),
+`months_sooner`, `done` / `total` (required steps) and `steps`:
+
+| # | id | Who | What | Button | Done when |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `save` | Bank of Cyprus | Savings pocket + monthly standing order | POST `/personal/goals/{id}/standing-order` | the goal has a standing order |
+| 2 | `free_up` | Pyxis + Jinius | Monthly cuts (subscriptions, budgets, round-ups) and Jinius cheaper deals | POST `/personal/goals/{id}/path/free-up` | nothing (≥ €10) left to free up |
+| 3 | `jinius` | Jinius | Buy it / furnish the home on Jinius Marketplace in instalments; a car: cheaper insurance via Jinius | the marketplace flow / POST `/offers/savings/{id}/switch` | an order in that category / the quote request |
+| 4 | `boc` | Bank of Cyprus | Mortgage or car-loan pre-approval (big goals); optional personal loan (simple goals), indicative | the loans flow (`/personal/loans?...&goal={id}`) | the bank decided (big) / an application exists |
+
+Steps have `status` `done | next | todo`, `optional`, `brings` (what the partner brings, EN/EL)
+and at most one `action` (`post` with a confirm sentence, `link`, or `jinius`).
+
+`POST /personal/goals/{id}/path/free-up` `{ "suggestion_ids"?: [], "offer_ids"?: [] }` (both left
+out = every open cut) approves the suggestions and asks Jinius for prices through their own audited
+endpoints, then sets up a second Bank of Cyprus standing order for the money freed up (stored on the
+goal as `path.extra_orders`; big-goal readiness counts it), audited as
+`personal.goal_path.free_up_proposed` (savings_agent) and `personal.goal_path.freed_up` (user).
+`409` when nothing is left to free up or the goal is reached. Money freed up goes to one goal only.

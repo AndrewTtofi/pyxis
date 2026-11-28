@@ -360,6 +360,8 @@ def goal_out(today: date, g: dict, monthly_capacity: int) -> dict:
         "standing_order": g.get("standing_order"),
         # Big goals (app/personal/big_goals.py): a home or a car, with the price and the loan
         **({"big": g["big"], "name_el": g.get("name_el", g["name"])} if g.get("big") else {}),
+        # The path to the goal (app/personal/goal_path.py): extra standing orders from step 2
+        **({"path": g["path"]} if g.get("path") else {}),
     }
 
 
