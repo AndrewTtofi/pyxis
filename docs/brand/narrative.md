@@ -84,7 +84,7 @@ disappears to", which is the wrong feeling. For the personal side use «Ξέρε
 > voyage, the owner is the captain, and Pyxis is the compass on board, made from the business's own data. A compass
 > doesn't steer; it shows the way, and the captain decides, so every action Pyxis's agents propose waits for the
 > owner's approval. Over Cyprus the constellation is highest on February evenings, the month Maria's bakery would
-> have run short. She found out in December instead.
+> have run short. She found out in November instead.
 
 Greek:
 

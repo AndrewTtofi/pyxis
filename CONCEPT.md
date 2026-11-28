@@ -58,7 +58,7 @@ drawings on about €300k of sales, roughly 8%); its February problem is timing,
    December's peak, then the Q4 VAT and the quarterly flour order land together, while two customers haven't paid.
 3. Pyxis's agents propose: chase the two invoices, move one supplier payment by 5 days, set aside VAT. Maria taps approve.
 4. The red dip shrinks but doesn't disappear. The financing offer appears, and she applies in one tap.
-5. Close with: *"Maria found out in December, not February. Multiply that by Cyprus's tens of thousands of SMEs."*
+5. Close with: *"Maria found out in November, not February. Multiply that by Cyprus's tens of thousands of SMEs."*
 
 ## What to build vs. fake
 

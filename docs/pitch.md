@@ -7,7 +7,7 @@ product's design and works offline. This page is the narrative, the timing and t
 
 | Min | Slide | Message |
 | --- | --- | --- |
-| 0:00 | Title | "Maria found out in December, not February." |
+| 0:00 | Title | "Maria found out in November, not February." |
 | 0:20 | Problem | Small businesses run Cyprus; they find out about cash problems when a payment bounces |
 | 0:45 | Solution | See the gap early, then close it: five features, one story |
 | 1:05 | **Live demo** | `docs/demo-script.md` (3 minutes) |

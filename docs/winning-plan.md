@@ -45,4 +45,4 @@ bridge closes the gap → **Now grow**: the chart switches to 12 months, "Bank o
 (€6,500 oven loan + Jinius Marketplace + Jinius Tenders: +€19,087 in year 1, oven pays for itself in 9 months,
 repayments covered 12.2×) → apply in one tap → the growth line turns solid and rises; win-win for her, the bank
 and Jinius → **ask out loud, in Greek: "Πώς μπορώ να αναπτυχθώ;"** → audit trail →
-"Maria found out in December, not February."
+"Maria found out in November, not February."

@@ -72,7 +72,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Read the slide, slowly. Then: \"I'm [name]. A CFO costs more than most Cypriot SMEs earn in a year, so the owner does the books at night. We built the CFO they can't hire, and we built it on the two networks they already use: Bank of Cyprus and Jinius.\"",
+      "Read the slide, slowly. Then: \"I'm [name]. Most Cypriot SMEs can't afford a finance team, so the owner does the books at night. We built the CFO they can't hire, and we built it on the two networks they already use: Bank of Cyprus and Jinius.\"",
   },
   {
     id: "problem",
@@ -116,7 +116,7 @@ const slides: Slide[] = [
         <ol className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-[1.1fr_0.8fr_1.1fr] lg:gap-10">
           <ProofStep n={`−${FIG.gap}`} tone="warn" t={`short on ${FIG.gapDate}. Pyxis saw it in November.`} />
           <ProofStep n="€0" tone="calm" t={`gap left after free fixes and a ${FIG.bridge} bridge.`} />
-          <ProofStep n={FIG.yearOne} tone="good" t="in year one: finance the oven, keep the cash, hire a baker." />
+          <ProofStep n={FIG.yearOne} tone="good" t="in year one: an oven on a BoC loan, a Jinius shop, cheaper flour." />
         </ol>
         <Lead className="mt-12 text-white sm:mt-16">The oven pays for itself in {FIG.payback}.</Lead>
       </>
@@ -132,13 +132,13 @@ const slides: Slide[] = [
         <Title>One CFO. Three winners.</Title>
         <div className="mt-10 grid gap-10 sm:mt-14 md:grid-cols-3 md:gap-8">
           <Winner who="The SME" n={FIG.yearOne} label="a year, from one growth plan" more={["75 days of warning", "Fixes before loans", "Growth it can afford"]} />
-          <Winner who="Bank of Cyprus" n={FIG.cover} label="repayment cover on right-sized loans" more={["Staff salary accounts", "Payments on its paid APIs", "Mortgage and car leads"]} />
+          <Winner who="Bank of Cyprus" n={FIG.cover} label="the oven loan's repayments covered from new cash" more={["Staff salary accounts", "Payments on its paid APIs", "Mortgage and car leads"]} />
           <Winner who="Jinius" n={FIG.marketplace} label="marketplace sales from one bakery" more={["E-invoices and tenders", "Instalments paid by BoC", "Suppliers invited"]} />
         </div>
       </>
     ),
     notes:
-      "\"Maria keeps €19,087 more in year one. Bank of Cyprus lends €7,500 at the right moment with repayments covered more than 12 times, earns about €1,000 interest, gains salary accounts for her six staff and her supplier and payroll payments on its paid APIs; the personal side turns savings goals into mortgage and car leads. Jinius gains a merchant with €9,900 of marketplace sales, e-invoices that public bodies pay in 20 days, tenders that save her €2,664 a year on flour, and the suppliers she invites. Every product arrives as help, after the free fixes, which is why owners trust it.\" Figures: demo bakery (docs/why-boc-and-jinius.md).",
+      "\"Maria keeps €19,087 more in year one. Bank of Cyprus lends €7,500 at the right moment with the oven loan's repayments covered 12 times by the new cash, earns about €1,000 interest over the loans' terms, gains salary accounts for up to four of her staff and her supplier and payroll payments on its paid APIs; the personal side turns savings goals into mortgage and car leads. Jinius gains a merchant with €9,900 of marketplace sales, e-invoices that public bodies pay in 20 days, tenders that save her €2,664 a year on flour, and the suppliers she invites. Every product arrives as help, after the free fixes, which is why owners trust it.\" Figures: demo bakery (docs/why-boc-and-jinius.md).",
   },
   {
     id: "model",
@@ -186,7 +186,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"There are 64,586 SMEs in Cyprus; they employ 83% of private-sector staff, and 93% are micro businesses with nobody doing finance. Greece has 780,630, the EU 25.8 million. Every EU bank must open its accounts through PSD2, and the EU's e-invoicing rules (VAT in the Digital Age) arrive in 2030, so the playbook travels: one bank and one invoicing network per country.\" Sources: EC SME Performance Review 2024, country fact sheets for Cyprus (docsroom 60558), Greece (60566) and EU27 (61039); 2023 JRC estimates for the non-financial business economy. Cyprus: 64,586 SMEs, 92.8% micro, 82.7% of employment, 76.9% of value added.",
+      "\"There are 64,586 SMEs in Cyprus; they employ 82.7% of people in the non-financial business economy, and 93% are micro businesses. Greece has 780,630, the EU 25.8 million. Every EU bank must open its accounts through PSD2, and the EU's e-invoicing rules (VAT in the Digital Age) arrive in 2030, so the playbook travels: one bank and one invoicing network per country.\" Sources: EC SME Performance Review 2024, country fact sheets for Cyprus (docsroom 60558), Greece (60566) and EU27 (61039); 2023 JRC estimates for the non-financial business economy. Cyprus: 64,586 SMEs, 92.8% micro, 82.7% of employment, 76.9% of value added.",
   },
   {
     id: "now",
@@ -195,11 +195,11 @@ const slides: Slide[] = [
       <>
         <Title>Why now.</Title>
         <div className="mt-10 grid gap-8 sm:mt-12 md:grid-cols-3">
-          <NowItem t="Open banking works" d="12 Bank of Cyprus operations already live in the sandbox" />
-          <NowItem t="E‑invoicing by law" d="EU rules from 2030 push every SME onto networks like Jinius" />
+          <NowItem t="Open banking works" d="18 Bank of Cyprus sandbox endpoints already run live" />
+          <NowItem t="E‑invoicing by law" d="EU rules from 2030 make e-invoicing the norm for B2B" />
           <NowItem t="AI can act" d="Not just answer: prepare the payment, wait for a yes" />
         </div>
-        <Small className="mt-12 border-t border-ink/15 pt-8">Built in 48 hours: web app, iOS app, bank and Jinius portals. Next:</Small>
+        <Small className="mt-12 border-t border-ink/15 pt-8">Built this week: web app, iOS app, bank and Jinius portals. Next:</Small>
         <ol className="mt-4 grid gap-4 text-lg sm:grid-cols-3 sm:text-xl">
           <Road n={1} t="SME pilot" />
           <Road n={2} t="Live Jinius API" />
@@ -208,7 +208,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "\"Three things just changed. Open banking works: twelve Bank of Cyprus operations already run in the sandbox (consent, accounts, statements, signed mass payments, payroll, bills, standing orders, funds check). E-invoicing becomes law in the EU. And AI can now act, safely, behind an approval. In 48 hours we built the web app, the iOS app and portals for the bank and Jinius. Next: a pilot with Nicosia SMEs, the live Jinius API, then every BoC business client.\"",
+      "\"Three things just changed. Open banking works: eighteen Bank of Cyprus sandbox endpoints already run live (consent, accounts, statements, signed mass payments, payroll, bills, standing orders, funds check). EU rules make e-invoicing the norm for B2B from 2030. And AI can now act, safely, behind an approval. This week we built the web app, the iOS app and portals for the bank and Jinius. Next: a pilot with Nicosia SMEs, the live Jinius API, then every BoC business client.\"",
   },
   {
     id: "close",
@@ -217,7 +217,7 @@ const slides: Slide[] = [
     body: (
       <>
         <IngotMark tone="dark" className="mb-10 size-16 sm:size-20" />
-        <Display className="max-w-5xl">Maria found out in December, not February.</Display>
+        <Display className="max-w-5xl">Maria found out in November, not February.</Display>
         <Lead className="max-w-4xl">
           Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them.
         </Lead>
@@ -244,17 +244,17 @@ const slides: Slide[] = [
     time: "Q&A",
     body: (
       <>
-        <Title>Unit economics, per SME, year one</Title>
+        <Title>Unit economics, per SME, a year (illustrative)</Title>
         <Small className="mt-3">Illustrative assumptions, not a forecast. Bank and Jinius figures from the demo bakery.</Small>
         <table className="mt-8 w-full max-w-4xl text-left text-base sm:text-lg">
           <tbody>
             {[
               ["Subscription", "€29 a month", "€348"],
-              ["Share of BoC interest on loans we originate", "10% of €995", "€100"],
+              ["Share of BoC interest on loans we originate", "10% of ≈ €410 (year one)", "€41"],
               ["Jinius fees on marketplace sales", "1% of €9,900", "€99"],
-              ["Revenue per SME", "", "≈ €550"],
+              ["Revenue per SME", "", "≈ €490"],
               ["Cost to acquire", "Partner channels, no paid ads", "Low"],
-              ["Illustration: 1,000 BoC business clients", "", "≈ €0.55 million"],
+              ["Illustration: 1,000 BoC business clients", "", "≈ €0.49 million"],
             ].map(([k, how, v], idx, all) => (
               <tr key={k} className={cn("border-t border-ink/15", idx === 3 || idx === all.length - 1 ? "font-semibold" : "")}>
                 <th className="py-3 pr-4 align-top font-[inherit]">{k}</th>
@@ -267,7 +267,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Every number here is an assumption to discuss, not a forecast. The demo bakery: €7,500 of BoC lending (€6,500 oven + €1,000 bridge), €995 interest, €9,900 marketplace sales. Without the agents' plan the bridge would have been €5,500: the free fixes come first, so the bank lends less at lower risk.",
+      "Every number here is an assumption to discuss, not a forecast. The demo bakery: €7,500 of BoC lending (€6,500 oven + €1,000 bridge), €995 interest over the loans' full terms (≈ €410 in year one), €9,900 marketplace sales (our assumption). Without the agents' plan the bridge would have been €5,500: the free fixes come first, so the bank lends less at lower risk.",
   },
   {
     id: "trust",
