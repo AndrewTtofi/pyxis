@@ -1,0 +1,7 @@
+# Local state, for trying the stack from a laptop without the state storage account.
+#   cp backend_override.tf.example backend_override.tf && terraform init -reconfigure
+# Terraform merges *_override.tf files over the others, so this replaces the azurerm backend.
+# backend_override.tf and terraform.tfstate are git-ignored: the state holds the generated passwords.
+terraform {
+  backend "local" {}
+}

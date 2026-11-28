@@ -1,0 +1,55 @@
+# Terraform checks that need no Azure account and no secrets: fmt, validate, the mocked tests in
+# deploy/terraform/azure/tests and tflint. Runs on pull requests and pushes that touch the IaC.
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - deploy/terraform/**
+      - .github/workflows/terraform.yml
+  push:
+    paths:
+      - deploy/terraform/**
+      - .github/workflows/terraform.yml
+
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/terraform/azure
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        run: terraform validate
+
+      - name: terraform test (mocked providers)
+        run: terraform test
+
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: v0.66.0
+
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive --config "$PWD/.tflint.hcl"

@@ -18,8 +18,8 @@ Pyxis is an agentic AI CFO for Cypriot small businesses, built for BoC Fintech H
 - Agents: deterministic planners over the forecast (an LLM is optional and only polishes wording when a key is
   configured). Every agent action is a *proposal* that needs explicit user approval, and every action is written
   to an `audit_log` table.
-- Deploy: Azure Container Apps + Azure Postgres via GitHub Actions (`.github/workflows/deploy-azure.yml`, Bicep in
-  `deploy/azure/`, off until `AZURE_DEPLOY_ENABLED=true`; see `docs/deploy-azure.md`, which also covers moving to the
+- Deploy: Azure Container Apps + Azure Postgres via GitHub Actions (`.github/workflows/deploy-azure.yml`, Terraform in
+  `deploy/terraform/azure/`, off until `AZURE_DEPLOY_ENABLED=true`; see `docs/deploy-azure.md`, which also covers moving to the
   organisers' repo). Alternative: one small VM running `deploy/compose.prod.yml` (`docs/deploy.md`).
   Nothing that costs money is started without the owner's go-ahead.
 

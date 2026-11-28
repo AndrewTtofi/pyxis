@@ -86,7 +86,7 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 | [docs/ux-audit.md](docs/ux-audit.md) | UI/UX audit: findings and fixes |
 | [docs/boc-api-reference.md](docs/boc-api-reference.md) | What we learned about the BoC PSD2/B2B APIs |
 | [docs/api-notes.md](docs/api-notes.md) | Real sandbox requests/responses that worked |
-| [docs/deploy-azure.md](docs/deploy-azure.md) | Azure Container Apps CI/CD (GitHub Actions + Bicep), and moving to a new repo |
+| [docs/deploy-azure.md](docs/deploy-azure.md) | Azure Container Apps CI/CD (GitHub Actions + Terraform), and moving to a new repo |
 | [docs/deploy.md](docs/deploy.md) | Single-VM deploy (Lightsail) with HTTPS |
 | [docs/monitoring.md](docs/monitoring.md) | Monitoring and observability: Prometheus, Alertmanager, Grafana (app + AI dashboards), alerts, logs, audit trail, SLOs |
 | [docs/ios.md](docs/ios.md) | The native iOS app: build, run, test, API gaps |
@@ -153,7 +153,7 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 api/        FastAPI back end: integrations, demo scenario, forecast, agents, audit
 web/        Next.js front end (EN/EL), pitch deck at /pitch, Playwright e2e
 ios/        Native iOS app (SwiftUI, EN/EL, voice), a client of the same API
-deploy/     Azure Bicep (deploy/azure/), production compose (Caddy + web + api + Postgres), server scripts
+deploy/     Azure Terraform (deploy/terraform/azure/), production compose (Caddy + web + api + Postgres), server scripts
 docs/       Everything above
 ```
 
