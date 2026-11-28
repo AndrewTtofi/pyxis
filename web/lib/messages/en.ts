@@ -13,6 +13,7 @@ import * as assistant from "./pages/assistant";
 import * as offers from "./pages/offers";
 import * as importPage from "./pages/import";
 import * as city from "./pages/city";
+import * as cityLife from "./pages/city-life";
 import * as growth from "./pages/growth";
 import * as banking from "./pages/banking";
 import * as jinius from "./pages/jinius";
@@ -42,6 +43,7 @@ export const en = {
   ...offers.en,
   ...importPage.en,
   ...city.en,
+  ...cityLife.en,
   ...growth.en,
   ...banking.en,
   ...jinius.en,

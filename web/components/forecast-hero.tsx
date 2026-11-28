@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { CityForecastNote } from "@/components/city/city-prep";
 import { ForecastChart } from "@/components/forecast-chart";
 import { GrowthPath } from "@/components/growth/growth-path";
 import { LoadError } from "@/components/load-error";
@@ -37,6 +38,7 @@ export function ForecastHero({
   if (!forecast) return <Skeleton className="h-[480px]" />;
 
   const s = forecast.summary;
+  const city = forecast.signals ?? [];
   const short = s.gap_cents > 0;
   const planHelped = s.baseline_gap_cents > s.gap_cents;
   const buffer = s.buffer_cents ?? 0;
@@ -141,6 +143,7 @@ export function ForecastHero({
           lowestDate={s.lowest_date}
           showBaseline={planHelped}
           bufferCents={buffer}
+          city={city}
         />
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pt-1 text-sm text-muted-foreground">
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
@@ -148,6 +151,12 @@ export function ForecastHero({
               <span aria-hidden className="h-0.5 w-5 bg-ink" />
               {t("forecast.balance")}
             </li>
+            {city.length > 0 && (
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="h-3 w-5 rounded-sm bg-verdigris/15" />
+                {t("cityLife.chart.legend")}
+              </li>
+            )}
             {s.lowest_balance_cents < 0 && (
               <li className="flex items-center gap-2">
                 <span aria-hidden className="h-3 w-5 rounded-sm bg-shortfall/40" />
@@ -176,6 +185,7 @@ export function ForecastHero({
             {table ? t("forecast.hideTable") : t("forecast.showTable")}
           </button>
         </div>
+        <CityForecastNote signals={city} />
         {table && <ForecastTable forecast={forecast} />}
         </>
         )}

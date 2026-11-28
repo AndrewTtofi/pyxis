@@ -5,6 +5,7 @@ import {
   Area,
   ComposedChart,
   Line,
+  ReferenceArea,
   ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
@@ -13,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 
-import type { ForecastEvent, ForecastPoint } from "@/lib/api";
+import type { ForecastEvent, ForecastPoint, Signal } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
@@ -23,8 +24,10 @@ const BASELINE = "#7d93a8";
 // Carob marks the owner's safety buffer (never red: red means below zero).
 const CAROB = "#c98a1b";
 const CAROB_DEEP = "#7a520c";
+const VERDIGRIS = "#1b6a60";
+const NO_CITY: Signal[] = [];
 
-type Row = { date: string; balance: number; baseline: number; events: ForecastEvent[] };
+type Row = { date: string; balance: number; baseline: number; events: ForecastEvent[]; city: Signal[] };
 
 export function ForecastChart({
   points,
@@ -32,6 +35,7 @@ export function ForecastChart({
   lowestDate,
   showBaseline,
   bufferCents = 0,
+  city = NO_CITY,
 }: {
   points: ForecastPoint[];
   events: ForecastEvent[];
@@ -39,8 +43,10 @@ export function ForecastChart({
   showBaseline: boolean;
   /** The owner's cash safety buffer; drawn as a dashed carob line when above zero. */
   bufferCents?: number;
+  /** Smart Nicosia events already in the forecast: a faint band over their dates (busier or quieter). */
+  city?: Signal[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
   const gid = useId().replace(/:/g, "");
 
   const rows: Row[] = useMemo(() => {
@@ -51,8 +57,18 @@ export function ForecastChart({
       balance: p.balance_cents / 100,
       baseline: p.baseline_cents / 100,
       events: (byDay.get(p.date) ?? []).sort((a, b) => Math.abs(b.amount_cents) - Math.abs(a.amount_cents)),
+      city: city.filter((s) => s.start <= p.date && p.date <= s.end),
     }));
-  }, [points, events]);
+  }, [points, events, city]);
+  // Bands need dates on the axis: clamp each city event to the chart's first and last day.
+  const first = rows[0]?.date;
+  const last = rows.at(-1)?.date;
+  const bands =
+    first && last
+      ? city
+          .filter((s) => s.end >= first && s.start <= last)
+          .map((s) => ({ ...s, x1: s.start < first ? first : s.start, x2: s.end > last ? last : s.end }))
+      : [];
 
   const buffer = bufferCents > 0 ? bufferCents / 100 : null;
   // The in-chart buffer label would collide with the line on phones; the legend names it there.
@@ -105,6 +121,17 @@ export function ForecastChart({
             tick={{ fill: "#4b6166", fontSize: 12 }}
             tickFormatter={(v: number) => formatMoney(v * 100, locale)}
           />
+          {bands.map((b) => (
+            <ReferenceArea
+              key={b.id}
+              x1={b.x1}
+              x2={b.x2}
+              fill={b.uplift >= 0 ? VERDIGRIS : CAROB}
+              fillOpacity={b.uplift >= 0 ? 0.07 : 0.12}
+              strokeOpacity={0}
+              ifOverflow="hidden"
+            />
+          ))}
           <ReferenceLine y={0} stroke={INK} strokeOpacity={0.35} />
           {buffer !== null && (
             <ReferenceLine
@@ -182,6 +209,14 @@ export function ForecastChart({
                       {t("forecast.withoutPlan")}: {formatMoney(row.baseline * 100, locale)}
                     </p>
                   )}
+                  {row.city.map((s) => (
+                    <p key={s.id} className={s.uplift >= 0 ? "text-xs font-medium text-verdigris-deep" : "text-xs font-medium text-carob-deep"}>
+                      {t("cityLife.chart.tooltip", {
+                        name: lang === "el" ? s.name_el : s.name,
+                        pct: `${s.uplift > 0 ? "+" : "−"}${Math.round(Math.abs(s.uplift) * 100)}%`,
+                      })}
+                    </p>
+                  ))}
                   {row.events.slice(0, 4).map((e, i) => (
                     <p key={i} className="mt-1 flex justify-between gap-3 text-xs text-ink">
                       <span className="truncate">{e.label}</span>

@@ -178,6 +178,35 @@ proposal-only (shop request, or the Municipality proposing the bridge to the aff
   spending, leaving the car 2 of 6 days a week, minus fares at an assumed €1.50 a trip; with the real nearest bus
   stops and nextbike station. Home location (Strovolos) and fare are samples.
 
+## Smart Nicosia everywhere (inside the business and for residents)
+
+The city is not only a page: it shows up where people already look (`app/signals/city_life.py`, sample settings,
+tariffs, route and shops in `api/data/nicosia_city_life.json`; web: `web/components/city/city-prep.tsx`,
+`web/components/city/resident.tsx`, messages in `web/lib/messages/pages/city-life.ts`).
+
+**Business** (`GET /city/prep?lang=`, 409 without a connection, read only, never changes the forecast). The city
+events already in the forecast become:
+
+- **Home**: one line under the greeting, e.g. "Nicosia: Christmas market in Eleftheria Square, 4–24 December.
+  Expect about 18% more customers: order 20% more flour and butter, add one shift on Saturdays." → `/city`.
+- **Cash flow**: a faint band on the chart over each event's dates (green busier, carob quieter), the event in the
+  tooltip, and a note under the chart naming the next two events (`forecast.signals`, no extra call).
+- **Inventory**: "Get ready for the city's busy days" (stock change = uplift rounded to the nearest 5%, plus the
+  roadworks delivery window). **Staff**: one extra shift when the uplift is ≥ 10% (on Saturdays, or on the days
+  of a short event).
+
+**Resident** (`GET /city/resident?lang=`, needs the personal connection). Cards, each one sentence:
+the household refuse fee (schedule it with Bank of Cyprus: the existing `POST /city/fees/{id}/pay`), street
+parking from the household's own spending vs Tripoli Bastion at half the price (sample tariffs), real Waze
+closures and planned works on the usual drive (sample route Strovolos → old town), this weekend's events from the
+Municipality's real feed (free first; prices are samples), the bus/bike saving (`/city/mobility`), and a local
+Nicosia shop on Jinius. `POST /city/resident/local/{shop_id}/order` (after "Do this now?") sends the order
+(mocked: the marketplace has no order API) and writes `audit_log` (`city.local.order`); 409 when already ordered.
+
+Web: the personal home has a **Your city** tab; `/personal/city` (nav: "Your city") has For you · This weekend ·
+Your drive · Local shops · What you owe. A personal-only user who opens `/city` lands on `/personal/city`.
+Tests: `api/tests/test_city_life.py`, `web/e2e/city-life.spec.ts`, `/personal/city` in `web/e2e/pages.spec.ts`.
+
 ## Location in the growth plan (optional fourth lever)
 
 `GET /financing/growth?include_counter=true&counter_location=` adds "Second counter at a high-footfall spot"

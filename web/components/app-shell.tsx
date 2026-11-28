@@ -118,6 +118,7 @@ const PERSONAL: NavGroup[] = [
       { href: "/personal/save", label: "nav.p.save", icon: PiggyBank },
       { href: "/personal/goals", label: "nav.p.goals", icon: Target },
       { href: "/personal/offers", label: "nav.p.offers", icon: BadgePercent },
+      { href: "/personal/city", label: "nav.p.city", icon: MapPin },
     ],
   },
   {
@@ -461,7 +462,9 @@ export function AppShell({
     ? (workspace === "personal" ? profile.data?.owner_name : profile.data?.name)?.trim() ?? ""
     : undefined;
   const wrongSide = !sharedPage && accountType !== "both" && pathSide !== accountType;
-  const toPersonalHome = connected && accountType === "personal" && pathname === "/";
+  // Personal-only users have no shop street: Smart Nicosia opens as their own city page.
+  const toPersonalCity = connected && accountType === "personal" && pathname === "/city";
+  const toPersonalHome = (connected && accountType === "personal" && pathname === "/") || toPersonalCity;
   const refreshProfile = profile.refresh;
   const [menuOpen, setMenuOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -482,8 +485,8 @@ export function AppShell({
 
   // Personal-only users have no business overview: "/" opens their personal one.
   useEffect(() => {
-    if (toPersonalHome) router.replace(HOME.personal);
-  }, [toPersonalHome, router]);
+    if (toPersonalHome) router.replace(toPersonalCity ? "/personal/city" : HOME.personal);
+  }, [toPersonalHome, toPersonalCity, router]);
 
   const resetDemo = useCallback(async () => {
     await api.post("/demo/reset");

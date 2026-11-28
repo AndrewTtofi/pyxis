@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { NextMoves, useNotNow } from "@/components/actions/next-moves";
+import { CityHomeLine } from "@/components/city/city-prep";
 import { ALERTS_REFRESH_EVENT } from "@/components/alerts/types";
 import { LoadError } from "@/components/load-error";
 import { HomeOpportunities } from "@/components/opportunities/opportunities-list";
@@ -379,6 +380,9 @@ export function BusinessHome() {
         status={`${first} ${second}`}
         primary={{ href: "/cashflow", label: t("home.cta.cashflow") }}
       />
+
+      {/* Smart Nicosia: the next city event and what to do about it, in one line. */}
+      <CityHomeLine className="mt-5" />
 
       {/* A guided plan is running (app/plans_guided): its next step comes first. */}
       <GuidedNextStep />
