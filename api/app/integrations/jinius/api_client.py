@@ -29,6 +29,7 @@ from typing import Any
 
 import httpx
 
+from app import metrics
 from app.integrations.jinius import parsing as p
 from app.integrations.jinius.base import (
     Bill,
@@ -84,6 +85,8 @@ def _error_of(resp: httpx.Response) -> tuple[str, str]:
 
 
 class JiniusApiClient(JiniusClient):
+    metrics_mode = "live"  # pyxis_integration_calls{mode=...} (app/metrics.py)
+
     def __init__(
         self,
         base_url: str,
@@ -112,6 +115,15 @@ class JiniusApiClient(JiniusClient):
         return httpx.AsyncClient(transport=self._transport, timeout=self.timeout_s)
 
     async def _token_request(self, form: dict[str, str]) -> dict[str, Any]:
+        try:
+            body = await self._token_call(form)
+        except JiniusApiError:
+            metrics.count_token("jinius", form.get("grant_type", ""), ok=False)
+            raise
+        metrics.count_token("jinius", form.get("grant_type", ""), ok=True)
+        return body
+
+    async def _token_call(self, form: dict[str, str]) -> dict[str, Any]:
         try:
             async with self._http() as http:
                 resp = await http.post(

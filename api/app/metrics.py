@@ -1,0 +1,282 @@
+"""Prometheus metrics for Pyxis (docs/monitoring.md).
+
+Everything here is in-process (`prometheus_client`'s default registry, one uvicorn worker) and is
+read at `GET /metrics` in the Prometheus text format. Labels are low-cardinality on purpose: route
+templates (never raw paths), provider/operation names, agent names and fixed outcome words. No
+ids, amounts, IBANs or user data ever go into a label.
+
+`/metrics` is answered by `MetricsMiddleware` before any other middleware, so it is not in the
+OpenAPI docs, gets no CORS headers and skips the CSRF/body/data-source middlewares. Locally it is
+open; set METRICS_TOKEN to require `Authorization: Bearer <token>`, and in production Caddy does
+not forward `/api/metrics` at all (deploy/Caddyfile).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextvars
+import functools
+import hmac
+import inspect
+import time
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+import httpx
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    Counter,
+    Gauge,
+    Histogram,
+    generate_latest,
+)
+
+# --- HTTP --------------------------------------------------------------------------------------
+HTTP_REQUESTS = Counter(
+    "pyxis_http_requests",
+    "HTTP requests answered by the API.",
+    ["method", "route", "status"],
+)
+HTTP_LATENCY = Histogram(
+    "pyxis_http_request_duration_seconds",
+    "Time to answer an HTTP request.",
+    ["method", "route"],
+    buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30),
+)
+HTTP_IN_FLIGHT = Gauge("pyxis_http_requests_in_flight", "HTTP requests being answered right now.")
+
+# --- Integrations (BoC, Jinius, JCC) -------------------------------------------------------------
+INTEGRATION_CALLS = Counter(
+    "pyxis_integration_calls",
+    "Calls to an integration client, by provider, operation, mode (mock/live) and outcome.",
+    ["provider", "operation", "mode", "outcome"],
+)
+INTEGRATION_LATENCY = Histogram(
+    "pyxis_integration_call_duration_seconds",
+    "Time an integration call took.",
+    ["provider", "operation", "mode"],
+    buckets=(0.001, 0.005, 0.025, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30),
+)
+INTEGRATION_TOKENS = Counter(
+    "pyxis_integration_token_requests",
+    "OAuth token requests to a provider (new tokens and refreshes), by outcome.",
+    ["provider", "grant", "outcome"],
+)
+
+# --- Business ----------------------------------------------------------------------------------
+PROPOSALS = Counter(
+    "pyxis_proposals",
+    "Agent proposals by agent and event (created, approved, dismissed, executed, failed).",
+    ["agent", "event"],
+)
+PAYMENTS = Counter(
+    "pyxis_payments",
+    "Payments sent to the bank, by kind and outcome (ok, rejected, error, timeout).",
+    ["kind", "outcome"],
+)
+FORECASTS = Counter("pyxis_forecast_computations", "Cash-flow forecast runs.")
+FORECAST_LATENCY = Histogram(
+    "pyxis_forecast_duration_seconds",
+    "Time one cash-flow forecast run took.",
+    buckets=(0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5),
+)
+ASSISTANT_ANSWERS = Counter(
+    "pyxis_assistant_answers",
+    "Assistant answers by the engine that produced them (rules, claude).",
+    ["engine"],
+)
+ASSISTANT_FALLBACKS = Counter(
+    "pyxis_assistant_fallbacks",
+    "Times the Claude engine failed and the rules engine answered instead.",
+    ["reason"],
+)
+
+PAYMENT_KINDS = ("mass_payment", "payroll", "bill", "standing_order", "city_fee")
+PAYMENT_OUTCOMES = ("ok", "rejected", "error", "timeout")
+AGENTS = ("payments", "collections", "compliance", "financing", "funding", "procurement")
+PROPOSAL_EVENTS = ("created", "approved", "dismissed", "executed", "failed")
+
+# Start the known series at 0, so the first payment or proposal after a restart shows up in
+# increase()/rate() (a series that is born at 1 has no earlier sample to compare with).
+for _kind in PAYMENT_KINDS:
+    for _outcome in PAYMENT_OUTCOMES:
+        PAYMENTS.labels(kind=_kind, outcome=_outcome)
+for _agent in AGENTS:
+    for _event in PROPOSAL_EVENTS:
+        PROPOSALS.labels(agent=_agent, event=_event)
+for _engine in ("rules", "claude"):
+    ASSISTANT_ANSWERS.labels(engine=_engine)
+for _reason in ("error", "timeout"):
+    ASSISTANT_FALLBACKS.labels(reason=_reason)
+for _provider in ("boc", "jinius"):
+    for _outcome in ("ok", "error"):
+        INTEGRATION_TOKENS.labels(_provider, "client_credentials", _outcome)
+
+
+# --- Helpers -----------------------------------------------------------------------------------
+def outcome_of(exc: BaseException) -> str:
+    """timeout or error, for any exception an integration raised."""
+    if isinstance(exc, httpx.TimeoutException | asyncio.TimeoutError | TimeoutError):
+        return "timeout"
+    code = getattr(exc, "code", "") or getattr(exc, "error_code", "")
+    if isinstance(code, str) and "timeout" in code.lower():
+        return "timeout"  # JiniusApiError keeps the httpx exception name (ReadTimeout, ...)
+    return "error"
+
+
+def proposal_event(agent: str, event: str) -> None:
+    PROPOSALS.labels(agent=agent or "unknown", event=event).inc()
+
+
+async def track_payment[T](kind: str, call: Awaitable[T]) -> T:
+    """Await a payment call and count it: ok, rejected (the bank said no), error or timeout."""
+    try:
+        result = await call
+    except Exception as e:
+        PAYMENTS.labels(kind=kind, outcome=outcome_of(e)).inc()
+        raise
+    status = getattr(result, "status", None)
+    PAYMENTS.labels(kind=kind, outcome="rejected" if status == "rejected" else "ok").inc()
+    return result
+
+
+def timed_forecast[T](fn: Callable[..., T]) -> Callable[..., T]:
+    @functools.wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> T:
+        start = time.perf_counter()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            FORECASTS.inc()
+            FORECAST_LATENCY.observe(time.perf_counter() - start)
+
+    return wrapper
+
+
+# --- Integration client instrumentation ---------------------------------------------------------
+# The provider whose instrumented call is running: a client calling its own public methods (the
+# mock's bulk payment reading the balance) counts once, as the outer operation.
+_active: contextvars.ContextVar[str | None] = contextvars.ContextVar("pyxis_metric", default=None)
+
+
+def _wrap(fn: Callable[..., Awaitable[Any]], operation: str) -> Callable[..., Awaitable[Any]]:
+    @functools.wraps(fn)
+    async def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+        mode = type(self).metrics_mode
+        provider = type(self).metrics_provider
+        if mode is None or _active.get() == provider:
+            return await fn(self, *args, **kwargs)
+        token = _active.set(provider)
+        start = time.perf_counter()
+        outcome = "ok"
+        try:
+            return await fn(self, *args, **kwargs)
+        except Exception as e:
+            outcome = outcome_of(e)
+            raise
+        finally:
+            _active.reset(token)
+            INTEGRATION_CALLS.labels(provider, operation, mode, outcome).inc()
+            INTEGRATION_LATENCY.labels(provider, operation, mode).observe(
+                time.perf_counter() - start
+            )
+
+    wrapper.__pyxis_metered__ = True  # type: ignore[attr-defined]
+    return wrapper
+
+
+class MeteredClient:
+    """Mixin for the integration interfaces (BankClient, JiniusClient, JccGateway).
+
+    Every public `async def` a subclass defines is timed and counted as
+    `pyxis_integration_calls{provider, operation, mode, outcome}`. Concrete clients set
+    `metrics_mode` to "mock" or "live"; wrappers that only route to other clients (overlay,
+    composite, imported, empty) leave it None so a call is not counted twice. Subclassing keeps
+    `isinstance` checks working, unlike a proxy object.
+    """
+
+    metrics_provider: str = "unknown"
+    metrics_mode: str | None = None
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        for name, attr in list(vars(cls).items()):
+            if name.startswith("_") or not inspect.iscoroutinefunction(attr):
+                continue
+            if getattr(attr, "__isabstractmethod__", False) or getattr(
+                attr, "__pyxis_metered__", False
+            ):
+                continue
+            setattr(cls, name, _wrap(attr, name))
+
+
+def count_token(provider: str, grant: str, ok: bool) -> None:
+    INTEGRATION_TOKENS.labels(provider, grant, "ok" if ok else "error").inc()
+
+
+# --- ASGI middleware ---------------------------------------------------------------------------
+class MetricsMiddleware:
+    """Outermost middleware: serves GET /metrics and records every other request.
+
+    The route label is the matched route's template (`/proposals/{proposal_id}/approve`), or
+    "unmatched" for 404s, so random paths can't grow the series count.
+    """
+
+    def __init__(self, app: Any, token: str = "") -> None:
+        self.app = app
+        self.token = token
+
+    async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        if scope["path"] == "/metrics":
+            await self._serve(scope, send)
+            return
+
+        status = {"code": 500}
+
+        async def send_wrapper(message: dict) -> None:
+            if message["type"] == "http.response.start":
+                status["code"] = message["status"]
+            await send(message)
+
+        method = scope["method"] if scope["method"] in _METHODS else "OTHER"
+        HTTP_IN_FLIGHT.inc()
+        start = time.perf_counter()
+        try:
+            await self.app(scope, receive, send_wrapper)
+        finally:
+            HTTP_IN_FLIGHT.dec()
+            route = scope.get("route")
+            template = getattr(route, "path", None) or "unmatched"
+            HTTP_REQUESTS.labels(method, template, str(status["code"])).inc()
+            HTTP_LATENCY.labels(method, template).observe(time.perf_counter() - start)
+
+    async def _serve(self, scope: dict, send: Any) -> None:
+        headers = dict(scope.get("headers") or [])
+        if self.token:
+            given = headers.get(b"authorization", b"").decode("latin-1")
+            if not hmac.compare_digest(given, f"Bearer {self.token}"):
+                await _plain(send, 401, b"Unauthorized\n", b"text/plain; charset=utf-8")
+                return
+        if scope["method"] not in ("GET", "HEAD"):
+            await _plain(send, 405, b"Method Not Allowed\n", b"text/plain; charset=utf-8")
+            return
+        body = generate_latest()
+        await _plain(send, 200, body if scope["method"] == "GET" else b"", CONTENT_TYPE_LATEST)
+
+
+_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+
+
+async def _plain(send: Any, status: int, body: bytes, content_type: bytes | str) -> None:
+    ctype = content_type.encode() if isinstance(content_type, str) else content_type
+    await send(
+        {
+            "type": "http.response.start",
+            "status": status,
+            "headers": [(b"content-type", ctype), (b"cache-control", b"no-store")],
+        }
+    )
+    await send({"type": "http.response.body", "body": body})

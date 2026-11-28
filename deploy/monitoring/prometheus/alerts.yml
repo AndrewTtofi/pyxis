@@ -1,0 +1,100 @@
+# Pyxis alert rules. Each alert's "summary" is the plain-words line shown in Alertmanager and the
+# local logger; docs/monitoring.md explains what to do for each one.
+groups:
+  - name: pyxis-availability
+    rules:
+      - alert: PyxisApiDown
+        expr: up{job="pyxis-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The Pyxis API is not answering"
+          description: "Prometheus could not scrape {{ $labels.instance }} for over a minute. The app shows no data and agents cannot run."
+
+      - alert: PyxisWebDown
+        expr: probe_success{job="blackbox", service="web"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The Pyxis web app is not answering"
+          description: "{{ $labels.instance }} failed its HTTP check for over 2 minutes."
+
+      - alert: PyxisDatabaseDown
+        expr: pg_up == 0 or up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The Pyxis database is down"
+          description: "Postgres (or its exporter) has been unreachable for over a minute. Proposals, the audit log and plans cannot be saved."
+
+  - name: pyxis-api
+    rules:
+      - alert: PyxisHigh5xxRate
+        expr: |
+          sum(rate(pyxis_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(pyxis_http_requests_total[5m])) > 0.05
+          and sum(rate(pyxis_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of API requests fail with a server error"
+          description: "{{ $value | humanizePercentage }} of requests answered 5xx over the last 5 minutes."
+
+      - alert: PyxisSlowApi
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(pyxis_http_request_duration_seconds_bucket[5m]))) > 2
+          and sum(rate(pyxis_http_requests_total[5m])) > 0.02
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The API is slow (95th percentile above 2 s)"
+          description: "p95 latency is {{ $value | humanizeDuration }} over the last 5 minutes."
+
+  - name: pyxis-integrations
+    rules:
+      - alert: BocSandboxErrorRateHigh
+        expr: |
+          sum(rate(pyxis_integration_calls_total{provider="boc", mode="live", outcome!="ok"}[10m]))
+            / sum(rate(pyxis_integration_calls_total{provider="boc", mode="live"}[10m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20% of Bank of Cyprus sandbox calls fail"
+          description: "{{ $value | humanizePercentage }} of live BoC calls errored or timed out. Consider MOCK_MODE=true for the demo."
+
+      - alert: JiniusErrorRateHigh
+        expr: |
+          sum(rate(pyxis_integration_calls_total{provider="jinius", mode="live", outcome!="ok"}[10m]))
+            / sum(rate(pyxis_integration_calls_total{provider="jinius", mode="live"}[10m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20% of Jinius calls fail"
+          description: "{{ $value | humanizePercentage }} of live Jinius calls errored or timed out."
+
+      - alert: IntegrationTokenFailures
+        expr: sum by (provider) (increase(pyxis_integration_token_requests_total{outcome="error"}[15m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.provider }} refused or failed a sign-in (OAuth token)"
+          description: "Token requests to {{ $labels.provider }} failed in the last 15 minutes: check the client id/secret in .env and that the provider is up."
+
+  - name: pyxis-business
+    rules:
+      - alert: PaymentsFailing
+        expr: sum by (kind) (increase(pyxis_payments_total{outcome!="ok"}[15m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A {{ $labels.kind }} payment failed or was rejected by the bank"
+          description: "Check the Agents page and the audit log: the payment may need a manual status check before trying again."

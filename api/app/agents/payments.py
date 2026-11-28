@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
+from app import metrics
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
 from app.agents.text import day, eur
 from app.forecast import service
@@ -172,7 +173,10 @@ class PaymentsAgent(Agent):
             )
             for p in payload["payments"]
         ]
-        result = await ctx.bank.submit_bulk_payment(payments, subscription_id=ctx.subscription_id)
+        result = await metrics.track_payment(
+            "mass_payment",
+            ctx.bank.submit_bulk_payment(payments, subscription_id=ctx.subscription_id),
+        )
         if result.status == PaymentStatus.REJECTED:
             # Every payment in the batch failed the bank's validation: nothing will be paid,
             # so the bills must not be marked paid in the plan.

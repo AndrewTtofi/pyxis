@@ -25,6 +25,7 @@ TIMEOUT_S = 15.0
 
 
 class JccTestGateway(JccGateway):
+    metrics_mode = "live"  # pyxis_integration_calls{mode=...} (app/metrics.py)
     mode = "test"
 
     def __init__(self, base_url: str, username: str, password: str) -> None:

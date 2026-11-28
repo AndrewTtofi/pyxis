@@ -87,6 +87,7 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 | [docs/boc-api-reference.md](docs/boc-api-reference.md) | What we learned about the BoC PSD2/B2B APIs |
 | [docs/api-notes.md](docs/api-notes.md) | Real sandbox requests/responses that worked |
 | [docs/deploy.md](docs/deploy.md) | Single-VM deploy (Lightsail) with HTTPS |
+| [docs/monitoring.md](docs/monitoring.md) | Local Prometheus, Alertmanager and Grafana: start, panels, alerts, receivers |
 | [docs/ios.md](docs/ios.md) | The native iOS app: build, run, test, API gaps |
 | [docs/brand/narrative.md](docs/brand/narrative.md) | Why "Pyxis": the compass constellation, the story in EN/EL, taglines, boilerplate |
 

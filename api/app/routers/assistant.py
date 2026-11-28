@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from app import audit
+from app import audit, metrics
 from app.assistant import claude_engine, rules_engine
 from app.assistant.rules_engine import Answer
 from app.assistant.tools import Ctx
@@ -95,11 +95,16 @@ async def _answer(ctx: Ctx, body: ChatIn) -> tuple[Answer, str]:
                 claude_engine.answer(ctx, messages, body.page),
                 timeout=get_settings().assistant_timeout_s,
             )
+            metrics.ASSISTANT_ANSWERS.labels(engine="claude").inc()
             return a, "claude"
         except Exception as e:  # noqa: BLE001 - any failure (incl. timeout) falls back to rules
             log.warning("Claude engine failed, using rules: %s", type(e).__name__)
+            timeout = isinstance(e, TimeoutError)
+            metrics.ASSISTANT_FALLBACKS.labels(reason="timeout" if timeout else "error").inc()
             ctx.db.rollback()  # a cancelled tool may have left the read transaction mid-way
-    return await rules_engine.answer(ctx, messages), "rules"
+    a = await rules_engine.answer(ctx, messages)
+    metrics.ASSISTANT_ANSWERS.labels(engine="rules").inc()
+    return a, "rules"
 
 
 def _number_actions(actions: list[dict]) -> list[dict]:

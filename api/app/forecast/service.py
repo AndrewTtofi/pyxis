@@ -12,6 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import metrics
 from app.config import get_settings
 from app.data import load_data
 from app.forecast.engine import Adjustments, Forecast, build_forecast
@@ -149,6 +150,7 @@ def copy_adjustments(adj: Adjustments) -> Adjustments:
     )
 
 
+@metrics.timed_forecast
 def run(inputs: Inputs, adj: Adjustments | None = None) -> Forecast:
     return build_forecast(
         today=inputs.today,

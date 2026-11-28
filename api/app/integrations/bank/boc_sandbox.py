@@ -59,6 +59,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from app import metrics
 from app.integrations.bank import boc_parsing as p
 from app.integrations.bank.base import (
     Account,
@@ -92,6 +93,8 @@ class BankApiError(RuntimeError):
 
 
 class BocSandboxClient(BankClient):
+    metrics_mode = "live"  # pyxis_integration_calls{mode=...} (app/metrics.py)
+
     def __init__(
         self,
         base_url: str,
@@ -157,9 +160,15 @@ class BocSandboxClient(BankClient):
     async def _token(self, form: dict[str, str]) -> dict[str, Any]:
         url = f"{self.base_url}/oauth2/token"
         data = {"client_id": self.client_id, "client_secret": self.client_secret, **form}
-        async with self._http() as client:
-            response = await client.post(url, data=data, headers={"Accept": "application/json"})
-        log.info("BoC POST %s (%s) -> %s", url, form.get("grant_type"), response.status_code)
+        grant = form.get("grant_type", "")
+        try:
+            async with self._http() as client:
+                response = await client.post(url, data=data, headers={"Accept": "application/json"})
+        except Exception:
+            metrics.count_token("boc", grant, ok=False)
+            raise
+        log.info("BoC POST %s (%s) -> %s", url, grant, response.status_code)
+        metrics.count_token("boc", grant, ok=response.status_code < 400)
         if response.status_code >= 400:
             raise BankApiError("POST", url, response.status_code, response.text)
         return response.json()

@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import db, sources
+from app import db, metrics, sources
 from app.config import get_settings
 from app.funds import LocalizedError
 from app.integrations.factory import jinius_mode
@@ -173,3 +173,6 @@ app.include_router(plans.router)
 app.include_router(staff.router)
 app.include_router(goal_path.router)  # before big_goals: /{id}/path
 app.include_router(big_goals.router)
+
+# Added last = outermost: serves GET /metrics (no CORS, not in /docs) and times every request.
+app.add_middleware(metrics.MetricsMiddleware, token=settings.metrics_token)

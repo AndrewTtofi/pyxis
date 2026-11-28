@@ -46,6 +46,7 @@ def load_state(db: Session, for_update: bool = False) -> JccState:
 
 
 class MockJccGateway(JccGateway):
+    metrics_mode = "mock"  # pyxis_integration_calls{mode=...} (app/metrics.py)
     mode = "mock"
 
     def __init__(self, db: Session, pay_base_url: str) -> None:

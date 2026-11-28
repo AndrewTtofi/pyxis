@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
-from app import audit, funds, sources
+from app import audit, funds, metrics, sources
 from app.agents.text import day, eur
 from app.config import get_settings
 from app.db import get_db
@@ -415,17 +415,20 @@ async def standing_order(goal_id: int, body: StandingOrderIn, db: DbDep) -> dict
             db, state, body.amount_cents, "the first transfer", "την πρώτη μεταφορά"
         )
         ref = f"PYXISGOAL{goal_id}-{sc.today:%y%m%d}"
-        result = await bank.create_standing_order(
-            StandingOrderRequest(
-                creditor_name=f"Savings: {g['name']}"[:35],
-                amount_cents=body.amount_cents,
-                frequency=body.frequency,
-                start_date=date.fromisoformat(plan["start_date"]),
-                last_date=date.fromisoformat(plan["last_date"]),
-                description=f"Pyxis goal: {g['name']}"[:70],
-                reference=ref,
+        result = await metrics.track_payment(
+            "standing_order",
+            bank.create_standing_order(
+                StandingOrderRequest(
+                    creditor_name=f"Savings: {g['name']}"[:35],
+                    amount_cents=body.amount_cents,
+                    frequency=body.frequency,
+                    start_date=date.fromisoformat(plan["start_date"]),
+                    last_date=date.fromisoformat(plan["last_date"]),
+                    description=f"Pyxis goal: {g['name']}"[:70],
+                    reference=ref,
+                ),
+                sub,
             ),
-            sub,
         )
     except PersonalError as e:
         raise _http(e) from e
@@ -492,18 +495,21 @@ async def pay_household_bill(bill_id: str, db: DbDep) -> dict:
         bank, sub, source, check = await _funds(
             db, state, bill["amount_cents"], "this bill", "αυτόν τον λογαριασμό"
         )
-        result = await bank.pay_utility_bill(
-            PaymentRequest(
-                debtor_account_id=await _current_account(bank, sub),
-                creditor_name=bill["biller_name"],
-                creditor_account_id=bill["bill_number"],
-                company_code=bill["biller_code"],
-                amount_cents=bill["amount_cents"],
-                reference=f"Bill {bill['bill_number']}",
-                execution_date=date.fromisoformat(bill["due_date"]),
-                end_to_end_id=bill_id[:35],
+        result = await metrics.track_payment(
+            "bill",
+            bank.pay_utility_bill(
+                PaymentRequest(
+                    debtor_account_id=await _current_account(bank, sub),
+                    creditor_name=bill["biller_name"],
+                    creditor_account_id=bill["bill_number"],
+                    company_code=bill["biller_code"],
+                    amount_cents=bill["amount_cents"],
+                    reference=f"Bill {bill['bill_number']}",
+                    execution_date=date.fromisoformat(bill["due_date"]),
+                    end_to_end_id=bill_id[:35],
+                ),
+                sub,
             ),
-            sub,
         )
     except PersonalError as e:
         raise _http(e) from e

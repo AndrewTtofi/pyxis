@@ -77,6 +77,8 @@ def _replies(t: Tender, now: datetime) -> list[TenderReply]:
 
 
 class MockJiniusClient(JiniusClient):
+    metrics_mode = "mock"  # pyxis_integration_calls{mode=...} (app/metrics.py)
+
     def __init__(self, today: date | None = None, store: Store | None = None) -> None:
         self._today = today
         self._store: Store = store or DbStore()

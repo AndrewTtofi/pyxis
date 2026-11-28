@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app import audit
+from app import audit, metrics
 from app.agents.text import day, eur
 from app.db import get_db
 from app.integrations.bank.base import BankClient, StandingOrderRequest, UnsupportedOperation
@@ -231,17 +231,20 @@ async def free_up(
             db, state, amount, "the first transfer", "την πρώτη μεταφορά"
         )
         n = len((g.get("path") or {}).get("extra_orders", [])) + 1
-        result = await client.create_standing_order(
-            StandingOrderRequest(
-                creditor_name=f"Savings: {g['name']}"[:35],
-                amount_cents=amount,
-                frequency="MONTHLY",
-                start_date=date.fromisoformat(plan["start_date"]),
-                last_date=date.fromisoformat(plan["last_date"]),
-                description=f"Pyxis goal, freed up: {g['name']}"[:70],
-                reference=f"PYXISGOAL{goal_id}X{n}-{sc.today:%y%m%d}",
+        result = await metrics.track_payment(
+            "standing_order",
+            client.create_standing_order(
+                StandingOrderRequest(
+                    creditor_name=f"Savings: {g['name']}"[:35],
+                    amount_cents=amount,
+                    frequency="MONTHLY",
+                    start_date=date.fromisoformat(plan["start_date"]),
+                    last_date=date.fromisoformat(plan["last_date"]),
+                    description=f"Pyxis goal, freed up: {g['name']}"[:70],
+                    reference=f"PYXISGOAL{goal_id}X{n}-{sc.today:%y%m%d}",
+                ),
+                sub,
             ),
-            sub,
         )
     except PersonalError as e:
         db.rollback()

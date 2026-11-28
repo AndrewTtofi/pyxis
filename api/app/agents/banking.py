@@ -22,6 +22,7 @@ from typing import Any
 
 from sqlalchemy import select, update
 
+from app import metrics
 from app.agents.base import AdjustmentSpec, Context, Draft
 from app.agents.text import day, eur
 from app.forecast.engine import customer_delays, receivable_events, working_day
@@ -253,25 +254,28 @@ def payroll_drafts(ctx: Context) -> list[Draft]:
 async def execute_payroll(ctx: Context, payload: dict[str, Any]) -> dict[str, Any]:
     label = "13th salary" if payload.get("kind") == "13th" else "Salary"
     when = date.fromisoformat(payload["execution_date"])
-    result = await ctx.bank.submit_group_payment(
-        GroupPaymentRequest(
-            debtor_account_id=payload["debtor_account_id"],
-            kind="PAYROLL",
-            execution_date=when,
-            company_id="CY10000000X",
-            company_name="Maria's Bakery",
-            reference=f"PAYROLL-{when:%Y%m%d}",
-            lines=[
-                GroupPaymentLine(
-                    name=x["name"],
-                    iban=x["iban"],
-                    amount_cents=x["amount_cents"],
-                    description=f"{label} {when:%m/%Y}",
-                )
-                for x in payload["lines"]
-            ],
+    result = await metrics.track_payment(
+        "payroll",
+        ctx.bank.submit_group_payment(
+            GroupPaymentRequest(
+                debtor_account_id=payload["debtor_account_id"],
+                kind="PAYROLL",
+                execution_date=when,
+                company_id="CY10000000X",
+                company_name="Maria's Bakery",
+                reference=f"PAYROLL-{when:%Y%m%d}",
+                lines=[
+                    GroupPaymentLine(
+                        name=x["name"],
+                        iban=x["iban"],
+                        amount_cents=x["amount_cents"],
+                        description=f"{label} {when:%m/%Y}",
+                    )
+                    for x in payload["lines"]
+                ],
+            ),
+            ctx.subscription_id,
         ),
-        ctx.subscription_id,
     )
     if result.status == PaymentStatus.REJECTED:
         raise RuntimeError("Bank of Cyprus rejected the payroll payment")
@@ -363,18 +367,21 @@ def utility_draft(ctx: Context, bill: dict[str, Any]) -> Draft:
 
 async def execute_utility(ctx: Context, payload: dict[str, Any]) -> dict[str, Any]:
     when = date.fromisoformat(payload["execution_date"])
-    result = await ctx.bank.pay_utility_bill(
-        PaymentRequest(
-            debtor_account_id=payload["debtor_account_id"],
-            creditor_name=payload["biller_name"],
-            creditor_account_id=payload["bill_number"],
-            company_code=payload["biller_code"],
-            amount_cents=payload["amount_cents"],
-            reference=f"Bill {payload['bill_number']}",
-            execution_date=when,
-            end_to_end_id=payload["bill_id"][:35],
+    result = await metrics.track_payment(
+        "bill",
+        ctx.bank.pay_utility_bill(
+            PaymentRequest(
+                debtor_account_id=payload["debtor_account_id"],
+                creditor_name=payload["biller_name"],
+                creditor_account_id=payload["bill_number"],
+                company_code=payload["biller_code"],
+                amount_cents=payload["amount_cents"],
+                reference=f"Bill {payload['bill_number']}",
+                execution_date=when,
+                end_to_end_id=payload["bill_id"][:35],
+            ),
+            ctx.subscription_id,
         ),
-        ctx.subscription_id,
     )
     if result.status == PaymentStatus.REJECTED:
         raise RuntimeError("Bank of Cyprus rejected the bill payment")
@@ -540,6 +547,7 @@ async def execute_hold(ctx: Context, payload: dict[str, Any]) -> dict[str, Any]:
     )
     db.add(again)
     db.flush()
+    metrics.proposal_event("payments", "created")
     return {
         "cancelled_batch_id": payload.get("batch_id"),
         "cancelled_payment_ids": cancelled,

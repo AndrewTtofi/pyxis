@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit
+from app import audit, metrics
 from app.agents.financing import APR as BRIDGE_APR
 from app.agents.text import MONTHS_EL, MONTHS_EN, eur
 from app.config import get_settings
@@ -659,19 +659,22 @@ async def pay_fee(fee_id: str, body: PayIn, db: DbDep, bank: BankDep) -> city_fe
         try:
             accounts = await bank.list_accounts(conn.subscription_id)
             account = next((a for a in accounts if a.type.upper() == "CURRENT"), accounts[0])
-            result = await bank.submit_bulk_payment(
-                [
-                    PaymentRequest(
-                        debtor_account_id=account.account_id,
-                        creditor_name=data["payee"]["name"],
-                        creditor_account_id=data["payee"]["iban"],
-                        amount_cents=row["amount_cents"],
-                        reference=f"{row['name']} {row['period']}"[:35],
-                        execution_date=due,
-                        end_to_end_id=fee_id,
-                    )
-                ],
-                subscription_id=conn.subscription_id,
+            result = await metrics.track_payment(
+                "city_fee",
+                bank.submit_bulk_payment(
+                    [
+                        PaymentRequest(
+                            debtor_account_id=account.account_id,
+                            creditor_name=data["payee"]["name"],
+                            creditor_account_id=data["payee"]["iban"],
+                            amount_cents=row["amount_cents"],
+                            reference=f"{row['name']} {row['period']}"[:35],
+                            execution_date=due,
+                            end_to_end_id=fee_id,
+                        )
+                    ],
+                    subscription_id=conn.subscription_id,
+                ),
             )
         except BankApiError as e:
             raise _bank_error(e) from e

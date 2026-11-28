@@ -115,6 +115,10 @@ class Settings(BaseSettings):
     assistant_model: str = "claude-opus-5-5"
     assistant_timeout_s: float = 8.0
 
+    # GET /metrics (Prometheus, docs/monitoring.md). Empty = open (local); set it to require
+    # `Authorization: Bearer <token>`. Production Caddy does not forward /api/metrics at all.
+    metrics_token: str = ""
+
     @property
     def story_overlay(self) -> bool:
         """Live BoC sandbox calls with the demo scenario's business history layered on top."""

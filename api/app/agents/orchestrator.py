@@ -11,7 +11,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import audit, funds
+from app import audit, funds, metrics
 from app.agents import banking
 from app.agents.base import AdjustmentSpec, Agent, Context, Draft
 from app.agents.collections import CollectionsAgent, language_for, reminder_targets
@@ -139,6 +139,7 @@ def _store(db: Session, d: Draft, impact: int) -> Proposal:
         summary_el=f"Πρόταση: {d.title_el}",
         details={"kind": d.kind, "impact_cents": impact},
     )
+    metrics.proposal_event(d.agent, "created")
     return p
 
 
@@ -229,6 +230,7 @@ async def approve(
         summary_el=f"Εγκρίθηκε: {p.title_el}",
     )
     db.commit()
+    metrics.proposal_event(p.agent, "approved")
 
     ctx = await build_context(db, bank, jinius, subscription_id)
     await _funds_guard(db, ctx, p)
@@ -251,6 +253,7 @@ async def approve(
             details={"error": message},
         )
         db.commit()
+        metrics.proposal_event(p.agent, "failed")
         return p
 
     for s in _specs(p):
@@ -286,6 +289,7 @@ async def approve(
             409,
             "This suggestion was replaced while it ran (the demo was reset). Refresh and try again.",
         ) from None
+    metrics.proposal_event(p.agent, "executed")
     await run_agents(db, bank, jinius, subscription_id)
     db.refresh(p)
     return p
@@ -376,4 +380,5 @@ def reject(db: Session, proposal_id: int) -> Proposal:
         summary_el=f"Απορρίφθηκε: {p.title_el}",
     )
     db.commit()
+    metrics.proposal_event(p.agent, "dismissed")
     return p

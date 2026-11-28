@@ -17,6 +17,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.metrics import MeteredClient
+
 
 class InvoiceStatus(StrEnum):
     OPEN = "open"
@@ -221,8 +223,10 @@ class RemittanceSubmission(BaseModel):
     already_submitted: bool = False
 
 
-class JiniusNetwork(ABC):
+class JiniusNetwork(MeteredClient, ABC):
     """Supplier invitations, Tenders and the Marketplace shop."""
+
+    metrics_provider = "jinius"
 
     @abstractmethod
     async def network_status(self, supplier_ids: list[str]) -> list[NetworkMember]:
