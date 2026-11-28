@@ -1,0 +1,11 @@
+{
+  "found_year_cents": 0,
+  "items": [],
+  "waiting_cents": 273316,
+  "waiting_count": 11,
+  "waiting": [],
+  "next": {"label": "Set a €150 budget", "label_el": "Ορισμός προϋπολογισμού 150 €", "href": "/personal/save"},
+  "sooner_cents": 0,
+  "explain": "Pyxis counts only what you said yes to.",
+  "explain_el": "Η Pyxis μετρά μόνο ό,τι εγκρίνατε."
+}

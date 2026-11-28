@@ -29,6 +29,7 @@ import * as funding from "./pages/funding";
 import * as goalpath from "./pages/goalpath";
 import * as picks from "./pages/picks";
 import * as transactions from "./pages/transactions";
+import * as value from "./pages/value";
 
 export const en = {
   ...shell.en,
@@ -62,6 +63,7 @@ export const en = {
   ...goalpath.en,
   ...picks.en,
   ...transactions.en,
+  ...value.en,
   "app.tagline": "Your AI finance team",
   "lang.switch": "Ελληνικά",
   "lang.switchLabel": "Switch language to Greek",

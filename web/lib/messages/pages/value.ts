@@ -1,0 +1,36 @@
+// "Money Pyxis found you": the card at the top of both Home pages (and on Reports).
+export const en = {
+  "value.label": "Money Pyxis found you",
+  "value.found": "Pyxis has found you {amount} a year",
+  "value.empty": "Say yes to a suggestion and Pyxis keeps count here.",
+  "value.waitingOne": "1 more idea worth {amount} a year is waiting",
+  "value.waiting": "{count} more ideas worth {amount} a year are waiting",
+  "value.waitingFirstOne": "1 idea worth {amount} a year is waiting",
+  "value.waitingFirst": "{count} ideas worth {amount} a year are waiting",
+  "value.details": "See what's counted",
+  "value.kind.saved": "Saved",
+  "value.kind.avoided": "Avoided",
+  "value.kind.earned": "Earned",
+  "value.basis.estimate": "estimate",
+  "value.basis.expected": "expected",
+  "value.perYear": "{amount} a year",
+  "value.sooner": "Reminders also brought {amount} in sooner. That was already your money, so it isn't counted.",
+};
+
+export const el: Record<keyof typeof en, string> = {
+  "value.label": "Χρήματα που σας βρήκε η Pyxis",
+  "value.found": "Η Pyxis σας βρήκε {amount} τον χρόνο",
+  "value.empty": "Πείτε «ναι» σε μια πρόταση και η Pyxis κρατά τον λογαριασμό εδώ.",
+  "value.waitingOne": "Ακόμη 1 ιδέα αξίας {amount} τον χρόνο σας περιμένει",
+  "value.waiting": "Ακόμη {count} ιδέες αξίας {amount} τον χρόνο σας περιμένουν",
+  "value.waitingFirstOne": "1 ιδέα αξίας {amount} τον χρόνο σας περιμένει",
+  "value.waitingFirst": "{count} ιδέες αξίας {amount} τον χρόνο σας περιμένουν",
+  "value.details": "Δείτε τι μετράει",
+  "value.kind.saved": "Εξοικονόμηση",
+  "value.kind.avoided": "Αποφύγατε",
+  "value.kind.earned": "Κέρδος",
+  "value.basis.estimate": "εκτίμηση",
+  "value.basis.expected": "αναμενόμενο",
+  "value.perYear": "{amount} τον χρόνο",
+  "value.sooner": "Οι υπενθυμίσεις έφεραν επίσης {amount} νωρίτερα. Ήταν ήδη δικά σας χρήματα, γι' αυτό δεν μετρούν.",
+};

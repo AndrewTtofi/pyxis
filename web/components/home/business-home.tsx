@@ -24,6 +24,7 @@ import type { Profile } from "@/lib/settings-api";
 import { GuidedNextStep } from "@/components/guided/next-step";
 import { DecisionCard, MoreDetails } from "@/components/ui/decision";
 import { PageTabs } from "@/components/ui/page-tabs";
+import { FoundCard } from "@/components/value/found-card";
 import { DATA_CHANGED_EVENT, useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
@@ -384,9 +385,14 @@ export function BusinessHome() {
       {/* A guided plan is running (app/plans_guided): its next step comes first. */}
       <GuidedNextStep />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6">
+        {/* What Pyxis found the owner so far (only what they said yes to), and what more is waiting: first on a
+            phone, at the top of the side column on a laptop (so Home keeps its height). */}
+        <FoundCard workspace="business" className="lg:col-start-2 lg:row-start-1" />
+
         {/* Decisions, next best moves and Jinius opportunities share one place (tabs), so Home stays short. */}
         <PageTabs
+          className="lg:col-start-1 lg:row-span-2 lg:row-start-1"
           label={t("moves.tabsLabel")}
           tabs={[
             {
@@ -453,7 +459,7 @@ export function BusinessHome() {
           ]}
         />
 
-        <BriefingSection id="home-numbers" title={t("home.metrics.title")}>
+        <BriefingSection id="home-numbers" title={t("home.metrics.title")} className="lg:col-start-2">
           <MetricList metrics={metrics} />
           <MoreDetails summary={t("home.metrics.more")} className="mt-2">
             <MetricList metrics={moreMetrics} />

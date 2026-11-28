@@ -107,3 +107,13 @@ Under **More**: Pyxis helpers, Jinius, Smart Nicosia, Reports, Weekly brief, Can
 ## Navigation (personal)
 
 Top level: Home · Spending · Save · Goals · Better deals · Ask Pyxis. Under **More**: Invest, Loans, Upload statement, Settings.
+
+## Money Pyxis found you
+
+The card at the top of both Home pages (contract: `docs/value-api.md`). Count only what the owner said yes to, at
+the yearly figure the suggestion showed. Words: **Pyxis has found you {amount} a year** / **Η Pyxis σας βρήκε
+{amount} τον χρόνο**; **{n} more ideas worth {amount} a year are waiting** / **Ακόμη {n} ιδέες αξίας {amount} τον
+χρόνο σας περιμένουν**; **See what's counted** / **Δείτε τι μετράει**. Each line says Saved / Avoided / Earned
+(Εξοικονόμηση / Αποφύγατε / Κέρδος) and, when it isn't a fixed price, **estimate** (εκτίμηση: Pyxis worked it out)
+or **expected** (αναμενόμενο: a supplier or the bank still has to confirm). Empty: **Say yes to a suggestion and
+Pyxis keeps count here.**
