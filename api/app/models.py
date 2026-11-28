@@ -17,6 +17,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     event,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -340,6 +341,31 @@ class GuidedPlan(Base):
     status: Mapped[str] = mapped_column(String(16), default="active", index=True)
     dedupe_key: Mapped[str] = mapped_column(String(128), index=True)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class TransactionCategory(Base):
+    """A category the owner chose on "All transactions" (app/routers/transactions.py).
+
+    `scope` "transaction": one transaction (`key` = its id); "counterparty": a rule, "always for
+    this counterparty" (`key` = the normalised counterparty). Only the transactions list, its
+    summary and the CSV export use these; the forecast and the budgets keep Pyxis's own sorting.
+    """
+
+    __tablename__ = "transaction_category"
+    __table_args__ = (
+        UniqueConstraint("workspace", "scope", "key", name="uq_transaction_category"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace: Mapped[str] = mapped_column(String(16), index=True)  # business | personal
+    scope: Mapped[str] = mapped_column(String(16))  # transaction | counterparty
+    key: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(32))
+    label: Mapped[str] = mapped_column(String(200), default="")  # what the owner saw
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow

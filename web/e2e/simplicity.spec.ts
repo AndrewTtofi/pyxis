@@ -30,6 +30,8 @@ const MAIN = [
   "/personal/offers",
   "/personal/invest",
   "/personal/loans",
+  "/transactions",
+  "/personal/transactions",
 ];
 const PHONE = { width: 390, height: 844 };
 const MAX_SCREENS = 2.5;
