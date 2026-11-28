@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
-import { IngotMark, Logo } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 /*
@@ -62,7 +62,7 @@ const slides: Slide[] = [
     tone: "dark",
     time: "0:00–0:15",
     body: (
-      <div className="grid items-center gap-10 lg:grid-cols-[1.5fr_0.5fr]">
+      <div>
         <div>
           <Logo tone="dark" size={48} className="mb-12 sm:mb-16" />
           <Display className="max-w-5xl text-[clamp(2.4rem,4.9vw,4.75rem)] leading-[1.04]">
@@ -72,7 +72,6 @@ const slides: Slide[] = [
           <Lead className="max-w-4xl">Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.</Lead>
           <Small className="mt-12 opacity-70">BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026</Small>
         </div>
-        <IngotMark tone="dark" className="mx-auto hidden size-[min(26vw,22rem)] opacity-[0.16] lg:block" />
       </div>
     ),
     notes:
@@ -683,7 +682,10 @@ export function Deck() {
         </aside>
       )}
       <nav className="flex items-center justify-between gap-4 px-6 py-4 text-sm sm:px-12">
-        <span className="tabular-nums opacity-60">{s.appendix ? (appendixNo === 0 ? "Appendix" : `Appendix ${appendixNo}`) : `${i + 1} / ${MAIN}`}</span>
+        <span className="tabular-nums opacity-60">
+          Pyxis · BoC Fintech Hackathon 7.0 <span className="mx-2">·</span>
+          {s.appendix ? (appendixNo === 0 ? "Appendix" : `Appendix ${appendixNo}`) : `${i + 1} / ${MAIN}`}
+        </span>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setNotes((v) => !v)} aria-pressed={notes} className="rounded px-3 py-1.5 opacity-70 hover:opacity-100">
             Notes
