@@ -460,8 +460,12 @@ export function BusinessHome() {
         />
 
         <BriefingSection id="home-numbers" title={t("home.metrics.title")} className="lg:col-start-2">
-          <MetricList metrics={metrics} />
+          <MetricList metrics={metrics} phoneRows={2} />
           <MoreDetails summary={t("home.metrics.more")} className="mt-2">
+            {/* Phones show the top two numbers above; the rest move in here so Home stays short. */}
+            <div className="sm:hidden">
+              <MetricList metrics={metrics.slice(2).map((m) => ({ ...m, testId: undefined }))} />
+            </div>
             <MetricList metrics={moreMetrics} />
           </MoreDetails>
         </BriefingSection>

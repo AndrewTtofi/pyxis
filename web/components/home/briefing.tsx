@@ -124,11 +124,11 @@ export type Metric = {
 };
 
 /** The numbers as a ruled list: a plain label on the left, the value on the right. Each row links on. */
-export function MetricList({ metrics }: { metrics: Metric[] }) {
+export function MetricList({ metrics, phoneRows }: { metrics: Metric[]; phoneRows?: number }) {
   return (
     <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-1">
-      {metrics.map((m) => (
-        <li key={m.label} className="border-t border-border">
+      {metrics.map((m, i) => (
+        <li key={m.label} className={cn("border-t border-border", phoneRows != null && i >= phoneRows && "max-sm:hidden")}>
           <Link
             href={m.href}
             data-testid={m.testId}

@@ -62,6 +62,8 @@ test("navigation reaches every page", async ({ page, request }, info) => {
 
 for (const lang of ["en", "el"]) {
   test(`inner pages are accessible and don't overflow (${lang})`, async ({ page, request }) => {
+    // 26 pages × 2 states, each with an axe scan: about a minute on a laptop, longer on a CI runner.
+    test.setTimeout(300_000);
     await connect(request);
     await page.addInitScript((l) => localStorage.setItem("pyxis.lang", l), lang);
     for (const approved of [false, true]) {
