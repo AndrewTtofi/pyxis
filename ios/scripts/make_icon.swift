@@ -1,3 +1,4 @@
+// NOTE (28 Nov 2026): the shipped app icon is mark E2, copied from docs/brand/icon-e2-1024.png; this script still draws the earlier D1 mark.
 // Renders the Pyxis app icon (1024 x 1024 PNG) from docs/brand/icon-d.svg: the copper-light ingot with
 // β, α, γ Pyxidis cut out as three four-point stars, on ink.
 // Usage: swift ios/scripts/make_icon.swift ios/Pyxis/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png

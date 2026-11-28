@@ -2,17 +2,22 @@ import { useId } from "react";
 
 import { cn } from "@/lib/utils";
 
-const INGOT = "M7 14 Q32 23 57 14 Q50 32 57 50 Q32 41 7 50 Q14 32 7 14Z";
-// β, α and γ Pyxidis cut out of the ingot in a rising line: the compass needle (mark D1).
-const STARS =
-  "M19.50 33.30 L20.82 37.18 L24.70 38.50 L20.82 39.82 L19.50 43.70 L18.18 39.82 L14.30 38.50 L18.18 37.18Z " +
-  "M32.00 23.60 L33.88 29.12 L39.40 31.00 L33.88 32.88 L32.00 38.40 L30.12 32.88 L24.60 31.00 L30.12 29.12Z " +
-  "M44.50 18.50 L45.77 22.23 L49.50 23.50 L45.77 24.77 L44.50 28.50 L43.23 24.77 L39.50 23.50 L43.23 22.23Z";
+// Mark E2 · Ingot compass (chosen 28 Nov 2026). Traced from real artefacts: the Uluburun oxhide copper ingot
+// (Cypriot copper, c. 1300 BC; photo Zunkir, CC BY-SA 4.0) at its true 1.8:1 proportions, with the compass rose
+// of the Catalan Atlas (1375, public domain) cut through it. Sources: docs/brand/logo-sources.md.
+const INGOT =
+  "M32 20.38 C44.6 20.38 54.4 18.98 57.9 16.74 Q60.14 15.9 59.58 18.28 C54.4 21.36 52.44 26.4 52.44 32 " +
+  "C52.44 37.6 54.4 42.64 59.58 45.72 Q60.14 48.1 57.9 47.26 C54.4 45.02 44.6 43.62 32 43.62 " +
+  "C19.4 43.62 9.6 45.02 6.1 47.26 Q3.86 48.1 4.42 45.72 C9.6 42.64 11.56 37.6 11.56 32 " +
+  "C11.56 26.4 9.6 21.36 4.42 18.28 Q3.86 15.9 6.1 16.74 C9.6 18.98 19.4 20.38 32 20.38Z";
+const ROSE = "M32 22 L33.8 30.2 L40.4 32 L33.8 33.8 L32 40 L30.2 33.8 L23.6 32 L30.2 30.2Z";
+const DIAGONALS =
+  "M32 32 L32 29.88 L36.53 27.47 L34.12 32Z M32 32 L34.12 32 L36.53 36.53 L32 34.12Z " +
+  "M32 32 L32 34.12 L27.47 36.53 L29.88 32Z M32 32 L29.88 32 L27.47 27.47 L32 29.88Z";
 
 /**
- * The Pyxis mark (D1): a Bronze Age oxhide copper ingot (Cyprus is named for its copper) with the three
- * brightest stars of the constellation Pyxis, the mariner's compass, cut out as a needle. Below 28px the
- * stars are dropped (`stars={false}`) so the mark stays crisp. CC BY-SA 4.0.
+ * The Pyxis mark: a Cypriot copper oxhide ingot with a compass rose cut through it, "the compass for your
+ * money". `stars` keeps its old name for compatibility: false drops the fine diagonals below 28px. CC BY-SA 4.0.
  */
 export function IngotMark({
   className,
@@ -24,25 +29,16 @@ export function IngotMark({
   stars?: boolean;
 }) {
   const fill = tone === "dark" ? "var(--copper-light)" : "var(--copper)";
-  const mask = `pyxis-stars-${useId().replace(/:/g, "")}`;
+  const mask = `pyxis-rose-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={cn("shrink-0", className)}>
-      {stars && (
-        <defs>
-          <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-            <rect width="64" height="64" fill="#fff" />
-            <path d={STARS} fill="#000" />
-          </mask>
-        </defs>
-      )}
-      <path
-        d={INGOT}
-        fill={fill}
-        stroke={fill}
-        strokeWidth={5}
-        strokeLinejoin="round"
-        mask={stars ? `url(#${mask})` : undefined}
-      />
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+          <rect width="64" height="64" fill="#fff" />
+          <path d={stars ? `${ROSE} ${DIAGONALS}` : ROSE} fill="#000" />
+        </mask>
+      </defs>
+      <path d={INGOT} fill={fill} stroke={fill} strokeWidth={2.4} strokeLinejoin="round" mask={`url(#${mask})`} />
     </svg>
   );
 }

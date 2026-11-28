@@ -134,50 +134,59 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
-/// The ingot outline: a Bronze Age oxhide copper ingot (same path as web/components/brand/logo.tsx).
-nonisolated struct IngotShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        // SVG viewBox 0 0 64 64: M7 14 Q32 23 57 14 Q50 32 57 50 Q32 41 7 50 Q14 32 7 14Z
-        let s = min(rect.width, rect.height) / 64
-        let ox = rect.midX - 32 * s
-        let oy = rect.midY - 32 * s
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
-        var path = Path()
-        path.move(to: p(7, 14))
-        path.addQuadCurve(to: p(57, 14), control: p(32, 23))
-        path.addQuadCurve(to: p(57, 50), control: p(50, 32))
-        path.addQuadCurve(to: p(7, 50), control: p(32, 41))
-        path.addQuadCurve(to: p(7, 14), control: p(14, 32))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// β, α, γ Pyxidis as three four-point stars in a rising line, cut out of the ingot (docs/brand/logo-d-constellation.svg).
-nonisolated struct PyxisStarsShape: Shape {
-    // Each star: centre, outer radius (vertical/horizontal tips) and inner offset, in the 64 x 64 SVG space.
-    private static let stars: [[(CGFloat, CGFloat)]] = [
-        [(19.50, 33.30), (20.82, 37.18), (24.70, 38.50), (20.82, 39.82), (19.50, 43.70), (18.18, 39.82), (14.30, 38.50), (18.18, 37.18)],
-        [(32.00, 23.60), (33.88, 29.12), (39.40, 31.00), (33.88, 32.88), (32.00, 38.40), (30.12, 32.88), (24.60, 31.00), (30.12, 29.12)],
-        [(44.50, 18.50), (45.77, 22.23), (49.50, 23.50), (45.77, 24.77), (44.50, 28.50), (43.23, 24.77), (39.50, 23.50), (43.23, 22.23)],
-    ]
-
-    func path(in rect: CGRect) -> Path {
-        let s = min(rect.width, rect.height) / 64
-        let ox = rect.midX - 32 * s
-        let oy = rect.midY - 32 * s
-        var path = Path()
-        for star in Self.stars {
-            path.move(to: CGPoint(x: ox + star[0].0 * s, y: oy + star[0].1 * s))
-            for pt in star.dropFirst() { path.addLine(to: CGPoint(x: ox + pt.0 * s, y: oy + pt.1 * s)) }
-            path.closeSubpath()
+/// Draws an absolute SVG path (M, L, C, Q, Z) from the 64 x 64 brand viewBox into `rect`.
+nonisolated func brandSVGPath(_ d: String, in rect: CGRect) -> Path {
+    let s = min(rect.width, rect.height) / 64
+    let ox = rect.midX - 32 * s
+    let oy = rect.midY - 32 * s
+    var tokens: [String] = []
+    var current = ""
+    for ch in d {
+        if ch.isLetter {
+            if !current.isEmpty { tokens.append(current); current = "" }
+            tokens.append(String(ch))
+        } else if ch == " " || ch == "," {
+            if !current.isEmpty { tokens.append(current); current = "" }
+        } else {
+            current.append(ch)
         }
-        return path
     }
+    if !current.isEmpty { tokens.append(current) }
+    var path = Path()
+    var i = 0
+    var cmd = "M"
+    func num() -> CGFloat { defer { i += 1 }; return CGFloat(Double(tokens[i]) ?? 0) }
+    func pt() -> CGPoint { let x = num(); let y = num(); return CGPoint(x: ox + x * s, y: oy + y * s) }
+    while i < tokens.count {
+        if let c = tokens[i].first, c.isLetter { cmd = String(c); i += 1; if cmd == "Z" { path.closeSubpath(); continue } }
+        switch cmd {
+        case "M": path.move(to: pt()); cmd = "L"
+        case "L": path.addLine(to: pt())
+        case "C": let c1 = pt(); let c2 = pt(); path.addCurve(to: pt(), control1: c1, control2: c2)
+        case "Q": let c1 = pt(); path.addQuadCurve(to: pt(), control: c1)
+        default: i += 1
+        }
+    }
+    return path
 }
 
-/// The Pyxis mark (D1, "Ingot + needle"): the copper ingot with three stars cut out. Under 28 pt the stars
-/// would be specks, so it draws the plain ingot.
+/// The ingot outline of mark E2: the real Uluburun oxhide copper ingot (Cypriot copper, c. 1300 BC) at its
+/// true proportions (same path as web/components/brand/logo.tsx; sources in docs/brand/logo-sources.md).
+nonisolated struct IngotShape: Shape {
+    static let d = "M32 20.38 C44.6 20.38 54.4 18.98 57.9 16.74 Q60.14 15.9 59.58 18.28 C54.4 21.36 52.44 26.4 52.44 32 C52.44 37.6 54.4 42.64 59.58 45.72 Q60.14 48.1 57.9 47.26 C54.4 45.02 44.6 43.62 32 43.62 C19.4 43.62 9.6 45.02 6.1 47.26 Q3.86 48.1 4.42 45.72 C9.6 42.64 11.56 37.6 11.56 32 C11.56 26.4 9.6 21.36 4.42 18.28 Q3.86 15.9 6.1 16.74 C9.6 18.98 19.4 20.38 32 20.38Z"
+    func path(in rect: CGRect) -> Path { brandSVGPath(Self.d, in: rect) }
+}
+
+/// The compass rose of the Catalan Atlas (1375), cut through the ingot. `diagonals` adds the fine points
+/// (only at 28 pt and up).
+nonisolated struct CompassRoseShape: Shape {
+    var diagonals = true
+    static let rose = "M32 22 L33.8 30.2 L40.4 32 L33.8 33.8 L32 40 L30.2 33.8 L23.6 32 L30.2 30.2Z"
+    static let diag = "M32 32 L32 29.88 L36.53 27.47 L34.12 32Z M32 32 L34.12 32 L36.53 36.53 L32 34.12Z M32 32 L32 34.12 L27.47 36.53 L29.88 32Z M32 32 L29.88 32 L27.47 27.47 L32 29.88Z"
+    func path(in rect: CGRect) -> Path { brandSVGPath(diagonals ? "\(Self.rose) \(Self.diag)" : Self.rose, in: rect) }
+}
+
+/// The Pyxis mark (E2, "Ingot compass"): the copper ingot with a compass rose cut out of it.
 struct IngotMark: View {
     var color: Color = .copperLight
     var body: some View {
@@ -185,10 +194,8 @@ struct IngotMark: View {
             let side = min(g.size.width, g.size.height)
             ZStack {
                 IngotShape().fill(color)
-                IngotShape().stroke(color, style: StrokeStyle(lineWidth: max(1.5, side * 5 / 64), lineJoin: .round))
-                if side >= 28 {
-                    PyxisStarsShape().fill(Color.black).blendMode(.destinationOut)
-                }
+                IngotShape().stroke(color, style: StrokeStyle(lineWidth: max(1, side * 2.4 / 64), lineJoin: .round))
+                CompassRoseShape(diagonals: side >= 28).fill(Color.black).blendMode(.destinationOut)
             }
             .compositingGroup()
             .frame(width: g.size.width, height: g.size.height)
