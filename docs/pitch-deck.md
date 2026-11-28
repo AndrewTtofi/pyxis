@@ -34,7 +34,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 ## 1. Title (0:00–0:15)
 
-**On screen:** Every SME in Cyprus has a bank. *Almost none has a CFO.* Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. BoC Fintech Hackathon 7.0, Sunday 29 November 2026. On the right: a star chart of the Pyxis constellation (α, β, γ Pyxidis) in a compass ring, the mariner's compass the brand is named after.
+**On screen:** Every SME in Cyprus has a bank. *Almost none has a CFO.* Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. BoC Fintech Hackathon 7.0, Sunday 29 November 2026. On the right: a star chart of the Pyxis constellation (α, β, γ Pyxidis) in a compass ring, the mariner's compass the brand is named after. Under it: *Why Pyxis? It is the constellation of the mariner's compass, the instrument that keeps a ship on course. Pyxis keeps an SME's cash on course.*
 
 - Every SME in Cyprus has a bank. *Almost none has a CFO.*
 - Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.

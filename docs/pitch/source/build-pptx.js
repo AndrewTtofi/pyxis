@@ -108,6 +108,7 @@ async function main() {
     ], { x: X, y: 1.8, w: 8.6, h: 2.9, fontSize: 50, bold: true, fontFace: THEME.headFontFace, valign: "top", lineSpacingMultiple: 0.95, objectName: "Hook" });
     T(s, "Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius.", { x: X, y: 4.95, w: 7.6, h: 0.9, fontSize: 22, color: C.background2, valign: "top" });
     s.addImage({ path: path.join(REPO, "web/public/pitch/constellation.png"), x: W - 5.55, y: 0.75, w: 5.2, h: 5.2, altText: "The Pyxis constellation, the mariner's compass: alpha, beta and gamma Pyxidis in a compass ring" });
+    T(s, "Why Pyxis? It is the constellation of the mariner's compass, the instrument that keeps a ship on course. Pyxis keeps an SME's cash on course.", { x: W - 5.45, y: 6.0, w: 5.0, h: 0.75, fontSize: 12, italic: true, color: C.background2, align: "center", valign: "top" });
     T(s, "BoC Fintech Hackathon 7.0, IDEA Innovation Center, Nicosia, Sunday 29 November 2026", { x: X, y: 6.25, w: 6.5, h: 0.4, fontSize: 12, color: C.background2, transparency: 30 });
   }
   // 2 Problem (0:10-0:30)

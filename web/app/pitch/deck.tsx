@@ -81,10 +81,14 @@ const slides: Slide[] = [
           className="mx-auto hidden h-auto w-full max-w-md lg:block"
           priority
         />
+        <p className="text-center text-sm italic opacity-70 lg:col-start-2">
+          Why Pyxis? It is the constellation of the mariner&rsquo;s compass, the instrument that keeps a ship on course. Pyxis keeps an
+          SME&rsquo;s cash on course.
+        </p>
       </div>
     ),
     notes:
-      "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. And it earns for the business, its bank and its invoicing network alike.",
+      "Every SME in Cyprus has a bank. Almost none has a CFO. Pyxis is that CFO, built on Bank of Cyprus Open Banking and Jinius. And it earns for the business, its bank and its invoicing network alike. (Only if you're ahead of time: \"Why Pyxis? It's the constellation of the mariner's compass. It keeps ships on course, and we keep cash on course.\")",
   },
   {
     id: "problem",
