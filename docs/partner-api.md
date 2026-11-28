@@ -17,7 +17,7 @@ consented to share, and send their decisions back. Spec: `docs/smart-loans-and-p
 | `store.set_status(db, item, status, actor=, decision=None, summary=, summary_el=)` | Changes status, optionally stores `decision` (+ `decided_at`, `by`), audits `partner.item.<status>`. Caller commits. |
 | `store.SUBMITTED / IN_REVIEW / DECIDED` | Shared statuses. Convention: mark `in_review` when the partner opens the detail in its portal, so the demo auto-decision stands back. |
 | `store.auto_decision_due(item)` | Demo data only: True when the item is still `submitted` and `PARTNER_AUTO_DECISION_S` (default 4 s, `-1` = never) has passed. Check it lazily on reads (customer GET and partner list) and run your rules decision. |
-| `from app.partner import webhooks` | `webhooks.schedule(background_tasks, partner, event, payload)` queues a POST to `PARTNER_<X>_WEBHOOK_URL` (if set) after the response; `webhooks.deliver(...)` sends now. Body = `webhooks.encode(event, payload)` = `{"event":..,"data":..}` (compact, sorted keys); headers `X-Pyxis-Event`, `X-Pyxis-Signature: sha256=<hex HMAC-SHA256(body, partner key)>`. `webhooks.sign(body, key)` / `webhooks.verify(body, key, sig)`. Audited as `partner.webhook`. |
+| `from app.partner import webhooks` | `webhooks.schedule(background_tasks, partner, event, payload)` queues a POST to `PARTNER_<X>_WEBHOOK_URL` (if set) after the response; `webhooks.deliver(...)` sends now. Body = `webhooks.encode(event, payload)` = `{"data":..,"event":..,"id":..,"sent_at":..}` (compact, sorted keys; `id` unique per delivery, `sent_at` UTC, both signed so a receiver can reject replays); headers `X-Pyxis-Event`, `X-Pyxis-Delivery: <id>`, `X-Pyxis-Signature: sha256=<hex HMAC-SHA256(body, partner key)>`. Nothing is sent without a partner key. `webhooks.sign(body, key)` / `webhooks.verify(body, key, sig)`. Audited as `partner.webhook`. |
 
 Settings (`app/config.py`, `.env.example`): `PARTNER_BOC_KEY`, `PARTNER_JINIUS_KEY`, `PARTNER_BOC_WEBHOOK_URL`,
 `PARTNER_JINIUS_WEBHOOK_URL`, `PARTNER_AUTO_DECISION_S`.
@@ -88,6 +88,10 @@ import hashlib, hmac
 expected = "sha256=" + hmac.new(PARTNER_BOC_KEY.encode(), raw_body, hashlib.sha256).hexdigest()
 assert hmac.compare_digest(expected, request.headers["X-Pyxis-Signature"])
 ```
+
+The signed body also has `id` (unique per delivery, repeated in `X-Pyxis-Delivery`) and `sent_at` (UTC,
+ISO 8601). To stop replays, drop a delivery whose `id` you have already processed or whose `sent_at` is more
+than a few minutes old.
 
 ## Jinius (`/partner/v1/jinius`)
 

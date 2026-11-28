@@ -64,8 +64,12 @@ final class AssistantModel {
     }
 
     /// Calls a call-action's method/path/body. The endpoint itself writes the audit log.
-    func run(_ action: ChatAction, in turn: Turn, api: APIClient, doneFallback: String) async -> Bool {
+    func run(_ action: ChatAction, in turn: Turn, api: APIClient, doneFallback: String, notAllowed: String = "") async -> Bool {
         guard let method = action.method, let path = action.path else { return false }
+        guard ChatAction.isAllowed(method: method, path: path) else {
+            actionStates[key(turn, action)] = .failed(notAllowed)
+            return false
+        }
         let k = key(turn, action)
         actionStates[k] = .running
         do {

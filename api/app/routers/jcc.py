@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import locks
 from app.config import get_settings
 from app.db import get_db
 from app.integrations.factory import get_jcc_gateway
@@ -270,6 +271,7 @@ def counter(db: DbDep, gw: GatewayDep) -> CounterOut:
 @router.post("/orders/{order_id}/refund", response_model=OrderOut)
 async def refund(order_id: str, db: DbDep, gw: GatewayDep) -> OrderOut:
     _check_id(order_id)
+    locks.hold(db, f"jcc-refund:{order_id}")  # one refund at a time per order
     o = service.order_by_id(db, order_id)
     if o is None:
         raise HTTPException(status_code=404, detail="Unknown payment")

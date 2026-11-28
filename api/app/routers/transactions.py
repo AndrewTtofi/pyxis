@@ -298,9 +298,14 @@ async def export_csv(
     )
 
 
+# A cell a spreadsheet may run as a formula (OWASP "CSV injection"): =, +, -, @, a tab or a carriage
+# return first, also after leading spaces, and the full-width forms some spreadsheets accept.
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r", "\n", "\uff1d", "\uff0b", "\uff0d", "\uff20")
+
+
 def _safe(text: str) -> str:
-    """No spreadsheet formulas from bank text (CSV injection)."""
-    return f"'{text}" if text[:1] in ("=", "+", "-", "@") else text
+    """No spreadsheet formulas from bank or statement text: such a cell starts with a quote."""
+    return f"'{text}" if text.lstrip(" ")[:1] in _FORMULA_START else text
 
 
 @router.get("/rules")

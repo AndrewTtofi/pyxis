@@ -96,4 +96,15 @@ final class ParityTests: XCTestCase {
                        "Schedule €120 to Nicosia Municipality (CY•• 7600) from your Bank of Cyprus account on 30 September 2027? It is recorded in the audit log.")
         XCTAssertTrue(el("city.sim.row.below").contains("μαξιλάρι"))  // plain words: safety cushion
     }
+
+    /// The assistant's buttons may only call the allow-listed endpoints, with POST (as on the web).
+    func testAssistantActionAllowList() {
+        XCTAssertTrue(ChatAction.isAllowed(method: "POST", path: "/proposals/12/approve"))
+        XCTAssertTrue(ChatAction.isAllowed(method: "post", path: "/banking/payroll/2026-12-31"))
+        XCTAssertTrue(ChatAction.isAllowed(method: "POST", path: "/personal/bills/eac-2026-12/pay"))
+        XCTAssertFalse(ChatAction.isAllowed(method: "POST", path: "/demo/reset"))
+        XCTAssertFalse(ChatAction.isAllowed(method: "DELETE", path: "/bank/connection"))
+        XCTAssertFalse(ChatAction.isAllowed(method: "GET", path: "/proposals/12/approve"))
+        XCTAssertFalse(ChatAction.isAllowed(method: "POST", path: "/proposals/12/approve?x=1"))
+    }
 }

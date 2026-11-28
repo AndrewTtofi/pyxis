@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app import audit, metrics
+from app import audit, locks, metrics
 from app.agents.text import day, eur
 from app.db import get_db
 from app.integrations.bank.base import BankClient, StandingOrderRequest, UnsupportedOperation
@@ -223,6 +223,7 @@ async def free_up(
             return JSONResponse({"detail": "Nothing to free up right now"}, status_code=409)
         return await build(db, provider, bank, jinius, goal_id)
 
+    locks.hold(db, "personal-money")
     row, state = personal_router._load(db)
     sc = personal_router._sc()
     try:

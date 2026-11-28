@@ -37,6 +37,37 @@ nonisolated struct ChatAction: Codable, Sendable, Identifiable, Equatable {
     var confirm: Bool?
 
     var isCall: Bool { method != nil && path != nil }
+
+    /// Only these endpoints may be called from an assistant button: the same allow-list as the web
+    /// (web/components/assistant/assistant-panel.tsx, docs/security.md S7.6 / A8). The server builds
+    /// every action from fixed paths; this is defence in depth against a bug there.
+    static let allowedPaths: [String] = [
+        #"^/proposals/\d+/approve$"#,
+        #"^/agents/run$"#,
+        #"^/personal/suggestions/[\w-]+/approve$"#,
+        #"^/personal/goals$"#,
+        #"^/personal/goals/(big|\d+/check)$"#,
+        #"^/cashflow/what-ifs$"#,
+        #"^/offers/savings/[\w-]+/(switch|dismiss)$"#,
+        #"^/financing/growth/apply$"#,
+        #"^/city/[\w/-]+$"#,
+        #"^/jinius/(suppliers/[\w-]+/invite|tenders/[\w-]+/award|shop)$"#,
+        #"^/banking/(einvoice/[\w-]+|utilities/[\w-]+/pay|payroll/\d{4}-\d{2}-\d{2})$"#,
+        #"^/personal/goals/\d+/standing-order$"#,
+        #"^/personal/bills/[\w-]+/pay$"#,
+        #"^/loans/applications/\d+/accept$"#,
+        #"^/opportunities/[\w-]+/(accept|confirm|dismiss)$"#,
+        #"^/marketplace/orders$"#,
+        #"^/inventory/needs/[\w-]+/(pay|claim|tender|order)$"#,
+        #"^/funding/accept$"#,
+        #"^/plans/\d+/steps/[a-z0-9_]+/complete$"#,
+    ]
+
+    /// POST to an allow-listed path only.
+    static func isAllowed(method: String, path: String) -> Bool {
+        guard method.uppercased() == "POST" else { return false }
+        return allowedPaths.contains { path.range(of: $0, options: .regularExpression) != nil }
+    }
 }
 
 nonisolated struct ChartPoint: Codable, Sendable, Identifiable {

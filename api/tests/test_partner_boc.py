@@ -165,7 +165,7 @@ def test_webhook_signature(client, monkeypatch):
 
     sent: list[dict] = []
 
-    def fake_post(url, content, headers, timeout):
+    def fake_post(url, content, headers, timeout, **kwargs):
         sent.append({"url": url, "content": content, "headers": headers})
         return httpx.Response(200)
 

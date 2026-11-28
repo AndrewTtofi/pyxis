@@ -89,7 +89,7 @@ Screenshots of every page are in [`docs/screenshots/`](docs/screenshots/).
 | [docs/pitch.md](docs/pitch.md) | Pitch narrative, speaker notes, judging criteria coverage, Q&A prep |
 | [docs/architecture.md](docs/architecture.md) | Components, data model, forecast method, agent loop |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | From hackathon to product: phases, milestones, business model |
-| [docs/security.md](docs/security.md) | Security audit, threat model and controls |
+| [docs/security.md](docs/security.md) | How Pyxis keeps money and data safe: threat model, approval chain, consent, AI safety, privacy, audit findings, production checklist |
 | [docs/ux-audit.md](docs/ux-audit.md) | UI/UX audit: findings and fixes |
 | [docs/boc-api-reference.md](docs/boc-api-reference.md) | What we learned about the BoC PSD2/B2B APIs |
 | [docs/api-notes.md](docs/api-notes.md) | Real sandbox requests/responses that worked |

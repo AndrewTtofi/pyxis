@@ -87,6 +87,10 @@ const ALLOWED_ACTIONS: [string, RegExp][] = [
   ["POST", /^\/plans\/\d+\/steps\/[a-z0-9_]+\/complete$/],
 ];
 
+function isInternalHref(href: string): boolean {
+  return /^\/(?![/\\])/.test(href);
+}
+
 function isAllowed(method: string, path: string): boolean {
   return ALLOWED_ACTIONS.some(([m, re]) => m === method && re.test(path));
 }
@@ -107,6 +111,8 @@ function ActionButton({ action, onDone }: { action: AssistantAction; onDone: () 
   const [error, setError] = useState("");
 
   if (action.href) {
+    // Links only ever go to a page of this app (no other site, no javascript: URL).
+    if (!isInternalHref(action.href)) return null;
     return (
       <Link
         href={action.href}

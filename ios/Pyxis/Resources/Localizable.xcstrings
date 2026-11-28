@@ -4796,6 +4796,23 @@
         }
       }
     },
+    "assistant.notAllowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action isn't allowed from the assistant."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η ενέργεια δεν επιτρέπεται από τη βοηθό."
+          }
+        }
+      }
+    },
     "assistant.open": {
       "extractionState": "manual",
       "localizations": {
