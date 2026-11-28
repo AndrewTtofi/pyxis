@@ -123,6 +123,10 @@ test("the assistant answers a spoken-style question with figures and an action",
   await panel.getByRole("button", { name: "Send" }).click();
   await expect(panel.getByRole("listitem").last()).toContainText("€", { timeout: 15_000 });
   await axe(page);
+  // A Greek question in the English app (the stage's spoken one) gets a Greek answer.
+  await panel.getByRole("textbox").fill("Μπορώ να αγοράσω φούρνο 3.000 ευρώ τον Ιανουάριο;");
+  await panel.getByRole("button", { name: "Send" }).click();
+  await expect(panel.getByRole("listitem").last()).toContainText("Όχι ακόμα", { timeout: 15_000 });
 });
 
 test("business offers show yearly savings and a quote request is marked requested", async ({ page, request }) => {

@@ -94,6 +94,10 @@ export const en = {
   "audit.empty": "No activity yet.",
   "audit.actor.user": "You",
   "audit.actor.system": "Pyxis",
+  "audit.actor.assistant": "Pyxis assistant",
+  "audit.actor.bank": "Bank of Cyprus",
+  "audit.actor.customer": "Customer",
+  "audit.actor.staff": "Staff",
 
   "settings.revoke": "Disconnect bank",
   "settings.revokeConfirm": "Disconnect Bank of Cyprus? Pyxis will stop reading your accounts.",

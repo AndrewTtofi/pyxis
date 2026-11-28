@@ -24,6 +24,8 @@ const RECENT_TURNS = 10;
 type Turn = { role: "user"; content: string } | { role: "assistant"; content: string; reply: AssistantReply };
 
 const STORAGE = "pyxis.assistant";
+/** Greek letters (basic and extended): the question is in Greek. */
+const GREEK = /[\u0370-\u03ff\u1f00-\u1fff]/;
 
 /* ---- Browser speech (free, on-device or browser-provided; no API key) ---------------------- */
 type Recognition = {
@@ -246,14 +248,17 @@ export function AssistantPanel({ workspace, open, onClose }: { workspace: Worksp
       setBusy(true);
       try {
         const messages: ChatMessage[] = next.slice(-20).map((m) => ({ role: m.role, content: m.content }));
+        // Answer in the question's language: a Greek question (typed or spoken) gets a Greek answer
+        // even when the app is in English, as on stage.
+        const answerLang = GREEK.test(content) ? "el" : lang;
         const reply = await api.post<AssistantReply>("/assistant/chat", {
           messages,
           workspace,
-          lang,
+          lang: answerLang,
           page: window.location.pathname,
         });
         setTurns((ts) => [...ts, { role: "assistant", content: reply.reply, reply }]);
-        if (voiceOut) speak(reply.reply, lang);
+        if (voiceOut) speak(reply.reply, answerLang);
       } catch (e) {
         setError((e as Error).message);
       }

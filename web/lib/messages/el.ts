@@ -96,6 +96,10 @@ export const el: Messages = {
   "audit.empty": "Δεν υπάρχουν ενέργειες ακόμη.",
   "audit.actor.user": "Εσείς",
   "audit.actor.system": "Pyxis",
+  "audit.actor.assistant": "Βοηθός Pyxis",
+  "audit.actor.bank": "Τράπεζα Κύπρου",
+  "audit.actor.customer": "Πελάτης",
+  "audit.actor.staff": "Προσωπικό",
 
   "settings.revoke": "Αποσύνδεση τράπεζας",
   "settings.revokeConfirm": "Αποσύνδεση από την Τράπεζα Κύπρου; Η Pyxis θα σταματήσει να διαβάζει τους λογαριασμούς σας.",

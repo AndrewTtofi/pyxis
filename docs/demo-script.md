@@ -16,7 +16,7 @@ with timings); slide list and sources in `docs/pitch-brief.md`.
 | 3:05–3:20 | 7. Distribution | "Our partners hand us our customers, because every Pyxis action earns for them." |
 | 3:20–3:35 | 8. Market | "64,586 SMEs in Cyprus, 780,630 in Greece, 25.8 million in the EU, on the same rails: PSD2 and e-invoicing." |
 | 3:35–3:48 | 9. Why now | "Open banking works: a dozen BoC operations already run in the sandbox. E-invoicing becomes law. AI can act. Built in 48 hours; next a pilot, the live Jinius API, every BoC business client." |
-| 3:48–4:00 | 10. Close | "Maria found out in December, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them." |
+| 3:48–4:00 | 10. Close | "Maria found out in November, not February. Now imagine every SME in Cyprus with a CFO, and a bank and Jinius growing with them." |
 
 Rule of thumb: the live part is 60 seconds. If it runs long, skip the voice question and the growth application
 (say the number instead); never cut the plan approval, the bridge or the +€19,087 line. The full click-through
@@ -56,7 +56,7 @@ run tells the same story. The whole flow is covered by `web/e2e/demo.spec.ts` (r
 | 1:55 | **Apply for the growth package** → **Send the application** | "One tap, a banker calls her within two days." The card scrolls back to the chart: the green line turns solid and rises to about €39,000. Point at **Everyone wins**: "For her, +€19,087. For Bank of Cyprus, new lending covered more than 12 times, interest income and deposits that stay. For Jinius, a new merchant." |
 | 2:15 | **Ask Pyxis** → microphone, in Greek | Say: **"Πώς μπορώ να αναπτυχθώ;"** Pyxis answers with the same numbers and the apply button. (Or "Μπορώ να αγοράσω φούρνο 6.500 ευρώ τον Ιανουάριο;": "not yet" from cash, but the growth package funds it.) "In Greek, out loud. Every number comes from the same forecast." |
 | 2:35 | Business → **Agents** → Activity | "Every action, by Maria, an agent or the assistant, is in the audit log, including her growth application." |
-| 2:45 | | "Pyxis turns a cash squeeze into growth the bank funds. **Maria found out in December, not February.** Multiply that by Cyprus's tens of thousands of small businesses." |
+| 2:45 | | "Pyxis turns a cash squeeze into growth the bank funds. **Maria found out in November, not February.** Multiply that by Cyprus's tens of thousands of small businesses." |
 
 If there's time, the Personal side (sidebar **Personal**: "Pyxis found **€1,914 a year** for Maria the person") is a 20-second extra.
 
