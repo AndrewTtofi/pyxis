@@ -23,3 +23,15 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# Terraform (the lock file is committed; state, plans and local overrides are not)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+crash.log
+terraform.tfvars
+*.auto.tfvars
+*.auto.tfvars.json
+backend_override.tf

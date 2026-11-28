@@ -1,9 +1,12 @@
-# Deploy Pyxis to Azure Container Apps (docs/deploy-azure.md).
-#   1. CI (lint, types, API tests, the demo in a browser) must pass.
-#   2. infra.bicep: Container Apps environment, registry, Postgres (idempotent).
-#   3. Build the api and web images in Azure Container Registry, tagged with the commit.
-#   4. apps.bicep: roll the two Container Apps to the new images.
-#   5. Smoke test: /health on the API, the landing page on the web.
+# Deploy Pyxis to Azure Container Apps with Terraform (docs/deploy-azure.md).
+#   1. ci:    lint, types, API tests, the demo in a browser (ci.yml) must pass.
+#   2. plan:  terraform fmt -check, init (remote state), validate, plan. The plan is saved as an
+#             encrypted artifact and printed in the job summary.
+#   3. apply: in the "production" environment (add a required reviewer to approve each deploy):
+#             build the api and web images in Azure Container Registry (tagged with the commit),
+#             apply the saved plan, smoke test /health and the landing page.
+#             The very first run has no registry yet, so it applies with placeholder images, builds,
+#             then applies again with the real ones.
 #
 # Nothing runs until the repository variable AZURE_DEPLOY_ENABLED is "true", so a fresh copy of the
 # repo (e.g. the organisers' repo) never deploys by accident. Auth is OpenID Connect: no Azure
@@ -27,138 +30,231 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  TF_DIR: deploy/terraform/azure
+  TF_VERSION: 1.17.2
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  # azurerm provider and backend: OIDC with the deploy identity (no client secret).
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+  LOCATION: ${{ vars.AZURE_LOCATION || 'westeurope' }}
+  PREFIX: ${{ vars.AZURE_NAME_PREFIX || 'pyxis' }}
+  TFSTATE_RG: ${{ vars.AZURE_TFSTATE_RESOURCE_GROUP }}
+  TFSTATE_ACCOUNT: ${{ vars.AZURE_TFSTATE_STORAGE_ACCOUNT }}
+  TFSTATE_CONTAINER: ${{ vars.AZURE_TFSTATE_CONTAINER || 'tfstate' }}
+  TFSTATE_KEY: ${{ vars.AZURE_TFSTATE_KEY || 'pyxis.tfstate' }}
+  ENABLE_MONITORING: ${{ vars.AZURE_ENABLE_MONITORING }}
+  TAG: ${{ github.sha }}
+
 jobs:
   ci:
     if: vars.AZURE_DEPLOY_ENABLED == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_tests)
     uses: ./.github/workflows/ci.yml
 
-  deploy:
+  plan:
     needs: [ci]
     # Run after a green CI, or straight away when CI was skipped on purpose.
     if: >-
       always() && vars.AZURE_DEPLOY_ENABLED == 'true' &&
       (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.skip_tests))
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: ${{ steps.apps.outputs.webUrl }}
     permissions:
       contents: read
-      id-token: write # OIDC token for azure/login
-    env:
-      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
-      LOCATION: ${{ vars.AZURE_LOCATION || 'westeurope' }}
-      PREFIX: ${{ vars.AZURE_NAME_PREFIX || 'pyxis' }}
-      TAG: ${{ github.sha }}
+      id-token: write # OIDC token for the azurerm provider and backend
+    outputs:
+      bootstrap: ${{ steps.mode.outputs.bootstrap }}
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Check configuration
         env:
-          PG_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
-          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          PLAN_KEY: ${{ secrets.TF_PLAN_PASSPHRASE }}
         run: |
           missing=()
           [ -n "$RG" ] || missing+=("variable AZURE_RESOURCE_GROUP")
-          [ -n "$PG_PASSWORD" ] || missing+=("secret POSTGRES_ADMIN_PASSWORD")
-          [ -n "$CLIENT_ID" ] || missing+=("secret AZURE_CLIENT_ID")
-          [ -n "$TENANT_ID" ] || missing+=("secret AZURE_TENANT_ID")
-          [ -n "$SUBSCRIPTION_ID" ] || missing+=("secret AZURE_SUBSCRIPTION_ID")
+          [ -n "$TFSTATE_RG" ] || missing+=("variable AZURE_TFSTATE_RESOURCE_GROUP")
+          [ -n "$TFSTATE_ACCOUNT" ] || missing+=("variable AZURE_TFSTATE_STORAGE_ACCOUNT")
+          [ -n "$ARM_CLIENT_ID" ] || missing+=("secret AZURE_CLIENT_ID")
+          [ -n "$ARM_TENANT_ID" ] || missing+=("secret AZURE_TENANT_ID")
+          [ -n "$ARM_SUBSCRIPTION_ID" ] || missing+=("secret AZURE_SUBSCRIPTION_ID")
+          [ -n "$PLAN_KEY" ] || missing+=("secret TF_PLAN_PASSPHRASE")
           if [ ${#missing[@]} -gt 0 ]; then
             printf '::error::Missing %s (see docs/deploy-azure.md)\n' "${missing[@]}"; exit 1
           fi
 
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
+      - uses: hashicorp/setup-terraform@v4
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
 
-      - name: Resource group
-        run: az group create --name "$RG" --location "$LOCATION" --output none
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
 
-      - name: Infrastructure (infra.bicep)
-        id: infra
-        env:
-          PG_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+      - name: terraform init
         run: |
-          out=$(az deployment group create \
-            --resource-group "$RG" --name "infra-${GITHUB_RUN_ID}" \
-            --template-file deploy/azure/infra.bicep \
-            --parameters prefix="$PREFIX" postgresAdminPassword="$PG_PASSWORD" \
-            --query properties.outputs --output json)
-          for k in acrName acrLoginServer environmentName environmentDomain postgresHost postgresAdminUser; do
-            echo "$k=$(jq -r ".$k.value" <<<"$out")" >> "$GITHUB_OUTPUT"
-          done
+          terraform init \
+            -backend-config="resource_group_name=$TFSTATE_RG" \
+            -backend-config="storage_account_name=$TFSTATE_ACCOUNT" \
+            -backend-config="container_name=$TFSTATE_CONTAINER" \
+            -backend-config="key=$TFSTATE_KEY" \
+            -backend-config="use_oidc=true" \
+            -backend-config="use_azuread_auth=true"
 
-      - name: Build images in Azure Container Registry
-        env:
-          ACR: ${{ steps.infra.outputs.acrName }}
-          LOGIN: ${{ steps.infra.outputs.acrLoginServer }}
-          DOMAIN: ${{ steps.infra.outputs.environmentDomain }}
+      - name: terraform validate
+        run: terraform validate
+
+      # First run ever: the state has no registry yet, so plan with placeholder images and let the
+      # apply job build and roll the real ones afterwards.
+      - name: First run or release?
+        id: mode
         run: |
-          api_url="https://${PREFIX}-api.${DOMAIN}"
-          az acr build --registry "$ACR" --image "pyxis-api:${TAG}" --image "pyxis-api:latest" api
-          az acr build --registry "$ACR" --image "pyxis-web:${TAG}" --image "pyxis-web:latest" \
-            --build-arg NEXT_PUBLIC_API_URL="$api_url" web
-          echo "API_IMAGE=${LOGIN}/pyxis-api:${TAG}" >> "$GITHUB_ENV"
-          echo "WEB_IMAGE=${LOGIN}/pyxis-web:${TAG}" >> "$GITHUB_ENV"
+          if terraform output -raw acr_login_server >/dev/null 2>&1; then
+            echo "bootstrap=false" >> "$GITHUB_OUTPUT"; echo "IMAGE_TAG=$TAG" >> "$GITHUB_ENV"
+          else
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"; echo "IMAGE_TAG=" >> "$GITHUB_ENV"
+            echo "::notice::No registry in the state yet: first run, the apps start on a placeholder image"
+          fi
 
-      - name: Apps (apps.bicep)
-        id: apps
+      - name: Variables
         env:
-          PG_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
-          # Plain settings: a JSON object in the repository variable AZURE_API_SETTINGS, e.g.
-          # {"MOCK_MODE":"false","BOC_STORY":"overlay","JINIUS_STORY":"overlay","DEMO_TODAY":""}
-          API_SETTINGS: ${{ vars.AZURE_API_SETTINGS || '{"MOCK_MODE":"true"}' }}
-          # Secrets, one GitHub secret each; empty ones are skipped.
-          API_SECRETS: >-
+          API_SETTINGS: ${{ vars.AZURE_API_SETTINGS }}
+          API_SECRETS: &api-secrets |
             {
               "BOC_CLIENT_ID": ${{ toJSON(secrets.BOC_CLIENT_ID) }},
               "BOC_CLIENT_SECRET": ${{ toJSON(secrets.BOC_CLIENT_SECRET) }},
+              "JINIUS_API_BASE_URL": ${{ toJSON(secrets.JINIUS_API_BASE_URL) }},
               "JINIUS_CLIENT_ID": ${{ toJSON(secrets.JINIUS_CLIENT_ID) }},
               "JINIUS_CLIENT_SECRET": ${{ toJSON(secrets.JINIUS_CLIENT_SECRET) }},
-              "JINIUS_API_BASE_URL": ${{ toJSON(secrets.JINIUS_API_BASE_URL) }},
               "PARTNER_BOC_KEY": ${{ toJSON(secrets.PARTNER_BOC_KEY) }},
               "PARTNER_JINIUS_KEY": ${{ toJSON(secrets.PARTNER_JINIUS_KEY) }},
               "ANTHROPIC_API_KEY": ${{ toJSON(secrets.ANTHROPIC_API_KEY) }},
               "JCC_USERNAME": ${{ toJSON(secrets.JCC_USERNAME) }},
               "JCC_PASSWORD": ${{ toJSON(secrets.JCC_PASSWORD) }}
             }
+        run: scripts/ci-tfvars.sh "$RUNNER_TEMP/ci.tfvars.json"
+
+      - name: terraform plan
+        env:
+          PLAN_KEY: ${{ secrets.TF_PLAN_PASSPHRASE }}
         run: |
-          jq -e 'type == "object"' <<<"$API_SETTINGS" >/dev/null || { echo "::error::AZURE_API_SETTINGS must be a JSON object"; exit 1; }
-          params=$(jq -n \
-            --arg prefix "$PREFIX" \
-            --arg environmentName "${{ steps.infra.outputs.environmentName }}" \
-            --arg environmentDomain "${{ steps.infra.outputs.environmentDomain }}" \
-            --arg acrName "${{ steps.infra.outputs.acrName }}" \
-            --arg postgresHost "${{ steps.infra.outputs.postgresHost }}" \
-            --arg postgresAdminUser "${{ steps.infra.outputs.postgresAdminUser }}" \
-            --arg apiImage "$API_IMAGE" --arg webImage "$WEB_IMAGE" \
-            --arg pg "$PG_PASSWORD" \
-            --argjson settings "$API_SETTINGS" --argjson secrets "$(jq -c 'with_entries(select(.value != null and .value != ""))' <<<"$API_SECRETS")" \
-            '{"$schema":"https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#","contentVersion":"1.0.0.0",
-              parameters:{prefix:{value:$prefix},environmentName:{value:$environmentName},environmentDomain:{value:$environmentDomain},acrName:{value:$acrName},
-              postgresHost:{value:$postgresHost},postgresAdminUser:{value:$postgresAdminUser},
-              apiImage:{value:$apiImage},webImage:{value:$webImage},postgresAdminPassword:{value:$pg},
-              apiSettings:{value:$settings},apiSecrets:{value:$secrets}}}')
-          umask 077; echo "$params" > "$RUNNER_TEMP/apps.parameters.json"
-          out=$(az deployment group create \
-            --resource-group "$RG" --name "apps-${GITHUB_RUN_ID}" \
-            --template-file deploy/azure/apps.bicep \
-            --parameters "@$RUNNER_TEMP/apps.parameters.json" \
-            --query properties.outputs --output json)
-          rm -f "$RUNNER_TEMP/apps.parameters.json"
-          echo "webUrl=$(jq -r .webUrl.value <<<"$out")" >> "$GITHUB_OUTPUT"
-          echo "apiUrl=$(jq -r .apiUrl.value <<<"$out")" >> "$GITHUB_OUTPUT"
+          terraform plan -lock-timeout=5m -var-file="$RUNNER_TEMP/ci.tfvars.json" -var "image_tag=$IMAGE_TAG" -out=tfplan
+          rm -f "$RUNNER_TEMP/ci.tfvars.json"
+          terraform show -no-color tfplan > "$RUNNER_TEMP/plan.txt"
+          # The binary plan holds the secret values in clear, so only an encrypted copy leaves the runner.
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in tfplan -out "$RUNNER_TEMP/tfplan.enc" -pass env:PLAN_KEY
+          rm -f tfplan
+          {
+            echo "### Terraform plan for ${TAG::7}"
+            grep -E '^Plan:|^No changes' "$RUNNER_TEMP/plan.txt" || true
+            echo; echo '<details><summary>Full plan (sensitive values hidden)</summary>'; echo
+            echo '```'; head -c 60000 "$RUNNER_TEMP/plan.txt"; echo '```'; echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tfplan
+          path: |
+            ${{ runner.temp }}/tfplan.enc
+            ${{ runner.temp }}/plan.txt
+          retention-days: 1
+          if-no-files-found: error
+
+  apply:
+    needs: [plan]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.out.outputs.web_url }}
+    permissions:
+      contents: read
+      id-token: write # OIDC token for azure/login and the azurerm provider
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
+    env:
+      BOOTSTRAP: ${{ needs.plan.outputs.bootstrap }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: terraform init
+        run: |
+          terraform init \
+            -backend-config="resource_group_name=$TFSTATE_RG" \
+            -backend-config="storage_account_name=$TFSTATE_ACCOUNT" \
+            -backend-config="container_name=$TFSTATE_CONTAINER" \
+            -backend-config="key=$TFSTATE_KEY" \
+            -backend-config="use_oidc=true" \
+            -backend-config="use_azuread_auth=true"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: tfplan
+          path: ${{ runner.temp }}/plan
+
+      - name: Decrypt the plan
+        env:
+          PLAN_KEY: ${{ secrets.TF_PLAN_PASSPHRASE }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$RUNNER_TEMP/plan/tfplan.enc" -out tfplan -pass env:PLAN_KEY
+
+      - name: Apply, first run (platform with placeholder images)
+        if: env.BOOTSTRAP == 'true'
+        run: terraform apply -lock-timeout=5m tfplan
+
+      # The registry and the environment's domain exist now, so the web image can bake in the API URL.
+      - name: Build images in Azure Container Registry
+        run: |
+          acr=$(terraform output -raw acr_name)
+          api_url=$(terraform output -raw api_url)
+          az acr build --registry "$acr" --image "pyxis-api:${TAG}" --image "pyxis-api:latest" "$GITHUB_WORKSPACE/api"
+          az acr build --registry "$acr" --image "pyxis-web:${TAG}" --image "pyxis-web:latest" \
+            --build-arg NEXT_PUBLIC_API_URL="$api_url" "$GITHUB_WORKSPACE/web"
+
+      - name: Apply the plan
+        if: env.BOOTSTRAP != 'true'
+        run: terraform apply -lock-timeout=5m tfplan
+
+      - name: Apply, first run (roll the real images)
+        if: env.BOOTSTRAP == 'true'
+        env:
+          API_SETTINGS: ${{ vars.AZURE_API_SETTINGS }}
+          API_SECRETS: *api-secrets
+        run: |
+          scripts/ci-tfvars.sh "$RUNNER_TEMP/ci.tfvars.json"
+          terraform apply -lock-timeout=5m -auto-approve -var-file="$RUNNER_TEMP/ci.tfvars.json" -var "image_tag=$TAG"
+          rm -f "$RUNNER_TEMP/ci.tfvars.json"
+
+      - name: Outputs
+        id: out
+        if: always()
+        run: |
+          rm -f tfplan
+          echo "web_url=$(terraform output -raw web_url 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+          echo "api_url=$(terraform output -raw api_url 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test
         env:
-          WEB: ${{ steps.apps.outputs.webUrl }}
-          API: ${{ steps.apps.outputs.apiUrl }}
+          WEB: ${{ steps.out.outputs.web_url }}
+          API: ${{ steps.out.outputs.api_url }}
         run: |
           for _ in $(seq 1 40); do
             if curl -fsS "$API/health" && curl -fsS -o /dev/null "$WEB"; then
