@@ -150,7 +150,7 @@ const slides: Slide[] = [
       </>
     ),
     notes:
-      "Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners, and we earn from each. Maria gains nineteen thousand euros in year one; she pays us twenty-nine euros a month. The bank lends a thousand-euro bridge at the right moment, instead of a five-and-a-half-thousand rescue loan; it shares ten percent of that interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace; it shares one percent of those sales. About four hundred and ninety euros a year per client.",
+      "Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners, and we earn from each. Maria gains nineteen thousand euros in year one; she pays us twenty-nine euros a month. The bank doesn't have to turn down, or take a risk on, a five-and-a-half-thousand rescue loan. It lends a small, safe thousand-euro bridge at the right moment. Maria keeps her profit, grows, and comes back for a bigger loan to expand. The bank stops being just a lender and becomes a partner in something bigger. It shares ten percent of that interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace; it shares one percent of those sales. About four hundred and ninety euros a year per client.",
   },
   {
     id: "built",

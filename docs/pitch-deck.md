@@ -4,7 +4,7 @@
 
 **The organisers' rules** (Pitching Template):
 
-- **4 minutes in total, including the judges' questions.** The pitch fills the **4 minutes**: the scripts below come to about 3:47 at a calm pace, with the demo at 85 s (a 77 s video), which leaves about 13 s of slack for pauses or a first question. If the judges start asking questions early, skip to the close.
+- **4 minutes in total, including the judges' questions.** The pitch fills the **4 minutes**: the scripts below come to about 3:55 at a calm pace, with the demo at 85 s (a 77 s video), which leaves about 5 s of slack for pauses or a first question. If the judges start asking questions early, skip to the close.
 - Not PowerPoint-centric: a short intro (the idea and the business case), then the **live demo**.
 - **Don't present the team.**
 - Be in the room 10–15 minutes before your slot. Connect to the screen and test the demo before your turn.
@@ -87,7 +87,7 @@ Bottom line: **≈ €490 per SME a year.** Three parties gain; Pyxis earns from
 
 **Say, word for word:**
 
-> Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners, and we earn from each. Maria gains nineteen thousand euros in year one; she pays us twenty-nine euros a month. The bank lends a thousand-euro bridge at the right moment, instead of a five-and-a-half-thousand rescue loan; it shares ten percent of that interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace; it shares one percent of those sales. About four hundred and ninety euros a year per client.
+> Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners, and we earn from each. Maria gains nineteen thousand euros in year one; she pays us twenty-nine euros a month. The bank doesn't have to turn down, or take a risk on, a five-and-a-half-thousand rescue loan. It lends a small, safe thousand-euro bridge at the right moment. Maria keeps her profit, grows, and comes back for a bigger loan to expand. The bank stops being just a lender and becomes a partner in something bigger. It shares ten percent of that interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace; it shares one percent of those sales. About four hundred and ninety euros a year per client.
 
 ## 5. Built during the hackathon (1:55–2:15)
 
