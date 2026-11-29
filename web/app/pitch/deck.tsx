@@ -25,6 +25,8 @@ const FIG = {
   gapDate: "12 February",
   fineUntil: "11 February",
   bridge: "€1,000",
+  bridgeWithout: "€5,500",
+  perSme: "€490",
   yearOne: "+€19,087",
   payback: "9 months",
   cover: "12×",
@@ -115,15 +117,16 @@ const slides: Slide[] = [
             <li>Fixes them with your yes.</li>
             <li>Turns them into growth.</li>
           </ul>
-          <Small className="mt-8">
-            Challenges: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.
-          </Small>
+          <p className="mt-8 text-[clamp(1.125rem,1.8vw,1.5rem)] leading-snug font-semibold text-copper-deep">
+            Built for the SMEs and Open Banking challenge.
+          </p>
+          <Small className="mt-2">Also covers: AI, financial wellbeing, Smart Cities, RegTech.</Small>
         </div>
         <Phones />
       </div>
     ),
     notes:
-      "Pyxis is a finance director in your pocket. Through Open Banking it reads the company's bank account, plus its invoices on Jinius, and spots cash problems seventy-five days ahead. Its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. One product, five of the hackathon's challenges.",
+      "Pyxis is a finance director in your pocket. Through Open Banking it reads the company's bank account, plus its invoices on Jinius, and spots cash problems seventy-five days ahead. Its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. Built for the SMEs and Open Banking challenge, and it touches four more.",
   },
   {
     id: "business",
@@ -137,14 +140,17 @@ const slides: Slide[] = [
           APIs, plus a partner API and portal for the bank and Jinius.
         </p>
         <div className="mt-8 grid gap-8 md:grid-cols-3">
-          <Winner who="The SME: subscription" n={FIG.yearOne} label="a year more, from one growth plan" more={["€29 a month"]} />
-          <Winner who="BoC: revenue share" n={FIG.cover} label="the oven loan's repayments covered" more={["Loans and payments we originate"]} />
-          <Winner who="Jinius: fees" n={FIG.marketplace} label="marketplace sales from one bakery" more={["Invoices, tenders, marketplace"]} />
+          <Winner who="The SME" n={FIG.yearOne} label="more in year one, from one growth plan" earn="€29 a month" />
+          <Winner who="Bank of Cyprus" n={FIG.bridge} label={`a well-timed bridge, not a ${FIG.bridgeWithout} rescue loan`} earn="10% of the interest on loans we originate" />
+          <Winner who="Jinius" n={FIG.marketplace} label="marketplace sales from one bakery" earn="1% of those sales, from its fees" />
         </div>
+        <p className="mt-8 text-[clamp(1.25rem,2.2vw,2rem)] font-bold">
+          ≈ {FIG.perSme} per SME a year. <span className="font-normal opacity-70">Three parties gain; Pyxis earns from each.</span>
+        </p>
       </>
     ),
     notes:
-      "Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners. Maria earns nineteen thousand euros more in year one and pays a monthly subscription. The bank lends at the right moment, and shares part of the interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace, and shares part of its fees. About four hundred and ninety euros a year per client.",
+      "Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners, and we earn from each. Maria gains nineteen thousand euros in year one; she pays us twenty-nine euros a month. The bank lends a thousand-euro bridge at the right moment, instead of a five-and-a-half-thousand rescue loan; it shares ten percent of that interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace; it shares one percent of those sales. About four hundred and ninety euros a year per client.",
   },
   {
     id: "built",
@@ -156,7 +162,7 @@ const slides: Slide[] = [
           <div>
             <ol className="space-y-3">
               {[
-                ["Thu–Fri", "Idea, BoC sandbox connected, forecast, AI helpers"],
+                ["Friday", "Idea, BoC sandbox connected, forecast, AI helpers"],
                 ["Saturday", "Jinius, approvals and payments, web and iOS apps, partner portals"],
                 ["Sunday", "Live payments on the sandbox, tests, monitoring, this pitch"],
               ].map(([when, what]) => (
@@ -561,17 +567,17 @@ function ProofStep({ n, t, tone }: { n: string; t: string; tone: "warn" | "calm"
   );
 }
 
-function Winner({ who, n, label, more }: { who: string; n: string; label: string; more: string[] }) {
+/** What a party gains (the big number), then what Pyxis earns from it. */
+function Winner({ who, n, label, earn }: { who: string; n: string; label: string; earn: string }) {
   return (
     <div className="border-t-[3px] border-copper pt-5">
       <h3 className="text-xl font-semibold sm:text-2xl">{who}</h3>
       <p className="mt-5 text-[clamp(2.5rem,4.4vw,4rem)] leading-none whitespace-nowrap font-bold text-verdigris-deep tabular-nums">{n}</p>
       <p className="mt-2 text-lg leading-snug">{label}</p>
-      <ul className="mt-5 space-y-1.5 text-base opacity-70 sm:text-lg">
-        {more.map((m) => (
-          <li key={m}>{m}</li>
-        ))}
-      </ul>
+      <p className="mt-5 text-base sm:text-lg">
+        <span className="font-semibold text-copper-deep">We earn: </span>
+        <span className="opacity-80">{earn}</span>
+      </p>
     </div>
   );
 }

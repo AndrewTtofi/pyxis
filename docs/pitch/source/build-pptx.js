@@ -126,7 +126,8 @@ async function main() {
       { text: "Fixes them with your yes.", options: { breakLine: true } },
       { text: "Turns them into growth." },
     ], { x: X, y: 1.75, w: 4.3, h: 2.2, fontSize: 22, bold: true, color: C.text1, paraSpaceAfter: 10, valign: "top" });
-    T(s, "Hackathon challenges: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.", { x: X, y: 4.3, w: 4.2, h: 1.4, fontSize: 15, color: C.text2, valign: "top" });
+    T(s, "Built for the SMEs and Open Banking challenge.", { x: X, y: 4.3, w: 4.2, h: 0.8, fontSize: 19, bold: true, color: C.accent2, valign: "top" });
+    T(s, "Also covers: AI, financial wellbeing, Smart Cities, RegTech.", { x: X, y: 5.1, w: 4.2, h: 0.6, fontSize: 13, color: C.text2, valign: "top" });
     const iw = 7.4, ih = (iw * 1560) / 2511;
     s.addImage({ path: path.join(REPO, "web/public/pitch/web-and-iphone.png"), x: W - X - iw + 0.4, y: 1.55, w: iw, h: ih, altText: "Pyxis Home on the web and on the iPhone: cash is fine until 11 February, then €4,607 short." });
   }
@@ -140,25 +141,26 @@ async function main() {
       { text: "Ready for Bank of Cyprus now: ", options: { bold: true } }, { text: "only its published APIs, plus a partner API and portal for the bank and Jinius." },
     ], { x: X, y: 1.45, w: CW, h: 1.05, fontSize: 17, color: C.text1, valign: "top" });
     const items = [
-      ["The SME: subscription", "+€19,087", "a year more, from one growth plan", "€29 a month"],
-      ["BoC: revenue share", "12×", "the oven loan’s repayments covered", "Loans and payments we originate"],
-      ["Jinius: fees", "€9,900", "marketplace sales from one bakery", "Invoices, tenders, marketplace"],
+      ["The SME", "+€19,087", "more in year one, from one growth plan", "We earn: €29 a month"],
+      ["Bank of Cyprus", "€1,000", "a well-timed bridge, not a €5,500 rescue loan", "We earn: 10% of the interest on loans we originate"],
+      ["Jinius", "€9,900", "marketplace sales from one bakery", "We earn: 1% of those sales, from its fees"],
     ];
     const cw = (CW - 0.8) / 3;
     items.forEach(([who, n, label, more], k) => {
       const x = X + k * (cw + 0.4);
-      s.addShape(pres.ShapeType.roundRect, { x, y: 2.65, w: cw, h: 3.7, rectRadius: 0.15, fill: { color: C.background1 }, line: { color: HEX.accent, width: 1 }, objectName: `Winner card ${k + 1}` });
+      s.addShape(pres.ShapeType.roundRect, { x, y: 2.65, w: cw, h: 3.4, rectRadius: 0.15, fill: { color: C.background1 }, line: { color: HEX.accent, width: 1 }, objectName: `Winner card ${k + 1}` });
       T(s, who, { x: x + 0.35, y: 2.9, w: cw - 0.7, h: 0.5, fontSize: 19, bold: true, color: C.accent2 });
       T(s, n, { x: x + 0.35, y: 3.5, w: cw - 0.7, h: 1.0, fontSize: 48, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
       T(s, label, { x: x + 0.35, y: 4.55, w: cw - 0.7, h: 0.8, fontSize: 16, color: C.text1, valign: "top" });
-      T(s, more, { x: x + 0.35, y: 5.45, w: cw - 0.7, h: 0.6, fontSize: 14, color: C.text2, valign: "top" });
+      T(s, more, { x: x + 0.35, y: 5.35, w: cw - 0.7, h: 0.6, fontSize: 14, color: C.text2, valign: "top" });
     });
+    T(s, [{ text: "≈ €490 per SME a year. ", options: { bold: true } }, { text: "Three parties gain; Pyxis earns from each.", options: { color: C.text2 } }], { x: X, y: 6.2, w: CW, h: 0.5, fontSize: 20, color: C.text1 });
   }
   // 5 Built during the hackathon (1:55-2:15): timeline + proof left, four real iPhone screens right
   {
     const s = slide("Pyxis Title Light", "Pitch");
     s.addText("Built during the hackathon", { placeholder: "title", align: "left" });
-    const days = [["Thu–Fri", "Idea, BoC sandbox connected, forecast, AI helpers"], ["Saturday", "Jinius, approvals and payments, web and iOS apps, partner portals"], ["Sunday", "Live payments on the sandbox, tests, monitoring, this pitch"]];
+    const days = [["Friday", "Idea, BoC sandbox connected, forecast, AI helpers"], ["Saturday", "Jinius, approvals and payments, web and iOS apps, partner portals"], ["Sunday", "Live payments on the sandbox, tests, monitoring, this pitch"]];
     days.forEach(([when, what], k) => {
       const y = 1.6 + k * 0.72;
       T(s, when, { x: X, y, w: 1.25, h: 0.6, fontSize: 15, bold: true, color: C.accent2, valign: "top" });

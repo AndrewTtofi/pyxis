@@ -312,6 +312,37 @@ SMEs, then the live Jinius API, then every BoC business client.
   before the event opened. If a judge asks about the rules, the honest answer is that the scaffold started the
   afternoon before.
 
+### 31. "Why would Bank of Cyprus share 10% of its loan interest?"
+Because we bring it the loan at the right moment, sized to the gap and with the application ready. Ten percent is
+our opening position, not a condition: a per-loan referral fee or a flat licence per SME works just as well, and the
+unit economics on appendix slide 12 still hold (the subscription is €348 of the ≈ €490).
+- **Show:** appendix slide 12 (unit economics).
+
+### 32. "Doesn't originating loans make you a regulated credit intermediary?"
+Bank of Cyprus makes every lending decision and carries the risk. Pyxis prepares the application and refers it,
+the way an accountant would. If the bank wants it run as its own service, it white-labels it and the question goes away.
+- **Honest limit:** we haven't had legal advice on it yet; it's on the pilot checklist.
+
+### 33. "1,000 tests in three days?"
+Open the latest CI run on GitHub and show it green: API (pytest), browser (Playwright, desktop and mobile) and iOS.
+- **Show:** the repo's Actions tab; `docs/CHANGELOG.md` for what was built each day.
+
+### 34. "Where's the 64,586 / 82.7% from?"
+European Commission, SME Performance Review 2024, the Cyprus country sheet (2023 estimates, non-financial business
+economy).
+- **Show:** appendix slide 16 (market).
+
+### 35. "Slide 5 says Friday, but your git history starts on Thursday."
+Thursday afternoon was an empty scaffold: a health check, CI and deploy config, and notes from reading the public BoC
+API docs. The sandbox client, the forecast and the AI helpers are all Friday commits (from 00:45 on 27 Nov). See
+question 30.
+
+### 36. "Is that a real bank account on screen?"
+The connection is real: the Bank of Cyprus sandbox login, consent, account, balance call and payments. The sandbox's
+six test accounts each hold about €50,000 with only 9 to 11 small credits from 2020, so they can't show a business.
+On top of the real account we lay Maria's history, invoices and bills, and the badge says "BoC sandbox · demo story".
+- **Show:** `docs/api-notes.md` ("The six sandbox accounts, read on 29 Nov").
+
 ---
 
 ## Top 8 to rehearse out loud

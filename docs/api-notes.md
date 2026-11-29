@@ -188,6 +188,30 @@ All three use the app token, `subscriptionId: <id>` and the four user-present he
   counts in the proposal result (`bank_payment_ids`, `valid_count`, `invalid_count`, `raw_status: "PDNG"`).
   If every payment is invalid, the proposal fails and no bill is marked paid.
 
+### The six sandbox accounts, read on 29 Nov
+
+Is any test account good enough to show as a real business? **No.** New consent with the test user 999999, all six
+accounts ticked, then `GET /v1/accounts`, `/v1/accounts/{id}`, `/balance` and `/statement?startDate=01/01/2000&endDate=29/11/2026&maxCount=0`
+for each (all 200):
+
+| Account | Type | Owner | Balance (EUR) | Statement |
+| --- | --- | --- | --- | --- |
+| 351012345671 | CURRENT | ANDREAS MICHAEL | 50,000 | 11 credits Feb–May 2020 + 67 rows from our own rehearsal payments (27–28 Nov) |
+| 351092345672 | CARD | DEMETRIS KOSTA | 50,000 | 10 credits, Feb–May 2020 |
+| 351012345673 | SAVINGS | GEORGE ANDREOU | 50,150 | 10 credits, Feb–May 2020 |
+| 351012345674 | 30d NOTICE | CHRISTOS SAVVA | 49,850 | 9 credits, Feb–May 2020 |
+| 351012345675 | Loan | ANDREAS MICHAEL | 50,000 | 10 credits, Feb–May 2020 |
+| 351092345676 | Fixed Deposit | DEMETRIS KOSTA | 50,000 | 10 credits, Feb–May 2020 |
+
+- The 2020 rows are the same fixture on every account: `dcInd: CREDIT`, `transactionType: PAYMENT`,
+  description "Transfer Description", amounts €1.42 to €3,000.40. No debits, no counterparties.
+- The payments Pyxis sent (mass payments, group payments, standing orders) do show up on the current account's
+  statement within the same day, but only as `{id, transactionAmount, postingDate, valueDate}`: no direction, no
+  description. They add up to about €66,700 and **the balance stays at €50,000**.
+- `GET /v1/accounts/{id}` adds only `balances`; the loan schedule fields need the loan account (B7 below).
+
+So `BOC_STORY=overlay` stays the stage setting: the real account and calls, with Maria's history on top.
+
 ### Pyxis end to end on the sandbox (2026-11-27)
 
 API run locally with `MOCK_MODE=false BOC_STORY=overlay` and its own database. (Recorded before the demo story

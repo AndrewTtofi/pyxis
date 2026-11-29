@@ -61,12 +61,12 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 **On screen:**
 
 - A CFO in your pocket. It sees cash problems 75 days ahead, fixes them with your yes, and turns them into growth.
-- The challenges it answers: SMEs and Open Banking, AI, personal finance and financial wellbeing, Smart Cities, RegTech.
+- **Built for the SMEs and Open Banking challenge** (large). Also covers, smaller: AI, financial wellbeing, Smart Cities, RegTech.
 - Two phone screens: Home, and "Cash or loan?".
 
 **Say, word for word:**
 
-> Pyxis is a finance director in your pocket. Through Open Banking it reads the company's bank account, plus its invoices on Jinius, and spots cash problems seventy-five days ahead. Its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. One product, five of the hackathon's challenges.
+> Pyxis is a finance director in your pocket. Through Open Banking it reads the company's bank account, plus its invoices on Jinius, and spots cash problems seventy-five days ahead. Its AI helpers prepare the fix: chase late payers, time supplier payments, set VAT aside. Nothing moves until the owner says yes. Built for the SMEs and Open Banking challenge, and it touches four more.
 
 ## 4. Goal, audience and business model (1:15–1:55)
 
@@ -76,14 +76,18 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 - **Audience:** 64,586 SMEs in Cyprus and their staff and households, then any EU bank and any sector.
 - **Ready for Bank of Cyprus now:** only its published APIs, plus a partner API and portal for the bank and Jinius.
 
-| The SME pays a subscription | Bank of Cyprus shares revenue | Jinius shares fees |
+Each card: what they gain (big number) → what we earn.
+
+| The SME | Bank of Cyprus | Jinius |
 | --- | --- | --- |
-| **+€19,087** a year more, from one growth plan | **12×**: the oven loan's repayments covered | **€9,900** of marketplace sales from one bakery |
-| €29 a month | On the loans and payments we originate | On invoices, tenders and the marketplace |
+| **+€19,087** more in year one, from one growth plan | **€1,000**: a well-timed bridge, not a €5,500 rescue loan | **€9,900** of marketplace sales from one bakery |
+| We earn: €29 a month | We earn: 10% of the interest on loans we originate | We earn: 1% of those sales, from its fees |
+
+Bottom line: **≈ €490 per SME a year.** Three parties gain; Pyxis earns from each.
 
 **Say, word for word:**
 
-> Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners. Maria earns nineteen thousand euros more in year one and pays a monthly subscription. The bank lends at the right moment, and shares part of the interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace, and shares part of its fees. About four hundred and ninety euros a year per client.
+> Our goal is a CFO for every business client of Bank of Cyprus. It runs only on the bank's published APIs, so the bank can switch it on now. Three winners, and we earn from each. Maria gains nineteen thousand euros in year one; she pays us twenty-nine euros a month. The bank lends a thousand-euro bridge at the right moment, instead of a five-and-a-half-thousand rescue loan; it shares ten percent of that interest with us. Jinius gains a merchant selling nearly ten thousand on its marketplace; it shares one percent of those sales. About four hundred and ninety euros a year per client.
 
 ## 5. Built during the hackathon (1:55–2:15)
 
@@ -91,7 +95,7 @@ The "How Pyxis meets the evaluation" appendix slide answers each one.
 
 | When | Built |
 | --- | --- |
-| Thu–Fri | The idea, the Bank of Cyprus sandbox connected, the forecast and the AI helpers |
+| Friday | The idea, the Bank of Cyprus sandbox connected, the forecast and the AI helpers |
 | Saturday | Jinius integration, approvals and payments, the web and iOS apps, the bank and Jinius portals |
 | Sunday | Live payments on the sandbox, tests, monitoring, this pitch |
 
